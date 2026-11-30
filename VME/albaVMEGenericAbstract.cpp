@@ -394,27 +394,16 @@ albaGUI *albaVMEGenericAbstract::CreateGui()
 void albaVMEGenericAbstract::OnEvent(albaEventBase *alba_event)
 //-------------------------------------------------------------------------
 {
-  if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
+  switch (alba_event->GetId())
   {
-    switch (e->GetId())
-    {
-      case ID_VME_CRYPTING:
-        SetCrypting(m_Crypting);
+    case ID_VME_CRYPTING:
+      SetCrypting(m_Crypting);
       break;
-      //default:
-        //Superclass::OnEvent(alba_event);
-    }
-  }
-  else if (alba_event->GetChannel()==MCH_DOWN)
-  {
-    if (alba_event->GetId() == albaVMEStorage::MSF_FILENAME_CHANGED)
-    {
+    case MSF_FILENAME_CHANGED:
       // force the data vector to save its data to file
-      if(GetDataVector())
-      {
+      if (GetDataVector())
         GetDataVector()->Modified();
-      }
-    } 
+      break;
   }
 
   Superclass::OnEvent(alba_event);

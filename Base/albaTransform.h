@@ -55,7 +55,6 @@ class ALBA_EXPORT albaTransform : public albaTransformBase
   //------------------------------------------------------------------------------
   // Events
   //------------------------------------------------------------------------------
-  //ALBA_ID_DEC(UpdateEvent); // Event rised by updates of the internal matrix
 	
   albaTransform();
   ~albaTransform();

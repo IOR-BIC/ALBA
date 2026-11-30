@@ -30,18 +30,10 @@ class albaView;
   - drag after a left button down that picked something: VME_PICKING with the picked position
   - left button up: MOUSE_UP
   - the buttons are used by the tool, the camera moves with the drags
-  - keys: KEY_PRESSED / KEY_RELEASED to the listener, see below; the tool keeps the state of CTRL, ALT and SHIFT */
+  - keys: KEY_PRESSED / KEY_RELEASED to the listener with the key code (GetArg), the listener sets the bool (SetBool) to true if it used the key; the tool keeps the state of CTRL, ALT and SHIFT */
 class ALBA_EXPORT albaToolSegmentation : public albaInteractionTool
 {
 public:
-  /** @ingroup Events
-  /** @{ */
-  /** A key has been pressed or released: the event is an albaEvent with the key code (GetArg);
-    the state of the modifier keys is read from the tool (the sender). The listener sets the event bool (SetBool) to true if it used the key. */
-  ALBA_ID_DEC(KEY_PRESSED);
-  ALBA_ID_DEC(KEY_RELEASED);
-  /** @} */
-
   albaAbstractTypeMacro(albaToolSegmentation, albaInteractionTool);
 
   bool OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) override;

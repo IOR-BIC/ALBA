@@ -153,49 +153,44 @@ void albaPipeLandmarkCloud::UpdateProperty(bool fromTag)
 void albaPipeLandmarkCloud::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 {
-  if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-  {
-    switch(e->GetId()) 
-    {
-      case ID_SCALAR_VISIBILITY:
-      {
-        if(m_CloudMapper) m_CloudMapper->SetScalarVisibility(m_ScalarVisibility);
-        if (m_ScalarVisibility)
-        {
-          vtkPolyData *data = (vtkPolyData *)m_Vme->GetOutput()->GetVTKData();
-          if(data == NULL) return;
-          double range[2];
-          data->GetScalarRange(range);
-          m_CloudMapper->SetScalarRange(range);
-        }
-				GetViewManager()->CameraUpdate();
-      }
-      break;
-      default:
-        albaEventMacro(*e);
-      break;
-    }
-  }
-  else if (alba_event->GetId() == albaVMELandmarkCloud::CLOUD_RADIUS_MODIFIED)
-  {
-    if (m_SphereSource)
-    {
+	// the ids of the landmark cloud start from MINID as the ones of the gui: the sender tells them apart
+	if (alba_event->GetSender() == m_Vme)
+	{
+		if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_RADIUS_MODIFIED)
+		{
 			double radius = m_Cloud->GetRadius();
-      m_SphereSource->SetRadius(radius);
+			m_SphereSource->SetRadius(radius);
 			m_CloundCornerFilter->SetCloudRadius(radius);
-      GetViewManager()->CameraUpdate();
-    }
-  }
-  else if (alba_event->GetId() == albaVMELandmarkCloud::CLOUD_SPHERE_RES)
-  {
-    if (m_SphereSource)
-    {
-      m_SphereSource->SetThetaResolution(m_Cloud->GetSphereResolution());
-      m_SphereSource->SetPhiResolution(m_Cloud->GetSphereResolution());
 			GetViewManager()->CameraUpdate();
-    }
-  }
-  
+		}
+		else if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_SPHERE_RES)
+		{
+			m_SphereSource->SetThetaResolution(m_Cloud->GetSphereResolution());
+			m_SphereSource->SetPhiResolution(m_Cloud->GetSphereResolution());
+			GetViewManager()->CameraUpdate();
+		}
+	}
+	else switch (alba_event->GetId())
+	{
+		case ID_SCALAR_VISIBILITY:
+		{
+			if (m_CloudMapper)
+				m_CloudMapper->SetScalarVisibility(m_ScalarVisibility);
+			if (m_ScalarVisibility)
+			{
+				vtkPolyData *data = (vtkPolyData *)m_Vme->GetOutput()->GetVTKData();
+				if (data == NULL)
+					return;
+				double range[2];
+				data->GetScalarRange(range);
+				m_CloudMapper->SetScalarRange(range);
+			}
+			GetViewManager()->CameraUpdate();
+		}
+		break;
+		default:
+			albaEventMacro(*alba_event);
+	}
 }
 //----------------------------------------------------------------------------
 void albaPipeLandmarkCloud::CreateCloudPipe(vtkAlgorithmOutput *port, double radius, double resolution)

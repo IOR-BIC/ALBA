@@ -343,17 +343,24 @@ albaGUI *albaPipeSurfaceSlice::CreateGui()
 //----------------------------------------------------------------------------
 void albaPipeSurfaceSlice::OnEvent(albaEventBase *alba_event)
 {
-  if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-  {
-    switch(e->GetId()) 
-    {
-	  case ID_BORDER_CHANGE:
-		  {
-			  m_Actor->GetProperty()->SetLineWidth(m_Border);
-			  m_Actor->Modified();
-				GetViewManager()->CameraUpdate();
-		  }
-	  break;
+	// the ids of the landmark cloud start from MINID as the ones of the gui: the sender tells them apart
+	if (alba_event->GetSender() == m_Vme)
+	{
+		if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_RADIUS_MODIFIED)
+			m_SphereSource->SetRadius(((albaVMELandmarkCloud *)m_Vme)->GetRadius());
+		else if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_SPHERE_RES)
+		{
+			m_SphereSource->SetThetaResolution(((albaVMELandmarkCloud *)m_Vme)->GetSphereResolution());
+			m_SphereSource->SetPhiResolution(((albaVMELandmarkCloud *)m_Vme)->GetSphereResolution());
+		}
+	}
+	else switch (alba_event->GetId())
+	{
+		case ID_BORDER_CHANGE:
+			m_Actor->GetProperty()->SetLineWidth(m_Border);
+			m_Actor->Modified();
+			GetViewManager()->CameraUpdate();
+			break;
 		case ID_LUT:
 		{
 			double sr[2];
@@ -363,36 +370,13 @@ void albaPipeSurfaceSlice::OnEvent(albaEventBase *alba_event)
 		}
 		break;
 		case ID_SCALAR_MAP_ACTIVE:
-		{
-
 			m_Mapper->SetScalarVisibility(true);
-						
 			UpdateScalars();
-
 			GetViewManager()->CameraUpdate();
-		}
-		break;
-
-      default:
-        albaEventMacro(*e);
-      break;
-    }
-  }
-  else if (alba_event->GetId() == albaVMELandmarkCloud::CLOUD_RADIUS_MODIFIED)
-  {
-    if (m_SphereSource)
-    {
-      m_SphereSource->SetRadius(((albaVMELandmarkCloud *)m_Vme)->GetRadius());
-    }
-  }
-  else if (alba_event->GetId() == albaVMELandmarkCloud::CLOUD_SPHERE_RES)
-  {
-    if (m_SphereSource)
-    {
-      m_SphereSource->SetThetaResolution(((albaVMELandmarkCloud *)m_Vme)->GetSphereResolution());
-      m_SphereSource->SetPhiResolution(((albaVMELandmarkCloud *)m_Vme)->GetSphereResolution());
-    }
-  }
+			break;
+		default:
+			albaEventMacro(*alba_event);
+	}
 }
 
 //----------------------------------------------------------------------------

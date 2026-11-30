@@ -105,7 +105,8 @@ protected:
 	/** exports measure list to CSV */
 	void ExportCSV();
 	
-	albaView* OpenImageView(int viewId);
+	/** Return the Image view, opening it if necessary; NULL if the application has no Image view */
+	albaView* OpenImageView();
 
 	/**/
 	virtual void InitTools();

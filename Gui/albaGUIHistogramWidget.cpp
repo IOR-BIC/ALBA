@@ -35,7 +35,6 @@
 #include "albaPositionalEventRouter.h"
 #include "albaServiceLocator.h"
 #include "albaRWIBase.h"
-#include "mmuIdFactory.h"
 
 //----------------------------------------------------------------------------
 class albaGUIHistogramWidgetTool : public albaInteractionTool // gives the mouse moves and the CTRL+clicks on the histogram render window to the widget
@@ -66,8 +65,6 @@ protected:
 
 albaCxxTypeMacro(albaGUIHistogramWidgetTool);
 
-//----------------------------------------------------------------------------
-ALBA_ID_IMP(albaGUIHistogramWidget::BIN_PICKED);
 #include "vtkDataSet.h"
 #include "vtkDataArray.h"
 #include "vtkRenderer.h"
@@ -303,7 +300,7 @@ void albaGUIHistogramWidget::OnCtrlClick(double pos[2])
 {
   if (m_Histogram->GetInputData() == NULL)
     return;
-  albaEventMacro(albaEvent(this, BIN_PICKED, GetHistogramScalarValue(pos[0], pos[1]), GetHistogramValue(pos[0], pos[1])));
+  albaEventMacro(albaEvent(this, ID_BIN_PICKED, GetHistogramScalarValue(pos[0], pos[1]), GetHistogramValue(pos[0], pos[1])));
 }
 //----------------------------------------------------------------------------
 void albaGUIHistogramWidget::UpdateGui()

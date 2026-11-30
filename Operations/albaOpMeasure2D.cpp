@@ -94,7 +94,7 @@ void albaOpMeasure2D::OpRun()
 	albaView *view = GetViewManager()->GetSelectedView();
 
 	if(view==NULL)
-		view = OpenImageView(VIEW_START + 8); // Open View if necessary
+		view = OpenImageView();
 
 	GetLogicManager()->VmeShow(m_Input, true);
 
@@ -122,20 +122,12 @@ void albaOpMeasure2D::OpRun()
 }
 
 //----------------------------------------------------------------------------
-albaView* albaOpMeasure2D::OpenImageView(int viewId)
+albaView* albaOpMeasure2D::OpenImageView()
 {
-	albaView *currentView = NULL;
-	albaString viewLabel = "Image";
-
-	currentView = GetViewManager()->GetFromOpenedViews(viewLabel);
-
 	// a new view is created in the active area as the active view; an open one is shown and made active
-	if (currentView)
-		GetViewManager()->ViewOpen(viewLabel);
-	else
-		currentView = GetViewManager()->ViewCreate(viewId);
+	GetViewManager()->ViewOpen("Image");
 
-	return currentView;
+	return GetViewManager()->GetFromOpenedViews("Image");
 }
 
 //----------------------------------------------------------------------------

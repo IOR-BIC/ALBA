@@ -621,23 +621,6 @@ void albaVMEMeterTest::GetSetDistanceRangeTest()
 }
 
 //----------------------------------------------------------------------------
-void albaVMEMeterTest::GetSetGenerateEventTest()
-//----------------------------------------------------------------------------
-{
-  albaVMEMeter *meter;
-  albaNEW(meter);
-
-  meter->SetGenerateEventOn();
-  CPPUNIT_ASSERT(meter->GetGenerateEvent());
-
-  meter->SetGenerateEventOff();
-  CPPUNIT_ASSERT(!meter->GetGenerateEvent());
-
-  albaDEL(meter);
-
-}
-
-//----------------------------------------------------------------------------
 void albaVMEMeterTest::GetSetInitMeasureTest()
 //----------------------------------------------------------------------------
 {

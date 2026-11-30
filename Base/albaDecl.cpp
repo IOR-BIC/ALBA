@@ -19,7 +19,6 @@
 #include <wx/uri.h>
 #include "wx/filename.h"
 
-#include "mmuIdFactory.h"
 #include <math.h>
 #include "wx\stdpaths.h"
 #include "wx\msw\registry.h"
@@ -468,6 +467,10 @@ wxString  albaIdString(int id)
      case VME_TIME_SET:             s="VME_TIME_SET"; break;
      case VME_OUTPUT_DATA_PREUPDATE:s="VME_OUTPUT_DATA_PREUPDATE"; break;
      case VME_OUTPUT_DATA_UPDATE:   s="VME_OUTPUT_DATA_UPDATE"; break;
+     case VME_ITEM_DATA_MODIFIED:   s="VME_ITEM_DATA_MODIFIED"; break;
+     case MSF_FILENAME_CHANGED:     s="MSF_FILENAME_CHANGED"; break;
+     case KEY_PRESSED:              s="KEY_PRESSED"; break;
+     case KEY_RELEASED:             s="KEY_RELEASED"; break;
 
 
 

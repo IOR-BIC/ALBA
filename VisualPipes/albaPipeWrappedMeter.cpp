@@ -242,7 +242,6 @@ albaGUI *albaPipeWrappedMeter::CreateGui()
   m_Gui->Bool(ID_TUBE_CAPPING,"capping",&meter_attrib->m_Capping);
   m_Gui->Combo(ID_METER_MEASURE_TYPE,"",&meter_attrib->m_MeasureType,num_choices,type_measure_string);
   m_Gui->Double(ID_INIT_MEASURE,"init",&meter_attrib->m_InitMeasure,0);
-  m_Gui->Bool(ID_GENERATE_EVENT,"gen. event",&meter_attrib->m_GenerateEvent);
   m_Gui->Double(ID_DELTA_PERCENT,"delta %",&meter_attrib->m_DeltaPercent,0);
 
   m_MaterialButton->Enable(meter_attrib->m_ColorMode == albaVMEWrappedMeter::ONE_COLOR);
@@ -286,7 +285,6 @@ void albaPipeWrappedMeter::OnEvent(albaEventBase *alba_event)
       case ID_METER_MEASURE_TYPE:
       case ID_INIT_MEASURE:
       case ID_DELTA_PERCENT:
-      case ID_GENERATE_EVENT:
         m_WrappedMeterVME->GetDataPipe()->Update();
       break;
       default:
@@ -295,16 +293,8 @@ void albaPipeWrappedMeter::OnEvent(albaEventBase *alba_event)
     }
 		GetViewManager()->CameraUpdate();
   }
-  else if (alba_event->GetSender() == m_WrappedMeterVME)
-  {
-    if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-    {
-      UpdateProperty();
-    }
-    else if(alba_event->GetId() == albaVMEWrappedMeter::LENGTH_THRESHOLD_EVENT) 
-    {
-    }
-  }
+  else if (alba_event->GetSender() == m_WrappedMeterVME && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
+    UpdateProperty();
 }
 //----------------------------------------------------------------------------
 void albaPipeWrappedMeter::Select(bool sel)

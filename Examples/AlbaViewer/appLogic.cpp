@@ -84,7 +84,7 @@ void appLogic::Init(int argc, char **argv)
 	m_VMEManager->IgnoreAppStamp(true);
 
 	// Create and Open View
-	ViewCreate(VIEW_START + 1);
+	ViewCreate("Orthoslice");
 }
 
 //----------------------------------------------------------------------------
@@ -114,12 +114,12 @@ void appLogic::OnEvent(albaEventBase *alba_event)
 		// View Events
 		case ID_SHOW_VIEW_VTK_SURFACE:
 		{
-			ViewCreate(VIEW_START);
+			ViewCreate("Surface");
 		}
 		break;
 		case ID_SHOW_ORTHOSLICE_VIEW:
 		{
-			ViewCreate(VIEW_START + 1);
+			ViewCreate("Orthoslice");
 		}
 		break;
 
@@ -274,15 +274,15 @@ int appLogic::FileOpen(const char *file_to_open)
 //----------------------------------------------------------------------------
 void appLogic::ViewCreate(int viewId)
 {
-	albaView *currentView = NULL;
-	
-	//currentView = m_ViewManager->GetSelectedView(); // Create only one view
-
-	if (!currentView)
-	{
-		currentView = m_ViewManager->ViewCreate(viewId);
+	if (m_ViewManager->ViewCreate(viewId))
 		ShowVMEOnView();
-	}
+}
+
+//----------------------------------------------------------------------------
+void appLogic::ViewCreate(const char *label)
+{
+	if (m_ViewManager->ViewCreate(label))
+		ShowVMEOnView();
 }
 
 //----------------------------------------------------------------------------

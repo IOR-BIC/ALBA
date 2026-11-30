@@ -451,10 +451,6 @@ void mmuMSF1xDocument::RestoreMeterAttribute(albaVME *vme)
       {
         meter_attrib->m_Capping = (int)component;
       }
-      else if (tag_name.Equals("MFL_METER_EVENT_THRESHOLD"))
-      {
-        meter_attrib->m_GenerateEvent = (int)component;
-      }
       else if (tag_name.Equals("MFL_METER_INIT_MEASURE"))
       {
         meter_attrib->m_InitMeasure = component;

@@ -73,6 +73,9 @@ protected:
 	/** A new View has Been Created - Logic must create the View Frame */
 	virtual void ViewCreate(int viewId);
 
+	/** Create the view with the given label */
+	void ViewCreate(const char *label);
+
 	/** Redefined to add View,Op, Import, Export menu */
 	virtual void CreateMenu();
 

@@ -59,11 +59,12 @@ public:
   //------------------------------------------------------------------------------
   // Events
   //------------------------------------------------------------------------------
-  /** @ingroup Events */
-  /** @{ */
-  ALBA_ID_DEC(CLOUD_RADIUS_MODIFIED); ///< Event rised when the radius is changed with a SetRadius()
-  ALBA_ID_DEC(CLOUD_SPHERE_RES);      ///< Event rised when the sphere resolution is changed with a SetSphereResolution()
-  /** @} */
+  /** Events sent to the observers, such as the visual pipes: they start from MINID as the gui ids of the receivers, which check the sender */
+  enum LANDMARK_CLOUD_EVENT_IDS
+  {
+    ID_CLOUD_RADIUS_MODIFIED = MINID, ///< the radius is changed with SetRadius()
+    ID_CLOUD_SPHERE_RES,              ///< the sphere resolution is changed with SetSphereResolution()
+  };
 
   albaTypeMacro(albaVMELandmarkCloud, albaVMEGeneric);
 

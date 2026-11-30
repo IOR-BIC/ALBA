@@ -28,8 +28,9 @@
 /** @defgroup albaIds Generic Ids defined in the project */ // used for grouping Ids with doxygen
 
 /** Factory for Ids used to generate unique Ids at runtime.
-  This object is used to generate unique Ids and is typically accessed by means of ALBA macros for ID declaration 
-  defined in albaDefines.h (e.g. ALBA_ID_DEC() ALBA_ID_GLOB() )
+  Use it only for ids that are really dynamic, whose number is known only at runtime:
+  for example, reading a file and creating N buttons for what was read, each one with its own id.
+  The ids of the events are static: add them to MAIN_EVENT_ID in albaDecl.h.
   @sa albaEvent
 */
 class ALBA_EXPORT mmuIdFactory : public albaUtility

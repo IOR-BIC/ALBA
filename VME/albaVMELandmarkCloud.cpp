@@ -25,7 +25,6 @@ const bool DEBUG_MODE = false;
 //----------------------------------------------------------------------------
 
 #include "albaVMELandmarkCloud.h"
-#include "mmuIdFactory.h"
 #include "albaDataVector.h"
 #include "albaDataPipe.h"
 #include "albaTagArray.h"
@@ -52,12 +51,6 @@ const bool DEBUG_MODE = false;
 // local defines
 
 #define ALBA_LMC_VERSION "ALBA_LMC_VERSION"
-
-//------------------------------------------------------------------------------
-// Events
-
-ALBA_ID_IMP(albaVMELandmarkCloud::CLOUD_RADIUS_MODIFIED); // Event rised when the radius is changed with a SetRadius()
-ALBA_ID_IMP(albaVMELandmarkCloud::CLOUD_SPHERE_RES); // Event rised when the sphere resolution is changed with a SetSphereResolution()
 
 //------------------------------------------------------------------------------
 albaCxxTypeMacro(albaVMELandmarkCloud);
@@ -626,7 +619,7 @@ void albaVMELandmarkCloud::SetRadius(double rad, bool force_update)
 
   m_Radius = rad;
   Modified();
-  InvokeEvent(this,albaVMELandmarkCloud::CLOUD_RADIUS_MODIFIED);
+  InvokeEvent(this, ID_CLOUD_RADIUS_MODIFIED);
 }
 
 //-------------------------------------------------------------------------
@@ -644,7 +637,7 @@ void albaVMELandmarkCloud::SetSphereResolution(int res, bool force_update)
   m_SphereResolution = res;
   Modified();
 
-  InvokeEvent(this,albaVMELandmarkCloud::CLOUD_SPHERE_RES);
+  InvokeEvent(this, ID_CLOUD_SPHERE_RES);
 }
 
 //-------------------------------------------------------------------------
