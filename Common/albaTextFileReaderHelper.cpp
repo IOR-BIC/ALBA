@@ -93,7 +93,9 @@ int albaTextFileReaderHelper::GetLine(bool toUpper, bool skipEmptyLines)
 
 	//Windows translate CR/LF into CR char we need to count a char more for each newline
 	m_BytesReaded += readedChars + 1;
-	m_CurrentLine++;
+	
+	if(readedChars != 0)
+		m_CurrentLine++;	
 
 	if (m_ProgressHelper)
 		m_ProgressHelper->UpdateProgressBar(((double)m_BytesReaded) * 100 / m_FileSize);

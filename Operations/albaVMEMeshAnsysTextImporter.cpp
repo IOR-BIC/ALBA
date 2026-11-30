@@ -73,8 +73,8 @@ int albaVMEMeshAnsysTextImporter::Read()
   if (ParseNodesFile(grid) == -1) return ALBA_ERROR ; 
   if (ParseElementsFile(grid) == -1) return ALBA_ERROR;
 
-	if (m_ReaderMode == WITH_MAT_MODE)
-		if (ParseMaterialsFile(grid, m_MaterialsFileName) == -1) return ALBA_ERROR;
+	if (m_ReaderMode == WITH_MAT_MODE && ParseMaterialsFile(grid, m_MaterialsFileName) == ALBA_ERROR)
+    return ALBA_ERROR;
 
   // allocate the output if not yet allocated...
   if (m_Output == NULL)
@@ -105,7 +105,7 @@ int albaVMEMeshAnsysTextImporter::Read()
   }
   else
   {
-    albaLogMessage("Materials file not found! Not building attribute data from materials info...");
+    albaLogMessage("Materials file not found or empty! Not building attribute data from materials info...");
     gridToLinearize = grid;
   }
    
@@ -343,7 +343,7 @@ int albaVMEMeshAnsysTextImporter::ParseMaterialsFile(vtkUnstructuredGrid *grid, 
 	if (strcmp(matfilename, "") == 0)
 	{
 		albaLogMessage("Materials filename not specified!");
-		return -1;
+		return ALBA_ERROR;
 	}
 
 	albaDynamicMatrix matMtr;
@@ -351,22 +351,28 @@ int albaVMEMeshAnsysTextImporter::ParseMaterialsFile(vtkUnstructuredGrid *grid, 
 	if (matMtr.ReadFromFile(matfilename)==ALBA_ERROR)
 	{
 		albaErrorMacro("Wrong Materials file!\nCannot read matrix, File:" << matfilename << endl);
-		return -1;
+		return ALBA_ERROR;
 	}
 
 
 	int nCols = matMtr.GetColsNum();
 	int nRows = matMtr.GetRowsNum();
 
+  if (nCols == 0 && nRows == 0)
+  {
+    albaLogMessage("No material found in %s", matfilename);
+    m_ReaderMode = WITHOUT_MAT_MODE;
+    return ALBA_OK;
+  }
 	if (nCols != 4)
 	{
 		albaErrorMacro("Wrong Materials file!\nWrong column number, File:" << matfilename << endl);
-		return -1;
+		return ALBA_ERROR;
 	}
 	if (nRows < 1)
 	{
 		albaErrorMacro("Wrong Materials file!\nNo entries found, File:" << matfilename << endl);
-		return -1;
+		return ALBA_ERROR;
 	}
 
 	/*
@@ -410,6 +416,8 @@ int albaVMEMeshAnsysTextImporter::ParseMaterialsFile(vtkUnstructuredGrid *grid, 
 
 	grid->SetFieldData(fdata);
 	fdata->Delete();
+
+  return ALBA_OK;
 }
 
 //----------------------------------------------------------------------------

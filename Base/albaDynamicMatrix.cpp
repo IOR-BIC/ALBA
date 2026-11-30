@@ -229,26 +229,29 @@ int albaDynamicMatrix::ReadFromFile(albaString filename)
     }
   }
 
-	double *rowData = new double[m_Columns];
-
-  do
+  if (m_Columns > 0)
   {
-    totCharReaded = 0;
-    for (int i = 0; i < m_Columns; ++i)
+    double *rowData = new double[m_Columns];
+
+    do
     {
-      if (sscanf(m_Line + totCharReaded, "%lf%n", &rowData[i], &charsReaded) != 1)
+      totCharReaded = 0;
+      for (int i = 0; i < m_Columns; ++i)
       {
-        albaLogMessage("Wrong Column number on line %d", m_CurrentLine);
-        delete[] rowData;
-        ReadFinalize();
-        return ALBA_ERROR;
+        if (sscanf(m_Line + totCharReaded, "%lf%n", &rowData[i], &charsReaded) != 1)
+        {
+          albaLogMessage("Wrong Column number on line %d", m_CurrentLine);
+          delete[] rowData;
+          ReadFinalize();
+          return ALBA_ERROR;
+        }
+        totCharReaded += charsReaded;
       }
-      totCharReaded += charsReaded;
-    }
-    AddRow(rowData);
-  } while (GetLine(false, true) != 0);
-  
-  delete[] rowData;
+      AddRow(rowData);
+    } while (GetLine(false, true) != 0);
+
+    delete[] rowData;
+  }
   ReadFinalize();
 
 	return ALBA_OK;
