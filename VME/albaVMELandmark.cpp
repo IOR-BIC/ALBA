@@ -25,7 +25,7 @@
 
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"
-#include "albaVMEOutputPointSet.h"
+#include "albaVMEOutputLandmarkCloud.h"
 #include "albaSmartPointer.h"
 #include "albaDataPipeCustom.h"
 #include "albaOBB.h"
@@ -51,7 +51,7 @@ albaCxxTypeMacro(albaVMELandmark);
 albaVMELandmark::albaVMELandmark()
 //-------------------------------------------------------------------------
 {
-  SetOutput(albaVMEOutputPointSet::New()); // create the output
+  SetOutput(albaVMEOutputLandmarkCloud::New()); // create the output
 
   vtkNEW(m_Polydata);
   vtkALBASmartPointer<vtkPoints> points;
@@ -400,7 +400,7 @@ mmaMaterial *albaVMELandmark::GetMaterial()
   }
   if (m_Output)
   {
-    ((albaVMEOutputPointSet *)m_Output)->SetMaterial(material);
+    ((albaVMEOutputLandmarkCloud *)m_Output)->SetMaterial(material);
   }
   return material;
 }

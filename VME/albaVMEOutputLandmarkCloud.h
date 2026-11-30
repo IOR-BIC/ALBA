@@ -3,7 +3,7 @@
  Program: ALBA (Agile Library for Biomedical Applications)
  Module: albaVMEOutputLandmarkCloud
  Authors: Paolo Quadrani
- 
+
  Copyright (c) BIC
  All rights reserved. See Copyright.txt or
 
@@ -20,44 +20,53 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include "albaVMEOutputPointSet.h"
+#include "albaVMEOutputVTK.h"
 
 //----------------------------------------------------------------------------
 // forward declarations :
 //----------------------------------------------------------------------------
 class vtkPolyData;
 class mmaMaterial;
+class albaVMELandmarkCloud;
 
-/** NULL output for VME node with a VTK image output data.
-  albaVMEOutputLandmarkCloud is the output produced by a node generating an output
-  with a VTK dataset.
+/** Output of albaVMELandmarkCloud and albaVMELandmark.
+  The VTK data is a polydata of points with a visibility scalar: the points of the cloud,
+  or the single point of a landmark. The cloud is the VME itself, or the parent of a landmark.
 */
-class ALBA_EXPORT albaVMEOutputLandmarkCloud : public albaVMEOutputPointSet
+class ALBA_EXPORT albaVMEOutputLandmarkCloud : public albaVMEOutputVTK
 {
 public:
   albaVMEOutputLandmarkCloud();
   virtual ~albaVMEOutputLandmarkCloud();
 
-  albaTypeMacro(albaVMEOutputLandmarkCloud,albaVMEOutputPointSet);
+  albaTypeMacro(albaVMEOutputLandmarkCloud,albaVMEOutputVTK);
 
-  /**
-  Return a VTK dataset corresponding to the current time. This is
-  the output of the DataPipe currently attached to the VME.
-  Usually the output is a  "smart copy" of one of the dataset in 
-  the DataArray. In some cases it can be NULL, e.g. in case the number
-  of stored Items is 0. Also special VME could not support VTK dataset output.
-  An event is rised when the output data changes to allow attached classes to 
-  update their input.*/
-  virtual vtkDataSet *GetVTKData();
+  /** Return the VTK data as polydata: the points of the cloud, or the single point of a landmark */
+  vtkPolyData *GetPointSetData();
+
+  /** Return the cloud: the VME itself, or the parent of a landmark. NULL for a landmark without a cloud */
+  albaVMELandmarkCloud *GetCloud();
+
+  /** Return the material set in the output, otherwise the material attribute of the VME */
+  mmaMaterial *GetMaterial();
+
+  /** Set the material of the output */
+  void SetMaterial(mmaMaterial *material);
 
   /** Redefined to update gui.*/
   virtual void Update();
 
+  /** Return the number of points shown in the gui: the landmarks of a cloud, the vertices of a landmark */
   albaString GetNumberOfLandmarksSTR(){return m_NumLandmarks;};
 
 protected:
   albaGUI *CreateGui();
+
+  /** Update the number of points shown in the gui */
+  void UpdateNumberOfLandmarks();
+
   albaString m_NumLandmarks;
+  mmaMaterial *m_Material; ///< material set directly in the output, used in place of the attribute of the VME
 
 private:
   albaVMEOutputLandmarkCloud(const albaVMEOutputLandmarkCloud&); // Not implemented

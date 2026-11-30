@@ -32,7 +32,6 @@
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"
 #include "albaVMEOutput.h"
-#include "albaVMEOutputPointSet.h"
 
 #include "vtkALBASmartPointer.h"
 #include "vtkALBAAssembly.h"

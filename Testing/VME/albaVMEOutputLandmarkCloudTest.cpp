@@ -28,6 +28,7 @@
 
 #include "albaVMEOutputLandmarkCloud.h"
 #include "albaVMELandmarkCloud.h"
+#include "albaVMELandmark.h"
 #include "mmaMaterial.h"
 
 #include "vtkDataSet.h"
@@ -155,4 +156,49 @@ void albaVMEOutputLandmarkCloudTest::TestSetGetMaterial()
   CPPUNIT_ASSERT(output->GetMaterial() == other.GetPointer());
   CPPUNIT_ASSERT(cloud->GetMaterial() == material);
   output->SetMaterial(material);
+}
+//----------------------------------------------------------------------------
+void albaVMEOutputLandmarkCloudTest::TestGetCloud()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  cloud->TestModeOn();
+  cloud->AppendLandmark(1, 2, 3, "first");
+  albaVMELandmark *landmark = cloud->GetLandmark("first");
+
+  // the cloud is the VME itself, or the parent of a landmark
+  albaVMEOutputLandmarkCloud *cloudOutput = albaVMEOutputLandmarkCloud::SafeDownCast(cloud->GetOutput());
+  CPPUNIT_ASSERT(cloudOutput != NULL && cloudOutput->GetCloud() == cloud.GetPointer());
+  albaVMEOutputLandmarkCloud *landmarkOutput = albaVMEOutputLandmarkCloud::SafeDownCast(landmark->GetOutput());
+  CPPUNIT_ASSERT(landmarkOutput != NULL && landmarkOutput->GetCloud() == cloud.GetPointer());
+
+  // a landmark without a cloud
+  albaSmartPointer<albaVMELandmark> single;
+  albaVMEOutputLandmarkCloud *singleOutput = albaVMEOutputLandmarkCloud::SafeDownCast(single->GetOutput());
+  CPPUNIT_ASSERT(singleOutput != NULL && singleOutput->GetCloud() == NULL);
+}
+//----------------------------------------------------------------------------
+void albaVMEOutputLandmarkCloudTest::TestLandmarkOutput()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmark> landmark;
+  albaSmartPointer<albaVMELandmark> landmark1;
+  landmark->SetPoint(5, 10, 15.5);
+  landmark1->SetPoint(5, 10, 15.5);
+
+  albaVMEOutputLandmarkCloud *output = albaVMEOutputLandmarkCloud::SafeDownCast(landmark->GetOutput());
+  CPPUNIT_ASSERT(output != NULL);
+  CPPUNIT_ASSERT(output->GetPointSetData() == landmark->GetOutput()->GetVTKData());
+
+  // the vertices of a landmark are shown as its number of points
+  output->Update();
+  CPPUNIT_ASSERT(output->GetNumberOfLandmarksSTR() == "0");
+
+  // the material is shared between the landmark and its output
+  mmaMaterial *material = landmark->GetMaterial();
+  CPPUNIT_ASSERT(output->GetMaterial() == material);
+
+  albaVMEOutputLandmarkCloud *output1 = albaVMEOutputLandmarkCloud::SafeDownCast(landmark1->GetOutput());
+  output1->SetMaterial(material);
+  CPPUNIT_ASSERT(output1->GetMaterial() == output->GetMaterial());
 }

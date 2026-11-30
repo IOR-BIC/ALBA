@@ -30,7 +30,7 @@
 
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"
-#include "albaVMEOutputPointSet.h"
+#include "albaVMEOutputLandmarkCloud.h"
 #include "albaVMEStorage.h"
 #include "albaVMEFactory.h"
 #include "mmaMaterial.h"
@@ -578,9 +578,9 @@ void albaVMELandmarkCloudTest::OutputPointSetTest()
 	cloud->AppendLandmark(4, 5, 6, "lm1");
 
 	CPPUNIT_ASSERT(cloud->GetOutput()->IsA("albaVMEOutputLandmarkCloud"));
-	CPPUNIT_ASSERT(cloud->GetOutput()->IsALBAType(albaVMEOutputPointSet));
+	CPPUNIT_ASSERT(cloud->GetOutput() == cloud->GetPointSetOutput());
 
-	albaVMEOutputPointSet *output = albaVMEOutputPointSet::SafeDownCast(cloud->GetOutput());
+	albaVMEOutputLandmarkCloud *output = cloud->GetPointSetOutput();
 	output->Update();
 	vtkPolyData *data = output->GetPointSetData();
 	CPPUNIT_ASSERT(data != NULL);

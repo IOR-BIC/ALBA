@@ -912,7 +912,7 @@ mmaMaterial *albaVMELandmarkCloud::GetMaterial()
     SetAttribute("MaterialAttributes", material);
     if (m_Output)
     {
-      ((albaVMEOutputPointSet *)m_Output)->SetMaterial(material);
+      ((albaVMEOutputLandmarkCloud *)m_Output)->SetMaterial(material);
     }
   }
   return material;

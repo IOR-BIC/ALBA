@@ -54,7 +54,6 @@
 #include "albaVMEOutputMeshTest.h"
 #include "albaVMEOutputMeterTest.h"
 #include "albaVMEPointCloudTest.h"
-#include "albaVMEOutputPointSetTest.h"
 #include "albaVMEOutputPolylineEditorTest.h"
 #include "albaVMEOutputPolylineTest.h"
 #include "albaVMEOutputSurfaceEditorTest.h"
@@ -143,7 +142,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaVMEOutputMeterTest::suite());
 	runner.addTest(albaVMEOutputPolylineTest::suite());
 	runner.addTest(albaVMEOutputSurfaceTest::suite());
-	runner.addTest(albaVMEOutputPointSetTest::suite());
 	runner.addTest(albaVMEOutputLandmarkCloudTest::suite());
 	runner.addTest(albaVMEOutputMeshTest::suite());
 	runner.addTest(albaVMEOutputImageTest::suite());

@@ -33,6 +33,8 @@ public:
   CPPUNIT_TEST( TestGetNumberOfLandmarksSTR );
   CPPUNIT_TEST( TestGetPointSetData );
   CPPUNIT_TEST( TestSetGetMaterial );
+  CPPUNIT_TEST( TestGetCloud );
+  CPPUNIT_TEST( TestLandmarkOutput );
   CPPUNIT_TEST_SUITE_END();
 
 private:
@@ -43,6 +45,8 @@ private:
   void TestGetNumberOfLandmarksSTR();
   void TestGetPointSetData();
   void TestSetGetMaterial();
+  void TestGetCloud();
+  void TestLandmarkOutput();
 
   bool m_Result;
 };

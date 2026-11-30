@@ -27,7 +27,7 @@
 // forward declarations :
 //----------------------------------------------------------------------------
 class albaVMELandmark;
-class albaVMEOutputPointSet;
+class albaVMEOutputLandmarkCloud;
 class mmaMaterial;
 class vtkPolyData;
 
@@ -71,8 +71,8 @@ public:
   /** return the right type of output */
   virtual albaVMEOutput *GetOutput();
 
-  /** return the output casted to albaVMEOutputPointSet */
-  albaVMEOutputPointSet *GetPointSetOutput() {return (albaVMEOutputPointSet *)GetOutput();}
+  /** return the output casted to albaVMEOutputLandmarkCloud */
+  albaVMEOutputLandmarkCloud *GetPointSetOutput() {return (albaVMEOutputLandmarkCloud *)GetOutput();}
 
   /** Get the coordinates of the idx-th point at the time stamp t (the current time if t<0).
   Return ALBA_ERROR if the index is out of range. */

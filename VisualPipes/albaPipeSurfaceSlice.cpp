@@ -35,7 +35,6 @@
 #include "albaVMELandmark.h"
 #include "albaAbsMatrixPipe.h"
 #include "vtkALBAToLinearTransform.h"
-#include "albaVMEOutputPointSet.h"
 #include "albaVMEOutputLandmarkCloud.h"
 #include "albaVMELandmarkCloud.h"
 
@@ -105,9 +104,7 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	m_OutlineActor = NULL;
 	m_Axes = NULL;
 
-	assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface) \
-		|| m_Vme->GetOutput()->IsALBAType(albaVMEOutputPointSet)\
-		|| m_Vme->GetOutput()->IsALBAType(albaVMEOutputLandmarkCloud));
+	assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface) || m_Vme->GetOutput()->IsALBAType(albaVMEOutputLandmarkCloud));
 	vtkPolyData *data = NULL;
 	vtkAlgorithmOutput *port = NULL;
 	mmaMaterial *material = NULL;
@@ -131,7 +128,7 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 		vtkNEW(m_Table);
 		m_Table->DeepCopy(material->m_ColorLut);
 	}
-	else if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputPointSet))
+	else if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputLandmarkCloud))
 	{
 		albaVMELandmarkCloud *lmc = albaVMELandmarkCloud::SafeDownCast(m_Vme);
 		if (!lmc)
@@ -143,7 +140,7 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 
 		if (lmc)
 		{
-			albaVMEOutputPointSet *landmark_cloud_output = albaVMEOutputPointSet::SafeDownCast(m_Vme->GetOutput());
+			albaVMEOutputLandmarkCloud *landmark_cloud_output = albaVMEOutputLandmarkCloud::SafeDownCast(m_Vme->GetOutput());
 			assert(landmark_cloud_output);
 			landmark_cloud_output->Update();
 
@@ -211,7 +208,7 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	{
     m_Mapper->SetInputConnection(m_Cutter->GetOutputPort());
 	}
-	if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputPointSet)) m_ScalarVisibility = 0;
+	if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputLandmarkCloud)) m_ScalarVisibility = 0;
 	m_Mapper->SetScalarVisibility(m_ScalarVisibility);
 	//m_Mapper->SetScalarRange(sr);
 

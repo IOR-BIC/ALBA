@@ -31,7 +31,7 @@
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"
 #include "albaMatrix.h"
-#include "albaVMEOutputPointSet.h"
+#include "albaVMEOutputLandmarkCloud.h"
 #include "mmaMaterial.h"
 
 #include "vtkPolyData.h"
@@ -254,7 +254,7 @@ void albaVMELandmarkTest::OutputTest()
   albaVMELandmark *landmark = cloud->GetLandmark("lm");
   CPPUNIT_ASSERT(landmark != NULL);
 
-  albaVMEOutputPointSet *output = albaVMEOutputPointSet::SafeDownCast(landmark->GetOutput());
+  albaVMEOutputLandmarkCloud *output = albaVMEOutputLandmarkCloud::SafeDownCast(landmark->GetOutput());
   CPPUNIT_ASSERT(output != NULL);
   output->Update();
 
