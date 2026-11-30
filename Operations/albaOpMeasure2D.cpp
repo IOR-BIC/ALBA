@@ -94,7 +94,7 @@ void albaOpMeasure2D::OpRun()
 	albaView *view = GetViewManager()->GetSelectedView();
 
 	if(view==NULL)
-		view = OpenImageView(VIEW_START + 8); // Open View if necessary
+		view = OpenImageView();
 
 	GetLogicManager()->VmeShow(m_Input, true);
 
@@ -122,20 +122,20 @@ void albaOpMeasure2D::OpRun()
 }
 
 //----------------------------------------------------------------------------
-albaView* albaOpMeasure2D::OpenImageView(int viewId)
+albaView* albaOpMeasure2D::OpenImageView()
 {
-	albaView *currentView = NULL;
-	albaString viewLabel = "Image";
-
-	currentView = GetViewManager()->GetFromOpenedViews(viewLabel);
+	albaView *currentView = GetViewManager()->GetFromOpenedViews("Image");
 
 	if (!currentView)
 	{
-		currentView = GetViewManager()->ViewCreate(viewId);
-		currentView->GetFrame()->SetMaxSize(currentView->GetFrame()->GetSize());
+		GetViewManager()->ViewOpen("Image");
+		currentView = GetViewManager()->GetFromOpenedViews("Image");
+		if (currentView)
+			currentView->GetFrame()->SetMaxSize(currentView->GetFrame()->GetSize());
 	}
 
-	currentView->GetFrame()->SetFocus();
+	if (currentView)
+		currentView->GetFrame()->SetFocus();
 
 	return currentView;
 }

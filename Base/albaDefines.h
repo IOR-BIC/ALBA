@@ -213,28 +213,8 @@ ALBA_EXPORT void albaSleep(int msec);
 /** Shortcut for type checking */
 #define IsALBAType(type_name) IsA(type_name::GetStaticTypeId())
 
-/** This macros is used to declare a new Id and should be placed in a .h file*/
-#define ALBA_ID_IMP(idname) const albaID idname = mmuIdFactory::GetNextId(#idname);
-/** This macros is used to define a new Id and should be placed in a .cpp file*/
-#define ALBA_ID_DEC(idname) static const albaID idname;
-/** This macros is used to declare a new global Id and should be placed in a .h file*/
-#define ALBA_ID_GLOBAL(idname) extern const albaID idname;
-
-/** This macro is used to define a group of IDs and should be placed in a .h file. Ids declaration with ALBA_ID_DEC. */
-// Not Used !!
-//#define ALBA_ID_GROUP(groupname,num) const albaID groupname = mmuIdFactory::AllocIdGroup(#groupname,num);
-
-/** This macro is used to declare the base ID of a  group of ids. */
-#define ALBA_ID_CLASS_DEC(baseClass) static const albaID BaseID;
-/** This macro is used to define the base ID of a  group of ids. */
-#define ALBA_ID_CLASS_IMP(baseClass,num) const albaID baseClass::BaseID = mmuIdFactory::AllocIdGroup("#baseClass::BaseID",num);
-
-#define ALBA_ID_LOC(name,idname) static const albaID name=mmuIdFactory::GetId(#idname);
-
-/** These macros are used to retrieve the base ID of a group of events */
-#define albaGetEventClassId(event,baseClass) (event->GetID()-baseClass::BaseID)
-#define albaGetEventGroupId(event,baseID) (event->GetID()-baseID)
-#define albaEvalGroupId(baseClass,id) (baseClass::BaseID+id)
+/** The ids of the events are static: add them to MAIN_EVENT_ID in albaDecl.h.
+  Use mmuIdFactory only for ids that are really dynamic, see its comment. */
 
 /** albaEventMacro is an handy shortcut to send an Event. */
 #define albaEventMacro(e)  if (m_Listener) {m_Listener->OnEvent(&e);}

@@ -73,8 +73,6 @@ void mmaMeterTest::TestDeepCopy()
 	attributeMeter->m_MeterMode      = albaVMEMeter::POINT_DISTANCE;
 	attributeMeter->m_TubeRadius     = 1.0;
 	attributeMeter->m_InitMeasure    = 0.0;
-	attributeMeter->m_GenerateEvent  = 0;
-	attributeMeter->m_ThresholdEvent = 0;
 	attributeMeter->m_DeltaPercent   = 10.0;
 	attributeMeter->m_MeasureType    = albaVMEMeter::ABSOLUTE_MEASURE;
 	attributeMeter->m_DistanceRange[0] = 0.0;
@@ -89,8 +87,6 @@ void mmaMeterTest::TestDeepCopy()
 	attributeMeterCopied->m_MeterMode      = albaVMEMeter::LINE_DISTANCE;
 	attributeMeterCopied->m_TubeRadius     = 2.0;
 	attributeMeterCopied->m_InitMeasure    = 1.0;
-	attributeMeterCopied->m_GenerateEvent  = 1;
-	attributeMeterCopied->m_ThresholdEvent = 1;
 	attributeMeterCopied->m_DeltaPercent   = 20.0;
 	attributeMeterCopied->m_MeasureType    = albaVMEMeter::RELATIVE_MEASURE;
 	attributeMeterCopied->m_DistanceRange[0] = 5.0;
@@ -116,8 +112,6 @@ void mmaMeterTest::TestEquals()
 	attributeMeter->m_MeterMode      = albaVMEMeter::POINT_DISTANCE;
 	attributeMeter->m_TubeRadius     = 1.0;
 	attributeMeter->m_InitMeasure    = 0.0;
-	attributeMeter->m_GenerateEvent  = 0;
-	attributeMeter->m_ThresholdEvent = 0;
 	attributeMeter->m_DeltaPercent   = 10.0;
 	attributeMeter->m_MeasureType    = albaVMEMeter::ABSOLUTE_MEASURE;
 	attributeMeter->m_DistanceRange[0] = 0.0;
@@ -132,8 +126,6 @@ void mmaMeterTest::TestEquals()
 	attributeMeterCopied->m_MeterMode      = albaVMEMeter::LINE_DISTANCE;
 	attributeMeterCopied->m_TubeRadius     = 2.0;
 	attributeMeterCopied->m_InitMeasure    = 1.0;
-	attributeMeterCopied->m_GenerateEvent  = 1;
-	attributeMeterCopied->m_ThresholdEvent = 1;
 	attributeMeterCopied->m_DeltaPercent   = 20.0;
 	attributeMeterCopied->m_MeasureType    = albaVMEMeter::RELATIVE_MEASURE;
 	attributeMeterCopied->m_DistanceRange[0] = 5.0;
@@ -151,8 +143,6 @@ void mmaMeterTest::TestEquals()
 	attributeMeterCopied->m_MeterMode      = albaVMEMeter::POINT_DISTANCE;
 	attributeMeterCopied->m_TubeRadius     = 1.0;
 	attributeMeterCopied->m_InitMeasure    = 0.0;
-	attributeMeterCopied->m_GenerateEvent  = 0;
-	attributeMeterCopied->m_ThresholdEvent = 0;
 	attributeMeterCopied->m_DeltaPercent   = 10.0;
 	attributeMeterCopied->m_MeasureType    = albaVMEMeter::ABSOLUTE_MEASURE;
 	attributeMeterCopied->m_DistanceRange[0] = 0.0;

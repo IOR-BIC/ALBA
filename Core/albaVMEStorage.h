@@ -48,7 +48,6 @@ protected:
 class ALBA_EXPORT albaVMEStorage: public albaXMLStorage, public albaObserver, public albaEventSender
 {
 public:
-  ALBA_ID_DEC(MSF_FILENAME_CHANGED);
   albaTypeMacro(albaVMEStorage,albaXMLStorage)
 
   albaVMEStorage();

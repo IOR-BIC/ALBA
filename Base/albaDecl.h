@@ -171,6 +171,8 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	MOUSE_MOVE, // the mouse moved: sent by albaGizmoSlice while dragging and by the segmentation tools
 	MOUSE_UP,   // the mouse button was released: sent by albaGizmoSlice and albaToolSegmentation
 	MOUSE_WHEEL, //(Used by albaGUI to send mouse wheel event to the listener) added by Losi 06/28/2012
+	KEY_PRESSED,  // a key was pressed: sent by albaToolSegmentation with the key code (arg); the modifiers are read from the tool, the listener sets the bool to true if it used the key
+	KEY_RELEASED, // a key was released: as KEY_PRESSED
 
 	ID_TRANSFORM, //added by Stefano. 30-11-2003
 
@@ -238,6 +240,8 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	VME_TIME_SET,           ///< used either to set or to advise of time changes
 	VME_OUTPUT_DATA_PREUPDATE, ///< issued by albaDataPipe before the output data is actually updated
 	VME_OUTPUT_DATA_UPDATE, ///< issued when the output data is updated
+	VME_ITEM_DATA_MODIFIED, ///< issued by albaVMEItem to advise the data vector that a dataset has been modified
+	MSF_FILENAME_CHANGED,   ///< forwarded down the tree by albaVMEStorage when the msf file name changes
 
 
 	// const used by albaGUI and albaGUIValidator

@@ -45,7 +45,6 @@
 #include "vtkPropCollection.h"
 #include "vtkALBAAssembly.h"
 #include "vtkALBASmartPointer.h"
-#include "mmuIdFactory.h"
 
 albaCxxTypeMacro(albaBehaviorTransform);
 

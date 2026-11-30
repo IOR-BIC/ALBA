@@ -717,7 +717,7 @@ void albaVME::OnEvent(albaEventBase *alba_event)
   {
 		NodeOnEvent(alba_event);
   }
-  else if (alba_event->GetId() == albaVMEItem::VME_ITEM_DATA_MODIFIED)
+  else if (alba_event->GetId() == VME_ITEM_DATA_MODIFIED)
   {
     // Paolo 25-05-2007: Intercept the item data modified to update the output
     this->GetOutput()->Update();

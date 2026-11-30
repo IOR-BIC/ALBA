@@ -264,9 +264,6 @@ void albaLogicWithManagers::Init(int argc, char **argv)
 	wxString imagePath = albaGetConfigDirectory().ToAscii();
 	imagePath += "\\" + m_AboutImage;
 	m_AboutDialog->SetImagePath(imagePath);
-
-	// Create and Open View
-	//ViewCreate(VIEW_START + 1);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::Configure()

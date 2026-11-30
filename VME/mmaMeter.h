@@ -45,9 +45,6 @@ public:
   int m_Capping;
   int m_MeasureType;
 
-  int m_GenerateEvent;
-  int m_ThresholdEvent;
-
   double m_InitMeasure;
   double m_DeltaPercent;
   double m_TubeRadius;

@@ -21,9 +21,6 @@
 #include "albaUtility.h"
 #include "albaStorable.h"
 #include "albaStorageElement.h"
-#include "mmuIdFactory.h"
-
-ALBA_ID_IMP(albaVMEStorage::MSF_FILENAME_CHANGED);
 
 //------------------------------------------------------------------------------
 // mmuMSFDocument

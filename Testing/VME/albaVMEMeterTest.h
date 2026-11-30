@@ -38,7 +38,6 @@ public:
   CPPUNIT_TEST( GetSetMeterMeasureType );
   CPPUNIT_TEST( GetSetMeterRepresentationTest );
   CPPUNIT_TEST( GetSetMeterCappingTest );
-  CPPUNIT_TEST( GetSetGenerateEventTest );
   CPPUNIT_TEST( GetSetInitMeasureTest );
   CPPUNIT_TEST( GetSetMeterRadiusTest );
   CPPUNIT_TEST( GetSetDeltaPercentTest );
@@ -60,7 +59,6 @@ protected:
   void EqualsTest();
   void IsAnimatedTest();
   void GetPolylineOutputTest();
-  void GetSetGenerateEventTest();
   void GetSetMeterModeTest(); // point distance, line distance, line angle
   void GetSetDistanceRangeTest();
   void GetSetMeterColorModeTest(); //one color, range color

@@ -34,14 +34,11 @@
 #include "albaTagArray.h"
 #include "albaIndent.h"
 #include "albaStorageElement.h"
-#include "mmuIdFactory.h"
 #include "albaVMEStorage.h"
 #include <math.h>
 #include <assert.h>
 
 // bool albaVMEItem::m_GlobalCompareDataFlag=0;
-
-ALBA_ID_IMP(albaVMEItem::VME_ITEM_DATA_MODIFIED);
 
 //-------------------------------------------------------------------------
 albaCxxAbstractTypeMacro(albaVMEItem);

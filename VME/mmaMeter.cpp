@@ -46,8 +46,6 @@ mmaMeter::mmaMeter()
   m_MeterMode      = albaVMEMeter::POINT_DISTANCE;
   m_TubeRadius     = 1.0;
   m_InitMeasure    = 0.0;
-  m_GenerateEvent  = 0;
-  m_ThresholdEvent = 0;
   m_DeltaPercent   = 10.0;
   m_MeasureType    = albaVMEMeter::ABSOLUTE_MEASURE;
 
@@ -69,9 +67,7 @@ void mmaMeter::DeepCopy(const albaAttribute *a)
   m_Representation  = ((mmaMeter *)a)->m_Representation;
   m_Capping         = ((mmaMeter *)a)->m_Capping;
   m_MeasureType     = ((mmaMeter *)a)->m_MeasureType;
-  m_GenerateEvent   = ((mmaMeter *)a)->m_GenerateEvent;
   m_DeltaPercent    = ((mmaMeter *)a)->m_DeltaPercent;
-  m_ThresholdEvent  = ((mmaMeter *)a)->m_ThresholdEvent;
   m_InitMeasure     = ((mmaMeter *)a)->m_InitMeasure;
   m_TubeRadius      = ((mmaMeter *)a)->m_TubeRadius;
   m_DistanceRange[0]= ((mmaMeter *)a)->m_DistanceRange[0];
@@ -89,9 +85,7 @@ bool mmaMeter::Equals(const albaAttribute *a)
             m_Representation  == ((mmaMeter *)a)->m_Representation  &&
             m_Capping         == ((mmaMeter *)a)->m_Capping         &&
             m_MeasureType     == ((mmaMeter *)a)->m_MeasureType     &&
-            m_GenerateEvent   == ((mmaMeter *)a)->m_GenerateEvent   &&
             m_DeltaPercent    == ((mmaMeter *)a)->m_DeltaPercent    &&
-            m_ThresholdEvent  == ((mmaMeter *)a)->m_ThresholdEvent  &&
             m_InitMeasure     == ((mmaMeter *)a)->m_InitMeasure     &&
             m_TubeRadius      == ((mmaMeter *)a)->m_TubeRadius      &&
             m_DistanceRange[0]== ((mmaMeter *)a)->m_DistanceRange[0]&&
@@ -111,9 +105,7 @@ int mmaMeter::InternalStore(albaStorageElement *parent)
     parent->StoreInteger("Representation", m_Representation);
     parent->StoreInteger("Capping", m_Capping);
     parent->StoreInteger("MeasureType", m_MeasureType);
-    parent->StoreInteger("GenerateEvent", m_GenerateEvent);
     parent->StoreDouble("DeltaPercent", m_DeltaPercent);
-    parent->StoreInteger("ThresholdEvent", m_ThresholdEvent);
     parent->StoreInteger("LabelVisibility", m_LabelVisibility);
     parent->StoreDouble("InitMeasure",m_InitMeasure);
     parent->StoreDouble("TubeRadius",m_TubeRadius);
@@ -136,9 +128,7 @@ int mmaMeter::InternalRestore(albaStorageElement *node)
       node->RestoreInteger("Representation", m_Representation);
       node->RestoreInteger("Capping", m_Capping);
       node->RestoreInteger("MeasureType", m_MeasureType);
-      node->RestoreInteger("GenerateEvent", m_GenerateEvent);
       node->RestoreDouble("DeltaPercent", m_DeltaPercent);
-      node->RestoreInteger("ThresholdEvent", m_ThresholdEvent);
       node->RestoreInteger("LabelVisibility", m_LabelVisibility);
       node->RestoreDouble("InitMeasure",m_InitMeasure);
       node->RestoreDouble("TubeRadius",m_TubeRadius);

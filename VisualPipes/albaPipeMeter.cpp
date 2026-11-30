@@ -248,7 +248,6 @@ albaGUI *albaPipeMeter::CreateGui()
   //because there are two measure modes, users will get confused what to fill here under different modes
   //It is nonsense to fill in a 0 in relative mode as initial value. 
   //13/12/2013
-  m_Gui->Bool(ID_GENERATE_EVENT,"gen. event",&meter_attrib->m_GenerateEvent);
   m_Gui->Double(ID_DELTA_PERCENT,"delta %",&meter_attrib->m_DeltaPercent,0);
 
   m_MaterialButton->Enable(meter_attrib->m_ColorMode == albaVMEMeter::ONE_COLOR);
@@ -331,25 +330,14 @@ void albaPipeMeter::OnEvent(albaEventBase *alba_event)
         m_MeterVME->GetDataPipe()->Update();
       }
       break;
-      case ID_GENERATE_EVENT:
-        m_MeterVME->GetDataPipe()->Update();
-      break;
       default:
         m_MeterVME->ForwardUpEvent(*e);
       break;
     }
 		GetViewManager()->CameraUpdate();
   }
-  else if (alba_event->GetSender() == m_MeterVME)
-  {
-    if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-    {
-      UpdateProperty();
-    }
-    else if(alba_event->GetId() == albaVMEMeter::LENGTH_THRESHOLD_EVENT) 
-    {
-    }
-  }
+  else if (alba_event->GetSender() == m_MeterVME && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
+    UpdateProperty();
 }
 //----------------------------------------------------------------------------
 void albaPipeMeter::Select(bool sel)
