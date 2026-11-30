@@ -73,6 +73,12 @@ protected:
 	/** A new View has Been Created - Logic must create the View Frame */
 	virtual void ViewCreate(int viewId);
 
+	/** Create the view with the given label */
+	void ViewCreate(const char *label);
+
+	/** Limit the size of a new view and show the volume in it */
+	void InitView(albaView *view);
+
 	/** Redefined to add View,Op, Import, Export menu */
 	virtual void CreateMenu();
 
