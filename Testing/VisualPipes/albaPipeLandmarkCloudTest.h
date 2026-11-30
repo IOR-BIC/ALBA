@@ -35,11 +35,23 @@ public:
   CPPUNIT_TEST_SUITE( albaPipeLandmarkCloudTest );
   //CPPUNIT_TEST( DynamicAllocationTest );
   CPPUNIT_TEST( TestPipeExecution );
+  CPPUNIT_TEST( TestCloudSpheres );
+  CPPUNIT_TEST( TestCloudSelection );
+  CPPUNIT_TEST( TestCloudHiddenLandmark );
+  CPPUNIT_TEST( TestLandmarkSpheres );
   CPPUNIT_TEST_SUITE_END();
 
 protected:
   void DynamicAllocationTest();
   void TestPipeExecution();
+  /** The pipe of a cloud draws a sphere for each shown landmark */
+  void TestCloudSpheres();
+  /** The pipe of a cloud draws a selection box around the spheres */
+  void TestCloudSelection();
+  /** A hidden landmark has no sphere */
+  void TestCloudHiddenLandmark();
+  /** The pipe of a landmark draws a sphere with the radius and the resolution of its cloud */
+  void TestLandmarkSpheres();
 
 };
 

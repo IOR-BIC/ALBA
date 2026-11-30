@@ -43,6 +43,62 @@
 #include "vtkPolyData.h"
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
+#include "vtkActor.h"
+#include "vtkMapper.h"
+#include "vtkPropCollection.h"
+#include "vtkSphereSource.h"
+
+#define BOUNDS_TOLERANCE 1.0e-6
+
+//----------------------------------------------------------------------------
+// Return the input of the mapper of the index-th actor of the pipe: 0 the spheres, 1 the selection box
+static vtkDataSet *GetActorInput(albaPipe *pipe, int index)
+{
+  vtkPropCollection *actors = vtkPropCollection::New();
+  pipe->GetAssemblyFront()->GetActors(actors);
+  vtkActor *actor = vtkActor::SafeDownCast(actors->GetItemAsObject(index));
+  actors->Delete();
+  if (actor == NULL)
+    return NULL;
+  actor->GetMapper()->Update();
+  return actor->GetMapper()->GetInput();
+}
+//----------------------------------------------------------------------------
+// Return the number of points of a sphere with the given resolution
+static int GetSpherePoints(int resolution)
+{
+  vtkALBASmartPointer<vtkSphereSource> sphere;
+  sphere->SetThetaResolution(resolution);
+  sphere->SetPhiResolution(resolution);
+  sphere->Update();
+  return sphere->GetOutput()->GetNumberOfPoints();
+}
+//----------------------------------------------------------------------------
+// Fill the cloud with three shown landmarks on the x axis, at 10, 20 and 30, radius 2 and resolution 15
+static void CreateCloud(albaVMELandmarkCloud *cloud)
+{
+  cloud->TestModeOn();
+  cloud->AppendLandmark(10, 0, 0, "first");
+  cloud->AppendLandmark(20, 0, 0, "second");
+  cloud->AppendLandmark(30, 0, 0, "third");
+  cloud->SetRadius(2);
+  cloud->SetSphereResolution(15);
+  cloud->ShowAllLandmarks();
+  cloud->GetMaterial();
+  cloud->GetOutput()->Update();
+}
+//----------------------------------------------------------------------------
+// Check that the bounds go from xMin-radius to xMax+radius along x and from -radius to radius along z.
+// A sphere with an odd resolution has a vertex at the poles and at +x, but not at -x: there the bound
+// is a bit smaller than the radius (0.978 for 15), so it is checked with a tolerance; y is not checked.
+static bool CheckBounds(vtkDataSet *data, double xMin, double xMax, double radius)
+{
+  if (data == NULL)
+    return false;
+  double b[6];
+  data->GetBounds(b);
+  return fabs(b[0] - (xMin - radius)) < 0.03 * radius && fabs(b[1] - (xMax + radius)) < BOUNDS_TOLERANCE && fabs(b[4] + radius) < BOUNDS_TOLERANCE && fabs(b[5] - radius) < BOUNDS_TOLERANCE;
+}
 
 //----------------------------------------------------------------------------
 void albaPipeLandmarkCloudTest::BeforeTest()
@@ -169,4 +225,89 @@ void albaPipeLandmarkCloudTest::TestPipeExecution()
 
   delete sceneNode;
   actorList->Delete();
+}
+//----------------------------------------------------------------------------
+void albaPipeLandmarkCloudTest::TestCloudSpheres()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeLandmarkCloud *pipe = new albaPipeLandmarkCloud();
+  pipe->Create(sceneNode);
+
+  vtkDataSet *spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres != NULL);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPoints() == 3 * GetSpherePoints(15));
+  CPPUNIT_ASSERT(CheckBounds(spheres, 10, 30, 2));
+
+  delete sceneNode;
+}
+//----------------------------------------------------------------------------
+void albaPipeLandmarkCloudTest::TestCloudSelection()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeLandmarkCloud *pipe = new albaPipeLandmarkCloud();
+  pipe->Create(sceneNode);
+
+  // the selection box is visible, and returned by GetActors, only when selected
+  CPPUNIT_ASSERT(GetActorInput(pipe, 1) == NULL);
+  pipe->Select(true);
+  vtkDataSet *box = GetActorInput(pipe, 1);
+  CPPUNIT_ASSERT(box != NULL);
+  CPPUNIT_ASSERT(CheckBounds(box, 10, 30, 2));
+
+  delete sceneNode;
+}
+//----------------------------------------------------------------------------
+void albaPipeLandmarkCloudTest::TestCloudHiddenLandmark()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+  cloud->ShowLandmark(cloud->GetLandmark("third"), false);
+  cloud->GetOutput()->Update();
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeLandmarkCloud *pipe = new albaPipeLandmarkCloud();
+  pipe->Create(sceneNode);
+
+  // a hidden landmark has no sphere
+  vtkDataSet *spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres != NULL);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPoints() == 2 * GetSpherePoints(15));
+  CPPUNIT_ASSERT(CheckBounds(spheres, 10, 20, 2));
+
+  delete sceneNode;
+}
+//----------------------------------------------------------------------------
+void albaPipeLandmarkCloudTest::TestLandmarkSpheres()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+
+  albaVMELandmark *landmark = cloud->GetLandmark("second");
+  landmark->GetOutput()->Update();
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, landmark, NULL);
+  albaPipeLandmarkCloud *pipe = new albaPipeLandmarkCloud();
+  pipe->Create(sceneNode);
+  pipe->Select(true);
+
+  // a single sphere in the origin of the landmark, the position is in the matrix of the assembly
+  vtkDataSet *sphere = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(sphere != NULL);
+  CPPUNIT_ASSERT(sphere->GetNumberOfPoints() == GetSpherePoints(15));
+  CPPUNIT_ASSERT(CheckBounds(sphere, 0, 0, 2));
+  vtkDataSet *box = GetActorInput(pipe, 1);
+  CPPUNIT_ASSERT(box != NULL);
+  CPPUNIT_ASSERT(CheckBounds(box, 0, 0, 2));
+
+  delete sceneNode;
 }

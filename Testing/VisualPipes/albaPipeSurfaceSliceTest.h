@@ -39,7 +39,9 @@ public:
   CPPUNIT_TEST( TestSetGetThickness );
   CPPUNIT_TEST( TestSurfacePipeExecution );
   CPPUNIT_TEST( TestCloudPipeExecution );
- 
+  CPPUNIT_TEST( TestCloudSlice );
+  CPPUNIT_TEST( TestLandmarkSlice );
+
   CPPUNIT_TEST_SUITE_END();
 
 protected:
@@ -48,6 +50,10 @@ protected:
   void TestSurfacePipeExecution();
   /** Test the pipe with a albaVMELandamarkCloud as input */
   void TestCloudPipeExecution();
+  /** The slice of a cloud cuts its spheres */
+  void TestCloudSlice();
+  /** The slice of a landmark cuts a sphere with the radius of its cloud */
+  void TestLandmarkSlice();
   /** Test pipe creation. */
   void TestSurfacePipeCreation();
   /** Test Set and Get methods for thickness attribute. */

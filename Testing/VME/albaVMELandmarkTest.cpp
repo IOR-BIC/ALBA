@@ -31,6 +31,12 @@
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"
 #include "albaMatrix.h"
+#include "albaVMEOutputPointSet.h"
+#include "mmaMaterial.h"
+
+#include "vtkPolyData.h"
+#include "vtkPointData.h"
+#include "vtkDataArray.h"
 
 #include <iostream>
 #include <set>
@@ -236,4 +242,38 @@ void albaVMELandmarkTest::DeepCopyTest()
   //Check is VME has been correctly copied
   bool result = newLandmark->Equals(landmark);
   CPPUNIT_ASSERT( result );
+}
+
+//----------------------------------------------------------------------------
+void albaVMELandmarkTest::OutputTest()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  cloud->TestModeOn();
+  cloud->AppendLandmark(5, 10, 15, "lm");
+  albaVMELandmark *landmark = cloud->GetLandmark("lm");
+  CPPUNIT_ASSERT(landmark != NULL);
+
+  albaVMEOutputPointSet *output = albaVMEOutputPointSet::SafeDownCast(landmark->GetOutput());
+  CPPUNIT_ASSERT(output != NULL);
+  output->Update();
+
+  // a single point in the origin of the landmark, the position is in its matrix
+  vtkPolyData *data = output->GetPointSetData();
+  CPPUNIT_ASSERT(data != NULL);
+  CPPUNIT_ASSERT(data == landmark->GetOutput()->GetVTKData());
+  CPPUNIT_ASSERT(data->GetNumberOfPoints() == 1);
+  double xyz[3];
+  data->GetPoint(0, xyz);
+  CPPUNIT_ASSERT(xyz[0] == 0 && xyz[1] == 0 && xyz[2] == 0);
+
+  // the scalar is the visibility
+  vtkDataArray *scalars = data->GetPointData()->GetScalars();
+  CPPUNIT_ASSERT(scalars != NULL && scalars->GetNumberOfTuples() == 1);
+  CPPUNIT_ASSERT(scalars->GetTuple1(0) == 1);
+
+  // the material is the one of the cloud
+  mmaMaterial *material = cloud->GetMaterial();
+  CPPUNIT_ASSERT(landmark->GetMaterial() == material);
+  CPPUNIT_ASSERT(output->GetMaterial() == material);
 }

@@ -31,6 +31,8 @@ public:
   CPPUNIT_TEST( TestDynamicAllocation );
   CPPUNIT_TEST( TestGetVTKData );
   CPPUNIT_TEST( TestGetNumberOfLandmarksSTR );
+  CPPUNIT_TEST( TestGetPointSetData );
+  CPPUNIT_TEST( TestSetGetMaterial );
   CPPUNIT_TEST_SUITE_END();
 
 private:
@@ -39,6 +41,8 @@ private:
   void TestDynamicAllocation();
   void TestGetVTKData();
   void TestGetNumberOfLandmarksSTR();
+  void TestGetPointSetData();
+  void TestSetGetMaterial();
 
   bool m_Result;
 };

@@ -28,8 +28,12 @@
 
 #include "albaVMEOutputLandmarkCloud.h"
 #include "albaVMELandmarkCloud.h"
+#include "mmaMaterial.h"
 
 #include "vtkDataSet.h"
+#include "vtkPolyData.h"
+#include "vtkPointData.h"
+#include "vtkDataArray.h"
 
 #define TEST_RESULT CPPUNIT_ASSERT(m_Result)
 #define TOLERANCE 1.0e-3
@@ -98,4 +102,57 @@ void albaVMEOutputLandmarkCloudTest::TestGetNumberOfLandmarksSTR()
 
   TEST_RESULT;
 
+}
+//----------------------------------------------------------------------------
+void albaVMEOutputLandmarkCloudTest::TestGetPointSetData()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  cloud->TestModeOn();
+  cloud->AppendLandmark(1, 2, 3, "first");
+  cloud->AppendLandmark(4, 5, 6, "second");
+  cloud->AppendLandmark(7, 8, 9, "third");
+  cloud->ShowAllLandmarks();
+  cloud->ShowLandmark(cloud->GetLandmark("second"), false);
+
+  albaVMEOutputLandmarkCloud *output = albaVMEOutputLandmarkCloud::SafeDownCast(cloud->GetOutput());
+  CPPUNIT_ASSERT(output != NULL);
+  output->Update();
+
+  vtkPolyData *data = output->GetPointSetData();
+  CPPUNIT_ASSERT(data != NULL);
+  CPPUNIT_ASSERT(data == output->GetVTKData());
+
+  // one point for each landmark, a vertex only for the shown ones
+  CPPUNIT_ASSERT(data->GetNumberOfPoints() == 3);
+  CPPUNIT_ASSERT(data->GetNumberOfVerts() == 2);
+  double xyz[3];
+  data->GetPoint(2, xyz);
+  CPPUNIT_ASSERT(xyz[0] == 7 && xyz[1] == 8 && xyz[2] == 9);
+
+  // the scalar is the visibility
+  vtkDataArray *scalars = data->GetPointData()->GetScalars();
+  CPPUNIT_ASSERT(scalars != NULL && scalars->GetNumberOfTuples() == 3);
+  CPPUNIT_ASSERT(scalars->GetTuple1(0) == 1 && scalars->GetTuple1(1) == 0 && scalars->GetTuple1(2) == 1);
+}
+//----------------------------------------------------------------------------
+void albaVMEOutputLandmarkCloudTest::TestSetGetMaterial()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  cloud->TestModeOn();
+  cloud->AppendLandmark(1, 2, 3, "first");
+  albaVMEOutputLandmarkCloud *output = albaVMEOutputLandmarkCloud::SafeDownCast(cloud->GetOutput());
+
+  // the material of the VME is shared with the output
+  mmaMaterial *material = cloud->GetMaterial();
+  CPPUNIT_ASSERT(material != NULL);
+  CPPUNIT_ASSERT(output->GetMaterial() == material);
+
+  // a material set in the output replaces the one of the VME
+  albaSmartPointer<mmaMaterial> other;
+  output->SetMaterial(other.GetPointer());
+  CPPUNIT_ASSERT(output->GetMaterial() == other.GetPointer());
+  CPPUNIT_ASSERT(cloud->GetMaterial() == material);
+  output->SetMaterial(material);
 }
