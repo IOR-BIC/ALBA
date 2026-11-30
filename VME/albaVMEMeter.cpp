@@ -33,7 +33,6 @@
 #include "albaStorageElement.h"
 #include "albaIndent.h"
 #include "albaDataPipeCustom.h"
-#include "mmuIdFactory.h"
 #include "albaGUI.h"
 #include "albaAbsMatrixPipe.h"
 #include "vtkALBASmartPointer.h"
@@ -56,8 +55,6 @@
 #include "vtkCellArray.h"
 
 #include <assert.h>
-
-ALBA_ID_IMP(albaVMEMeter::LENGTH_THRESHOLD_EVENT);
 
 //-------------------------------------------------------------------------
 albaCxxTypeMacro(albaVMEMeter)
@@ -251,11 +248,8 @@ void albaVMEMeter::InternalPreUpdate()
 void albaVMEMeter::InternalUpdate()
 //-----------------------------------------------------------------------
 {
-  GetMeterAttributes()->m_ThresholdEvent = GetGenerateEvent();
   GetMeterAttributes()->m_DeltaPercent   = GetDeltaPercent();
   GetMeterAttributes()->m_InitMeasure    = GetInitMeasure();
-
-  double threshold = GetMeterAttributes()->m_InitMeasure * (1 + GetMeterAttributes()->m_DeltaPercent / 100.0);
 
   UpdateLinks();
 
@@ -316,8 +310,6 @@ void albaVMEMeter::InternalUpdate()
     GetOutput()->Update();
     InvokeEvent(this,VME_OUTPUT_DATA_UPDATE);
 
-    if(GetMeterMeasureType() == albaVMEMeter::ABSOLUTE_MEASURE && GetMeterAttributes()->m_ThresholdEvent > 0 && m_Distance >= 0 && m_Distance >= threshold)
-      InvokeEvent(this,LENGTH_THRESHOLD_EVENT);
   }
   else if (GetMeterMode() == albaVMEMeter::LINE_DISTANCE)
   {
@@ -403,8 +395,6 @@ void albaVMEMeter::InternalUpdate()
     GetOutput()->Update();
     InvokeEvent(this,VME_OUTPUT_DATA_UPDATE);
 
-    if(GetMeterMeasureType() == albaVMEMeter::ABSOLUTE_MEASURE && GetMeterAttributes()->m_ThresholdEvent > 0 && m_Distance >= 0 && m_Distance >= threshold)
-      InvokeEvent(this,LENGTH_THRESHOLD_EVENT);
   }
   else if (GetMeterMode() == albaVMEMeter::LINE_ANGLE)
   {
@@ -490,8 +480,6 @@ void albaVMEMeter::InternalUpdate()
     GetOutput()->Update();
     InvokeEvent(this, VME_OUTPUT_DATA_UPDATE);
 
-    if(GetMeterMeasureType() == albaVMEMeter::ABSOLUTE_MEASURE && GetMeterAttributes()->m_ThresholdEvent > 0 && m_Angle > 0 && m_Angle >= threshold)
-      InvokeEvent(this, LENGTH_THRESHOLD_EVENT);
   }
 
   m_Goniometer->Update();
@@ -640,18 +628,6 @@ int albaVMEMeter::GetMeterCapping()
 //-------------------------------------------------------------------------
 {
   return GetMeterAttributes()->m_Capping;
-}
-//-------------------------------------------------------------------------
-void albaVMEMeter::SetGenerateEvent(int generate)
-//-------------------------------------------------------------------------
-{
-  GetMeterAttributes()->m_GenerateEvent = generate;
-}
-//-------------------------------------------------------------------------
-int albaVMEMeter::GetGenerateEvent()
-//-------------------------------------------------------------------------
-{
-  return GetMeterAttributes()->m_GenerateEvent;
 }
 //-------------------------------------------------------------------------
 void albaVMEMeter::SetInitMeasure(double init_measure)

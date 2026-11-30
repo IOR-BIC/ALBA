@@ -25,7 +25,6 @@
 //----------------------------------------------------------------------------
 
 #include "albaVMESurfaceParametric.h"
-#include "mmuIdFactory.h"
 #include "albaDataVector.h"
 #include "albaMatrixInterpolator.h"
 #include "albaDataPipeInterpolator.h"
@@ -62,7 +61,6 @@ const bool DEBUG_MODE = true;
 //------------------------------------------------------------------------------
 // Events
 //------------------------------------------------------------------------------
-//ALBA_ID_IMP(albaVMESurfaceParametric::CHANGE_PARAMETER);   // Event rised by change parameter 
 
 //------------------------------------------------------------------------------
 albaCxxTypeMacro(albaVMESurfaceParametric);

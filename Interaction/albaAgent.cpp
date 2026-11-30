@@ -12,7 +12,6 @@ Version:   $Revision: 1.10 $
 
 #include "albaEventBase.h"
 #include "albaEventBroadcaster.h"
-#include "mmuIdFactory.h"
 #include <assert.h>
 
 #ifdef ALBA_USE_VTK

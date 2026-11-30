@@ -45,8 +45,6 @@ class vtkPoints;
 class ALBA_EXPORT albaVMEWrappedMeter : public albaVME
 {
 public:
-  ALBA_ID_DEC(LENGTH_THRESHOLD_EVENT);
-
   enum METER_MEASURE_TYPE_ID
   {
     POINT_DISTANCE=0,
@@ -194,16 +192,6 @@ public:
   /** 
   Get the capping of tube representation of the meter. */
   int GetMeterCapping();
-
-  /** 
-  Enable-Disable event generation fo length threshold. */
-  void SetGenerateEvent(int generate);
-  void SetGenerateEventOn() {SetGenerateEvent(1);}
-  void SetGenerateEventOff() {SetGenerateEvent(0);}
-
-  /** 
-  Get the length threshold event generation status. */
-  int GetGenerateEvent();
 
   /** 
   Set the initial measure. */

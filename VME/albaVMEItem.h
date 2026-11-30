@@ -66,8 +66,6 @@ class albaVMEStorage;
 class ALBA_EXPORT albaVMEItem : public albaReferenceCounted, public albaStorable, public albaEventSender, public albaTimeStamped
 {
 public:
-  ALBA_ID_DEC(VME_ITEM_DATA_MODIFIED) ///< event raised by albaVMEItem to advice DataVector a dataset has been modified
-
   albaAbstractTypeMacro(albaVMEItem,albaReferenceCounted);
 
   enum VME_ITEM_IO_ERRORS {ALBA_NO_IO=ALBA_USER_RETURN_VALUE+1};

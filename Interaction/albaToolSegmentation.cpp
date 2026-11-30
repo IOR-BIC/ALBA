@@ -27,11 +27,6 @@
 #include "albaEvent.h"
 #include "albaPickHelper.h"
 #include "albaView.h"
-#include "mmuIdFactory.h"
-
-//------------------------------------------------------------------------------
-ALBA_ID_IMP(albaToolSegmentation::KEY_PRESSED);
-ALBA_ID_IMP(albaToolSegmentation::KEY_RELEASED);
 
 //------------------------------------------------------------------------------
 albaCxxAbstractTypeMacro(albaToolSegmentation);

@@ -32,7 +32,6 @@
 #include "albaStorageElement.h"
 #include "albaIndent.h"
 #include "albaDataPipeCustom.h"
-#include "mmuIdFactory.h"
 #include "albaGUI.h"
 #include "albaAbsMatrixPipe.h"
 #include "vtkALBASmartPointer.h"
@@ -49,8 +48,6 @@
 #include "vtkLinearTransform.h"
 
 #include <assert.h>
-
-ALBA_ID_IMP(albaVMEWrappedMeter::LENGTH_THRESHOLD_EVENT);
 
 //-------------------------------------------------------------------------
 albaCxxTypeMacro(albaVMEWrappedMeter)
@@ -1170,11 +1167,8 @@ void albaVMEWrappedMeter::InternalUpdateManual()
 	//if(m_Gui == NULL) CreateGui();
 	if(m_OrderMiddlePointsNameVMEList.size() == 0) SyncronizeList();
 
-  GetMeterAttributes()->m_ThresholdEvent = GetGenerateEvent();
   GetMeterAttributes()->m_DeltaPercent   = GetDeltaPercent();
   GetMeterAttributes()->m_InitMeasure    = GetInitMeasure();
-
-  double threshold = GetMeterAttributes()->m_InitMeasure * (1 + GetMeterAttributes()->m_DeltaPercent / 100.0);
 
   if (GetMeterMode() == albaVMEWrappedMeter::POINT_DISTANCE)
   {
@@ -1348,8 +1342,6 @@ void albaVMEWrappedMeter::InternalUpdateManual()
     InvokeEvent(this,VME_OUTPUT_DATA_UPDATE);
     
 
-    if(GetMeterMeasureType() == albaVMEWrappedMeter::ABSOLUTE_MEASURE && GetMeterAttributes()->m_ThresholdEvent > 0 && m_Distance >= 0 && m_Distance >= threshold)
-      InvokeEvent(this,LENGTH_THRESHOLD_EVENT);
 
     
 
@@ -1535,18 +1527,6 @@ int albaVMEWrappedMeter::GetMeterCapping()
 //-------------------------------------------------------------------------
 {
   return GetMeterAttributes()->m_Capping;
-}
-//-------------------------------------------------------------------------
-void albaVMEWrappedMeter::SetGenerateEvent(int generate)
-//-------------------------------------------------------------------------
-{
-  GetMeterAttributes()->m_GenerateEvent = generate;
-}
-//-------------------------------------------------------------------------
-int albaVMEWrappedMeter::GetGenerateEvent()
-//-------------------------------------------------------------------------
-{
-  return GetMeterAttributes()->m_GenerateEvent;
 }
 //-------------------------------------------------------------------------
 void albaVMEWrappedMeter::SetInitMeasure(double init_measure)

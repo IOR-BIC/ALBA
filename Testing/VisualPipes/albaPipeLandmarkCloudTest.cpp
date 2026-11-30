@@ -149,7 +149,7 @@ void albaPipeLandmarkCloudTest::TestPipeExecution()
   m_RenderWindow->Render();
 
   pipe->SetScalarVisibility(false);
-  pipe->OnEvent(&albaEventBase(this,albaPipeLandmarkCloud::ID_SCALAR_VISIBILITY));
+  pipe->OnEvent(&albaEvent(this,albaPipeLandmarkCloud::ID_SCALAR_VISIBILITY));
 
   actorList->RemoveAllItems();
   pipe->GetAssemblyFront()->GetActors(actorList);

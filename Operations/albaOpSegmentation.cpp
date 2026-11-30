@@ -1115,11 +1115,12 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 			OnInitEvent(e);
 		else if (e->GetSender() == m_SegmentationOperationsGui[EDIT_SEGMENTATION])
 			OnEditSegmentationEvent(e);
-		else if (e->GetId() == albaToolSegmentation::KEY_PRESSED || e->GetId() == albaToolSegmentation::KEY_RELEASED)
-			OnKeyEvent(e);
-		//SWITCH
 		else switch (e->GetId())
 		{
+		case KEY_PRESSED:
+		case KEY_RELEASED:
+			OnKeyEvent(e);
+			break;
 		case MOUSE_WHEEL:
 		{
 			// Shift+Alt Change Slice
@@ -2323,7 +2324,7 @@ void albaOpSegmentation::OnKeyEvent(albaEvent *e)
 	bool shift = tool->GetShiftDown();
 
 	int result;
-	if (e->GetId() == albaToolSegmentation::KEY_PRESSED)
+	if (e->GetId() == KEY_PRESSED)
 		result = PressKey(e->GetArg(), ctrl, alt, shift);
 	else
 		result = ReleaseKey(e->GetArg(), ctrl, alt, shift);

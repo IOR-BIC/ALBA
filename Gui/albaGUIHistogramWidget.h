@@ -57,7 +57,7 @@ public:
   /** Main Event handler */
   void OnEvent(albaEventBase *event);
 
-  enum HISTOGRAM_WIDGET_ID
+  enum HISTOGRAM_IDS
   {
 		ID_LOGSCALE = MINID,
 		ID_NUMBER_OF_BIN,
@@ -65,6 +65,7 @@ public:
     ID_SLIDER_THRESHOLD,
 		ID_EXPORT_DATA,
 		ID_EXPORT_STATS,
+		ID_BIN_PICKED, // CTRL+click on a bin, sent to the listener: scalar value in GetDouble(), number of samples in GetArg()
   };
 
 	/** Set a pre-calculated histogram, just visualize it instead calculate. It is used like a cache.*/
@@ -115,11 +116,8 @@ public:
   /** The mouse moved on the histogram: show the number of samples of the bin under the cursor */
   void OnMouseMove(double pos[2]);
 
-  /** CTRL+click on the histogram: send BIN_PICKED to the listener */
+  /** CTRL+click on the histogram: send ID_BIN_PICKED to the listener */
   void OnCtrlClick(double pos[2]);
-
-  /** CTRL+click on a bin of the histogram: its scalar value in GetDouble(), its number of samples in GetArg() */
-  ALBA_ID_DEC(BIN_PICKED);
 protected:
 
 	/** Returns the component name */

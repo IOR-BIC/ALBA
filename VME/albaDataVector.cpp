@@ -497,7 +497,7 @@ int albaDataVector::InternalRestore(albaStorageElement *node)
 void albaDataVector::OnEvent(albaEventBase *alba_event)
 //-----------------------------------------------------------------------
 {
-  if (alba_event->GetId() == albaVMEItem::VME_ITEM_DATA_MODIFIED)
+  if (alba_event->GetId() == VME_ITEM_DATA_MODIFIED)
   {
     m_DataModified=true;
     return;

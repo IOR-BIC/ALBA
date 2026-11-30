@@ -510,13 +510,10 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
 {
   if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
   {
-    if (e->GetId() == albaGUIHistogramWidget::BIN_PICKED)
-    {
+    // the ids of the histogram widget start from MINID as the ones of the gui: the sender tells them apart
+    if (e->GetSender() == m_Histogram && e->GetId() == albaGUIHistogramWidget::ID_BIN_PICKED)
       OnHistogramBinPicked(e->GetArg(), e->GetDouble());
-      return;
-    }
-
-    switch(e->GetId())
+    else switch(e->GetId())
     {
     case ID_ELIMINATE_HISTOGRAM_VALUES:
       {
