@@ -124,20 +124,10 @@ void albaOpMeasure2D::OpRun()
 //----------------------------------------------------------------------------
 albaView* albaOpMeasure2D::OpenImageView()
 {
-	albaView *currentView = GetViewManager()->GetFromOpenedViews("Image");
+	// a new view is created in the active area as the active view; an open one is shown and made active
+	GetViewManager()->ViewOpen("Image");
 
-	if (!currentView)
-	{
-		GetViewManager()->ViewOpen("Image");
-		currentView = GetViewManager()->GetFromOpenedViews("Image");
-		if (currentView)
-			currentView->GetFrame()->SetMaxSize(currentView->GetFrame()->GetSize());
-	}
-
-	if (currentView)
-		currentView->GetFrame()->SetFocus();
-
-	return currentView;
+	return GetViewManager()->GetFromOpenedViews("Image");
 }
 
 //----------------------------------------------------------------------------
