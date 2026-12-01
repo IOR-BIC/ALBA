@@ -31,7 +31,6 @@ class albaMatrix;
 class vtkMatrix4x4;
 class vtkRenderer;
 
-template class albaAutoPointer<albaVME>;
 template class albaAutoPointer<albaTransform>;
 template class albaAutoPointer<albaTransformBase>;
 
@@ -194,7 +193,7 @@ protected:
   albaAutoPointer<albaTransform> m_Identity;  
   albaAutoPointer<albaTransformBase> m_Transform;///< the ref sys matrix
   vtkRenderer*                        m_Renderer; ///< ref sys renderer
-  albaAutoPointer<albaVME>              m_VME;     ///< reference to VME
+  albaVME                            *m_VME;      ///< the VME of the LOCAL and PARENT types, not referenced: the behavior owning the ref sys is owned by the VME or by its user
   int                                 m_Type;     ///< type of ref sys (CUSTOM, GLOBAL, LOCAL, PARENT, VIEW)
 };
 

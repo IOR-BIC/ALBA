@@ -146,7 +146,7 @@ albaTransformBase *albaRefSys::GetTransform()
     }
     return m_Identity;    
   case LOCAL:
-    if (m_VME.GetPointer())
+    if (m_VME)
       return m_VME->GetAbsMatrixPipe();
     
     return m_Identity;

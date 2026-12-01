@@ -104,6 +104,8 @@ albaOpMove::~albaOpMove()
   cppDEL(m_GizmoTranslate);
   cppDEL(m_GizmoRotate);
   cppDEL(m_GuiTransformMouse);
+  if (m_MouseBehavior)
+    m_MouseBehavior->SetListener(NULL);
   albaDEL(m_MouseBehavior);
   cppDEL(m_GuiSaveRestorePose);
   cppDEL(m_GuiTransformTextEntries);

@@ -158,18 +158,18 @@ public:
 albaCxxTypeMacro(albaPERTestModalTool);
 
 //----------------------------------------------------------------------------
-class albaPERTestStoppingListener : public albaObserver // releases the button as soon as the transform starts
+class albaPERTestStoppingListener : public albaObserver // counts the transform ends; releases the button as soon as the transform starts, if asked
 //----------------------------------------------------------------------------
 {
 public:
-  albaPERTestStoppingListener() {m_Transform = NULL; m_MouseUpCount = 0;};
+  albaPERTestStoppingListener() {m_Transform = NULL; m_MouseUpCount = 0; m_StopAtButtonDown = true;};
   virtual void OnEvent(albaEventBase *event)
   {
     albaEvent *e = albaEvent::SafeDownCast(event);
     if (e == NULL || e->GetId() != ID_TRANSFORM)
       return;
     double pos[2] = {10, 20};
-    if (e->GetArg() == albaBehaviorTransform::MOUSE_ACTION_DOWN)
+    if (e->GetArg() == albaBehaviorTransform::MOUSE_ACTION_DOWN && m_StopAtButtonDown)
       m_Transform->OnLeftButtonUp(NULL, NULL, pos);
     else if (e->GetArg() == albaBehaviorTransform::MOUSE_ACTION_UP)
       m_MouseUpCount++;
@@ -177,6 +177,7 @@ public:
 
   albaBehaviorTransform *m_Transform;
   int m_MouseUpCount;
+  bool m_StopAtButtonDown;
 };
 
 //----------------------------------------------------------------------------
@@ -841,6 +842,37 @@ void albaPositionalEventRouterTest::TestTransformStoppedAtButtonDown()
   CPPUNIT_ASSERT(!transform->OnDrag(rwi, ren, pos));
   CPPUNIT_ASSERT(!transform->OnLeftButtonUp(rwi, ren, pos));
   CPPUNIT_ASSERT(listener.m_MouseUpCount == 1);
+
+  transform->SetListener(NULL);
+  transform->Delete();
+  ren->Delete();
+  rwi->Delete();
+}
+
+void albaPositionalEventRouterTest::TestSecondButtonKeepsTransform()
+{
+  vtkRenderer *ren = vtkRenderer::New();
+  albaRWIBase *rwi = albaRWIBase::New();
+  albaBehaviorTransform *transform = albaBehaviorTransform::New();
+  albaPERTestStoppingListener listener;
+  listener.m_Transform = transform;
+  listener.m_StopAtButtonDown = false;
+  transform->SetListener(&listener);
+  double pos[2] = {10, 20};
+
+  // the middle button pressed and released while the left one moves the VME does not stop the transform
+  CPPUNIT_ASSERT(transform->OnLeftButtonDown(rwi, ren, pos));
+  transform->OnMiddleButtonDown(rwi, ren, pos);
+  CPPUNIT_ASSERT(listener.m_MouseUpCount == 0);
+  CPPUNIT_ASSERT(transform->OnDrag(rwi, ren, pos));
+  CPPUNIT_ASSERT(!transform->OnMiddleButtonUp(rwi, ren, pos));
+  CPPUNIT_ASSERT(transform->OnDrag(rwi, ren, pos));
+  CPPUNIT_ASSERT(listener.m_MouseUpCount == 0);
+
+  // the release of the left button ends it
+  CPPUNIT_ASSERT(transform->OnLeftButtonUp(rwi, ren, pos));
+  CPPUNIT_ASSERT(listener.m_MouseUpCount == 1);
+  CPPUNIT_ASSERT(!transform->OnDrag(rwi, ren, pos));
 
   transform->SetListener(NULL);
   transform->Delete();
