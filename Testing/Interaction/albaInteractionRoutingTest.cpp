@@ -770,6 +770,16 @@ void albaInteractionRoutingTest::TestCaptureLostReleasesButtons()
   CPPUNIT_ASSERT(!per->IsInteracting() && !mouseTool->IsInteracting());
   CPPUNIT_ASSERT(wxWindow::GetCapture() != m_Rwi);
 
+  // the left button pressed while the right one is down does not capture the mouse again: releasing both gives it back
+  wxMouseEvent leftUp(wxEVT_LEFT_UP);
+  wxMouseEvent rightUp(wxEVT_RIGHT_UP);
+  m_Rwi->OnRightMouseButtonDown(rightDown);
+  m_Rwi->OnLeftMouseButtonDown(leftDown);
+  m_Rwi->OnLeftMouseButtonUp(leftUp);
+  m_Rwi->OnRightMouseButtonUp(rightUp);
+  CPPUNIT_ASSERT(!per->IsInteracting());
+  CPPUNIT_ASSERT(wxWindow::GetCapture() != m_Rwi);
+
   // a capture lost without buttons pressed does nothing
   m_Rwi->OnMouseCaptureLost(lost);
   CPPUNIT_ASSERT(!per->IsInteracting());

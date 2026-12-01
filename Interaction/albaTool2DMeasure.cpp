@@ -56,7 +56,6 @@ albaTool2DMeasure::albaTool2DMeasure()
 	m_ParallelView = false;				// Set on InitRenderer
 	m_ParallelScale_OnStart = -1; // Set on InitRenderer
 
-	m_Bounds = NULL;
 	m_IsInBound = false;
 	m_ButtonDownInside = false;
 
@@ -110,12 +109,12 @@ albaTool2DMeasure::~albaTool2DMeasure()
 //----------------------------------------------------------------------------
 void albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
 {
-	GetViewManager()->CameraUpdate();
-
 		// the measures work only on the render windows of the views
 		if (rwi == NULL || rwi->GetView() == NULL || ren == NULL || m_CurrentRwi == rwi)
 			return;
 
+		// the views are updated when the mouse enters another render window, not at each move
+		GetViewManager()->CameraUpdate();
 		m_CurrentRwi = rwi;
 		m_Renderer = ren;
 
@@ -280,7 +279,8 @@ bool albaTool2DMeasure::OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double po
 	double pointCoord[3];
 	ScreenToWorld(pos, pointCoord);
 
-	if (m_IsInBound != IsInBound(pointCoord) && m_Renderer)
+	bool wasInBound = m_IsInBound;
+	if (wasInBound != IsInBound(pointCoord) && m_Renderer)
 		m_Renderer->GetRenderWindow()->Render();
 
 	if (m_CurrentRenderer == m_Renderer)
@@ -323,7 +323,8 @@ bool albaTool2DMeasure::OnMoveImpl(albaRWIBase *rwi, vtkRenderer *ren, double po
 	if (!m_ParallelView)
 		return false;
 
-	if (m_IsInBound != IsInBound(pointCoord) && m_Renderer)
+	bool wasInBound = m_IsInBound;
+	if (wasInBound != IsInBound(pointCoord) && m_Renderer)
 		m_Renderer->GetRenderWindow()->Render();
 
 	FindAndHighlight(pointCoord);
@@ -567,18 +568,8 @@ bool albaTool2DMeasure::IsInBound(double *pos)
 {
 	double bounds[6];
 	m_Renderer->ComputeVisiblePropBounds(bounds);
-	m_Bounds = bounds;
 
-	m_IsInBound = false;
-
-	if (m_Bounds)
-	{
-		if (pos[X] > m_Bounds[0] && pos[X] < m_Bounds[1]) // MarginLeft & MarginRight
-			if (pos[Y] > m_Bounds[2] && pos[Y] < m_Bounds[3]) // MarginUp & MarginDown
-				if (pos[Z] > m_Bounds[4] && pos[Z] < m_Bounds[5]) // MarginUp & MarginDown
-				m_IsInBound = true;
-	}
-
+	m_IsInBound = pos[X] > bounds[0] && pos[X] < bounds[1] && pos[Y] > bounds[2] && pos[Y] < bounds[3] && pos[Z] > bounds[4] && pos[Z] < bounds[5];
 	return m_IsInBound;
 }
 //----------------------------------------------------------------------------

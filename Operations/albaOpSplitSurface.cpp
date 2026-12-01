@@ -116,6 +116,8 @@ albaOpSplitSurface::~albaOpSplitSurface()
 
 	vtkDEL(m_ResultPolyData);
 	vtkDEL(m_ClippedPolyData);
+  if (m_PlaneBehavior)
+    m_PlaneBehavior->SetListener(NULL);
   albaDEL(m_PlaneBehavior);
 	albaDEL(m_ClippedVME);
   vtkDEL(m_ClipperPlane);

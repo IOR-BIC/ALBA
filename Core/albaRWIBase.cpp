@@ -317,7 +317,8 @@ void albaRWIBase::OnLeftMouseButtonDown(wxMouseEvent &event)
 {
   if (!Enabled) return;
 
-  // the mouse is captured by the first button pressed and released with the last one  if (GetCapture() != this)
+  // the mouse is captured by the first button pressed and released with the last one
+  if (GetCapture() != this)
     CaptureMouse();
   m_LeftDown = true;
   NotifyClick(); 

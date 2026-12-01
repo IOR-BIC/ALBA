@@ -557,6 +557,8 @@ void albaOpLabelizeSurface::OpStop(int result)
 	vtkDEL(m_Arrow);
 	vtkDEL(m_ClipperPlane);
 
+	if (m_PlaneBehavior)
+		m_PlaneBehavior->SetListener(NULL);
 	albaDEL(m_PlaneBehavior);
 
 	if(m_GizmoTranslate)

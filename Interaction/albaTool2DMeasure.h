@@ -288,7 +288,6 @@ protected:
 	double m_OldLineP1[3];
 	double m_OldLineP2[3];
 
-	double *m_Bounds;
 	bool m_IsInBound;
 	bool m_ButtonDownInside;
 

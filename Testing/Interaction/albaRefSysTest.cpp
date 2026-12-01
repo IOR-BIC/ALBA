@@ -144,8 +144,13 @@ void albaRefSysTest::TestSetGetVME()
 {
   albaRefSys refSys;
   albaVMESurface *vme = albaVMESurface::New();
+  vme->Register(NULL);
   refSys.SetVME(vme);
   CPPUNIT_ASSERT(vme == refSys.GetVME());
+
+  // the VME is not referenced: a VME owning a behavior that uses it as ref sys can still be deleted
+  CPPUNIT_ASSERT(vme->GetReferenceCount() == 1);
+  vme->UnRegister(NULL);
 }
 
 void albaRefSysTest::TestDeepCopy()

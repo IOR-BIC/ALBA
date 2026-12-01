@@ -188,7 +188,9 @@ bool albaBehaviorTransform::PrepareTransform(int button)
 //------------------------------------------------------------------------------
 bool albaBehaviorTransform::StartTransform(int button, albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-  StopTransform(m_TransformButton);
+  // another button pressed during the transform does not change it: the transform ends with the release of its button
+  if (m_TransformButton >= 0)
+    return true;
   if (ren == NULL)
     return false;
 

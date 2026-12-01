@@ -68,6 +68,8 @@ albaVMEProsthesis::~albaVMEProsthesis()
 
 	if (m_TransformBehavior && GetBehavior() == m_TransformBehavior)
 		SetBehavior(NULL);
+	if (m_TransformBehavior)
+		m_TransformBehavior->SetListener(NULL);
 	albaDEL(m_TransformBehavior);
 }
 
