@@ -48,16 +48,15 @@ albaTool2DMeasure::albaTool2DMeasure()
 	m_Coordinate = vtkCoordinate::New();
 	m_Coordinate->SetCoordinateSystemToWorld();
 
+	m_Renderer = NULL; // the smart pointer creates a renderer by default
 	m_CurrentRenderer = NULL;
 	m_AllRenderersVector.clear();
 	m_CurrentRwi = NULL;
 	m_CurrPlane = 0; // XY;
 
 	m_ParallelView = false;				// Set on InitRenderer
-	m_ParallelScale_OnStart = -1; // Set on InitRenderer
 
 	m_IsInBound = false;
-	m_ButtonDownInside = false;
 
 	m_TextSide = 1;
 
@@ -67,8 +66,6 @@ albaTool2DMeasure::albaTool2DMeasure()
 	m_Measure2DVector.clear();
 	m_MaxMeasures = -1; // -1 = Infinite
 	m_CurrMeasure = -1;
-
-	m_EndMeasure = false;
 
 	m_AddMeasureEnable = true;
 	m_EditMeasureEnable = true; // Enable FindAndHighlight
@@ -107,11 +104,13 @@ albaTool2DMeasure::~albaTool2DMeasure()
 }
 
 //----------------------------------------------------------------------------
-void albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
+bool albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
 {
 		// the measures work only on the render windows of the views
-		if (rwi == NULL || rwi->GetView() == NULL || ren == NULL || m_CurrentRwi == rwi)
-			return;
+		if (rwi == NULL || rwi->GetView() == NULL || ren == NULL)
+			return false;
+		if (m_CurrentRwi == rwi)
+			return true;
 
 		// the views are updated when the mouse enters another render window, not at each move
 		GetViewManager()->CameraUpdate();
@@ -155,9 +154,6 @@ void albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
 	{
 		m_ParallelView = m_Renderer->GetActiveCamera()->GetParallelProjection() != 0;
 
-		if (m_ParallelScale_OnStart == -1) // Save current Parallel Scale
-			m_ParallelScale_OnStart = m_Renderer->GetActiveCamera()->GetParallelScale();
-
 		// Add Renderer to Vector
 		bool newRenderer = true;
 		for (int i = 0; i < m_AllRenderersVector.size(); i++)
@@ -170,6 +166,7 @@ void albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
 		}
 		if (newRenderer) m_AllRenderersVector.push_back(m_Renderer);
 	}
+	return true;
 }
 
 //----------------------------------------------------------------------------
@@ -196,20 +193,17 @@ void albaTool2DMeasure::SetUpdateDistance(double dist)
 //----------------------------------------------------------------------------
 bool albaTool2DMeasure::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-	if (!m_IsEnabled)
+	// the clicks in the render windows without view (e.g. a histogram) are left to the tools below
+	if (!m_IsEnabled || !InitRenderer(rwi, ren))
 		return false;
 
 	GetViewManager()->CameraUpdate();
-
-	InitRenderer(rwi, ren);
 	m_CurrentRenderer = m_Renderer;
 
 	// with SHIFT, or with CTRL while adding a measure, the button is left to the PER for the whole interaction;
 	// in a perspective view the measure does not work, so the button moves the camera
 	if (m_ShiftDown || (m_CtrlDown && m_Action == ACTION_ADD_MEASURE) || !m_ParallelView)
 		return false;
-
-	m_ButtonDownInside = m_IsInBound;
 
 	double pointCoord[3];
 	ScreenToWorld(pos, pointCoord);
@@ -263,7 +257,6 @@ bool albaTool2DMeasure::OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, d
 		break;
 	}
 
-	m_EndMeasure = true;
 	m_MovingMeasure = false;
 
 	FindAndHighlight(pointCoord);
@@ -274,7 +267,8 @@ bool albaTool2DMeasure::OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, d
 //----------------------------------------------------------------------------
 bool albaTool2DMeasure::OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-	InitRenderer(rwi, ren);
+	if (!InitRenderer(rwi, ren))
+		return false;
 
 	double pointCoord[3];
 	ScreenToWorld(pos, pointCoord);
@@ -306,10 +300,9 @@ bool albaTool2DMeasure::OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double po
 //----------------------------------------------------------------------------
 bool albaTool2DMeasure::OnMoveImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-	if (!m_IsEnabled)
+	// the moves in the render windows without view are left to the tools below
+	if (!m_IsEnabled || !InitRenderer(rwi, ren))
 		return false;
-
-	InitRenderer(rwi, ren);
 
 	double pointCoord[3];
 	ScreenToWorld(pos, pointCoord);
@@ -351,7 +344,6 @@ void albaTool2DMeasure::AddMeasure(double *point1, double *point2 /*= NULL*/)
 	newMeasure.Text = text;
 	newMeasure.Label = "";
 	newMeasure.Renderer = m_CurrentRenderer;
-	newMeasure.Rwi = m_CurrentRwi;
 
 	m_Measure2DVector.push_back(newMeasure);
 
@@ -393,8 +385,12 @@ void albaTool2DMeasure::SelectMeasure(int index)
 		m_CurrMeasure = index;
 		m_LastEditing = -1;
 
+		// the renderer of the measure is set again at the next event of the render windows
 		if(index >= 0)
-		m_Renderer = m_CurrentRenderer = m_Measure2DVector[index].Renderer;
+		{
+			m_Renderer = m_CurrentRenderer = m_Measure2DVector[index].Renderer;
+			m_CurrentRwi = NULL;
+		}
 
 		Update();
 		Render();
@@ -492,10 +488,10 @@ void albaTool2DMeasure::SetAction(MEASURE_ACTIONS action)
 	albaLogMessage("Set Mes:%s", strs[action].GetCStr());
 #endif
 
-	if (m_View)
+	// the cursor of the render window under the mouse: the last one getting a mouse event, so it is still alive
+	if (m_CurrentRwi && m_CurrentRwi == albaRWIBase::GetLastMouseRWI())
 	{
-
-		wxWindow *window = m_View->GetWindow();
+		wxWindow *window = m_CurrentRwi;
 		switch (m_Action)
 		{
 		case ACTION_ADD_MEASURE:
@@ -528,12 +524,12 @@ void albaTool2DMeasure::SetColor(vtkActor2D *actor, Color *color)
 }
 
 //----------------------------------------------------------------------------
-void albaTool2DMeasure::SetRendererAndView(vtkRenderer *ren, albaView *view)
+void albaTool2DMeasure::SetRenderer(vtkRenderer *ren)
 {
 	if (m_Renderer && m_Renderer != ren)
 		RemoveAllMeasures();
 
-	Superclass::SetRendererAndView(ren, view);
+	m_Renderer = ren;
 	m_CurrentRenderer = ren;
 
 	if (m_Renderer)

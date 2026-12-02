@@ -12,7 +12,6 @@ ENDIF(ALBA_BUILD_ALBADLL)
 SET(PROJECT_SRCS 
 	albaInteractionTests.h albaInteractionTests.cpp
 	albaGizmoPathTest.h albaGizmoPathTest.cpp
-	albaGizmoPathRulerTest.h albaGizmoPathRulerTest.cpp
 	albaToolSelectCellTest.h albaToolSelectCellTest.cpp
 	albaGizmoTranslateAxisTest.h albaGizmoTranslateAxisTest.cpp
 	albaGizmoTranslatePlaneTest.h albaGizmoTranslatePlaneTest.cpp

@@ -48,27 +48,7 @@ void albaInteractionBehaviorTest::TestConstructorDestructor()
 {
   albaInteractionBehaviorDummy *behavior;
   albaNEW(behavior);
-  albaDEL(behavior);
-}
-//----------------------------------------------------------------------------
-void albaInteractionBehaviorTest::TestSetGetRenderer()
-//----------------------------------------------------------------------------
-{
-  vtkRenderer *renderer;
-  vtkNEW(renderer);
-
-  albaInteractionBehaviorDummy *behavior;
-  albaNEW(behavior);
-
-  // renderer and view start empty (they belong to albaInteractionAgent)
-  CPPUNIT_ASSERT(behavior->GetRenderer() == NULL);
-  CPPUNIT_ASSERT(behavior->GetView() == NULL);
   CPPUNIT_ASSERT(behavior->IsA("albaInteractionTool"));
-
-  behavior->SetRendererAndView(renderer, NULL);
-  CPPUNIT_ASSERT(behavior->GetRenderer() == renderer);
-
-  vtkDEL(renderer);
   albaDEL(behavior);
 }
 //----------------------------------------------------------------------------

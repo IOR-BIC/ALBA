@@ -93,10 +93,10 @@ void albaBehaviorProsthesis::TrackballRotate()
 	albaTransform::GetPosition(*GetPivotRefSys()->GetMatrix(), pivotPoint);
 
 	// Calculate new mouse pos
-	ComputeDisplayToWorld(x, y, 0.0, newPos);
+	ComputeDisplayToWorld(m_Renderer, x, y, 0.0, newPos);
 
 	// Calculate old mouse pos
-	ComputeDisplayToWorld(m_LastX, m_LastY, 0.0, oldPos);
+	ComputeDisplayToWorld(m_Renderer, m_LastX, m_LastY, 0.0, oldPos);
 
 	albaVect3d pivotVect = pivotPoint;
 
@@ -148,60 +148,3 @@ void albaBehaviorProsthesis::TrackballRotate()
 	m_LastY = y;
 }
 
-//----------------------------------------------------------------------------
-void albaBehaviorProsthesis::TrackballRoll()
-{
-   // get the rotation refsys
-   m_ConstrainRefSys = m_CurrentRotationConstraint->GetRefSys()->GetMatrix();  
-
-   // the refsys center
-   double pivotPoint[3];
-
-   // get the centre of rotation from PivotRefSys
-   albaTransform::GetPosition(*GetPivotRefSys()->GetMatrix(), pivotPoint); 
-   
-   // Get the axis to rotate around = vector from eye to origin
- 
-   double motion_vector[3];
-   double view_point[3];
- 
-   if (m_CurrentCamera->GetParallelProjection())
-   {
-     // If parallel projection, want to get the view plane normal...
-     m_CurrentCamera->ComputeViewPlaneNormal();
-     m_CurrentCamera->GetViewPlaneNormal(motion_vector);
-   }
-   else
-   {   
-     // Perspective projection, get vector from eye to center of actor
-     m_CurrentCamera->GetPosition(view_point);
-     motion_vector[0] = view_point[0] - pivotPoint[0];
-     motion_vector[1] = view_point[1] - pivotPoint[1];
-     motion_vector[2] = view_point[2] - pivotPoint[2];
-     vtkMath::Normalize(motion_vector);
-   }
-   
-   double disp_refSysCenter[3];
-   
-   ComputeWorldToDisplay(pivotPoint[0], pivotPoint[1], pivotPoint[2], 
-                               disp_refSysCenter);
-   
-   double newAngle = 
-     atan2((double)m_MousePointer2DPosition[1] - (double)disp_refSysCenter[1],
-           (double)m_MousePointer2DPosition[0] - (double)disp_refSysCenter[0]);
- 
-   double oldAngle = 
-     atan2((double)m_LastMousePointer2DPosition[1] - (double)disp_refSysCenter[1],
-           (double)m_LastMousePointer2DPosition[0] - (double)disp_refSysCenter[0]);
-   
-   newAngle = vtkMath::DegreesFromRadians(newAngle);
-   oldAngle = vtkMath::DegreesFromRadians(oldAngle);
-   
-   albaTransform t;
-   t.Translate(-pivotPoint[0], -pivotPoint[1], -pivotPoint[2],POST_MULTIPLY);
-   t.RotateWXYZ(newAngle - oldAngle, motion_vector,POST_MULTIPLY);
-   t.Translate(pivotPoint[0], pivotPoint[1], pivotPoint[2],POST_MULTIPLY);
-     
-   //send the transform matrix
-   SendTransformMatrix(t.GetMatrix());
-}

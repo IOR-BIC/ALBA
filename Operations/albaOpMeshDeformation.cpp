@@ -44,6 +44,7 @@
 #include "albaVMEPolylineGraph.h"
 #include "albaPolylineGraph.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkRenderWindow.h"
 #include "vtkPolyDataMapper.h"
 #include "vtkAppendPolyData.h"
@@ -620,7 +621,6 @@ void albaOpMeshDeformation::CreateOpDialog()
   //create the picker
   albaNEW(m_Picker);
   m_Picker->SetListener(this);
-  m_Picker->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
   m_Picker->OperateOnlyOn(m_View->GetRWI());
   GetPositionalEventRouter()->PushTool(m_Picker);
 

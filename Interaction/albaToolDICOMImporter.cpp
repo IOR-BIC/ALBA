@@ -87,6 +87,7 @@ albaToolDICOMImporter::albaToolDICOMImporter()
 	m_SliceSize[0] = m_SliceSize[1] = 0;
 	m_Delta = 0;
 	m_CurrentArrow = wxCURSOR_NONE;
+	m_Renderer = NULL; // the smart pointer creates a renderer by default
 }
 
 //------------------------------------------------------------------------------
@@ -106,7 +107,7 @@ bool albaToolDICOMImporter::OnMoveImpl(albaRWIBase *rwi, vtkRenderer *ren, doubl
 		return false;
 
 	double worldPos[4];
-	ComputeDisplayToWorld((int)pos[0], (int)pos[1], -1, worldPos);
+	ComputeDisplayToWorld(m_Renderer, (int)pos[0], (int)pos[1], -1, worldPos);
 	CalculateSideDragged(worldPos);
 
 	UpdateCursor(rwi);
@@ -122,7 +123,7 @@ bool albaToolDICOMImporter::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *
 		return false;
 
 	double worldPos[4];
-	ComputeDisplayToWorld((int)pos[0], (int)pos[1], -1, worldPos);
+	ComputeDisplayToWorld(m_Renderer, (int)pos[0], (int)pos[1], -1, worldPos);
 
 	CalculateSideDragged(worldPos);
 
@@ -175,7 +176,7 @@ bool albaToolDICOMImporter::OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *re
 void albaToolDICOMImporter::MoveCropPlane(double x, double y)
 {
 	double pos[4], oldO[3], oldP1[3], oldP2[3];
-	ComputeDisplayToWorld(x, y, -1, pos);
+	ComputeDisplayToWorld(m_Renderer, x, y, -1, pos);
 	m_CropPlane->GetOrigin(oldO);
 	m_CropPlane->GetPoint1(oldP1);
 	m_CropPlane->GetPoint2(oldP2);
@@ -279,9 +280,9 @@ void albaToolDICOMImporter::UpdateCursor(albaRWIBase *rwi)
 }
 
 //------------------------------------------------------------------------------
-void albaToolDICOMImporter::SetRendererAndView(vtkRenderer *ren, albaView *view)
+void albaToolDICOMImporter::SetRenderer(vtkRenderer *ren)
 {
-	Superclass::SetRendererAndView(ren, view);
+	m_Renderer = ren;
 	if (ren)
 		ren->AddActor(m_CropActor);
 }

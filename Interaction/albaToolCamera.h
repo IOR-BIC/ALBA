@@ -23,6 +23,8 @@
 // forward declarations :
 //----------------------------------------------------------------------------
 class vtkCamera;
+class vtkRenderer;
+class albaView;
 
 /** Tool moving the camera with the mouse.
   - left button: rotate; with SHIFT pan, with SHIFT+CTRL dolly, with CTRL spin
@@ -77,6 +79,8 @@ protected:
   void ResetClippingRange();
 
   bool m_Interacting; ///< true while the camera is moving because of a mouse button
+  vtkRenderer *m_Renderer; ///< the renderer of the motion or of the wheel, NULL otherwise
+  albaView *m_View; ///< the view of the motion or of the wheel, NULL otherwise
   vtkCamera *m_CurrentCamera; ///< the camera being moved
   int m_Motion;
   int m_MotionButton; ///< the button that started the motion: the other buttons do not stop it

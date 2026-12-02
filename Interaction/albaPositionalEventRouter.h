@@ -72,7 +72,7 @@ public:
   /** Return the tool or the behavior handling the interaction, NULL if none (e.g. only the camera moves) */
   albaInteractionTool *GetInteractingTool() {return m_Interacting ? m_Handler : NULL;}
 
-  /** Return the tool moving the camera, always at the bottom of the tool stack */
+  /** Return the tool moving the camera: it is not in the tool stack, it gets the buttons and the wheel no tool uses */
   albaToolCamera *GetCameraTool() {return m_CameraTool;}
 
   /** Return the tool of the default actions of the clicks: selection and context menu */
@@ -132,7 +132,7 @@ protected:
   std::string     m_EventTrace;     ///< who handled the current event
   std::string     m_LastEventTrace; ///< last trace written in the log
 
-  albaToolCamera *m_CameraTool; ///< tool moving the camera, at the bottom of the stack
+  albaToolCamera *m_CameraTool; ///< tool moving the camera, outside the stack
   albaToolSelect *m_SelectTool; ///< default actions of the clicks: selection and context menu
   std::vector<albaInteractionTool *> m_Tools; ///< the tool stack, the top is the last one
 

@@ -31,6 +31,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaVMESurface.h"
 
 #include "mmaMaterial.h"
+#include "vtkALBASmartPointer.h"
 #include "vtkAppendPolyData.h"
 #include "vtkLookupTable.h"
 #include "vtkPolyData.h"

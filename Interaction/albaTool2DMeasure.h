@@ -26,6 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaActor2dStackHelper.h"
 #include "albaGeometryUtils.h"
 #include "albaServiceClient.h"
+#include "vtkALBASmartPointer.h"
 
 //----------------------------------------------------------------------------
 // Forward references :
@@ -65,7 +66,6 @@ public:
 		ID_MEASURE_FINISHED,
 		ID_MEASURE_ADDED,
 		ID_MEASURE_CHANGED,
-		ID_MEASURE_MOVED,
 		ID_MEASURE_SELECTED,
 	};
 
@@ -173,18 +173,14 @@ public:
 	void ShowText(bool show);
 	void ShowText(int measure, bool show);
 
-	/** Set the renderer and the view of the measures: the measures of the old renderer are removed */
-	virtual void SetRendererAndView(vtkRenderer *ren, albaView *view) override;
+	/** Set the renderer of the measures: the measures of the old renderer are removed */
+	void SetRenderer(vtkRenderer *ren);
 
 	/* Call Rendering and Camera Update */
 	void Render();
 
-	/** return the current rwi */
-	albaRWIBase* GetCurrentRwi() { return m_CurrentRwi; }
-	albaRWIBase* GetCurrentRwi(int m) {	return m_Measure2DVector[m].Rwi; }
-
+	/** Return the plane of the measures (0 XY, 1 YZ, 2 XZ), set from the camera of the renderer */
 	int GetCurrPlane() { return m_CurrPlane; }
-	void SetCurrPlane(int plane) { m_CurrPlane = plane; }
 
 	// Update and Draw All Measure
 	virtual void ReDrawAll() {};
@@ -203,7 +199,6 @@ protected:
 		albaString Text;
 		albaString Label;
 		vtkRenderer *Renderer = NULL;
-		albaRWIBase *Rwi;
 		double Value = 0.0;
 		//std::vector<double[3]> Points;
 	};
@@ -218,8 +213,9 @@ protected:
 	albaTool2DMeasure();
 	virtual ~albaTool2DMeasure();
 
-	/** Update the renderer and the plane of the measures when the mouse goes on another RWI */
-	void InitRenderer(albaRWIBase *rwi, vtkRenderer *ren);
+	/** Update the renderer and the plane of the measures when the mouse goes on another RWI;
+	return false if the RWI has no view or no renderer under the mouse: the measures do not work there */
+	bool InitRenderer(albaRWIBase *rwi, vtkRenderer *ren);
 		
 	/** Draw New Measure*/
 	virtual void DrawNewMeasure(double * wp) {};
@@ -269,6 +265,7 @@ protected:
 	int PointUpDownLine(double *point, double *lp1, double *lp2);
 	void GetParallelLine(double(&point1)[3], double(&point2)[3], double *linePoint1, double *linePoint2, double distance);
 
+	vtkALBASmartPointer<vtkRenderer> m_Renderer; ///< the front renderer of the view under the mouse, where the measures are drawn
 	vtkRenderer					*m_CurrentRenderer;
 	std::vector<vtkRenderer *> m_AllRenderersVector;
 	vtkCoordinate							*m_Coordinate;
@@ -289,15 +286,12 @@ protected:
 	double m_OldLineP2[3];
 
 	bool m_IsInBound;
-	bool m_ButtonDownInside;
 
 	double m_StartMousePosition[3];
 	
-	bool m_EndMeasure;
 	bool m_ParallelView;
 	double m_ViewPlaneNormal[3];
 	int m_CurrPlane;
-	double m_ParallelScale_OnStart;
 
 	int m_CurrMeasure;
 

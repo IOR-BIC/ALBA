@@ -406,18 +406,22 @@ void albaPositionalEventRouterTest::TestGenericMouseUsesButtonDownPick()
   albaBehaviorTransform *generic = albaBehaviorTransform::New();
   albaPERTestTransformListener listener;
   generic->SetListener(&listener);
-  generic->SetRendererAndView(NULL, view);
+  vtkRenderer *ren = vtkRenderer::New();
+  double pos[2] = {10, 20};
 
-  // the button down uses the position picked by the PER: no picking on the view
+  // the button down uses the position picked by the PER: no picking on the view of the render window
   double pickedPos[3] = {7.0, 8.0, 9.0};
   generic->SetPickedPosition(pickedPos);
-  generic->OnButtonDownAction(10, 20);
+  CPPUNIT_ASSERT(generic->OnLeftButtonDown(mouse->m_RWI, ren, pos));
+  generic->OnLeftButtonUp(mouse->m_RWI, ren, pos);
 
   CPPUNIT_ASSERT(view->m_PickCount == 0);
   CPPUNIT_ASSERT(listener.m_MouseDownCount == 1);
   CPPUNIT_ASSERT(listener.m_PickedPosition[0] == 7.0 && listener.m_PickedPosition[1] == 8.0 && listener.m_PickedPosition[2] == 9.0);
 
+  generic->SetListener(NULL);
   generic->Delete();
+  ren->Delete();
   vme->Delete();
   delete mouse;
   delete view;

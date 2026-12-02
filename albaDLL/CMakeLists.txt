@@ -289,7 +289,6 @@ SET(INTERACTION_SRCS
   ../Interaction/albaGizmoHandle.cpp  						../Interaction/albaGizmoHandle.h
   ../Interaction/albaGizmoInterface.cpp  					../Interaction/albaGizmoInterface.h
   ../Interaction/albaGizmoPath.cpp  						../Interaction/albaGizmoPath.h
-  ../Interaction/albaGizmoPathRuler.cpp  					../Interaction/albaGizmoPathRuler.h
   ../Interaction/albaGizmoROI.cpp  							../Interaction/albaGizmoROI.h
   ../Interaction/albaGizmoRotate.cpp  						../Interaction/albaGizmoRotate.h
   ../Interaction/albaGizmoRotateCircle.cpp  				../Interaction/albaGizmoRotateCircle.h

@@ -187,12 +187,11 @@ void albaTransformConstraintTest::TestSetGetSnapArray()
 //----------------------------------------------------------------------------
 void albaTransformConstraintTest::TestCopy()
 {
-  vtkRenderer *renderer = vtkRenderer::New();
   albaTransformConstraint *source = new albaTransformConstraint();
   source->SetConstraintModality(albaTransformConstraint::X, albaTransformConstraint::BOUNDS);
   source->SetUpperBound(albaTransformConstraint::X, 5);
   source->SetStep(albaTransformConstraint::Y, 2);
-  source->GetRefSys()->SetTypeToView(renderer);
+  source->GetRefSys()->SetTypeToView();
 
   // the assignment copies the settings and the contents of the ref sys, not its pointer
   albaTransformConstraint *target = new albaTransformConstraint();
@@ -201,17 +200,15 @@ void albaTransformConstraintTest::TestCopy()
   CPPUNIT_ASSERT(target->GetConstraintModality(albaTransformConstraint::X) == albaTransformConstraint::BOUNDS);
   CPPUNIT_ASSERT(target->GetUpperBound(albaTransformConstraint::X) == 5);
   CPPUNIT_ASSERT(target->GetStep(albaTransformConstraint::Y) == 2);
-  CPPUNIT_ASSERT(target->GetRefSys()->GetRenderer() == renderer);
+  CPPUNIT_ASSERT(target->GetRefSys()->GetType() == albaRefSys::VIEW);
 
   // the copy constructor does the same
   albaTransformConstraint *copy = new albaTransformConstraint(*source);
   CPPUNIT_ASSERT(copy->GetRefSys() != source->GetRefSys());
   CPPUNIT_ASSERT(copy->GetUpperBound(albaTransformConstraint::X) == 5);
 
-  // each constraint deletes its own ref sys and releases the renderer
+  // each constraint deletes its own ref sys
   delete source;
   delete target;
   delete copy;
-  CPPUNIT_ASSERT(renderer->GetReferenceCount() == 1);
-  renderer->Delete();
 }
