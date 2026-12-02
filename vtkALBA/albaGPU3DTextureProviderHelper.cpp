@@ -304,11 +304,13 @@ albaGPUOGL *albaGPU3DTextureProviderHelper::CreateGPUProvider()
 
 	//create shader
 	const char* ps =
+		"#version 330 core\n"
 		"uniform sampler3D voxels;   //input voxels data\n"
 		"uniform vec3 dimension;     //area covered by data\n"
 		"uniform vec3 pl_ofs;        //output texture origin\n"
 		"uniform vec3 pl_x;          //output texture x-coord\n"
 		"uniform vec3 pl_y;          //output texture y-coord\n"
+		"out vec4 fragColor;\n"
 		"\n"
 		"void main(void) \n"
 		"{\n"
@@ -316,11 +318,7 @@ albaGPUOGL *albaGPU3DTextureProviderHelper::CreateGPUProvider()
 		"  vec3 pos_in_space = pl_ofs + gl_FragCoord.x*pl_x + gl_FragCoord.y*pl_y;\n"
 		"\n"
 		"  //convert them into texture coordinates\n"
-		"  vec3 tcoord = vec3(pos_in_space.x / dimension.x,\n"
-		"    pos_in_space.y / dimension.y, \n"
-		"    pos_in_space.z / dimension.z);\n"
-		"\n"
-		"  gl_FragColor = texture3D(voxels, tcoord);  \n"
+		"  fragColor = texture(voxels, pos_in_space / dimension);\n"
 		"}\n";
 
 

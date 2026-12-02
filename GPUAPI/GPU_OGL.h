@@ -34,17 +34,6 @@
 #ifdef _WIN32
 	#define GLEW_STATIC
 	#include "glew.h"    //must be included before gl.h and glu.h
-	
-//	#pragma message("Information: application must be linked with the static GLEW library")
-#ifdef _DEBUG
-//	#pragma message("Automatic linking with GLEW library: glew32sd.lib")	
-//	#pragma comment( lib, "glew32sd.lib" ) 
-#else
-//	#pragma message("Automatic linking with GLEW library: glew32s.lib")	
-//	#pragma comment( lib, "glew32s.lib" ) 
-#endif
-
-	#include "framebufferObject.h"	
 #else
 	#pragma message ("GPU_OGL is supported for WIN32 platform only");
 #endif
@@ -86,14 +75,13 @@ protected:
   HGLRC m_hPrevRWndGL;  //<previous OpenGL rendering device context associated with the current thread
   bool m_bUnregWndClass;//<true, if this object has registered window class
 
-  GLhandleARB m_vs_ps[2];       //<vertex and fragment (pixel) shader
-  GLhandleARB m_progObj;        //<program object with associated shaders  
+  GLuint m_vs_ps[2];            //<vertex and fragment (pixel) shader
+  GLuint m_progObj;             //<program object with associated shaders
   bool m_bValidated;            //<true if the current program was already validated
 
-  FramebufferObject* m_pFBO;      //<Frame buffer object for rendering, see www.gpgpu.org
+  GLuint m_FramebufferId;       //<Frame buffer object for rendering into m_TextureId
+  GLuint m_VertexArrayId;       //<Empty vertex array: the vertex shader computes the vertices from gl_VertexID
   unsigned int m_TextureId;     //<Texture into which we will render
-  GLenum m_OriginalDrawbuf;     //<Identifier of original drawing buffer
-
 
 #endif
 
@@ -116,9 +104,10 @@ public:
     return glo_bGPUOGLSupported;
   }
 
-  /** Initializes simple vertex and fragment shader 
-  if a shader is not specified, the parameter vs or ps must be NULL
-  returns false, if an error occurs and the description of the error in err parameter */  
+  /** Initializes simple vertex and fragment shader (GLSL 3.30 core)
+  if a shader is not specified, the parameter vs or ps must be NULL; without vs, a vertex shader drawing
+  a triangle that covers the whole target is used
+  returns false, if an error occurs and the description of the error in err parameter */
   bool CreateShaders(const char* vs, const char* ps, wxString* err = NULL);
   
   /** Releases OpenGL resources allocated for shaders by CreateShaders */
@@ -296,6 +285,9 @@ protected:
 
   /** Formats Windows LastError into err */
   void GetLastErrorText(wxString* err);
+
+  /** Copies the info log of the given shader or program into err */
+  void GetInfoLogText(GLuint object, bool isProgram, wxString* err);
 #endif // _WIN32
 };
 
