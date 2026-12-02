@@ -154,6 +154,9 @@ albaRWIBase::albaRWIBase(wxWindow *parent, wxWindowID id, const wxPoint &pos,
 albaRWIBase::~albaRWIBase()
 //----------------------------------------------------------------------------
 {
+  // the interaction in progress ends: the router must not keep a destroyed render window
+  ReleaseButtons();
+
   vtkDEL(m_StereoMovieLeftEye);
   vtkDEL(m_StereoMovieRightEye);
   vtkDEL(m_StereoImage);
@@ -235,7 +238,8 @@ void albaRWIBase::Disable()
   if (!Enabled)
     return;
 
-  // that's it
+  // the interaction in progress ends: the button up of a disabled render window is ignored
+  ReleaseButtons();
   Enabled = 0;
   Modified();
 }
@@ -580,7 +584,14 @@ void albaRWIBase::OnIdle(wxIdleEvent& event)
 //----------------------------------------------------------------------------
 void albaRWIBase::OnMouseCaptureLost(wxMouseCaptureLostEvent& WXUNUSED(evt))
 {
-  // alt-tab or a modal dialog during an interaction: the buttons pressed are released at the last position
+  // alt-tab or a modal dialog during an interaction
+  ReleaseButtons();
+}
+
+//----------------------------------------------------------------------------
+void albaRWIBase::ReleaseButtons()
+{
+  // the buttons pressed are released at the last position
   wxMouseEvent up;
   up.SetX(m_LastX);
   up.SetY(m_LastY);

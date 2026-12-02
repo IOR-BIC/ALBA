@@ -43,6 +43,7 @@ albaToolCamera::albaToolCamera()
   m_Interacting = false;
   m_CurrentCamera = NULL;
   m_Motion = MOTION_NONE;
+  m_MotionButton = -1;
   m_MousePose[0] = m_MousePose[1] = 0;
   m_LastMousePose[0] = m_LastMousePose[1] = 0;
   m_MotionFactor = 10.0;
@@ -53,18 +54,19 @@ albaToolCamera::albaToolCamera()
 bool albaToolCamera::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
   if (m_ShiftDown)
-    return Start(rwi, ren, pos, m_CtrlDown ? MOTION_DOLLY : MOTION_PAN);
-  return Start(rwi, ren, pos, m_CtrlDown ? MOTION_SPIN : MOTION_ROTATE);
+    return Start(rwi, ren, pos, m_CtrlDown ? MOTION_DOLLY : MOTION_PAN, ALBA_LEFT_BUTTON);
+  return Start(rwi, ren, pos, m_CtrlDown ? MOTION_SPIN : MOTION_ROTATE, ALBA_LEFT_BUTTON);
 }
 
 //------------------------------------------------------------------------------
-bool albaToolCamera::Start(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], int motion)
+bool albaToolCamera::Start(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], int motion, int button)
 {
   if (m_Interacting)
     return false;
 
   m_Interacting = true;
   m_Motion = motion;
+  m_MotionButton = button;
 
   m_LastMousePose[0] = m_MousePose[0] = (int)pos[0];
   m_LastMousePose[1] = m_MousePose[1] = (int)pos[1];
@@ -75,15 +77,17 @@ bool albaToolCamera::Start(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], in
 }
 
 //------------------------------------------------------------------------------
-bool albaToolCamera::Stop()
+bool albaToolCamera::Stop(int button)
 {
-  if (!m_Interacting)
+  if (!m_Interacting || button != m_MotionButton)
     return false;
 
   m_Interacting = false;
   m_Motion = MOTION_NONE;
+  m_MotionButton = -1;
 
-  if (m_Renderer)
+  // the render window is already detached when its buttons are released at its destruction
+  if (m_Renderer && m_Renderer->GetRenderWindow())
   {
     m_Renderer->GetRenderWindow()->SetDesiredUpdateRate(0.001);
     m_Renderer->GetRenderWindow()->Render();

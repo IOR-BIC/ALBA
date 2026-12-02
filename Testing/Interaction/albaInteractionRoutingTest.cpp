@@ -787,3 +787,39 @@ void albaInteractionRoutingTest::TestCaptureLostReleasesButtons()
   albaServiceLocator::SetPositionalEventRouter(m_OldPER);
   per->Delete();
 }
+
+//----------------------------------------------------------------------------
+void albaInteractionRoutingTest::TestDisableAndDeleteReleaseButtons()
+{
+  albaPositionalEventRouter *per = albaPositionalEventRouter::New();
+  albaServiceLocator::SetPositionalEventRouter(per);
+  m_Rwi->vtkRenderWindowInteractor::Enable();
+  albaToolCamera *mouseTool = per->GetCameraTool();
+  wxMouseEvent leftDown(wxEVT_LEFT_DOWN);
+  wxMouseEvent leftUp(wxEVT_LEFT_UP);
+
+  // the render window disabled during an interaction ends it and gives back the capture
+  m_Rwi->OnLeftMouseButtonDown(leftDown);
+  CPPUNIT_ASSERT(per->IsInteracting() && mouseTool->IsInteracting());
+  m_Rwi->Disable();
+  CPPUNIT_ASSERT(!per->IsInteracting() && !mouseTool->IsInteracting());
+  CPPUNIT_ASSERT(wxWindow::GetCapture() != m_Rwi);
+  m_Rwi->vtkRenderWindowInteractor::Enable();
+
+  // the render window destroyed during an interaction ends it: the other render windows can interact
+  albaRWIBase *other = new albaRWIBase(m_Frame, -1);
+  other->vtkRenderWindowInteractor::Enable();
+  other->OnLeftMouseButtonDown(leftDown);
+  CPPUNIT_ASSERT(per->IsInteracting());
+  vtkDEL(other);
+  CPPUNIT_ASSERT(!per->IsInteracting() && !mouseTool->IsInteracting());
+  CPPUNIT_ASSERT(wxWindow::GetCapture() == NULL);
+
+  m_Rwi->OnLeftMouseButtonDown(leftDown);
+  CPPUNIT_ASSERT(per->IsInteracting());
+  m_Rwi->OnLeftMouseButtonUp(leftUp);
+  CPPUNIT_ASSERT(!per->IsInteracting());
+
+  albaServiceLocator::SetPositionalEventRouter(m_OldPER);
+  per->Delete();
+}
