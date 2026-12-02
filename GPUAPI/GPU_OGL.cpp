@@ -19,6 +19,7 @@
 
 #endif // _WIN32
 #include "GPU_OGL.h"
+#include "wglew.h"
 #include "albaDefines.h"
 #include "albaDecl.h"
 
@@ -693,15 +694,49 @@ bool albaGPUOGL::CreateRenderingWindow(wxString* err)
 
   if (m_hRWndGL == NULL)
   {
-    //create new OpenGL rendering context    
-    if (NULL == (m_hRWndGL = wglCreateContext(m_hRWndHDC)))
+    //create new OpenGL rendering context
+    if (NULL == (m_hRWndGL = CreateVersionedContext(m_hRWndHDC)))
     {
       GetLastErrorText(err);
       return false;
-    }    
+    }
   }
 
   return true;
+}
+
+//------------------------------------------------------------------------
+//Creates an OpenGL 4.3 context, or a 3.3 one if 4.3 is not available, on the given device context
+//Returns NULL, if the driver cannot create any of them
+HGLRC albaGPUOGL::CreateVersionedContext(HDC hdc)
+//------------------------------------------------------------------------
+{
+  //wglCreateContextAttribsARB can be retrieved only with a current context: a temporary legacy one
+  HGLRC tempContext = wglCreateContext(hdc);
+  if (tempContext == NULL)
+    return NULL;
+
+  HDC prevDC = wglGetCurrentDC();
+  HGLRC prevGL = wglGetCurrentContext();
+  wglMakeCurrent(hdc, tempContext);
+
+  PFNWGLCREATECONTEXTATTRIBSARBPROC createContextAttribs = (PFNWGLCREATECONTEXTATTRIBSARBPROC)wglGetProcAddress("wglCreateContextAttribsARB");
+
+  HGLRC context = NULL;
+  if (createContextAttribs != NULL)
+  {
+    //TODO: switch to the core profile when the legacy calls are removed
+    int versions[2][2] = { { 4, 3 }, { 3, 3 } };
+    for (int i = 0; i < 2 && context == NULL; i++)
+    {
+      int attribs[] = { WGL_CONTEXT_MAJOR_VERSION_ARB, versions[i][0], WGL_CONTEXT_MINOR_VERSION_ARB, versions[i][1], WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB, 0 };
+      context = createContextAttribs(hdc, NULL, attribs);
+    }
+  }
+
+  wglMakeCurrent(prevDC, prevGL);
+  wglDeleteContext(tempContext);
+  return context;
 }
 
 //------------------------------------------------------------------------

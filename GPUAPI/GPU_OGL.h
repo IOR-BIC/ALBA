@@ -287,6 +287,10 @@ protected:
   Returns false, if the OpenGL rendering window could not be created. */
   bool CreateRenderingWindow(wxString* err = NULL);
 
+  /** Creates an OpenGL 4.3 context, or a 3.3 one if 4.3 is not available, on the given device context.
+  Returns NULL, if the driver cannot create any of them. */
+  HGLRC CreateVersionedContext(HDC hdc);
+
   /** Destroys the rendering window */
   void DestroyRenderingWindow();
 
