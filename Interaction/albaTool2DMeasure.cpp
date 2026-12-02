@@ -107,11 +107,13 @@ albaTool2DMeasure::~albaTool2DMeasure()
 }
 
 //----------------------------------------------------------------------------
-void albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
+bool albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
 {
 		// the measures work only on the render windows of the views
-		if (rwi == NULL || rwi->GetView() == NULL || ren == NULL || m_CurrentRwi == rwi)
-			return;
+		if (rwi == NULL || rwi->GetView() == NULL || ren == NULL)
+			return false;
+		if (m_CurrentRwi == rwi)
+			return true;
 
 		// the views are updated when the mouse enters another render window, not at each move
 		GetViewManager()->CameraUpdate();
@@ -170,6 +172,7 @@ void albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
 		}
 		if (newRenderer) m_AllRenderersVector.push_back(m_Renderer);
 	}
+	return true;
 }
 
 //----------------------------------------------------------------------------
@@ -196,12 +199,11 @@ void albaTool2DMeasure::SetUpdateDistance(double dist)
 //----------------------------------------------------------------------------
 bool albaTool2DMeasure::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-	if (!m_IsEnabled)
+	// the clicks in the render windows without view (e.g. a histogram) are left to the tools below
+	if (!m_IsEnabled || !InitRenderer(rwi, ren))
 		return false;
 
 	GetViewManager()->CameraUpdate();
-
-	InitRenderer(rwi, ren);
 	m_CurrentRenderer = m_Renderer;
 
 	// with SHIFT, or with CTRL while adding a measure, the button is left to the PER for the whole interaction;
@@ -274,7 +276,8 @@ bool albaTool2DMeasure::OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, d
 //----------------------------------------------------------------------------
 bool albaTool2DMeasure::OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-	InitRenderer(rwi, ren);
+	if (!InitRenderer(rwi, ren))
+		return false;
 
 	double pointCoord[3];
 	ScreenToWorld(pos, pointCoord);
@@ -306,10 +309,9 @@ bool albaTool2DMeasure::OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double po
 //----------------------------------------------------------------------------
 bool albaTool2DMeasure::OnMoveImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-	if (!m_IsEnabled)
+	// the moves in the render windows without view are left to the tools below
+	if (!m_IsEnabled || !InitRenderer(rwi, ren))
 		return false;
-
-	InitRenderer(rwi, ren);
 
 	double pointCoord[3];
 	ScreenToWorld(pos, pointCoord);

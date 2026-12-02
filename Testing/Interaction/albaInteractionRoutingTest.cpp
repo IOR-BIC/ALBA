@@ -360,6 +360,14 @@ void albaInteractionRoutingTest::TestPERPickerClick()
   SendMouse(TEST_BUTTON_UP, 400, 300, ALBA_LEFT_BUTTON, ALBA_SHIFT_KEY);
   CPPUNIT_ASSERT(m_Listener.Count(VME_PICKED) == 0);
 
+  // in a render window without view (e.g. a histogram) the click is left to the tools below
+  m_Rwi->SetView(NULL);
+  SendMouse(TEST_BUTTON_DOWN, 400, 300, ALBA_LEFT_BUTTON);
+  CPPUNIT_ASSERT(per->IsInteracting() && per->GetInteractingTool() == NULL);
+  SendMouse(TEST_BUTTON_UP, 400, 300, ALBA_LEFT_BUTTON);
+  CPPUNIT_ASSERT(m_Listener.Count(VME_PICKED) == 0);
+  m_Rwi->SetView(m_View);
+
   per->PopTool(picker);
   albaServiceLocator::SetPositionalEventRouter(m_OldPER);
   per->Delete();
@@ -530,6 +538,18 @@ void albaInteractionRoutingTest::Test2DMeasureAddWithoutModifiers()
   camera->GetPosition(position);
   CPPUNIT_ASSERT(vtkMath::Distance2BetweenPoints(startPosition, position) < 1e-6);
   CPPUNIT_ASSERT(camera->GetParallelScale() == startScale);
+
+  // in a render window without view (e.g. a histogram) the clicks and the moves are left to the tools below
+  m_Rwi->SetView(NULL);
+  m_Listener.Clear();
+  int highlightCount = measure->m_HighlightCount;
+  SendMouse(TEST_MOUSE_MOVE, 400, 300);
+  SendMouse(TEST_BUTTON_DOWN, 400, 300, ALBA_LEFT_BUTTON);
+  CPPUNIT_ASSERT(per->IsInteracting() && per->GetInteractingTool() == NULL);
+  SendMouse(TEST_BUTTON_UP, 400, 300, ALBA_LEFT_BUTTON);
+  CPPUNIT_ASSERT(measure->m_DrawCount == 3 && measure->m_HighlightCount == highlightCount);
+  CPPUNIT_ASSERT(m_Listener.Count(albaTool2DMeasure::ID_MEASURE_STARTED) == 0);
+  m_Rwi->SetView(m_View);
 
   DeletePER(per);
   albaDEL(measure);

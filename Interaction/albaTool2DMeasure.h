@@ -218,8 +218,9 @@ protected:
 	albaTool2DMeasure();
 	virtual ~albaTool2DMeasure();
 
-	/** Update the renderer and the plane of the measures when the mouse goes on another RWI */
-	void InitRenderer(albaRWIBase *rwi, vtkRenderer *ren);
+	/** Update the renderer and the plane of the measures when the mouse goes on another RWI;
+	return false if the RWI has no view or no renderer under the mouse: the measures do not work there */
+	bool InitRenderer(albaRWIBase *rwi, vtkRenderer *ren);
 		
 	/** Draw New Measure*/
 	virtual void DrawNewMeasure(double * wp) {};
