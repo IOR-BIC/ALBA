@@ -35,7 +35,6 @@ class albaRefSysTest : public albaTest
   CPPUNIT_TEST(TestSetGetType);
   CPPUNIT_TEST(TestSetGetTransform);
   CPPUNIT_TEST(TestSetGetMatrix);
-  CPPUNIT_TEST(TestSetGetRenderer);
   CPPUNIT_TEST(TestSetGetVME);
   CPPUNIT_TEST(TestDeepCopy);
   CPPUNIT_TEST(TestReset);
@@ -54,7 +53,6 @@ class albaRefSysTest : public albaTest
     void TestSetGetType();
     void TestSetGetTransform();
     void TestSetGetMatrix();
-    void TestSetGetRenderer();
     void TestSetGetVME();
     void TestDeepCopy();
     void TestReset();

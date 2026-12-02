@@ -48,6 +48,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaToolExtractIsosurface.h"
 #include "mmaVolumeMaterial.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkLight.h"
 #include "vtkCamera.h"
 #include "vtkRenderer.h"
@@ -274,7 +275,6 @@ void albaOpExtractIsosurface::CreateOpDialog()
   GetLogicManager()->SelectView(m_View);
   albaNEW(m_DensityPicker);
   m_DensityPicker->SetListener(this);	
-  m_DensityPicker->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
   m_DensityPicker->OperateOnlyOn(m_View->GetRWI());
   GetPositionalEventRouter()->PushTool(m_DensityPicker);
   m_PIPRen->SetViewport(.6, .01, .99, .4);

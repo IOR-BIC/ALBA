@@ -70,13 +70,6 @@ void albaBehaviorRotateTranslate::SetVME(albaVME *vme)
 }
 
 //------------------------------------------------------------------------------
-void albaBehaviorRotateTranslate::SetRendererAndView(vtkRenderer *ren, albaView *view)
-{
-  m_RollConstraint->GetRefSys()->SetRenderer(ren);
-  Superclass::SetRendererAndView(ren, view);
-}
-
-//------------------------------------------------------------------------------
 bool albaBehaviorRotateTranslate::PrepareTransform(int button)
 {
   if (button == ALBA_LEFT_BUTTON)

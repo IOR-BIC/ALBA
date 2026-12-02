@@ -39,6 +39,7 @@
 #include "albaGizmoScale.h"
 #include "albaVMESurfaceParametric.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
 #include "vtkTransform.h"
 #include "vtkPolyData.h"
@@ -121,6 +122,8 @@ albaOpClipSurface::~albaOpClipSurface()
 
 	vtkDEL(m_ResultPolyData);
 	vtkDEL(m_ClippedPolyData);
+  if (m_PlaneBehavior)
+    m_PlaneBehavior->SetListener(NULL);
   albaDEL(m_PlaneBehavior);
 	albaDEL(m_ReverseClippedVME);
 	albaDEL(m_ClippedVME);

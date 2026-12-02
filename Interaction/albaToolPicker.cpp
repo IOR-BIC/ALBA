@@ -68,8 +68,8 @@ bool albaToolPicker::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, do
   m_Dragged = false;
   m_Picking = false;
 
-  // SHIFT leaves the button to the PER
-  if (m_ShiftDown)
+  // SHIFT leaves the button to the PER; the render windows without view (e.g. a histogram) have nothing to pick
+  if (m_ShiftDown || rwi->GetView() == NULL)
     return false;
 
   // without targets and continuous picking the click is checked at the button up

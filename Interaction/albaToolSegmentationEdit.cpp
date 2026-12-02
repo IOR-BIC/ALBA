@@ -34,7 +34,7 @@ albaCxxTypeMacro(albaToolSegmentationEdit);
 bool albaToolSegmentationEdit::OnMoveImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
   // the position is sent even if nothing has been picked, (0, 0, 0) in that case
-  bool pickedSomething = albaPickHelper::PickCell(m_View, pos[0], pos[1], m_PickPosition);
+  bool pickedSomething = albaPickHelper::PickCell(rwi->GetView(), pos[0], pos[1], m_PickPosition);
   albaEvent pickEvent(this, MOUSE_MOVE);
   pickEvent.SetPointer(m_PickPosition);
   pickEvent.SetArg(pickedSomething);

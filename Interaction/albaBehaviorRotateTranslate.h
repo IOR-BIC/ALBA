@@ -64,9 +64,6 @@ public:
   /** Set the translation constraint, one of TRANSFORM_CONSTRAINT */
   void SetTranslationConstraint(int constraint);
 
-  /** Redefined to set the renderer also in the roll constraint */
-  virtual void SetRendererAndView(vtkRenderer *ren, albaView *view);
-
 protected:
   albaBehaviorRotateTranslate();
   virtual ~albaBehaviorRotateTranslate();

@@ -23,13 +23,15 @@
 // forward declarations :
 //----------------------------------------------------------------------------
 class vtkCamera;
+class vtkRenderer;
+class albaView;
 
 /** Tool moving the camera with the mouse.
   - left button: rotate; with SHIFT pan, with SHIFT+CTRL dolly, with CTRL spin
   - middle button: pan
   - right button: dolly
   - wheel: zoom
-  The motion started by a button lasts until a button is released. */
+  The motion started by a button lasts until that button is released: the other buttons do not change it. */
 class ALBA_EXPORT albaToolCamera : public albaInteractionTool
 {
 public:
@@ -38,11 +40,11 @@ public:
   enum CAMERA_MOTIONS {MOTION_NONE = 0, MOTION_ROTATE, MOTION_PAN, MOTION_DOLLY, MOTION_SPIN};
 
   virtual bool OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
-  virtual bool OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Stop();}
-  virtual bool OnMiddleButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Start(rwi, ren, pos, MOTION_PAN);}
-  virtual bool OnMiddleButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Stop();}
-  virtual bool OnRightButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Start(rwi, ren, pos, MOTION_DOLLY);}
-  virtual bool OnRightButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Stop();}
+  virtual bool OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Stop(ALBA_LEFT_BUTTON);}
+  virtual bool OnMiddleButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Start(rwi, ren, pos, MOTION_PAN, ALBA_MIDDLE_BUTTON);}
+  virtual bool OnMiddleButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Stop(ALBA_MIDDLE_BUTTON);}
+  virtual bool OnRightButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Start(rwi, ren, pos, MOTION_DOLLY, ALBA_RIGHT_BUTTON);}
+  virtual bool OnRightButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) {return Stop(ALBA_RIGHT_BUTTON);}
   virtual bool OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
   virtual bool OnWheelImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], double rotation);
 
@@ -59,11 +61,11 @@ protected:
   albaToolCamera();
   virtual ~albaToolCamera() {}
 
-  /** Start the motion if the camera is not already moving */
-  bool Start(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], int motion);
+  /** Start the motion of the button if the camera is not already moving */
+  bool Start(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], int motion, int button);
 
-  /** Stop the motion, if the camera is moving */
-  bool Stop();
+  /** Stop the motion, if the camera is moving because of the button */
+  bool Stop(int button);
 
   void Rotate();
   void Spin();
@@ -77,8 +79,11 @@ protected:
   void ResetClippingRange();
 
   bool m_Interacting; ///< true while the camera is moving because of a mouse button
+  vtkRenderer *m_Renderer; ///< the renderer of the motion or of the wheel, NULL otherwise
+  albaView *m_View; ///< the view of the motion or of the wheel, NULL otherwise
   vtkCamera *m_CurrentCamera; ///< the camera being moved
   int m_Motion;
+  int m_MotionButton; ///< the button that started the motion: the other buttons do not stop it
   int m_MousePose[2];
   int m_LastMousePose[2];
   double m_MotionFactor;

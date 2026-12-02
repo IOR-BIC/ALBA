@@ -158,18 +158,18 @@ public:
 albaCxxTypeMacro(albaPERTestModalTool);
 
 //----------------------------------------------------------------------------
-class albaPERTestStoppingListener : public albaObserver // releases the button as soon as the transform starts
+class albaPERTestStoppingListener : public albaObserver // counts the transform ends; releases the button as soon as the transform starts, if asked
 //----------------------------------------------------------------------------
 {
 public:
-  albaPERTestStoppingListener() {m_Transform = NULL; m_MouseUpCount = 0;};
+  albaPERTestStoppingListener() {m_Transform = NULL; m_MouseUpCount = 0; m_StopAtButtonDown = true;};
   virtual void OnEvent(albaEventBase *event)
   {
     albaEvent *e = albaEvent::SafeDownCast(event);
     if (e == NULL || e->GetId() != ID_TRANSFORM)
       return;
     double pos[2] = {10, 20};
-    if (e->GetArg() == albaBehaviorTransform::MOUSE_ACTION_DOWN)
+    if (e->GetArg() == albaBehaviorTransform::MOUSE_ACTION_DOWN && m_StopAtButtonDown)
       m_Transform->OnLeftButtonUp(NULL, NULL, pos);
     else if (e->GetArg() == albaBehaviorTransform::MOUSE_ACTION_UP)
       m_MouseUpCount++;
@@ -177,6 +177,7 @@ public:
 
   albaBehaviorTransform *m_Transform;
   int m_MouseUpCount;
+  bool m_StopAtButtonDown;
 };
 
 //----------------------------------------------------------------------------
@@ -405,18 +406,22 @@ void albaPositionalEventRouterTest::TestGenericMouseUsesButtonDownPick()
   albaBehaviorTransform *generic = albaBehaviorTransform::New();
   albaPERTestTransformListener listener;
   generic->SetListener(&listener);
-  generic->SetRendererAndView(NULL, view);
+  vtkRenderer *ren = vtkRenderer::New();
+  double pos[2] = {10, 20};
 
-  // the button down uses the position picked by the PER: no picking on the view
+  // the button down uses the position picked by the PER: no picking on the view of the render window
   double pickedPos[3] = {7.0, 8.0, 9.0};
   generic->SetPickedPosition(pickedPos);
-  generic->OnButtonDownAction(10, 20);
+  CPPUNIT_ASSERT(generic->OnLeftButtonDown(mouse->m_RWI, ren, pos));
+  generic->OnLeftButtonUp(mouse->m_RWI, ren, pos);
 
   CPPUNIT_ASSERT(view->m_PickCount == 0);
   CPPUNIT_ASSERT(listener.m_MouseDownCount == 1);
   CPPUNIT_ASSERT(listener.m_PickedPosition[0] == 7.0 && listener.m_PickedPosition[1] == 8.0 && listener.m_PickedPosition[2] == 9.0);
 
+  generic->SetListener(NULL);
   generic->Delete();
+  ren->Delete();
   vme->Delete();
   delete mouse;
   delete view;
@@ -460,12 +465,12 @@ void albaPositionalEventRouterTest::TestEventTracing()
   SendToPER(per, mouse, TEST_BUTTON_UP);
   CPPUNIT_ASSERT(std::string(per->GetLastEventTrace()).empty());
 
-  // the button down selects the picked VME and starts its behavior
+  // the button down starts the behavior of the picked VME and selects it
   per->SetEventTracing(true);
   SendToPER(per, mouse, TEST_BUTTON_DOWN);
   std::string trace = per->GetLastEventTrace();
   CPPUNIT_ASSERT(trace.find("LeftButtonDown ctrl=0 alt=0 shift=0") != std::string::npos);
-  CPPUNIT_ASSERT(trace.find("Select, Behavior albaPERTestBehavior") != std::string::npos);
+  CPPUNIT_ASSERT(trace.find("Behavior albaPERTestBehavior, Select") != std::string::npos);
 
   // the button up goes to the behavior that started the interaction
   SendToPER(per, mouse, TEST_BUTTON_UP);
@@ -666,6 +671,14 @@ void albaPositionalEventRouterTest::TestBehaviorBeforeTools()
   SendToPER(per, mouse, TEST_BUTTON_UP);
   CPPUNIT_ASSERT(tool->m_LeftDown == 1 && tool->m_LeftUp == 1);
 
+  // the button the behavior does not use goes to the tools
+  view->m_FakeVme = vme;
+  behavior->m_UseLeft = false;
+  SendToPER(per, mouse, TEST_BUTTON_DOWN);
+  CPPUNIT_ASSERT(!behavior->m_Interacting && per->GetInteractingTool() == tool);
+  SendToPER(per, mouse, TEST_BUTTON_UP);
+  CPPUNIT_ASSERT(tool->m_LeftDown == 2 && tool->m_LeftUp == 2);
+
   per->Delete();
   albaDEL(tool);
   vme->SetBehavior(NULL);
@@ -846,6 +859,76 @@ void albaPositionalEventRouterTest::TestTransformStoppedAtButtonDown()
   transform->Delete();
   ren->Delete();
   rwi->Delete();
+}
+
+void albaPositionalEventRouterTest::TestSecondButtonKeepsTransform()
+{
+  vtkRenderer *ren = vtkRenderer::New();
+  albaRWIBase *rwi = albaRWIBase::New();
+  albaBehaviorTransform *transform = albaBehaviorTransform::New();
+  albaPERTestStoppingListener listener;
+  listener.m_Transform = transform;
+  listener.m_StopAtButtonDown = false;
+  transform->SetListener(&listener);
+  double pos[2] = {10, 20};
+
+  // the middle button pressed and released while the left one moves the VME does not stop the transform
+  CPPUNIT_ASSERT(transform->OnLeftButtonDown(rwi, ren, pos));
+  transform->OnMiddleButtonDown(rwi, ren, pos);
+  CPPUNIT_ASSERT(listener.m_MouseUpCount == 0);
+  CPPUNIT_ASSERT(transform->OnDrag(rwi, ren, pos));
+  CPPUNIT_ASSERT(!transform->OnMiddleButtonUp(rwi, ren, pos));
+  CPPUNIT_ASSERT(transform->OnDrag(rwi, ren, pos));
+  CPPUNIT_ASSERT(listener.m_MouseUpCount == 0);
+
+  // the release of the left button ends it
+  CPPUNIT_ASSERT(transform->OnLeftButtonUp(rwi, ren, pos));
+  CPPUNIT_ASSERT(listener.m_MouseUpCount == 1);
+  CPPUNIT_ASSERT(!transform->OnDrag(rwi, ren, pos));
+
+  transform->SetListener(NULL);
+  transform->Delete();
+  ren->Delete();
+  rwi->Delete();
+}
+
+void albaPositionalEventRouterTest::TestLastButtonEndsInteraction()
+{
+  albaFakePickView *view = new albaFakePickView();
+  albaPERTestMouse *mouse = new albaPERTestMouse();
+  SelectView(mouse, view);
+  albaPositionalEventRouter *per = albaPositionalEventRouter::New();
+  albaPERTestTool *tool;
+  albaNEW(tool);
+  tool->m_UseLeft = true;
+  per->PushTool(tool);
+  albaToolCamera *camera = per->GetCameraTool();
+
+  // the left button released before the right one: the interaction goes on until the last button is released, and the tool gets all the ups
+  SendToPER(per, mouse, TEST_BUTTON_DOWN);
+  SendToPER(per, mouse, TEST_BUTTON_DOWN, ALBA_RIGHT_BUTTON);
+  SendToPER(per, mouse, TEST_BUTTON_UP);
+  CPPUNIT_ASSERT(per->IsInteracting() && per->GetInteractingTool() == tool);
+  SendToPER(per, mouse, TEST_MOUSE_MOVE);
+  CPPUNIT_ASSERT(tool->m_Drag == 1);
+  SendToPER(per, mouse, TEST_BUTTON_UP, ALBA_RIGHT_BUTTON);
+  CPPUNIT_ASSERT(!per->IsInteracting());
+  CPPUNIT_ASSERT(tool->m_LeftUp == 1 && tool->m_RightDown == 1 && tool->m_RightUp == 1);
+
+  // the camera motion ends with the release of the button that started it, not of the other buttons
+  per->PopTool(tool);
+  SendToPER(per, mouse, TEST_BUTTON_DOWN);
+  CPPUNIT_ASSERT(camera->IsInteracting() && camera->GetMotion() == albaToolCamera::MOTION_ROTATE);
+  SendToPER(per, mouse, TEST_BUTTON_DOWN, ALBA_RIGHT_BUTTON);
+  SendToPER(per, mouse, TEST_BUTTON_UP, ALBA_RIGHT_BUTTON);
+  CPPUNIT_ASSERT(per->IsInteracting() && camera->IsInteracting() && camera->GetMotion() == albaToolCamera::MOTION_ROTATE);
+  SendToPER(per, mouse, TEST_BUTTON_UP);
+  CPPUNIT_ASSERT(!per->IsInteracting() && !camera->IsInteracting());
+
+  per->Delete();
+  albaDEL(tool);
+  delete mouse;
+  delete view;
 }
 
 void albaPositionalEventRouterTest::TestOperateOnlyOn()

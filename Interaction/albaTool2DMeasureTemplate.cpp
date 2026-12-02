@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaVMEImage.h"
 #include "albaVMEOutput.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkALBATextActorMeter.h"
 #include "vtkActor.h"
 #include "vtkActor2D.h"

@@ -53,7 +53,7 @@ bool albaToolFlyTo::FlyAndPop(albaRWIBase *rwi, vtkRenderer *ren, double pos[2],
   FlyTo(rwi->GetView(), ren, pos, zoom);
 
   // one click ends the fly-to mode, also when nothing is picked
-  if (GetLogicManager())
+  if (GetPositionalEventRouter())
     GetPositionalEventRouter()->PopTool(this);
   return true;
 }

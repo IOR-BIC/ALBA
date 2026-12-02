@@ -53,25 +53,24 @@ albaBehaviorTransform::albaBehaviorTransform()
 //----------------------------------------------------------------------------
 {
   m_TransformButton = -1;
+  m_Renderer = NULL;
+  m_View = NULL;
   m_LastDragPos[0] = m_LastDragPos[1] = 0;
   m_TranslationFlag       = true;
   m_RotationFlag          = true;
   m_SurfaceSnap           = false;
 	m_SurfaceNormal         = false;
   m_ResultTransform       = NULL;
-  m_TargetRefSys          = new albaRefSys;
   m_TranslationConstraint = new albaTransformConstraint;
   m_RotationConstraint    = new albaTransformConstraint;
   m_ScaleConstraint       = new albaTransformConstraint;
   m_PivotRefSys           = new albaRefSys;
   m_CurrentRotationConstraint = m_RotationConstraint;
-  m_RotationConstraint->GetRefSys()->SetTypeToView(); // the Renderer is set later!!!
-  m_TranslationConstraint->GetRefSys()->SetTypeToView(); // the Renderer is set later!!!
+  m_RotationConstraint->GetRefSys()->SetTypeToView();
+  m_TranslationConstraint->GetRefSys()->SetTypeToView();
   m_PivotRefSys->SetTypeToLocal(); // the VME is set later !!!
 
    m_ResultMatrixConcatenation = true;
-
-   SetResultMatrixConcatenationSemanticToPostMultiply();
   
    // Projection Accumulator
    m_ProjectionAccumulator = 0;
@@ -95,7 +94,6 @@ albaBehaviorTransform::~albaBehaviorTransform()
 //----------------------------------------------------------------------------
 {
   albaDEL(m_ResultTransform);
-  delete m_TargetRefSys; m_TargetRefSys = NULL;
   delete m_PivotRefSys; m_PivotRefSys = NULL;
   delete m_TranslationConstraint; m_TranslationConstraint = NULL;
   delete m_RotationConstraint; m_RotationConstraint = NULL;
@@ -130,19 +128,6 @@ albaMatrix *albaBehaviorTransform::GetResultMatrix()
 }
 
 //------------------------------------------------------------------------------
-void albaBehaviorTransform::SetTargetRefSys(albaRefSys &ref_sys)
-//------------------------------------------------------------------------------
-{
-  *m_TargetRefSys=ref_sys;
-}
-//------------------------------------------------------------------------------
-void albaBehaviorTransform::SetTargetRefSys(albaRefSys *ref_sys)
-//------------------------------------------------------------------------------
-{
-  m_TargetRefSys->DeepCopy(ref_sys);
-}
-
-//------------------------------------------------------------------------------
 void albaBehaviorTransform::SetPivotRefSys(albaRefSys *pivot_frame )
 //------------------------------------------------------------------------------
 {
@@ -154,17 +139,6 @@ void albaBehaviorTransform::SetPivotRefSys(albaRefSys &pivot_frame )
 //------------------------------------------------------------------------------
 {
   *m_PivotRefSys=pivot_frame;
-}
-
-//------------------------------------------------------------------------------
-void albaBehaviorTransform::SetRendererAndView(vtkRenderer *ren, albaView *view)
-//------------------------------------------------------------------------------
-{
-  m_TranslationConstraint->GetRefSys()->SetRenderer(ren);  
-  m_RotationConstraint->GetRefSys()->SetRenderer(ren);  
-  m_ScaleConstraint->GetRefSys()->SetRenderer(ren);  
-  m_PivotRefSys->SetRenderer(ren);
-  Superclass::SetRendererAndView(ren,view);
 }
 
 //------------------------------------------------------------------------------
@@ -188,14 +162,21 @@ bool albaBehaviorTransform::PrepareTransform(int button)
 //------------------------------------------------------------------------------
 bool albaBehaviorTransform::StartTransform(int button, albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
-  StopTransform(m_TransformButton);
+  // another button pressed during the transform does not change it: the transform ends with the release of its button
+  if (m_TransformButton >= 0)
+    return true;
   if (ren == NULL)
     return false;
 
-  SetRendererAndView(ren, rwi->GetView());
+  m_Renderer = ren;
+  m_View = rwi->GetView();
   m_CurrentRotationConstraint = m_RotationConstraint;
   if (!PrepareTransform(button))
+  {
+    m_Renderer = NULL;
+    m_View = NULL;
     return false;
+  }
 
   SetCurrentCamera(ren->GetActiveCamera());
   m_LastDragPos[0] = (int)pos[0];
@@ -242,6 +223,8 @@ bool albaBehaviorTransform::StopTransform(int button)
 
   m_TransformButton = -1;
   OnButtonUpAction();
+  m_Renderer = NULL;
+  m_View = NULL;
   return true;
 }
 
@@ -900,25 +883,6 @@ void albaBehaviorTransform::Rotate(double *p1, double *p2, double *viewup)
 }
 
 
-//----------------------------------------------------------------------------
-void albaBehaviorTransform::Scale(double *p1, double *p2, double *viewup)
-//----------------------------------------------------------------------------
-{
-  // NOT YET IMPLEMENTED
-  //Produce a scale matrix based on current constrain
-
-  /*
-  //motion vector
-  double motionVec[3];
-  albaTransform::BuildVector(p1, p2, motionVec);
-
-  //current axis versor
-  double constrainVers[3];
-
-  //view up vector
-  double *viewUp = viewup;
-  */
-}
 
 //----------------------------------------------------------------------------
 int albaBehaviorTransform::BinarySearch(double pos, vtkDoubleArray *array, int& result_point_status)
@@ -975,15 +939,7 @@ void albaBehaviorTransform::ConcatenateToResultMatrix(const albaMatrix &matrix)
     albaTransform tmptr;
     tmptr.SetMatrix(*GetResultMatrix());
 
-    if (GetResultMatrixConcatenationSemantic() == POSTMULTIPLY)
-    {
-      tmptr.Concatenate(matrix,POST_MULTIPLY);
-    }
-    else if (GetResultMatrixConcatenationSemantic() == PREMULTIPLY)
-    {
-      tmptr.Concatenate(matrix,PRE_MULTIPLY);
-    }
-    
+    tmptr.Concatenate(matrix, POST_MULTIPLY);
     GetResultMatrix()->DeepCopy(tmptr.GetMatrixPointer());
   }
 }
@@ -1065,14 +1021,14 @@ void albaBehaviorTransform::OnMouseMoveAction(int X, int Y)
    vtkMath::Normalize(viewUp);
 
    //get the focal point
-   ComputeWorldToDisplay(m_LastPickPosition[0], m_LastPickPosition[1],
+   ComputeWorldToDisplay(m_Renderer, m_LastPickPosition[0], m_LastPickPosition[1],
                                m_LastPickPosition[2], focalPoint);
    z = focalPoint[2];
 
-   ComputeDisplayToWorld((double)m_LastMousePointer2DPosition[0], (double)m_LastMousePointer2DPosition[1],
+   ComputeDisplayToWorld(m_Renderer, (double)m_LastMousePointer2DPosition[0], (double)m_LastMousePointer2DPosition[1],
                                z, prevPickPoint);
  
-   ComputeDisplayToWorld(double(X), double(Y), z, pickPoint);
+   ComputeDisplayToWorld(m_Renderer, double(X), double(Y), z, pickPoint);
 
    // Now we have prevPickPoint, pickPoint and viewUp;
 
@@ -1262,11 +1218,11 @@ void albaBehaviorTransform::TrackballTranslate()
   // the position picked by the button down gives the depth of the translation in the view plane
   double disp_obj_center[3], new_pick_point[4], old_pick_point[4], motion_vector[3];
   
-  ComputeWorldToDisplay(m_PickedPosition[0], m_PickedPosition[1], m_PickedPosition[2], disp_obj_center);
+  ComputeWorldToDisplay(m_Renderer, m_PickedPosition[0], m_PickedPosition[1], m_PickedPosition[2], disp_obj_center);
 
-  ComputeDisplayToWorld((double)m_MousePointer2DPosition[0], (double)m_MousePointer2DPosition[1], disp_obj_center[2], new_pick_point);
+  ComputeDisplayToWorld(m_Renderer, (double)m_MousePointer2DPosition[0], (double)m_MousePointer2DPosition[1], disp_obj_center[2], new_pick_point);
   
-  ComputeDisplayToWorld((double)m_LastMousePointer2DPosition[0], (double)m_LastMousePointer2DPosition[1], disp_obj_center[2], old_pick_point);
+  ComputeDisplayToWorld(m_Renderer, (double)m_LastMousePointer2DPosition[0], (double)m_LastMousePointer2DPosition[1], disp_obj_center[2], old_pick_point);
   
   motion_vector[0] = new_pick_point[0] - old_pick_point[0];
   motion_vector[1] = new_pick_point[1] - old_pick_point[1];
@@ -1315,7 +1271,7 @@ void albaBehaviorTransform::TrackballRoll()
    
    double disp_refSysCenter[3];
    
-   ComputeWorldToDisplay(pivotPoint[0], pivotPoint[1], pivotPoint[2], 
+   ComputeWorldToDisplay(m_Renderer, pivotPoint[0], pivotPoint[1], pivotPoint[2], 
                                disp_refSysCenter);
    
    double newAngle = 

@@ -39,6 +39,7 @@
 #include "albaVMESurface.h"
 #include "albaToolSelectCell.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
 #include "vtkPointData.h"
@@ -246,7 +247,6 @@ void albaOpFlipNormals::CreateOpDialog()
 	albaNEW(m_SelectCellTool);
 
 	m_SelectCellTool->SetListener(this);
-	m_SelectCellTool->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
 	m_SelectCellTool->OperateOnlyOn(m_View->GetRWI());
 	GetPositionalEventRouter()->PushTool(m_SelectCellTool);
 

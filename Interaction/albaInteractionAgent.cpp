@@ -28,6 +28,7 @@
 
 #include "vtkRenderer.h"
 #include "vtkPoints.h"
+#include "vtkALBASmartPointer.h"
 
 //------------------------------------------------------------------------------
 albaCxxAbstractTypeMacro(albaInteractionAgent);
@@ -35,21 +36,12 @@ albaCxxAbstractTypeMacro(albaInteractionAgent);
 //------------------------------------------------------------------------------
 albaInteractionAgent::albaInteractionAgent()
 {
-  m_View = NULL;
-  m_Renderer = NULL;
   m_CtrlDown = m_AltDown = m_ShiftDown = false;
 }
 
 //------------------------------------------------------------------------------
 albaInteractionAgent::~albaInteractionAgent()
 {
-}
-
-//------------------------------------------------------------------------------
-void albaInteractionAgent::SetRendererAndView(vtkRenderer *ren, albaView *view)
-{
-  m_Renderer = ren;
-  m_View = view;
 }
 
 //------------------------------------------------------------------------------
@@ -61,14 +53,14 @@ void albaInteractionAgent::SetModifierKeys(bool ctrlDown, bool altDown, bool shi
 }
 
 //----------------------------------------------------------------------------
-void albaInteractionAgent::ComputeDisplayToWorld(double x, double y, double z, double worldPt[4])
+void albaInteractionAgent::ComputeDisplayToWorld(vtkRenderer *ren, double x, double y, double z, double worldPt[4])
 {
-  if (!m_Renderer)
+  if (ren == NULL)
     return;
 
-  m_Renderer->SetDisplayPoint(x, y, z);
-  m_Renderer->DisplayToWorld();
-  m_Renderer->GetWorldPoint(worldPt);
+  ren->SetDisplayPoint(x, y, z);
+  ren->DisplayToWorld();
+  ren->GetWorldPoint(worldPt);
   if (worldPt[3])
   {
     worldPt[0] /= worldPt[3];
@@ -79,14 +71,14 @@ void albaInteractionAgent::ComputeDisplayToWorld(double x, double y, double z, d
 }
 
 //----------------------------------------------------------------------------
-void albaInteractionAgent::ComputeWorldToDisplay(double x, double y, double z, double displayPt[3])
+void albaInteractionAgent::ComputeWorldToDisplay(vtkRenderer *ren, double x, double y, double z, double displayPt[3])
 {
-  if (!m_Renderer)
+  if (ren == NULL)
     return;
 
-  m_Renderer->SetWorldPoint(x, y, z, 1.0);
-  m_Renderer->WorldToDisplay();
-  m_Renderer->GetDisplayPoint(displayPt);
+  ren->SetWorldPoint(x, y, z, 1.0);
+  ren->WorldToDisplay();
+  ren->GetDisplayPoint(displayPt);
 }
 
 //----------------------------------------------------------------------------

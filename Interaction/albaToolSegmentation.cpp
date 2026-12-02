@@ -47,9 +47,9 @@ bool albaToolSegmentation::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *r
   else if (m_AltDown)
     modifier = ALBA_ALT_KEY;
 
-  m_IsPicking = SendPickingInformation(pos, modifier, VME_PICKED);
+  m_IsPicking = SendPickingInformation(rwi, pos, modifier, VME_PICKED);
   if (m_IsPicking)
-    SendPickingInformation(pos, 0, VME_PICKING);
+    SendPickingInformation(rwi, pos, 0, VME_PICKING);
   return true;
 }
 
@@ -79,7 +79,7 @@ bool albaToolSegmentation::OnRightButtonDownImpl(albaRWIBase *rwi, vtkRenderer *
 bool albaToolSegmentation::OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
   if (m_IsPicking)
-    SendPickingInformation(pos, 0, VME_PICKING);
+    SendPickingInformation(rwi, pos, 0, VME_PICKING);
   return false;
 }
 
@@ -93,12 +93,12 @@ bool albaToolSegmentation::OnKey(int keyCode, bool pressed)
 }
 
 //------------------------------------------------------------------------------
-bool albaToolSegmentation::SendPickingInformation(double pos[2], long modifier, int eventId)
+bool albaToolSegmentation::SendPickingInformation(albaRWIBase *rwi, double pos[2], long modifier, int eventId)
 {
   // position and VME come from the same picking; m_PickPosition changes only when something is picked
   albaVME *pickedVME = NULL;
   double pickedPos[3];
-  if (albaPickHelper::PickCell(m_View, pos[0], pos[1], pickedPos, &pickedVME))
+  if (albaPickHelper::PickCell(rwi->GetView(), pos[0], pos[1], pickedPos, &pickedVME))
   {
     m_PickPosition[0] = pickedPos[0];
     m_PickPosition[1] = pickedPos[1];

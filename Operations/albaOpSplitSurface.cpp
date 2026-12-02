@@ -42,6 +42,7 @@
 #include "albaAbsMatrixPipe.h"
 #include "albaTransform.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
 #include "vtkTransform.h"
 #include "vtkPolyData.h"
@@ -116,6 +117,8 @@ albaOpSplitSurface::~albaOpSplitSurface()
 
 	vtkDEL(m_ResultPolyData);
 	vtkDEL(m_ClippedPolyData);
+  if (m_PlaneBehavior)
+    m_PlaneBehavior->SetListener(NULL);
   albaDEL(m_PlaneBehavior);
 	albaDEL(m_ClippedVME);
   vtkDEL(m_ClipperPlane);
