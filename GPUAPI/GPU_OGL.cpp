@@ -182,6 +182,7 @@ albaGPUOGL::albaGPUOGL()
 
   m_TargetWidth = 256; m_TargetHeight = 256;
   m_TargetSizeCx = 1.0f; m_TargetSizeCy = 1.0f;
+  m_TargetComponents = 4;
 }
 
 albaGPUOGL::~albaGPUOGL()
@@ -375,7 +376,10 @@ bool albaGPUOGL::BeginExecute(wxString* err)
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, m_TargetWidth, m_TargetHeight, 0, GL_RGBA, GL_FLOAT, 0);
+  if (m_TargetComponents == 1)
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, m_TargetWidth, m_TargetHeight, 0, GL_RED, GL_FLOAT, 0);
+  else
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, m_TargetWidth, m_TargetHeight, 0, GL_RGBA, GL_FLOAT, 0);
 
   // Attach texture to framebuffer color buffer and draw into it
   glBindFramebuffer(GL_FRAMEBUFFER, m_FramebufferId);
@@ -557,7 +561,7 @@ void albaGPUOGL::GetResult(void* pBuffer, GLenum data_type, bool bGetVector)
   //we will read from the texture
   glBindTexture(GL_TEXTURE_2D, m_TextureId);
   glGetTexImage(GL_TEXTURE_2D, 0, 
-     (bGetVector ? GL_RGB : GL_ALPHA), data_type, pBuffer);
+     (bGetVector ? GL_RGB : GL_RED), data_type, pBuffer);
 
 #ifdef _DEBUG
   GLenum err = glGetError();

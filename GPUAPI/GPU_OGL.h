@@ -89,7 +89,8 @@ protected:
   int m_TargetHeight;           //<the height of output texture in pixels 
   float m_TargetSizeCx;         //<the width of output texture in mm (computation domain)
   float m_TargetSizeCy;         //<the height of output texture in mm (computation domain)
-  
+  int m_TargetComponents;       //<1 for a scalar target (GL_R32F), otherwise a vector one (GL_RGBA32F)
+
 public:
 
 	static albaGPUOGL * BindGPUOGL();
@@ -138,11 +139,13 @@ public:
 
   /** Set target texture size, i.e., sets computation domain
   width x height is number of pixels of texture, whilst ws x hs
-  defines the domain covered by this texture (i.e., geometry)
+  defines the domain covered by this texture (i.e., geometry); components is 1 for a scalar
+  target (one float per pixel), otherwise the target has four floats per pixel
   Must be called in prior to ExecuteProgram or BeginExecute*/
-  inline void SetTarget(int width, int height, float ws, float hs) {
+  inline void SetTarget(int width, int height, float ws, float hs, int components = 4) {
     m_TargetWidth = width; m_TargetHeight = height;
     m_TargetSizeCx = ws; m_TargetSizeCy = hs;
+    m_TargetComponents = components;
   }
 
   /** Initializes computation

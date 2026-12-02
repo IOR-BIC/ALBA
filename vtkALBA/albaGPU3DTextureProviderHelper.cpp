@@ -165,15 +165,20 @@ bool albaGPU3DTextureProviderHelper::UploadVolume(TextureList &item)
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
 
+	//normalized formats keep the size of the input type: the shader reads value / max of the type, as the readback expects
 	GLint iformat;
-	if (inDType == VTK_CHAR || inDType == VTK_UNSIGNED_CHAR)
-		iformat = GL_ALPHA;
+	if (inDType == VTK_CHAR)
+		iformat = nComps == 1 ? GL_R8_SNORM : GL_RGB8_SNORM;
+	else if (inDType == VTK_UNSIGNED_CHAR)
+		iformat = nComps == 1 ? GL_R8 : GL_RGB8;
+	else if (inDType == VTK_SHORT)
+		iformat = nComps == 1 ? GL_R16_SNORM : GL_RGB16_SNORM;
 	else if (inDType == VTK_UNSIGNED_SHORT)
-		iformat = GL_ALPHA16;
+		iformat = nComps == 1 ? GL_R16 : GL_RGB16;
 	else
-		iformat = GL_ALPHA32F_ARB;
+		iformat = nComps == 1 ? GL_R32F : GL_RGB32F;
 
-	glTexImage3D(GL_TEXTURE_3D, 0, iformat, dims[0], dims[1], dims[2], 0, (nComps == 1 ? GL_ALPHA : GL_RGB), inGLDtype, volume->GetPointData()->GetScalars()->GetVoidPointer(0));
+	glTexImage3D(GL_TEXTURE_3D, 0, iformat, dims[0], dims[1], dims[2], 0, (nComps == 1 ? GL_RED : GL_RGB), inGLDtype, volume->GetPointData()->GetScalars()->GetVoidPointer(0));
 
 	//a shared texture that fails the update is deleted by its last user, see UnregisterTexture
 	bool uploaded = glGetError() == GL_NO_ERROR;
@@ -367,7 +372,7 @@ void albaGPU3DTextureProviderHelper::CreateImage(OutputDataType* output, vtkImag
 
 	//set the size of texture
 	albaGPUOGL* gpuProvider = glo_Textures[pos].m_pGPUProvider;
-	gpuProvider->SetTarget(xs, ys, xs*dx, ys*dy);
+	gpuProvider->SetTarget(xs, ys, xs*dx, ys*dy, numComp);
 
 
 	wxString szErr;
