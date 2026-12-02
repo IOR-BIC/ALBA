@@ -36,11 +36,12 @@ PURPOSE.  See the above copyright notice for more information.
 
 struct TextureList
 {
-	int m_TexetureID;
+	int m_TextureId;
 	vtkImageData *m_Volume;
+	vtkMTimeType m_UploadTime;     //<MTime of the volume when its voxels were uploaded
 	albaGPUOGL* m_pGPUProvider;    //<GPU provider for GPU computation
 	float m_DataDims[3]; //<area covered by input data (in mm)
-	int m_ReferenceCount;
+	int m_ReferenceCount;          //<number of helpers using this texture
 };
 
 //Global vector with all current registered 3d texture 
@@ -63,66 +64,91 @@ albaGPU3DTextureProviderHelper::~albaGPU3DTextureProviderHelper()
 //----------------------------------------------------------------------------
 int albaGPU3DTextureProviderHelper::InitializeTexture(vtkImageData *volume)
 {
-
-	
 	int pos = GetTextureIndex(volume);
+
+	//Release the texture of the previous volume, unless it is the texture of this volume
+	if (pos == -1 || glo_Textures[pos].m_TextureId != m_TextureId)
+	{
+		UnregisterTexture();
+		pos = GetTextureIndex(volume);
+
+		if (pos != -1)
+		{
+			//texture already exists: share it
+			glo_Textures[pos].m_ReferenceCount++;
+			m_TextureId = glo_Textures[pos].m_TextureId;
+		}
+	}
+
 	if (pos != -1)
 	{
-		//texture already exists just increment the reference count and get current texture id and GPUprovider
-		glo_Textures[pos].m_ReferenceCount++;
-		m_TextureId = glo_Textures[pos].m_TexetureID;
-		return true;
+		//the voxels on the GPU are still valid
+		if (glo_Textures[pos].m_UploadTime >= volume->GetMTime())
+			return true;
+
+		//the volume has changed since the upload: all the helpers sharing the texture get the new voxels
+		if (UploadVolume(glo_Textures[pos]))
+			return true;
+
+		UnregisterTexture();
+		return false;
 	}
 
 	//Creating a new Texture in the GPU MEM
-	//GPU processing is allowed by the caller, we have compatible input and output
-	//thus we need to check, if we can process 
-
 	TextureList tItem;
-	tItem.m_ReferenceCount = 0;
+	tItem.m_TextureId = 0;
 	tItem.m_Volume = volume;
+	tItem.m_ReferenceCount = 1;
+	tItem.m_pGPUProvider = CreateGPUProvider();
 
-	//Creating a new provider and store it to the new Texture Item
-	albaGPUOGL *gpuProvider;
-	tItem.m_pGPUProvider = gpuProvider = CreateGPUProvider();
-
-	if (gpuProvider == NULL)
+	if (tItem.m_pGPUProvider == NULL)
 		return false;  //Cannot Create the GPU Provider
 
-	//GPU checks
+	if (!UploadVolume(tItem))
+	{
+		albaGPUOGL::ReleaseGPUOGL();
+		return false;
+	}
+
+	m_TextureId = tItem.m_TextureId;
+	glo_Textures.push_back(tItem);
+
+	return true;
+}
+
+//----------------------------------------------------------------------------
+bool albaGPU3DTextureProviderHelper::UploadVolume(TextureList &item)
+{
+	vtkImageData *volume = item.m_Volume;
 	int inDType = volume->GetScalarType();
 	unsigned int inGLDtype = GetGLDataType(inDType);
-
 	int nComps = volume->GetNumberOfScalarComponents();
-	
-	//Check data types
-	if (!(nComps == 1 || nComps == 3))
+
+	if (inGLDtype == (unsigned int)-1 || !(nComps == 1 || nComps == 3))
 		return false;
-	
+
 	int *dims = volume->GetDimensions();
 	double *spacing = volume->GetSpacing();
 
-	//Storing Data Dimension to the Texture Item
-	for (int i = 0; i < 3; i++)
-		tItem.m_DataDims[i] = spacing[i]*(dims[i]-1);
+	item.m_pGPUProvider->EnableRenderingContext();
 
-	//we need to create texture
-	gpuProvider->EnableRenderingContext();
-
-	GLint  maxDimGL;
+	GLint maxDimGL;
 	glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &maxDimGL);
 	if (maxDimGL < max(dims[0], max(dims[1], dims[2])))
-		return false; //unfortunately, 3D textures of this size are not supported
+	{
+		//unfortunately, 3D textures of this size are not supported
+		item.m_pGPUProvider->DisableRenderingContext();
+		return false;
+	}
 
-	//Unregister current texture if exist 
-	UnregisterTexture();
+	//discard errors left by previous calls, so that the check below concerns only the upload
+	while (glGetError() != GL_NO_ERROR);
 
+	bool newTexture = item.m_TextureId == 0;
+	if (newTexture)
+		glGenTextures(1, (GLuint*)&item.m_TextureId);
 
-	//Create a new texture and store tID to the new Item
-	glGenTextures(1, (GLuint*)&m_TextureId);
-	tItem.m_TexetureID = m_TextureId;
-
-	glBindTexture(GL_TEXTURE_3D, m_TextureId);
+	glBindTexture(GL_TEXTURE_3D, item.m_TextureId);
 
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -147,23 +173,25 @@ int albaGPU3DTextureProviderHelper::InitializeTexture(vtkImageData *volume)
 	else
 		iformat = GL_ALPHA32F_ARB;
 
-	glTexImage3D(GL_TEXTURE_3D, 0, iformat, dims[0],dims[1], dims[2], 0,
-		(nComps == 1 ? GL_ALPHA : GL_RGB), inGLDtype,
-		volume->GetPointData()->GetScalars()->GetVoidPointer(0));
+	glTexImage3D(GL_TEXTURE_3D, 0, iformat, dims[0], dims[1], dims[2], 0, (nComps == 1 ? GL_ALPHA : GL_RGB), inGLDtype, volume->GetPointData()->GetScalars()->GetVoidPointer(0));
 
-
-	if (glGetError() != GL_NO_ERROR)
+	//a shared texture that fails the update is deleted by its last user, see UnregisterTexture
+	bool uploaded = glGetError() == GL_NO_ERROR;
+	if (!uploaded && newTexture)
 	{
-		glDeleteTextures(1, (GLuint*)&m_TextureId);
-		m_TextureId = 0;
-		return false;
+		glDeleteTextures(1, (GLuint*)&item.m_TextureId);
+		item.m_TextureId = 0;
 	}
 
-	gpuProvider->DisableRenderingContext();
+	item.m_pGPUProvider->DisableRenderingContext();
 
-	//Adding new item in the Texture List
-	glo_Textures.push_back(tItem);
+	if (!uploaded)
+		return false;
 
+	for (int i = 0; i < 3; i++)
+		item.m_DataDims[i] = spacing[i] * (dims[i] - 1);
+
+	item.m_UploadTime = volume->GetMTime();
 	return true;
 }
 
@@ -188,7 +216,7 @@ int albaGPU3DTextureProviderHelper::GetTextureIndex(int textureId)
 	std::vector<TextureList>::size_type textSize = glo_Textures.size();
 	for (int i = 0; i < textSize; i++)
 	{
-		if (glo_Textures[i].m_TexetureID == textureId)
+		if (glo_Textures[i].m_TextureId == textureId)
 			return i;
 	}
 	return -1;
@@ -201,7 +229,7 @@ int albaGPU3DTextureProviderHelper::GetTextureId(vtkImageData *volume)
 	if (pos == -1)
 		return -1;
 	else 
-		return glo_Textures[pos].m_TexetureID;
+		return glo_Textures[pos].m_TextureId;
 }
 
 //----------------------------------------------------------------------------
