@@ -47,6 +47,7 @@ bool DEBUG_MODE = true;
 #include "albaCurvilinearAbscissaOnSkeletonHelper.h"
 #include "albaVMEPolylineGraph.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
 #include "vtkTransform.h"
 #include "vtkPolyData.h"

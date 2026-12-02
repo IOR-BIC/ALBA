@@ -26,7 +26,6 @@
 #include "albaIndent.h"
 
 #include "vtkTransform.h"
-#include "vtkRenderer.h"
 #include "vtkCamera.h"
 
 #include <assert.h>
@@ -61,19 +60,10 @@ albaRefSys::albaRefSys(vtkMatrix4x4 *matrix)
   SetTypeToCustom(matrix);
 }
 //------------------------------------------------------------------------------
-albaRefSys::albaRefSys(vtkRenderer *ren)
-//------------------------------------------------------------------------------
-{
-  Initialize();
-  SetTypeToView(ren);
-}
-
-//------------------------------------------------------------------------------
 albaRefSys::~albaRefSys()
 //------------------------------------------------------------------------------
 {
   albaDEL(m_Identity);
-  vtkDEL(m_Renderer);
 }
 
 //----------------------------------------------------------------------------
@@ -88,10 +78,8 @@ albaRefSys::albaRefSys(const albaRefSys &source)
 void albaRefSys::operator =(const albaRefSys &source)
 //----------------------------------------------------------------------------
 {
-  // the renderer is registered, as in SetRenderer: each copy releases its own reference
   m_Type = source.m_Type;
   m_Transform = source.m_Transform;
-  SetRenderer(source.m_Renderer);
   m_VME = source.m_VME;
 }
 
@@ -108,7 +96,6 @@ void albaRefSys::Initialize()
 {
   albaNEW(m_Identity);
   SetTypeToGlobal();
-  m_Renderer  = NULL; 
   m_Transform = NULL;
   m_VME       = NULL;
 }
@@ -118,7 +105,6 @@ void albaRefSys::Reset()
 //----------------------------------------------------------------------------
 {
   albaDEL(m_Identity);
-  SetRenderer(NULL);
   Initialize();
 }
 
@@ -203,21 +189,6 @@ void albaRefSys::SetVME(albaVME *vme)
 }
 
 //----------------------------------------------------------------------------
-void albaRefSys::SetRenderer(vtkRenderer *renderer)
-//----------------------------------------------------------------------------
-{
-  if (m_Renderer!=renderer)
-  {
-    if(m_Renderer)
-    {
-      m_Renderer->UnRegister(NULL);
-    }
-    m_Renderer = renderer;
-		if(m_Renderer)
-			m_Renderer->Register(NULL);
-  }
-}
-//----------------------------------------------------------------------------
 void albaRefSys::SetTypeToCustom(vtkMatrix4x4 *matrix)
 //----------------------------------------------------------------------------
 {
@@ -241,10 +212,9 @@ void albaRefSys::SetTypeToCustom(albaTransformBase *transform)
   SetType(CUSTOM);
 }
 //----------------------------------------------------------------------------
-void albaRefSys::SetTypeToView(vtkRenderer *renderer)
+void albaRefSys::SetTypeToView()
 //----------------------------------------------------------------------------
 {
-	SetRenderer(renderer);
   SetType(VIEW);
 }
  
@@ -300,8 +270,6 @@ void albaRefSys::Print(std::ostream& os, const int tabs)
   
   os << indent << "Reference System Matrix:\n";
   GetTransform()->GetMatrixPointer()->Print(os,indent.GetNextIndent());
-
-  os << indent << "m_Renderer used as Reference System:"<<m_Renderer;
 
   os << indent << "m_VME: \""<<(m_VME?m_VME->GetName():"NULL")<<"\"\n";
 

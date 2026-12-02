@@ -31,6 +31,8 @@ class albaRefSys;
 class albaTransform;
 
 class vtkCamera;
+class vtkRenderer;
+class albaView;
 class vtkDoubleArray;
 
 /** Constrained interaction with mouse device: the left button moves the VME (see OnLeftButtonDown).
@@ -133,9 +135,6 @@ public:
   void SetResultTransform(albaTransform *result);
   albaTransform *GetResultTransform() { return m_ResultTransform; }
 
-  /** redefined to set the renderer also in the constraint */
-  virtual void SetRendererAndView(vtkRenderer *ren, albaView *view);
-
   /** Set the node to be transformed */
   virtual void SetVME(albaVME *vme);
 
@@ -223,7 +222,7 @@ protected:
   albaBehaviorTransform();
   ~albaBehaviorTransform();
 
-  /** Called at each button down, after setting renderer and view and resetting the current rotation
+  /** Called at each button down, after setting m_Renderer and m_View and resetting the current rotation
     constraint to the rotation constraint: return false if the button is not used; subclasses can choose
     here the transform of the button and of the modifier keys. Default: only the left button, with the
     configured flags and constraints. */
@@ -236,6 +235,8 @@ protected:
   bool StopTransform(int button);
 
   int m_TransformButton;  ///< the button that started the transform, -1 if none
+  vtkRenderer *m_Renderer; ///< the renderer of the transform, from the button down to the button up
+  albaView *m_View;        ///< the view of the transform, from the button down to the button up
   albaTransformConstraint *m_CurrentRotationConstraint; ///< the rotation constraint of the current transform, chosen by PrepareTransform
   int m_LastDragPos[2];   ///< the last position of the drags, the drags without a change of position are discarded
 

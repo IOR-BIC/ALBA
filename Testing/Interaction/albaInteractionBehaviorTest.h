@@ -26,7 +26,6 @@ public:
   CPPUNIT_TEST_SUITE( albaInteractionBehaviorTest );
   CPPUNIT_TEST( TestFixture );
   CPPUNIT_TEST( TestConstructorDestructor );
-  CPPUNIT_TEST( TestSetGetRenderer );
   CPPUNIT_TEST( TestButtonsNotUsed );
   CPPUNIT_TEST_SUITE_END();
 
@@ -34,7 +33,6 @@ protected:
   
   void TestFixture();
   void TestConstructorDestructor();
-  void TestSetGetRenderer();
   void TestButtonsNotUsed();
 };
 

@@ -26,6 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaActor2dStackHelper.h"
 #include "albaGeometryUtils.h"
 #include "albaServiceClient.h"
+#include "vtkALBASmartPointer.h"
 
 //----------------------------------------------------------------------------
 // Forward references :
@@ -173,8 +174,8 @@ public:
 	void ShowText(bool show);
 	void ShowText(int measure, bool show);
 
-	/** Set the renderer and the view of the measures: the measures of the old renderer are removed */
-	virtual void SetRendererAndView(vtkRenderer *ren, albaView *view) override;
+	/** Set the renderer of the measures: the measures of the old renderer are removed */
+	void SetRenderer(vtkRenderer *ren);
 
 	/* Call Rendering and Camera Update */
 	void Render();
@@ -270,6 +271,7 @@ protected:
 	int PointUpDownLine(double *point, double *lp1, double *lp2);
 	void GetParallelLine(double(&point1)[3], double(&point2)[3], double *linePoint1, double *linePoint2, double distance);
 
+	vtkALBASmartPointer<vtkRenderer> m_Renderer; ///< the front renderer of the view under the mouse, where the measures are drawn
 	vtkRenderer					*m_CurrentRenderer;
 	std::vector<vtkRenderer *> m_AllRenderersVector;
 	vtkCoordinate							*m_Coordinate;

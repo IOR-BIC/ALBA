@@ -34,7 +34,7 @@ bool albaToolSegmentationThreshold::OnMoveImpl(albaRWIBase *rwi, vtkRenderer *re
 {
   double pickedPos[3];
   albaVME *pickedVME = NULL;
-  if (albaPickHelper::PickCell(m_View, pos[0], pos[1], pickedPos, &pickedVME) && pickedVME)
+  if (albaPickHelper::PickCell(rwi->GetView(), pos[0], pos[1], pickedPos, &pickedVME) && pickedVME)
   {
     // the picked position can be slightly outside the data bounds because of approximation errors,
     // so it is clamped into the bounds to find the nearest point

@@ -47,6 +47,7 @@
 #include "albaTagItem.h"
 #include "albaVMERefSys.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkTransform.h"
 #include "vtkDataSet.h"
 #include "vtkOutlineCornerFilter.h"

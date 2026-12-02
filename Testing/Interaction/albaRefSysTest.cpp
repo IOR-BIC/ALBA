@@ -28,7 +28,6 @@
 #include "albaRefSys.h"
 #include "albaVMESurface.h"
 #include "albaTransform.h"
-#include "vtkRenderer.h"
 
 void albaRefSysTest::TestFixture()
 {
@@ -49,23 +48,9 @@ void albaRefSysTest::TestCopyConstructor()
   int targetType = refSysTarget.GetType();
   CPPUNIT_ASSERT(targetType == albaRefSys::VIEW);
 
-  // each copy keeps its own reference to the renderer
-  vtkRenderer *renderer = vtkRenderer::New();
-  refSysSource.SetTypeToView(renderer);
-  CPPUNIT_ASSERT(renderer->GetReferenceCount() == 2);
-  {
-    albaRefSys copy(refSysSource);
-    CPPUNIT_ASSERT(copy.GetType() == albaRefSys::VIEW && copy.GetRenderer() == renderer);
-    refSysTarget = refSysSource;
-    CPPUNIT_ASSERT(renderer->GetReferenceCount() == 4);
-  }
-  CPPUNIT_ASSERT(renderer->GetReferenceCount() == 3);
-
-  // reset releases the renderer
-  refSysTarget.Reset();
-  refSysSource.Reset();
-  CPPUNIT_ASSERT(renderer->GetReferenceCount() == 1);
-  vtkDEL(renderer);
+  // the copy constructor copies the type too
+  albaRefSys copy(refSysSource);
+  CPPUNIT_ASSERT(copy.GetType() == albaRefSys::VIEW);
 }
 
 void albaRefSysTest::TestSetTypeToCustom()
@@ -131,15 +116,6 @@ void albaRefSysTest::TestSetGetMatrix()
   refSys.GetMatrix();
 }
 
-void albaRefSysTest::TestSetGetRenderer()
-{
-  albaRefSys refSys;
-  vtkRenderer *renderer = vtkRenderer::New();
-  refSys.SetRenderer(renderer);
-  CPPUNIT_ASSERT(renderer == refSys.GetRenderer());
-  vtkDEL(renderer);
-}
-
 void albaRefSysTest::TestSetGetVME()
 {
   albaRefSys refSys;
@@ -157,18 +133,11 @@ void albaRefSysTest::TestDeepCopy()
 {
   albaRefSys refSysSource;
   albaRefSys refSysTarget;
-  vtkRenderer *renderer = vtkRenderer::New();
-  refSysSource.SetTypeToView(renderer);
+  refSysSource.SetTypeToView();
 
-  // the target gets type and renderer of the source, with its own reference
+  // the target gets the type of the source
   refSysTarget.DeepCopy(&refSysSource);
   CPPUNIT_ASSERT(refSysTarget.GetType() == albaRefSys::VIEW);
-  CPPUNIT_ASSERT(refSysTarget.GetRenderer() == renderer);
-  CPPUNIT_ASSERT(renderer->GetReferenceCount() == 3);
-
-  refSysTarget.Reset();
-  refSysSource.Reset();
-  vtkDEL(renderer);
 }
 
 void albaRefSysTest::TestReset()

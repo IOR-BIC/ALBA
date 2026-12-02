@@ -48,6 +48,7 @@ albaTool2DMeasure::albaTool2DMeasure()
 	m_Coordinate = vtkCoordinate::New();
 	m_Coordinate->SetCoordinateSystemToWorld();
 
+	m_Renderer = NULL; // the smart pointer creates a renderer by default
 	m_CurrentRenderer = NULL;
 	m_AllRenderersVector.clear();
 	m_CurrentRwi = NULL;
@@ -395,8 +396,12 @@ void albaTool2DMeasure::SelectMeasure(int index)
 		m_CurrMeasure = index;
 		m_LastEditing = -1;
 
+		// the renderer of the measure is set again at the next event of the render windows
 		if(index >= 0)
-		m_Renderer = m_CurrentRenderer = m_Measure2DVector[index].Renderer;
+		{
+			m_Renderer = m_CurrentRenderer = m_Measure2DVector[index].Renderer;
+			m_CurrentRwi = NULL;
+		}
 
 		Update();
 		Render();
@@ -494,10 +499,10 @@ void albaTool2DMeasure::SetAction(MEASURE_ACTIONS action)
 	albaLogMessage("Set Mes:%s", strs[action].GetCStr());
 #endif
 
-	if (m_View)
+	// the cursor of the render window under the mouse: the last one getting a mouse event, so it is still alive
+	if (m_CurrentRwi && m_CurrentRwi == albaRWIBase::GetLastMouseRWI())
 	{
-
-		wxWindow *window = m_View->GetWindow();
+		wxWindow *window = m_CurrentRwi;
 		switch (m_Action)
 		{
 		case ACTION_ADD_MEASURE:
@@ -530,12 +535,12 @@ void albaTool2DMeasure::SetColor(vtkActor2D *actor, Color *color)
 }
 
 //----------------------------------------------------------------------------
-void albaTool2DMeasure::SetRendererAndView(vtkRenderer *ren, albaView *view)
+void albaTool2DMeasure::SetRenderer(vtkRenderer *ren)
 {
 	if (m_Renderer && m_Renderer != ren)
 		RemoveAllMeasures();
 
-	Superclass::SetRendererAndView(ren, view);
+	m_Renderer = ren;
 	m_CurrentRenderer = ren;
 
 	if (m_Renderer)

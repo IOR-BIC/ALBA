@@ -40,6 +40,7 @@
 #include "albaVMEGizmo.h"
 #include "albaVMESurfaceEditor.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkPlane.h"
 #include "vtkPlaneSource.h"
 #include "vtkArrowSource.h"

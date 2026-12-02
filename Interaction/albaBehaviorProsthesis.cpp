@@ -93,10 +93,10 @@ void albaBehaviorProsthesis::TrackballRotate()
 	albaTransform::GetPosition(*GetPivotRefSys()->GetMatrix(), pivotPoint);
 
 	// Calculate new mouse pos
-	ComputeDisplayToWorld(x, y, 0.0, newPos);
+	ComputeDisplayToWorld(m_Renderer, x, y, 0.0, newPos);
 
 	// Calculate old mouse pos
-	ComputeDisplayToWorld(m_LastX, m_LastY, 0.0, oldPos);
+	ComputeDisplayToWorld(m_Renderer, m_LastX, m_LastY, 0.0, oldPos);
 
 	albaVect3d pivotVect = pivotPoint;
 
@@ -183,7 +183,7 @@ void albaBehaviorProsthesis::TrackballRoll()
    
    double disp_refSysCenter[3];
    
-   ComputeWorldToDisplay(pivotPoint[0], pivotPoint[1], pivotPoint[2], 
+   ComputeWorldToDisplay(m_Renderer, pivotPoint[0], pivotPoint[1], pivotPoint[2], 
                                disp_refSysCenter);
    
    double newAngle = 

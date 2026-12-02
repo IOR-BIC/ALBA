@@ -42,6 +42,7 @@
 #include "albaAbsMatrixPipe.h"
 #include "albaTransform.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
 #include "vtkTransform.h"
 #include "vtkPolyData.h"

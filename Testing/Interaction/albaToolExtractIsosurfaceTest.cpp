@@ -32,7 +32,6 @@ void albaToolExtractIsosurfaceTest::TestConstructorDestructor()
 {
   albaToolExtractIsosurface *tool = albaToolExtractIsosurface::New();
   CPPUNIT_ASSERT(tool->m_PickValue == false);
-  CPPUNIT_ASSERT(tool->m_Renderer == NULL);
   tool->Delete();
 }
 
