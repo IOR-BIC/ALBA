@@ -265,8 +265,6 @@ public:
 
 protected:
 #ifdef _WIN32
-  /** Results true if the given OpenGL extension is supported */
-  bool IsExtSupported(const char* extension);  
 
   /** Creates OpenGL rendering context. 
   Called from CreateShaders, returns false, if the context could not be created */
@@ -279,7 +277,7 @@ protected:
   Returns false, if the OpenGL rendering window could not be created. */
   bool CreateRenderingWindow(wxString* err = NULL);
 
-  /** Creates an OpenGL 4.3 context, or a 3.3 one if 4.3 is not available, on the given device context.
+  /** Creates an OpenGL 4.3 core context, or a 3.3 one if 4.3 is not available, on the given device context.
   Returns NULL, if the driver cannot create any of them. */
   HGLRC CreateVersionedContext(HDC hdc);
 

@@ -173,7 +173,12 @@ albaGPUOGL::albaGPUOGL()
       //activate our rendering context
       albaGPUOGLContext context(this);
 
+      //in a core profile context GLEW must load the entry points without looking for the legacy extension string
+      glewExperimental = GL_TRUE;
       glo_bGPUOGLSupported = glewInit() == GLEW_OK && GLEW_VERSION_3_3;
+
+      //glewInit may leave an error from its legacy queries
+      while (glGetError() != GL_NO_ERROR);
     }
 
     glo_bGPUOGLInitialized = true;
@@ -194,15 +199,6 @@ albaGPUOGL::~albaGPUOGL()
 }
 
 #ifdef _WIN32
-//------------------------------------------------------------------------
-// Results true if the given OpenGL extension is supported
-bool albaGPUOGL::IsExtSupported(const char* extension)
-//------------------------------------------------------------------------
-{
-  albaGPUOGLContext context(this);
-  return glewGetExtension(extension) == GL_TRUE;
-}
-
 //------------------------------------------------------------------------
 //Creates OpenGL rendering context. 
 //Called from CreateShaders, returns false, if the context could not be created
@@ -671,7 +667,7 @@ bool albaGPUOGL::CreateRenderingWindow(wxString* err)
 }
 
 //------------------------------------------------------------------------
-//Creates an OpenGL 4.3 context, or a 3.3 one if 4.3 is not available, on the given device context
+//Creates an OpenGL 4.3 core context, or a 3.3 one if 4.3 is not available, on the given device context
 //Returns NULL, if the driver cannot create any of them
 HGLRC albaGPUOGL::CreateVersionedContext(HDC hdc)
 //------------------------------------------------------------------------
@@ -690,11 +686,10 @@ HGLRC albaGPUOGL::CreateVersionedContext(HDC hdc)
   HGLRC context = NULL;
   if (createContextAttribs != NULL)
   {
-    //TODO: switch to the core profile when the legacy calls are removed
     int versions[2][2] = { { 4, 3 }, { 3, 3 } };
     for (int i = 0; i < 2 && context == NULL; i++)
     {
-      int attribs[] = { WGL_CONTEXT_MAJOR_VERSION_ARB, versions[i][0], WGL_CONTEXT_MINOR_VERSION_ARB, versions[i][1], WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB, 0 };
+      int attribs[] = { WGL_CONTEXT_MAJOR_VERSION_ARB, versions[i][0], WGL_CONTEXT_MINOR_VERSION_ARB, versions[i][1], WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_CORE_PROFILE_BIT_ARB, 0 };
       context = createContextAttribs(hdc, NULL, attribs);
     }
   }

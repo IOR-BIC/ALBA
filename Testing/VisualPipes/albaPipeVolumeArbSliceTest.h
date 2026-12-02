@@ -41,6 +41,7 @@ public:
   CPPUNIT_TEST( TestPipeExecution_SetColorLookupTable );
   CPPUNIT_TEST( TestPipeExecution_TicksOnOff );
 	CPPUNIT_TEST( TestPipeExecution_Arbitrary);
+	CPPUNIT_TEST( TestSliceBoundaryPosition );
 
   CPPUNIT_TEST_SUITE_END();
 
@@ -52,6 +53,9 @@ protected:
   void TestPipeExecution_SetColorLookupTable();
   void TestPipeExecution_TicksOnOff();
 	void TestPipeExecution_Arbitrary();
+
+	/** Shows the slice of a binary volume with the slice of its 0.5 isosurface, with GPU and CPU slicing */
+	void TestSliceBoundaryPosition();
 };
 
 #endif

@@ -40,7 +40,8 @@ struct TextureList
 	vtkImageData *m_Volume;
 	vtkMTimeType m_UploadTime;     //<MTime of the volume when its voxels were uploaded
 	albaGPUOGL* m_pGPUProvider;    //<GPU provider for GPU computation
-	float m_DataDims[3]; //<area covered by input data (in mm)
+	float m_Spacing[3];            //<voxel spacing of the volume (in mm)
+	float m_Dimensions[3];         //<number of voxels of the volume along each axis
 	int m_ReferenceCount;          //<number of helpers using this texture
 };
 
@@ -194,7 +195,10 @@ bool albaGPU3DTextureProviderHelper::UploadVolume(TextureList &item)
 		return false;
 
 	for (int i = 0; i < 3; i++)
-		item.m_DataDims[i] = spacing[i] * (dims[i] - 1);
+	{
+		item.m_Spacing[i] = spacing[i];
+		item.m_Dimensions[i] = dims[i];
+	}
 
 	item.m_UploadTime = volume->GetMTime();
 	return true;
@@ -311,7 +315,8 @@ albaGPUOGL *albaGPU3DTextureProviderHelper::CreateGPUProvider()
 	const char* ps =
 		"#version 330 core\n"
 		"uniform sampler3D voxels;   //input voxels data\n"
-		"uniform vec3 dimension;     //area covered by data\n"
+		"uniform vec3 spacing;       //voxel spacing (in mm)\n"
+		"uniform vec3 dims;          //number of voxels along each axis\n"
 		"uniform vec3 pl_ofs;        //output texture origin\n"
 		"uniform vec3 pl_x;          //output texture x-coord\n"
 		"uniform vec3 pl_y;          //output texture y-coord\n"
@@ -319,11 +324,11 @@ albaGPUOGL *albaGPU3DTextureProviderHelper::CreateGPUProvider()
 		"\n"
 		"void main(void) \n"
 		"{\n"
-		"  //compute the coordinates of current sample in the space\n"
+		"  //the slice polygon shows texel [i,j] centred at pl_ofs + (i + 0.5)*pl_x + (j + 0.5)*pl_y: gl_FragCoord is that centre\n"
 		"  vec3 pos_in_space = pl_ofs + gl_FragCoord.x*pl_x + gl_FragCoord.y*pl_y;\n"
 		"\n"
-		"  //convert them into texture coordinates\n"
-		"  fragColor = texture(voxels, pos_in_space / dimension);\n"
+		"  //voxel k has its centre at the texture coordinate (k + 0.5) / dims\n"
+		"  fragColor = texture(voxels, (pos_in_space / spacing + 0.5) / dims);\n"
 		"}\n";
 
 
@@ -387,7 +392,8 @@ void albaGPU3DTextureProviderHelper::CreateImage(OutputDataType* output, vtkImag
 		gpuProvider->SetParameter("pl_x", xaxis);
 		gpuProvider->SetParameter("pl_y", yaxis);
 		gpuProvider->SetParameter("pl_ofs", offset);
-		gpuProvider->SetParameter("dimension", glo_Textures[pos].m_DataDims);
+		gpuProvider->SetParameter("spacing", glo_Textures[pos].m_Spacing);
+		gpuProvider->SetParameter("dims", glo_Textures[pos].m_Dimensions);
 
 		//bind our texture is in the first texture unit
 		glActiveTexture(GL_TEXTURE0);
