@@ -25,7 +25,7 @@
 class albaVME;
 
 /** Base class of the behaviors: a behavior is the interaction tool of a VME.
-  The PER calls its button, drag and wheel methods (see albaInteractionTool) when a button
+  The PER calls its button and drag methods (never the wheel one) (see albaInteractionTool) when a button
   is pressed on the VME, and keeps sending the drags and the button up to it until that button
   is released. A method returning false leaves the button to the camera.
   Before the button down the PER sets the picked position; the VME of the behavior

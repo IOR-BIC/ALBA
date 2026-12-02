@@ -62,18 +62,6 @@ class ALBA_EXPORT albaBehaviorTransform : public albaInteractionBehavior
 public:
   albaTypeMacro(albaBehaviorTransform, albaInteractionBehavior);
 
-  /**
-    Get the Target ref sys, i.e. the object hosting the output matrix 
-    reference system. You can change such a reference system by setting its
-    reference matrix or copying from another reference system*/
-  albaRefSys *GetTargetRefSys();
-  /** 
-    Set the Target reference system, i.e. the frame with respect to which is
-    expressed the output transform.Notice, the argument is copied and not referenced, but
-    transform stored in the albaRefSys are always referenced! (DEFAULT GLOBAL)*/
-  void SetTargetRefSys(albaRefSys &ref_sys);
-  void SetTargetRefSys(albaRefSys *ref_sys);
-  
   /** 
     Set the Pivot frame. The origin of this frame is used as a pivot point 
     for rotation transform and as snapping point.
@@ -196,15 +184,6 @@ public:
   // result matrix 
   //----------------------------------------------------------------------------
 
-  /** Set the semantic of the concatenation, default is postmultiply
-  ie the transform is concatenated after all the other transformations. */
-  void SetResultMatrixConcatenationSemanticToPostMultiply() 
-       { this->m_ResultMatrixConcatenationSemantic = POSTMULTIPLY; }
-  void SetResultMatrixConcatenationSemanticToPreMultiply()
-       { this->m_ResultMatrixConcatenationSemantic = PREMULTIPLY; }
-  int  GetResultMatrixConcatenationSemantic()
-       { return this->m_ResultMatrixConcatenationSemantic; }
-
   /**
   Set/Get if the concatenation is active */
   void SetResultMatrixConcatenation(bool active) {this->m_ResultMatrixConcatenation = active;}
@@ -246,9 +225,6 @@ protected:
   /** Perform rotation */
   void Rotate(double *p1, double *p2, double *viewup);
 
-  /** Perform scaling */
-  void Scale(double *p1, double *p2, double *viewup);
-
   /**
   Binary search for pos into array.
   If the helper point is on the grid returns the index of the corresponding 
@@ -288,7 +264,6 @@ protected:
   albaTransformConstraint  *m_RotationConstraint;    ///< the constrain for rotation
   albaTransformConstraint  *m_ScaleConstraint;       ///< the constrain for scaling
   
-  albaRefSys      *m_TargetRefSys; ///< the target ref_sys matrix
   albaRefSys      *m_PivotRefSys; ///< the pivot point (only position is considered)
   albaTransform   *m_ResultTransform; ///< store the pointer to the matrix to be updated
 
@@ -307,13 +282,6 @@ protected:
   // Register the pointer to the matrix to be updated
   albaMatrix *m_ResultMatrix;
   
-  int m_ResultMatrixConcatenationSemantic;
-
-  enum
-  {
-    PREMULTIPLY,
-    POSTMULTIPLY,  
-  };
 
   //----------------------------------------------------------------------------
   // trackball interaction style stuff 

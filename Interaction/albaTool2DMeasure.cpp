@@ -55,10 +55,8 @@ albaTool2DMeasure::albaTool2DMeasure()
 	m_CurrPlane = 0; // XY;
 
 	m_ParallelView = false;				// Set on InitRenderer
-	m_ParallelScale_OnStart = -1; // Set on InitRenderer
 
 	m_IsInBound = false;
-	m_ButtonDownInside = false;
 
 	m_TextSide = 1;
 
@@ -68,8 +66,6 @@ albaTool2DMeasure::albaTool2DMeasure()
 	m_Measure2DVector.clear();
 	m_MaxMeasures = -1; // -1 = Infinite
 	m_CurrMeasure = -1;
-
-	m_EndMeasure = false;
 
 	m_AddMeasureEnable = true;
 	m_EditMeasureEnable = true; // Enable FindAndHighlight
@@ -158,9 +154,6 @@ bool albaTool2DMeasure::InitRenderer(albaRWIBase *rwi, vtkRenderer *ren)
 	{
 		m_ParallelView = m_Renderer->GetActiveCamera()->GetParallelProjection() != 0;
 
-		if (m_ParallelScale_OnStart == -1) // Save current Parallel Scale
-			m_ParallelScale_OnStart = m_Renderer->GetActiveCamera()->GetParallelScale();
-
 		// Add Renderer to Vector
 		bool newRenderer = true;
 		for (int i = 0; i < m_AllRenderersVector.size(); i++)
@@ -211,8 +204,6 @@ bool albaTool2DMeasure::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren,
 	// in a perspective view the measure does not work, so the button moves the camera
 	if (m_ShiftDown || (m_CtrlDown && m_Action == ACTION_ADD_MEASURE) || !m_ParallelView)
 		return false;
-
-	m_ButtonDownInside = m_IsInBound;
 
 	double pointCoord[3];
 	ScreenToWorld(pos, pointCoord);
@@ -266,7 +257,6 @@ bool albaTool2DMeasure::OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, d
 		break;
 	}
 
-	m_EndMeasure = true;
 	m_MovingMeasure = false;
 
 	FindAndHighlight(pointCoord);
@@ -354,7 +344,6 @@ void albaTool2DMeasure::AddMeasure(double *point1, double *point2 /*= NULL*/)
 	newMeasure.Text = text;
 	newMeasure.Label = "";
 	newMeasure.Renderer = m_CurrentRenderer;
-	newMeasure.Rwi = m_CurrentRwi;
 
 	m_Measure2DVector.push_back(newMeasure);
 

@@ -66,7 +66,6 @@ public:
 		ID_MEASURE_FINISHED,
 		ID_MEASURE_ADDED,
 		ID_MEASURE_CHANGED,
-		ID_MEASURE_MOVED,
 		ID_MEASURE_SELECTED,
 	};
 
@@ -180,12 +179,8 @@ public:
 	/* Call Rendering and Camera Update */
 	void Render();
 
-	/** return the current rwi */
-	albaRWIBase* GetCurrentRwi() { return m_CurrentRwi; }
-	albaRWIBase* GetCurrentRwi(int m) {	return m_Measure2DVector[m].Rwi; }
-
+	/** Return the plane of the measures (0 XY, 1 YZ, 2 XZ), set from the camera of the renderer */
 	int GetCurrPlane() { return m_CurrPlane; }
-	void SetCurrPlane(int plane) { m_CurrPlane = plane; }
 
 	// Update and Draw All Measure
 	virtual void ReDrawAll() {};
@@ -204,7 +199,6 @@ protected:
 		albaString Text;
 		albaString Label;
 		vtkRenderer *Renderer = NULL;
-		albaRWIBase *Rwi;
 		double Value = 0.0;
 		//std::vector<double[3]> Points;
 	};
@@ -292,15 +286,12 @@ protected:
 	double m_OldLineP2[3];
 
 	bool m_IsInBound;
-	bool m_ButtonDownInside;
 
 	double m_StartMousePosition[3];
 	
-	bool m_EndMeasure;
 	bool m_ParallelView;
 	double m_ViewPlaneNormal[3];
 	int m_CurrPlane;
-	double m_ParallelScale_OnStart;
 
 	int m_CurrMeasure;
 

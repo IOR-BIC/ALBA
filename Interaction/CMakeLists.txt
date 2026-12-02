@@ -14,7 +14,6 @@ SET(PROJECT_SRCS
   albaGizmoHandle.cpp  						albaGizmoHandle.h
   albaGizmoInterface.cpp  					albaGizmoInterface.h
   albaGizmoPath.cpp  						albaGizmoPath.h
-  albaGizmoPathRuler.cpp  					albaGizmoPathRuler.h
   albaGizmoROI.cpp  							albaGizmoROI.h
   albaGizmoRotate.cpp  						albaGizmoRotate.h
   albaGizmoRotateCircle.cpp  				albaGizmoRotateCircle.h

@@ -62,7 +62,6 @@ albaBehaviorTransform::albaBehaviorTransform()
   m_SurfaceSnap           = false;
 	m_SurfaceNormal         = false;
   m_ResultTransform       = NULL;
-  m_TargetRefSys          = new albaRefSys;
   m_TranslationConstraint = new albaTransformConstraint;
   m_RotationConstraint    = new albaTransformConstraint;
   m_ScaleConstraint       = new albaTransformConstraint;
@@ -73,8 +72,6 @@ albaBehaviorTransform::albaBehaviorTransform()
   m_PivotRefSys->SetTypeToLocal(); // the VME is set later !!!
 
    m_ResultMatrixConcatenation = true;
-
-   SetResultMatrixConcatenationSemanticToPostMultiply();
   
    // Projection Accumulator
    m_ProjectionAccumulator = 0;
@@ -98,7 +95,6 @@ albaBehaviorTransform::~albaBehaviorTransform()
 //----------------------------------------------------------------------------
 {
   albaDEL(m_ResultTransform);
-  delete m_TargetRefSys; m_TargetRefSys = NULL;
   delete m_PivotRefSys; m_PivotRefSys = NULL;
   delete m_TranslationConstraint; m_TranslationConstraint = NULL;
   delete m_RotationConstraint; m_RotationConstraint = NULL;
@@ -130,19 +126,6 @@ albaMatrix *albaBehaviorTransform::GetResultMatrix()
 //------------------------------------------------------------------------------
 { 
   return (m_ResultTransform?m_ResultTransform->GetMatrixPointer():NULL);
-}
-
-//------------------------------------------------------------------------------
-void albaBehaviorTransform::SetTargetRefSys(albaRefSys &ref_sys)
-//------------------------------------------------------------------------------
-{
-  *m_TargetRefSys=ref_sys;
-}
-//------------------------------------------------------------------------------
-void albaBehaviorTransform::SetTargetRefSys(albaRefSys *ref_sys)
-//------------------------------------------------------------------------------
-{
-  m_TargetRefSys->DeepCopy(ref_sys);
 }
 
 //------------------------------------------------------------------------------
@@ -901,25 +884,6 @@ void albaBehaviorTransform::Rotate(double *p1, double *p2, double *viewup)
 }
 
 
-//----------------------------------------------------------------------------
-void albaBehaviorTransform::Scale(double *p1, double *p2, double *viewup)
-//----------------------------------------------------------------------------
-{
-  // NOT YET IMPLEMENTED
-  //Produce a scale matrix based on current constrain
-
-  /*
-  //motion vector
-  double motionVec[3];
-  albaTransform::BuildVector(p1, p2, motionVec);
-
-  //current axis versor
-  double constrainVers[3];
-
-  //view up vector
-  double *viewUp = viewup;
-  */
-}
 
 //----------------------------------------------------------------------------
 int albaBehaviorTransform::BinarySearch(double pos, vtkDoubleArray *array, int& result_point_status)
@@ -976,15 +940,7 @@ void albaBehaviorTransform::ConcatenateToResultMatrix(const albaMatrix &matrix)
     albaTransform tmptr;
     tmptr.SetMatrix(*GetResultMatrix());
 
-    if (GetResultMatrixConcatenationSemantic() == POSTMULTIPLY)
-    {
-      tmptr.Concatenate(matrix,POST_MULTIPLY);
-    }
-    else if (GetResultMatrixConcatenationSemantic() == PREMULTIPLY)
-    {
-      tmptr.Concatenate(matrix,PRE_MULTIPLY);
-    }
-    
+    tmptr.Concatenate(matrix, POST_MULTIPLY);
     GetResultMatrix()->DeepCopy(tmptr.GetMatrixPointer());
   }
 }
