@@ -83,7 +83,7 @@ public:
 #endif
 
   /** Set/Get the current time */
-  void SetTimeStamp(albaTimeStamp t);
+  virtual void SetTimeStamp(albaTimeStamp t);
   albaTimeStamp GetTimeStamp() {return m_CurrentTime;}
 
   /** return modification time */

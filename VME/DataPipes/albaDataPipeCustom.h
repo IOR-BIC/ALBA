@@ -73,6 +73,9 @@ public:
   */
   virtual void Modified();
 
+  /** Set the current time without Modified(): the output depends on time only through the VME (animated VMEs are modified when time changes) */
+  virtual void SetTimeStamp(albaTimeStamp t) {m_CurrentTime=t;}
+
 protected:
   albaDataPipeCustom();
   virtual ~albaDataPipeCustom();

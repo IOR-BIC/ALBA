@@ -52,6 +52,9 @@ public:
   produce a change in the output data when time is changed.*/
   virtual void SetTimeStamp(albaTimeStamp time);
 
+  /** Return true if the VME has more than one pose keyframe */
+  virtual bool IsTimeDependent();
+
   /**
   Get the MTime: this is the bit of magic that makes everything work.*/
   virtual vtkMTimeType GetMTime();

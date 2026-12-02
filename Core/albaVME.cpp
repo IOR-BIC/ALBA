@@ -385,7 +385,9 @@ int albaVME::SetParent(albaVME *parent)
   if (m_AbsMatrixPipe)
     m_AbsMatrixPipe->SetTimeStamp(t);
 
-  Modified();
+  // a VME constant in time does not change: Modified() would re-execute its pipes for nothing
+  if (IsAnimated())
+    Modified();
 }
 
 //-------------------------------------------------------------------------
