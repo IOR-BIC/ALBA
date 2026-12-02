@@ -46,7 +46,7 @@ albaPositionalEventRouter::albaPositionalEventRouter()
   m_EventTracing = false;
   m_Interacting = false;
   m_RWI = NULL;
-  m_Button = -1;
+  m_ButtonsDown = 0;
   m_Handler = NULL;
   m_HandlerIsBehavior = false;
 
@@ -154,30 +154,33 @@ void albaPositionalEventRouter::OnLeftButtonDown(albaRWIBase *rwi, vtkRenderer *
     // a new interaction: the behavior of the picked VME, or the tools of the stack from the top
     BeginInteraction(rwi, ALBA_LEFT_BUTTON);
     albaInteractionBehavior *behavior = PickBehavior(view, pos);
+    bool behaviorUsed = behavior && behavior->OnLeftButtonDown(rwi, ren, pos);
+    if (behaviorUsed)
+      SetHandler(behavior, true);
 
-    // a tool can push or pop tools while handling an event: iterate on a copy
+    // the button the behavior does not use goes to the tools
+    // (a tool can push or pop tools while handling an event: iterate on a copy)
     albaInteractionTool *tool = NULL;
     std::vector<albaInteractionTool *> tools = m_Tools;
-    for (int i = tools.size() - 1; i >= 0 && behavior == NULL && tool == NULL; i--)
+    for (int i = tools.size() - 1; i >= 0 && !behaviorUsed && tool == NULL; i--)
       if (tools[i]->OnLeftButtonDown(rwi, ren, pos))
         tool = tools[i];
 
+    // the default actions of the click on a view, when no tool uses the button: selection and context menu
     if (tool)
       SetHandler(tool, false);
-    else
-    {
-      // the default actions of the click on a view: selection and context menu
-      if (view && m_SelectTool->OnLeftButtonDown(rwi, ren, pos))
-        TraceHandler("Select");
-      if (behavior && behavior->OnLeftButtonDown(rwi, ren, pos))
-        SetHandler(behavior, true);
-    }
+    else if (view && m_SelectTool->OnLeftButtonDown(rwi, ren, pos))
+      TraceHandler("Select");
   }
-  else if (m_Handler)
+  else
   {
     // the other buttons pressed during the interaction go to the same handler
-    TraceCurrentHandler();
-    m_Handler->OnLeftButtonDown(rwi, ren, pos);
+    m_ButtonsDown |= 1 << ALBA_LEFT_BUTTON;
+    if (m_Handler)
+    {
+      TraceCurrentHandler();
+      m_Handler->OnLeftButtonDown(rwi, ren, pos);
+    }
   }
 
   // the camera gets the button too and moves with the drags the handler does not use, if the render window
@@ -203,30 +206,33 @@ void albaPositionalEventRouter::OnMiddleButtonDown(albaRWIBase *rwi, vtkRenderer
     // a new interaction: the behavior of the picked VME, or the tools of the stack from the top
     BeginInteraction(rwi, ALBA_MIDDLE_BUTTON);
     albaInteractionBehavior *behavior = PickBehavior(view, pos);
+    bool behaviorUsed = behavior && behavior->OnMiddleButtonDown(rwi, ren, pos);
+    if (behaviorUsed)
+      SetHandler(behavior, true);
 
-    // a tool can push or pop tools while handling an event: iterate on a copy
+    // the button the behavior does not use goes to the tools
+    // (a tool can push or pop tools while handling an event: iterate on a copy)
     albaInteractionTool *tool = NULL;
     std::vector<albaInteractionTool *> tools = m_Tools;
-    for (int i = tools.size() - 1; i >= 0 && behavior == NULL && tool == NULL; i--)
+    for (int i = tools.size() - 1; i >= 0 && !behaviorUsed && tool == NULL; i--)
       if (tools[i]->OnMiddleButtonDown(rwi, ren, pos))
         tool = tools[i];
 
+    // the default actions of the click on a view, when no tool uses the button: selection and context menu
     if (tool)
       SetHandler(tool, false);
-    else
-    {
-      // the default actions of the click on a view: selection and context menu
-      if (view && m_SelectTool->OnMiddleButtonDown(rwi, ren, pos))
-        TraceHandler("Select");
-      if (behavior && behavior->OnMiddleButtonDown(rwi, ren, pos))
-        SetHandler(behavior, true);
-    }
+    else if (view && m_SelectTool->OnMiddleButtonDown(rwi, ren, pos))
+      TraceHandler("Select");
   }
-  else if (m_Handler)
+  else
   {
     // the other buttons pressed during the interaction go to the same handler
-    TraceCurrentHandler();
-    m_Handler->OnMiddleButtonDown(rwi, ren, pos);
+    m_ButtonsDown |= 1 << ALBA_MIDDLE_BUTTON;
+    if (m_Handler)
+    {
+      TraceCurrentHandler();
+      m_Handler->OnMiddleButtonDown(rwi, ren, pos);
+    }
   }
 
   // the camera gets the button too and moves with the drags the handler does not use, if the render window
@@ -252,30 +258,33 @@ void albaPositionalEventRouter::OnRightButtonDown(albaRWIBase *rwi, vtkRenderer 
     // a new interaction: the behavior of the picked VME, or the tools of the stack from the top
     BeginInteraction(rwi, ALBA_RIGHT_BUTTON);
     albaInteractionBehavior *behavior = PickBehavior(view, pos);
+    bool behaviorUsed = behavior && behavior->OnRightButtonDown(rwi, ren, pos);
+    if (behaviorUsed)
+      SetHandler(behavior, true);
 
-    // a tool can push or pop tools while handling an event: iterate on a copy
+    // the button the behavior does not use goes to the tools
+    // (a tool can push or pop tools while handling an event: iterate on a copy)
     albaInteractionTool *tool = NULL;
     std::vector<albaInteractionTool *> tools = m_Tools;
-    for (int i = tools.size() - 1; i >= 0 && behavior == NULL && tool == NULL; i--)
+    for (int i = tools.size() - 1; i >= 0 && !behaviorUsed && tool == NULL; i--)
       if (tools[i]->OnRightButtonDown(rwi, ren, pos))
         tool = tools[i];
 
+    // the default actions of the click on a view, when no tool uses the button: selection and context menu
     if (tool)
       SetHandler(tool, false);
-    else
-    {
-      // the default actions of the click on a view: selection and context menu
-      if (view && m_SelectTool->OnRightButtonDown(rwi, ren, pos))
-        TraceHandler("Select");
-      if (behavior && behavior->OnRightButtonDown(rwi, ren, pos))
-        SetHandler(behavior, true);
-    }
+    else if (view && m_SelectTool->OnRightButtonDown(rwi, ren, pos))
+      TraceHandler("Select");
   }
-  else if (m_Handler)
+  else
   {
     // the other buttons pressed during the interaction go to the same handler
-    TraceCurrentHandler();
-    m_Handler->OnRightButtonDown(rwi, ren, pos);
+    m_ButtonsDown |= 1 << ALBA_RIGHT_BUTTON;
+    if (m_Handler)
+    {
+      TraceCurrentHandler();
+      m_Handler->OnRightButtonDown(rwi, ren, pos);
+    }
   }
 
   // the camera gets the button too and moves with the drags the handler does not use, if the render window
@@ -301,7 +310,7 @@ void albaPositionalEventRouter::OnLeftButtonUp(albaRWIBase *rwi, vtkRenderer *re
   if (m_CameraTool->OnLeftButtonUp(rwi, ren, pos))
     TraceHandler("Camera", m_CameraTool);
 
-  EndInteraction(ALBA_LEFT_BUTTON);
+  ReleaseButton(ALBA_LEFT_BUTTON);
 
   WriteEventTrace("LeftButtonUp");
 }
@@ -321,7 +330,7 @@ void albaPositionalEventRouter::OnMiddleButtonUp(albaRWIBase *rwi, vtkRenderer *
   if (m_CameraTool->OnMiddleButtonUp(rwi, ren, pos))
     TraceHandler("Camera", m_CameraTool);
 
-  EndInteraction(ALBA_MIDDLE_BUTTON);
+  ReleaseButton(ALBA_MIDDLE_BUTTON);
 
   WriteEventTrace("MiddleButtonUp");
 }
@@ -344,7 +353,7 @@ void albaPositionalEventRouter::OnRightButtonUp(albaRWIBase *rwi, vtkRenderer *r
   if (m_CameraTool->OnRightButtonUp(rwi, ren, pos))
     TraceHandler("Camera", m_CameraTool);
 
-  EndInteraction(ALBA_RIGHT_BUTTON);
+  ReleaseButton(ALBA_RIGHT_BUTTON);
 
   // the right button released on a view without dragging shows the context menu
   if (view && m_SelectTool->OnRightButtonUp(rwi, ren, pos))
@@ -447,22 +456,22 @@ void albaPositionalEventRouter::BeginInteraction(albaRWIBase *rwi, int button)
 {
   m_Interacting = true;
   m_RWI = rwi;
-  m_Button = button;
+  m_ButtonsDown = 1 << button;
   m_Handler = NULL;
   m_HandlerIsBehavior = false;
 }
 
 //------------------------------------------------------------------------------
-void albaPositionalEventRouter::EndInteraction(int button)
+void albaPositionalEventRouter::ReleaseButton(int button)
 {
-  if (button != m_Button)
+  m_ButtonsDown &= ~(1 << button);
+  if (m_ButtonsDown != 0)
     return;
 
   if (m_Handler)
     m_Handler->UnRegister(this);
   m_Interacting = false;
   m_RWI = NULL;
-  m_Button = -1;
   m_Handler = NULL;
   m_HandlerIsBehavior = false;
 }

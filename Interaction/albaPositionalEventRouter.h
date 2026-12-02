@@ -34,7 +34,7 @@ class albaToolSelect;
   is set first with SetModifierKeys. The tools get the same parameters and the view from the render window.
   One render window at a time interacts: while a button is pressed, the events of the other render windows are ignored.
   A button down picks the scene and chooses the handler of the interaction, which receives
-  the buttons and the drags until the button that started the interaction is released:
+  the buttons and the drags until all the buttons are released:
   - the behavior of the picked VME (e.g. a gizmo), if any and if it uses the button;
   - otherwise the tools of the stack, from the top: the first one using the button.
   When no tool uses the button the select tool gets the click on a view (selection and context menu).
@@ -52,7 +52,7 @@ public:
   void OnMiddleButtonDown(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
   void OnRightButtonDown(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
 
-  /** The buttons released go to the handler and to the camera; the release of the starting button ends the interaction */
+  /** The buttons released go to the handler and to the camera; the release of the last button pressed ends the interaction */
   void OnLeftButtonUp(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
   void OnMiddleButtonUp(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
   void OnRightButtonUp(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
@@ -66,7 +66,7 @@ public:
   /** Enable/disable the selection of the picked VME with a click (see albaToolSelect) */
   virtual void EnableSelect(bool enable);
 
-  /** Return true if a button is pressed, from the button down to the release of the button that started the interaction */
+  /** Return true if a button is pressed, from the button down that started the interaction to the release of the last button */
   bool IsInteracting() {return m_Interacting;}
 
   /** Return the tool or the behavior handling the interaction, NULL if none (e.g. only the camera moves) */
@@ -113,8 +113,8 @@ protected:
   /** Start the interaction of the render window with the button, still without handler */
   void BeginInteraction(albaRWIBase *rwi, int button);
 
-  /** End the interaction if the button is the one that started it */
-  void EndInteraction(int button);
+  /** Release the button: the release of the last button pressed ends the interaction */
+  void ReleaseButton(int button);
 
   /** Set the handler of the interaction; a tool that popped itself while handling the button is not set */
   void SetHandler(albaInteractionTool *handler, bool isBehavior);
@@ -136,9 +136,9 @@ protected:
   albaToolSelect *m_SelectTool; ///< default actions of the clicks: selection and context menu
   std::vector<albaInteractionTool *> m_Tools; ///< the tool stack, the top is the last one
 
-  bool                 m_Interacting;        ///< true from the button down to the release of the button that started the interaction
+  bool                 m_Interacting;        ///< true from the button down that started the interaction to the release of the last button
   albaRWIBase         *m_RWI;                ///< the render window interacting
-  int                  m_Button;             ///< the button that started the interaction
+  int                  m_ButtonsDown;        ///< the buttons pressed during the interaction, one bit per button (1 << ALBA_LEFT_BUTTON...)
   albaInteractionTool *m_Handler;            ///< the tool or the behavior handling the interaction, NULL if none
   bool                 m_HandlerIsBehavior;  ///< a behavior keeps the buttons for itself: the camera does not get them
 

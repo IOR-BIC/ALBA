@@ -249,6 +249,10 @@ void albaRWI::CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers, bool use
 albaRWI::~albaRWI()
 //----------------------------------------------------------------------------
 {
+	// the interaction in progress ends while the renderers are still in the render window
+	if (m_RwiBase)
+		m_RwiBase->ReleaseButtons();
+
 	if(m_Grid) m_RenFront->RemoveActor(m_Grid);
 	if(m_Grid) m_RenFront->RemoveActor2D(m_Grid->GetLabelActor());
 	vtkDEL(m_Grid);
