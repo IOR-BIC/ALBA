@@ -141,22 +141,6 @@ void albaDataVector::ShallowCopy(albaDataVector *array)
   Modified();
 }
 
-//-------------------------------------------------------------------------
-void albaDataVector::DeepCopyVmeLarge(albaDataVector *o)
-//-------------------------------------------------------------------------
-{
-  RemoveAllItems();
-  Iterator it;
-  for (it=o->Begin();it!=o->End();it++)
-  {
-    albaVMEItem *m=it->second;
-    albaVMEItem *new_item=m->NewInstance();
-    new_item->DeepCopyVmeLarge(m);
-    AppendItem(new_item);
-  }
-  Modified();
-}
-
 //-----------------------------------------------------------------------
 void albaDataVector::SetSingleFileMode(bool mode)
 //-----------------------------------------------------------------------
