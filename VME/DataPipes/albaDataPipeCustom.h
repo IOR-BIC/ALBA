@@ -53,6 +53,9 @@ public:
   /** update bounds of the data pipe copying from VTK filter output bounds */
   virtual void UpdateBounds();
 
+  /** The output does not depend on time (see SetTimeStamp): return the current bounds */
+  virtual void GetBoundsAt(albaTimeStamp t, albaOBB &bounds) {UpdateBounds();bounds.DeepCopy(&m_Bounds);}
+
   /** sets the first input of the datapipe */
   void SetInput(vtkDataSet *input_dataset);
 

@@ -73,6 +73,9 @@ public:
     are invalid.*/
   albaOBB *GetBounds() {return &m_Bounds;}
 
+  /** Return the dataset bounds at time t. The pipe time is restored, subclasses avoid moving it when possible. */
+  virtual void GetBoundsAt(albaTimeStamp t, albaOBB &bounds);
+
 #ifdef ALBA_USE_VTK
   /**
     Return a VTK dataset corresponding to the current time.*/

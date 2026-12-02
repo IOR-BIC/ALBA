@@ -139,6 +139,24 @@ void albaDataPipeInterpolator::UpdateBounds()
 }
 
 //------------------------------------------------------------------------------
+void albaDataPipeInterpolator::GetBoundsAt(albaTimeStamp t, albaOBB &bounds)
+//------------------------------------------------------------------------------
+{
+  if (t==m_CurrentTime)
+  {
+    Superclass::GetBoundsAt(t,bounds);
+    return;
+  }
+
+  albaVMEGenericAbstract *vme=(albaVMEGenericAbstract *)m_VME;
+  albaVMEItem *item = vme && vme->GetDataVector() ? vme->GetDataVector()->GetItemBefore(t) : NULL;
+  if (item)
+    item->GetBounds(bounds);
+  else
+    bounds.Reset();
+}
+
+//------------------------------------------------------------------------------
 void albaDataPipeInterpolator::InternalItemUpdate()
 //------------------------------------------------------------------------------
 {  

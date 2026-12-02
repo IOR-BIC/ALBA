@@ -48,6 +48,9 @@ public:
     VME item data structure)*/
   virtual void UpdateBounds();
 
+  /** Return the bounds of the item at time t (stored in the item meta-data) without moving the pipe time */
+  virtual void GetBoundsAt(albaTimeStamp t, albaOBB &bounds);
+
   /**
   Get the output of the interpolator item*/
   albaVMEItem *GetCurrentItem() {return m_CurrentItem;}
