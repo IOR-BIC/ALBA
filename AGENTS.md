@@ -71,3 +71,6 @@ Always use exactly these commands. Never invent, replace, or bypass them.
   can be done without asking, following the branching policy.
 - Merge into `master` only after the Jenkins build of `develop` that includes
   the merged commit has succeeded (job "Alba Develop Tests").
+- A feature is complete only when it is merged into `master` and its feature
+  branch is deleted locally and on `origin` (see CONTRIBUTING.md). Ask before
+  deleting a branch whose work may not be finished.
