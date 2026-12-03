@@ -132,7 +132,11 @@ void albaPipeGenericPolydata::ExecutePipe()
 	
 	vtkAlgorithmOutput *polyDataPort=GetPolyDataOutputPort();
 
-	if (m_SkipNormalFilter)
+	// surfaces that already have point normals do not need the filter, that makes a copy of the mesh for each view
+	vtkPolyData *polyData = vtkPolyData::SafeDownCast(dataSet);
+	bool hasPointNormals = polyData && polyData->GetPointData()->GetNormals() && !m_FlipNormals;
+
+	if (m_SkipNormalFilter || hasPointNormals)
 	{
 		m_Mapper->SetInputConnection(polyDataPort);
 	}
@@ -151,7 +155,7 @@ void albaPipeGenericPolydata::ExecutePipe()
 	m_Mapper->SetResolveCoincidentTopologyToOff();
 
   vtkNEW(m_MapperWired);
-  if(m_SkipNormalFilter)
+  if(m_NormalsFilter == NULL)
 		m_MapperWired->SetInputConnection(polyDataPort);
   else
     m_MapperWired->SetInputConnection(m_NormalsFilter->GetOutputPort());
