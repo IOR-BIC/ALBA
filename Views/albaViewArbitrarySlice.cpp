@@ -270,9 +270,6 @@ void albaViewArbitrarySlice::VmeShow(albaVME *vme, bool show)
 				}
 
 				SetBorder(nodePipe);
-
-				albaPipeMeshSlice *pipeSliceViewMesh = albaPipeMeshSlice::SafeDownCast(nodePipe);
-				if (pipeSliceViewMesh) pipeSliceViewMesh->SetFlipNormalOff();
 			}
 		}
 	}

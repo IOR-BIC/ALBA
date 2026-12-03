@@ -49,6 +49,7 @@
 
 #include <vector>
 #include "vtkALBAPolyDataNormals.h"
+#include "albaPolyDataNormalsProvider.h"
 #include "vtkScalarBarActor.h"
 
 
@@ -70,10 +71,10 @@ albaPipeGenericPolydata::albaPipeGenericPolydata()
 	m_Axes						= NULL;
 	m_PolydataConnection = NULL;
 	m_NormalsFilter   = NULL;
+	m_NormalsProvider = NULL;
 
   m_UseVTKProperty  = 1;
 
-	m_FlipNormals = false;
 	m_SkipNormalFilter = false;
   m_BorderElementsWiredActor = false;
 	m_ShowOutLine = true;
@@ -92,7 +93,7 @@ albaPipeGenericPolydata::~albaPipeGenericPolydata()
 	vtkDEL(m_OutlineActor);
 	cppDEL(m_Axes);
 	cppDEL(m_MaterialButton);
-	vtkDEL(m_NormalsFilter);
+	cppDEL(m_NormalsProvider);
 }
 //----------------------------------------------------------------------------
 void albaPipeGenericPolydata::Create(albaSceneNode *n)
@@ -134,7 +135,7 @@ void albaPipeGenericPolydata::ExecutePipe()
 
 	// surfaces that already have point normals do not need the filter, that makes a copy of the mesh for each view
 	vtkPolyData *polyData = vtkPolyData::SafeDownCast(dataSet);
-	bool hasPointNormals = polyData && polyData->GetPointData()->GetNormals() && !m_FlipNormals;
+	bool hasPointNormals = polyData && polyData->GetPointData()->GetNormals();
 
 	if (m_SkipNormalFilter || hasPointNormals)
 	{
@@ -142,12 +143,10 @@ void albaPipeGenericPolydata::ExecutePipe()
 	}
 	else
 	{
-		vtkNEW(m_NormalsFilter);
-		m_NormalsFilter->SetFlipNormals(m_FlipNormals);
-		m_NormalsFilter->SetComputePointNormals(true);
-		m_NormalsFilter->SetInputConnection(polyDataPort);
-		m_NormalsFilter->SetFeatureAngle(91);
-		m_NormalsFilter->AutoOrientNormalsOn();
+		// the filter is shared by the views showing the same port
+		if (!m_NormalsProvider)
+			m_NormalsProvider = new albaPolyDataNormalsProvider();
+		m_NormalsFilter = m_NormalsProvider->GetFilter(polyDataPort);
 		m_Mapper->SetInputConnection(m_NormalsFilter->GetOutputPort());
 	}
 
@@ -460,18 +459,6 @@ void albaPipeGenericPolydata::SetNormalsTypeToCells()
 	GetViewManager()->CameraUpdate();
 }
 
-//----------------------------------------------------------------------------
-void albaPipeGenericPolydata::SetFlipNormalOn()
-//----------------------------------------------------------------------------
-{
-	m_FlipNormals = true;
-}
-//----------------------------------------------------------------------------
-void albaPipeGenericPolydata::SetFlipNormalOff()
-//----------------------------------------------------------------------------
-{
-	m_FlipNormals = false;
-}
 
 //----------------------------------------------------------------------------
 void albaPipeGenericPolydata::SetEdgesVisibilityOn()

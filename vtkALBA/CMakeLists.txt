@@ -98,6 +98,7 @@ SET(vtkALBA_SRCS
   vtkALBATicksGenerator.cpp									vtkALBATicksGenerator.h
   vtkALBAMeshLinearizationFilter.cpp 					vtkALBAMeshLinearizationFilter.h
   albaMeshLinearizationProvider.cpp						albaMeshLinearizationProvider.h
+  albaPolyDataNormalsProvider.cpp						albaPolyDataNormalsProvider.h
   
   vtkALBAModificationTracker.cxx						vtkALBAModificationTracker.h
 )
