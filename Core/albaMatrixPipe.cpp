@@ -147,4 +147,7 @@ void albaMatrixPipe::Update()
 //  if (m_VME) m_VME->OnEvent(&albaEventBase(this,VME_MATRIX_PREUPDATE));
   
   Superclass::Update();
+
+  // the matrix is not recomputed when time changes but the pose does not: keep its timestamp aligned
+  m_Matrix->SetTimeStamp(GetTimeStamp());
 }

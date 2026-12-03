@@ -23,11 +23,6 @@
 #include "albaPipeGenericPolydata.h"
 
 //----------------------------------------------------------------------------
-// forward refs :
-//----------------------------------------------------------------------------
-class vtkTrivialProducer;
-
-//----------------------------------------------------------------------------
 // albaPipePointCloud :
 //----------------------------------------------------------------------------
 class ALBA_EXPORT albaPipePointCloud : public albaPipeGenericPolydata
@@ -49,6 +44,5 @@ public:
 protected:
 
 	vtkAlgorithmOutput *GetPolyDataOutputPort();
-	vtkTrivialProducer* m_TrivialProd;
 };
 #endif // __albaPipePointCloud_H__

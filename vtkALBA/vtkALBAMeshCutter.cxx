@@ -26,6 +26,8 @@
 #include "vtkInformationVector.h"
 #include "vtkLinearTransform.h"
 #include "vtkPlane.h"
+#include "vtkFloatArray.h"
+#include "vtkMath.h"
 #include "albaGeometryUtils.h"
 
 vtkStandardNewMacro(vtkALBAMeshCutter);
@@ -76,18 +78,41 @@ int vtkALBAMeshCutter::RequestData( vtkInformation *vtkNotUsed(request), vtkInfo
 	vtkPolyData  *input = vtkPolyData::SafeDownCast(inInfo->Get(vtkDataObject::DATA_OBJECT()));
 	vtkPolyData *output = vtkPolyData::SafeDownCast(outInfo->Get(vtkDataObject::DATA_OBJECT()));
 
-	if (InputTransform && vtkPlane::SafeDownCast(ExternalPlane))
-	{
-		//Setting a temp cut function to manage InputTranform
+	if (!ExternalPlane)
+		return 0;
+
+	// LocalPlane is the cut plane in the input space; the external plane is never modified, it would change the MTime
+	if (InputTransform)
 		albaGeometryUtils::PlaneToInputSpace((vtkPlane * )ExternalPlane, InputTransform, LocalPlane);
-		Plane = LocalPlane;
-	}
 	else
 	{
-		Plane = ExternalPlane;
+		LocalPlane->SetOrigin(ExternalPlane->GetOrigin());
+		LocalPlane->SetNormal(ExternalPlane->GetNormal());
 	}
 
+	double normal[3];
+	LocalPlane->GetNormal(normal);
+	vtkMath::Normalize(normal);
+
+	// vtk3DLinearGridPlaneCutter winds the polygons opposite to the plane normal: cutting with the inverted normal
+	// gives polygons that agree with the plane normal, as two sided lighting needs
+	LocalPlane->SetNormal(-normal[0], -normal[1], -normal[2]);
+	Plane = LocalPlane;
+
 	vtk3DLinearGridPlaneCutter::RequestData( NULL,  inputVector, outputVector);
+
+	// the cut lies on the plane: every point gets the plane normal, so the visual pipes need no normals filter
+	if (output && output->GetNumberOfPoints() > 0)
+	{
+		vtkFloatArray *normals = vtkFloatArray::New();
+		normals->SetName("Normals");
+		normals->SetNumberOfComponents(3);
+		normals->SetNumberOfTuples(output->GetNumberOfPoints());
+		for (int c = 0; c < 3; c++)
+			normals->FillComponent(c, normal[c]);
+		output->GetPointData()->SetNormals(normals);
+		normals->Delete();
+	}
 
 	Plane = ExternalPlane;
 

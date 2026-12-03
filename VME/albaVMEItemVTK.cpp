@@ -100,44 +100,6 @@ void albaVMEItemVTK::DeepCopy(albaVMEItem *a)
 }
 
 //-------------------------------------------------------------------------
-void albaVMEItemVTK::DeepCopyVmeLarge(albaVMEItem *a)
-//-------------------------------------------------------------------------
-{
-  albaVMEItemVTK *vtk_item=albaVMEItemVTK::SafeDownCast(a);
-  assert(vtk_item);
-  Superclass::DeepCopy(vtk_item);
-  if (vtk_item->GetData())
-  {
-      vtkDataSetWriter *w;
-      vtkNEW(w);
-      w->SetFileName("TMP.vtk");
-      w->SetInputData(vtk_item->GetData());
-      w->SetFileTypeToBinary();
-      w->Write();
-      vtkDEL(w);
-
-      m_Data = vtk_item->GetData()->NewInstance();
-      m_Data->Delete(); // decrease reference count since VTK set it to 1 by default
-
-      vtk_item->ReleaseData();
-
-      albaString filename = albaGetAppDataDirectory();
-      filename<<"/TMP.vtk";
-      albaLogMessage("<<<<<Creating temp file : %s",filename);
-      this->ReadData(filename);
-      albaLogMessage("<<<<<Read temp file : %s",filename);
-
-      remove(filename);
-  }
-  else
-  {
-    m_Data = NULL;
-  }
-
-}
-
-
-//-------------------------------------------------------------------------
 void albaVMEItemVTK::ShallowCopy(albaVMEItem *a)
 //-------------------------------------------------------------------------
 {

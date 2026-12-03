@@ -105,11 +105,6 @@ public:
   /** internally used by albaMSFWriter/Reader to remember this is a encrypted data */
   void SetCrypting(bool flag);
 
-  /**
-  Allow to perform a DeepCopy with data very large.
-  Release memory of the input albaVME. */
-  void DeepCopyVmeLarge(albaDataVector *o);
-
   /** Set the VME owning this vector and its items (not referenced). Used to reach the tree root and the storage. */
   void SetVME(albaVME *vme);
 

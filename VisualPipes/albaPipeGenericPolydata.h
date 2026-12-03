@@ -29,6 +29,7 @@
 class albaAxes;
 class albaGUIMaterialButton;
 class vtkALBAPolyDataNormals;
+class albaPolyDataNormalsProvider;
 class vtkAlgorithmOutput;
 class vtkPolyData;
 class vtkDataSet;
@@ -90,12 +91,7 @@ public:
 	void SetNormalsTypeToPoints();
 	void SetNormalsTypeToCells();
 	int GetNormalsType() {return m_ShowCellsNormals;};
-	
-	/** Set the flip of normal filter to on*/
-	void SetFlipNormalOn();
-	/** Set the flip of normal filter to off*/
-	void SetFlipNormalOff();
-  
+
   /** Set the actor border visible or not*/
   void SetEdgesVisibilityOn();
   void SetEdgesVisibilityOff();
@@ -124,8 +120,9 @@ protected:
   vtkDataSetMapper        *m_MapperWired;
   vtkActor                *m_ActorWired;
 	vtkActor                *m_OutlineActor;
-	vtkALBAPolyDataNormals  *m_NormalsFilter;
-	albaAxes                *m_Axes;
+	vtkALBAPolyDataNormals  *m_NormalsFilter; ///< shared with the other views, owned by m_NormalsProvider
+	albaPolyDataNormalsProvider *m_NormalsProvider;
+	albaAxes               *m_Axes;
 	vtkAlgorithmOutput			*m_PolydataConnection;
 
 	virtual vtkAlgorithmOutput *GetPolyDataOutputPort() = 0;
@@ -137,7 +134,6 @@ protected:
 	int											 m_ShowCellsNormals;
   int                      m_BorderElementsWiredActor;
   int                      m_UseVTKProperty;
-	int											 m_FlipNormals;
 	int											 m_SkipNormalFilter;
 	int											 m_ShowOutLine;
 	double				           m_Border;

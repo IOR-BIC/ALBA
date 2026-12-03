@@ -742,8 +742,8 @@ void albaViewOrthoSlice::CreateOrthoslicesAndGizmos(albaVME *vme)
 	albaTransform::CopyRotation(*m_CurrentVolume->GetOutput()->GetAbsMatrix(), rot);
 
 	double xNormal[4] = { 1, 0, 0, 1 };
-	double yNormal[4] = { 0, 1, 0, 1 };
-	double zNormal[4] = { 0, 0, 1, 1 };
+	double yNormal[4] = { 0, -1, 0, 1 };
+	double zNormal[4] = { 0, 0, -1, 1 };
 	double normal[4];
 	double forceOrigin[3] = { VTK_DOUBLE_MAX,VTK_DOUBLE_MAX,VTK_DOUBLE_MAX };
 

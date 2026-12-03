@@ -87,9 +87,6 @@ public:
   /** reference another dataset's internal data */ 
   virtual void ShallowCopy(albaVMEItem *a);
 
-  /** copy large data from another dataset and release it (for albaVMEItem is equals to DeepCopy()).*/
-  virtual void DeepCopyVmeLarge(albaVMEItem *a){DeepCopy(a);};
-
   /** release data from memory */
   virtual void ReleaseData()=0;
 

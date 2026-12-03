@@ -91,33 +91,6 @@ int albaVMEGenericAbstract::DeepCopy(albaVME *a)
   return ALBA_ERROR;
 }
 //-------------------------------------------------------------------------
-int albaVMEGenericAbstract::DeepCopyVmeLarge(albaVME *a)
-//-------------------------------------------------------------------------
-{ 
-  if (Superclass::DeepCopy(a)==ALBA_OK)
-  {
-    albaVMEGenericAbstract *vme=(albaVMEGenericAbstract *)a;
-    m_MatrixVector->DeepCopy(vme->GetMatrixVector());
-
-    if (vme->GetDataVector())
-    {
-      //////////////////////////////////////////////////////////////////////////
-      albaDataPipeInterpolatorVTK::SafeDownCast(vme->GetDataPipe())->GetVTKDataPipe()->RemoveAllInputs();
-      //////////////////////////////////////////////////////////////////////////
-
-      if(m_DataVector == NULL)
-        m_DataVector=vme->GetDataVector()->NewInstance(); // create a new instance of the same type
-
-      m_DataVector->DeepCopyVmeLarge(vme->GetDataVector()); // copy data
-      m_DataVector->SetListener(this);
-      m_DataVector->SetVME(this);
-    }
-    return ALBA_OK;
-  }
-  return ALBA_ERROR;
-}
-
-//-------------------------------------------------------------------------
 int albaVMEGenericAbstract::ShallowCopy(albaVME *a)
 //-------------------------------------------------------------------------
 {  

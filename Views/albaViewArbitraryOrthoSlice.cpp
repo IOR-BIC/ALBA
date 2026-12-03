@@ -230,9 +230,6 @@ void albaViewArbitraryOrthoSlice::VmeShow(albaVME *vme, bool show)
 				pipeSlice->SetSlice(m_SlicingOrigin, normal);
 
 				SetBorder(nodePipe);
-
-				albaPipeMeshSlice* meshPipe = albaPipeMeshSlice::SafeDownCast(nodePipe);
-				if (meshPipe) meshPipe->SetFlipNormalOff();
 			}
 		}
 	}
