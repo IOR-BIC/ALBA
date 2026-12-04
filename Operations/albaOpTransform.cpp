@@ -41,6 +41,7 @@
 #include "albaMatrix.h"
 #include "albaVME.h"
 #include "albaVMELandmark.h"
+#include "albaVMELandmarkCloud.h"
 #include "albaVMEOutput.h"
 #include "albaVMESurface.h"
 #include "albaVMEPolyline.h"
@@ -179,8 +180,13 @@ void albaOpTransform::OpRun()
 	}
 	else
 	{
+		// the box of a cloud is computed on its points, so its center does not depend on the spheres
 		vtkALBASmartPointer<vtkOutlineCornerFilter> corner;
-		corner->SetInputData(m_Input->GetOutput()->GetVTKData());
+		albaVMELandmarkCloud *cloud = albaVMELandmarkCloud::SafeDownCast(m_Input);
+		if (cloud)
+			corner->SetInputData(cloud->GetPointSetData());
+		else
+			corner->SetInputData(m_Input->GetOutput()->GetVTKData());
 		corner->Update();
 		m_TransformVME->SetData(corner->GetOutput(), m_CurrentTime);
 	}

@@ -779,3 +779,24 @@ void albaVMELandmarkCloudTest::RemoveShownLandmarkTest()
 		CPPUNIT_ASSERT(cellPoints->GetId(0) == i);
 	}
 }
+
+//----------------------------------------------------------------------------
+void albaVMELandmarkCloudTest::GetPointSetDataTest()
+{
+	albaSmartPointer<albaVMELandmarkCloud> cloud;
+	cloud->TestModeOn();
+	cloud->AppendLandmark(1, 2, 3, "lm0");
+	cloud->AppendLandmark(4, 5, 6, "lm1");
+	cloud->AppendLandmark(7, 8, 9, "lm2");
+	cloud->ShowAllLandmarks();
+	cloud->Update();
+
+	// one point for each landmark
+	vtkPolyData *points = cloud->GetPointSetData();
+	CPPUNIT_ASSERT(points != NULL);
+	CPPUNIT_ASSERT(points->GetNumberOfPoints() == 3);
+	CPPUNIT_ASSERT(points->GetNumberOfVerts() == 3);
+	double xyz[3];
+	points->GetPoint(1, xyz);
+	CPPUNIT_ASSERT(PointEquals(xyz, 4, 5, 6));
+}

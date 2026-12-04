@@ -1111,6 +1111,12 @@ albaVMEOutput *albaVMELandmarkCloud::GetOutput()
 }
 
 //-------------------------------------------------------------------------
+vtkPolyData *albaVMELandmarkCloud::GetPointSetData()
+{
+	return GetDataPipe() ? vtkPolyData::SafeDownCast(GetDataPipe()->GetVTKData()) : NULL;
+}
+
+//-------------------------------------------------------------------------
 vtkPolyData *albaVMELandmarkCloud::GetPolyData(albaTimeStamp t)
 {
 	albaVMEItemVTK *item = albaVMEItemVTK::SafeDownCast(m_DataVector->GetItem(t));
@@ -1169,7 +1175,7 @@ int albaVMELandmarkCloud::GetPoint(int idx, double xyz[3], albaTimeStamp t)
 		GetDataPipe()->Update();
 	}
 
-	vtkPolyData *polydata = (vtkPolyData *)GetPointSetOutput()->GetPointSetData();
+	vtkPolyData *polydata = GetPointSetData();
 	if (polydata)
 		ret = GetPoint(polydata, idx, xyz);
 

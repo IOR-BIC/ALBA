@@ -50,6 +50,7 @@ class albaVMELandmarkCloudTest : public albaTest
 		CPPUNIT_TEST(GetLandmarkTest);
 		CPPUNIT_TEST(InvalidLandmarkTest);
 		CPPUNIT_TEST(RemoveShownLandmarkTest);
+		CPPUNIT_TEST(GetPointSetDataTest);
 		CPPUNIT_TEST_SUITE_END();
 
   protected:
@@ -77,6 +78,8 @@ class albaVMELandmarkCloudTest : public albaTest
 		void GetLandmarkTest();
 		void InvalidLandmarkTest();
 		void RemoveShownLandmarkTest();
+		/** GetPointSetData gives one point for each landmark */
+		void GetPointSetDataTest();
 
 };
 

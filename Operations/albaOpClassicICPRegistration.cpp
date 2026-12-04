@@ -180,15 +180,29 @@ void albaOpClassicICPRegistration::OpDo()
 	vtkALBASmartPointer<vtkTransform> inputTra,targetTra;
 	vtkALBASmartPointer<vtkTransformPolyDataFilter> inputTraFilter,targetTraFilter;
 	
+	// a landmark cloud is registered on its points, not on the spheres of its output
+	vtkPolyData *inputData, *targetData;
+	albaVMELandmarkCloud *inputCloud = albaVMELandmarkCloud::SafeDownCast(m_Input);
+	if (inputCloud)
+		inputData = inputCloud->GetPointSetData();
+	else
+		inputData = (vtkPolyData *)m_Input->GetOutput()->GetVTKData();
+
+	albaVMELandmarkCloud *targetCloud = albaVMELandmarkCloud::SafeDownCast(m_Target);
+	if (targetCloud)
+		targetData = targetCloud->GetPointSetData();
+	else
+		targetData = (vtkPolyData *)m_Target->GetOutput()->GetVTKData();
+
 	albaMatrix *inputMatr = m_Input->GetOutput()->GetAbsMatrix();
 	inputTra->SetMatrix(inputMatr->GetVTKMatrix());
-	inputTraFilter->SetInputData((vtkPolyData *)m_Input->GetOutput()->GetVTKData());
+	inputTraFilter->SetInputData(inputData);
 	inputTraFilter->SetTransform(inputTra);
 	inputTraFilter->Update();
 	
 	albaMatrix *targetMatr = m_Target->GetOutput()->GetAbsMatrix();
 	targetTra->SetMatrix(targetMatr->GetVTKMatrix());
-	targetTraFilter->SetInputData((vtkPolyData *)m_Target->GetOutput()->GetVTKData());
+	targetTraFilter->SetInputData(targetData);
 	targetTraFilter->SetTransform(targetTra);
 	targetTraFilter->Update();
 

@@ -74,6 +74,11 @@ public:
   /** return the output casted to albaVMEOutputLandmarkCloud */
   albaVMEOutputLandmarkCloud *GetPointSetOutput() {return (albaVMEOutputLandmarkCloud *)GetOutput();}
 
+  /** Return the points of the cloud at the current time: one point for each landmark, relative to the cloud,
+  with the visibility scalar and a vertex for the shown landmarks. Use it, not the output, where the landmark
+  positions are needed (registration, export, centers): the output data is meant for the visualization. */
+  vtkPolyData *GetPointSetData();
+
   /** Get the coordinates of the idx-th point at the time stamp t (the current time if t<0).
   Return ALBA_ERROR if the index is out of range. */
   virtual int GetPoint(int idx, double &x,double &y,double &z,albaTimeStamp t=-1);
