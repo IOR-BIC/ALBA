@@ -30,7 +30,10 @@
 
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"
-#include "albaVMEOutputLandmarkCloud.h"
+#include "albaVMEOutputSurface.h"
+#include "albaOBB.h"
+#include "vtkAlgorithm.h"
+#include "vtkAlgorithmOutput.h"
 #include "albaVMEStorage.h"
 #include "albaVMEFactory.h"
 #include "mmaMaterial.h"
@@ -431,7 +434,7 @@ void albaVMELandmarkCloudTest::PolydataPointsTest()
 	CPPUNIT_ASSERT(cloud->GetNumberOfPoints() == 3);
 
 	cloud->GetOutput()->Update();
-	vtkPolyData *output = vtkPolyData::SafeDownCast(cloud->GetOutput()->GetVTKData());
+	vtkPolyData *output = cloud->GetPointSetData();
 	CPPUNIT_ASSERT(output != NULL);
 	CPPUNIT_ASSERT(output->GetNumberOfPoints() == 3);
 
@@ -544,25 +547,25 @@ void albaVMELandmarkCloudTest::ShowLandmarkTest()
 
 	// appended landmarks are not shown: the points have no vertex cells
 	cloud->GetOutput()->Update();
-	vtkPolyData *output = vtkPolyData::SafeDownCast(cloud->GetOutput()->GetVTKData());
+	vtkPolyData *output = cloud->GetPointSetData();
 	CPPUNIT_ASSERT(output->GetNumberOfPoints() == 2);
 	CPPUNIT_ASSERT(output->GetNumberOfVerts() == 0);
 	CPPUNIT_ASSERT(cloud->GetLandmarkShowNumber() == 0);
 
 	cloud->ShowLandmark(lm0, true);
-	output = vtkPolyData::SafeDownCast(cloud->GetOutput()->GetVTKData());
+	output = cloud->GetPointSetData();
 	CPPUNIT_ASSERT(output->GetNumberOfVerts() == 1);
 	CPPUNIT_ASSERT(cloud->IsLandmarkShow(lm0));
 	CPPUNIT_ASSERT(!cloud->IsLandmarkShow(lm1));
 	CPPUNIT_ASSERT(cloud->GetLandmarkShowNumber() == 1);
 
 	cloud->ShowAllLandmarks(true);
-	output = vtkPolyData::SafeDownCast(cloud->GetOutput()->GetVTKData());
+	output = cloud->GetPointSetData();
 	CPPUNIT_ASSERT(output->GetNumberOfVerts() == 2);
 	CPPUNIT_ASSERT(cloud->GetLandmarkShowNumber() == 2);
 
 	cloud->ShowLandmark(lm0, false);
-	output = vtkPolyData::SafeDownCast(cloud->GetOutput()->GetVTKData());
+	output = cloud->GetPointSetData();
 	CPPUNIT_ASSERT(output->GetNumberOfVerts() == 1);
 	CPPUNIT_ASSERT(!cloud->IsLandmarkShow(lm0));
 	CPPUNIT_ASSERT(cloud->IsLandmarkShow(lm1));
@@ -570,25 +573,59 @@ void albaVMELandmarkCloudTest::ShowLandmarkTest()
 }
 
 //----------------------------------------------------------------------------
-void albaVMELandmarkCloudTest::OutputPointSetTest()
+void albaVMELandmarkCloudTest::OutputTest()
 {
 	albaSmartPointer<albaVMELandmarkCloud> cloud;
 	cloud->TestModeOn();
-	cloud->AppendLandmark(1, 2, 3, "lm0");
-	cloud->AppendLandmark(4, 5, 6, "lm1");
+	cloud->AppendLandmark(0, 0, 0, "first");
+	cloud->AppendLandmark(1, 0, 0, "second");
+	cloud->AppendLandmark(0, 1, 0, "third");
+	cloud->AppendLandmark(0, 0, 1, "fourth");
+	cloud->ShowAllLandmarks();
+	cloud->ShowLandmark(cloud->GetLandmark("fourth"), false);
+	cloud->SetRadius(2);
+	cloud->SetSphereResolution(15);
 
-	CPPUNIT_ASSERT(cloud->GetOutput()->IsA("albaVMEOutputLandmarkCloud"));
-	CPPUNIT_ASSERT(cloud->GetOutput() == cloud->GetPointSetOutput());
-
-	albaVMEOutputLandmarkCloud *output = cloud->GetPointSetOutput();
+	// the cloud is a surface: the spheres of its shown landmarks
+	albaVMEOutputSurface *output = albaVMEOutputSurface::SafeDownCast(cloud->GetOutput());
+	CPPUNIT_ASSERT(output != NULL);
 	output->Update();
-	vtkPolyData *data = output->GetPointSetData();
-	CPPUNIT_ASSERT(data != NULL);
-	CPPUNIT_ASSERT(data->GetNumberOfPoints() == 2);
 
-	double xyz[3];
-	data->GetPoint(1, xyz);
-	CPPUNIT_ASSERT(PointEquals(xyz, 4, 5, 6));
+	vtkALBASmartPointer<vtkSphereSource> sphere;
+	sphere->SetRadius(2);
+	sphere->SetThetaResolution(15);
+	sphere->SetPhiResolution(15);
+	sphere->Update();
+
+	vtkPolyData *spheres = output->GetSurfaceData();
+	CPPUNIT_ASSERT(spheres != NULL);
+	CPPUNIT_ASSERT(spheres->GetNumberOfPoints() == 3 * sphere->GetOutput()->GetNumberOfPoints());
+	CPPUNIT_ASSERT(spheres->GetNumberOfPolys() == 3 * sphere->GetOutput()->GetNumberOfPolys());
+	double b[6];
+	spheres->GetBounds(b);
+	CPPUNIT_ASSERT(fabs(b[1] - 3) < 1e-6 && fabs(b[5] - 2) < 1e-6);
+
+	// the port gives the same data
+	vtkAlgorithmOutput *port = output->GetVTKOutputPort();
+	CPPUNIT_ASSERT(port != NULL);
+	CPPUNIT_ASSERT(port->GetProducer()->GetOutputDataObject(port->GetIndex()) == spheres);
+
+	// the bounds of the output are the ones of the spheres
+	albaOBB bounds;
+	output->GetBounds(bounds);
+	CPPUNIT_ASSERT(fabs(bounds.m_Bounds[1] - 3) < 1e-6 && fabs(bounds.m_Bounds[5] - 2) < 1e-6);
+
+	// the spheres follow the radius
+	cloud->SetRadius(3);
+	output->Update();
+	spheres = output->GetSurfaceData();
+	spheres->GetBounds(b);
+	CPPUNIT_ASSERT(fabs(b[1] - 4) < 1e-6 && fabs(b[5] - 3) < 1e-6);
+
+	// the points of the cloud do not depend on the spheres
+	cloud->GetPointSetData()->GetBounds(b);
+	CPPUNIT_ASSERT(fabs(b[0]) < 1e-6 && fabs(b[1] - 1) < 1e-6);
+	CPPUNIT_ASSERT(fabs(b[2]) < 1e-6 && fabs(b[3] - 1) < 1e-6);
 
 	// the material is shared between the VME and its output
 	mmaMaterial *material = cloud->GetMaterial();
@@ -679,7 +716,7 @@ void albaVMELandmarkCloudTest::RemoveLandmarkVisibilityTest()
 	CPPUNIT_ASSERT(cloud->GetLandmarkShowNumber() == 1);
 
 	cloud->GetOutput()->Update();
-	vtkPolyData *output = vtkPolyData::SafeDownCast(cloud->GetOutput()->GetVTKData());
+	vtkPolyData *output = cloud->GetPointSetData();
 	CPPUNIT_ASSERT(output->GetNumberOfPoints() == 2);
 
 	vtkDataArray *visibility = output->GetPointData()->GetScalars();
@@ -762,7 +799,7 @@ void albaVMELandmarkCloudTest::RemoveShownLandmarkTest()
 	CPPUNIT_ASSERT(cloud->GetLandmarkShowNumber() == 2);
 
 	cloud->GetOutput()->Update();
-	vtkPolyData *output = vtkPolyData::SafeDownCast(cloud->GetOutput()->GetVTKData());
+	vtkPolyData *output = cloud->GetPointSetData();
 	CPPUNIT_ASSERT(output->GetNumberOfPoints() == 2);
 	CPPUNIT_ASSERT(output->GetNumberOfVerts() == 2);
 
@@ -799,4 +836,13 @@ void albaVMELandmarkCloudTest::GetPointSetDataTest()
 	double xyz[3];
 	points->GetPoint(1, xyz);
 	CPPUNIT_ASSERT(PointEquals(xyz, 4, 5, 6));
+
+	// a hidden landmark keeps its point, without the vertex, and the scalar is the visibility
+	cloud->ShowLandmark(cloud->GetLandmark("lm1"), false);
+	points = cloud->GetPointSetData();
+	CPPUNIT_ASSERT(points->GetNumberOfPoints() == 3);
+	CPPUNIT_ASSERT(points->GetNumberOfVerts() == 2);
+	vtkDataArray *scalars = points->GetPointData()->GetScalars();
+	CPPUNIT_ASSERT(scalars != NULL && scalars->GetNumberOfTuples() == 3);
+	CPPUNIT_ASSERT(scalars->GetTuple1(0) == 1 && scalars->GetTuple1(1) == 0 && scalars->GetTuple1(2) == 1);
 }

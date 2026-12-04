@@ -44,7 +44,7 @@ class albaVMELandmarkCloudTest : public albaTest
 		CPPUNIT_TEST(TimeVaryingPointsTest);
 		CPPUNIT_TEST(RemoveLandmarkPointsTest);
 		CPPUNIT_TEST(ShowLandmarkTest);
-		CPPUNIT_TEST(OutputPointSetTest);
+		CPPUNIT_TEST(OutputTest);
 		CPPUNIT_TEST(StoreRestoreTest);
 		CPPUNIT_TEST(RemoveLandmarkVisibilityTest);
 		CPPUNIT_TEST(GetLandmarkTest);
@@ -72,7 +72,8 @@ class albaVMELandmarkCloudTest : public albaTest
 		void TimeVaryingPointsTest();
 		void RemoveLandmarkPointsTest();
 		void ShowLandmarkTest();
-		void OutputPointSetTest();
+		/** The output of the cloud is a surface: the spheres of the shown landmarks */
+		void OutputTest();
 		void StoreRestoreTest();
 		void RemoveLandmarkVisibilityTest();
 		void GetLandmarkTest();

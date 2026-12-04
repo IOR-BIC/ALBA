@@ -27,11 +27,12 @@ const bool DEBUG_MODE = false;
 #include "albaVMELandmarkCloud.h"
 #include "albaDataVector.h"
 #include "albaDataPipe.h"
+#include "albaDataPipeCustom.h"
 #include "albaTagArray.h"
 #include "albaVMELandmark.h"
 #include "albaMatrixVector.h"
 #include "albaVMEItemVTK.h"
-#include "albaVMEOutputLandmarkCloud.h"
+#include "albaVMEOutputSurface.h"
 #include "albaGUI.h"
 #include "mmaMaterial.h"
 
@@ -43,6 +44,8 @@ const bool DEBUG_MODE = false;
 #include "vtkPointData.h"
 #include "vtkDataSet.h"
 #include "vtkCellArrayIterator.h"
+#include "vtkSphereSource.h"
+#include "vtkALBAExtendedGlyph3D.h"
 
 #include <vector>
 
@@ -59,7 +62,7 @@ albaCxxTypeMacro(albaVMELandmarkCloud);
 //-------------------------------------------------------------------------
 albaVMELandmarkCloud::albaVMELandmarkCloud()
 {
-  SetOutput(albaVMEOutputLandmarkCloud::New()); // create the output
+  SetOutput(albaVMEOutputSurface::New()); // create the output
 
 	m_StoreDataVector = false;
 
@@ -70,6 +73,22 @@ albaVMELandmarkCloud::albaVMELandmarkCloud()
   m_SphereResolution  = 15;
 
 	m_LandmarkShowNumber = 0;
+
+	// the spheres are generated here, as in albaVMESurfaceParametric: a glyph of the points of the current time
+	vtkNEW(m_EmptyPoints);
+	vtkNEW(m_SphereSource);
+	UpdateSphereSource();
+
+	vtkNEW(m_Glyph);
+	m_Glyph->SetInputData(m_EmptyPoints);
+	m_Glyph->SetInputConnection(1, m_SphereSource->GetOutputPort());
+	m_Glyph->OrientOff();
+	m_Glyph->ScalingOff();
+	m_Glyph->ScalarVisibilityOn(); // a point with a zero visibility scalar has no sphere
+
+	albaDataPipeCustom *dpipe = albaDataPipeCustom::New();
+	dpipe->SetInputConnection(m_Glyph->GetOutputPort());
+	SetDataPipe(dpipe);
 }
 
 //-------------------------------------------------------------------------
@@ -78,6 +97,10 @@ albaVMELandmarkCloud::~albaVMELandmarkCloud()
 	m_LMChildren.clear();
 	m_LMChildrenShow.clear();
 	m_LMIndexesMap.clear();
+
+	vtkDEL(m_Glyph);
+	vtkDEL(m_SphereSource);
+	vtkDEL(m_EmptyPoints);
 }
 
 //-------------------------------------------------------------------------
@@ -90,6 +113,12 @@ int albaVMELandmarkCloud::DeepCopy(albaVME *a)
 		m_Radius = lc->GetRadius();
 		m_DefaultVisibility = lc->GetDefaultVisibility();
 		m_SphereResolution = lc->GetSphereResolution();
+		UpdateSphereSource();
+
+		// the data pipe copied from the other cloud takes the spheres of this one
+		albaDataPipeCustom *dpipe = albaDataPipeCustom::SafeDownCast(GetDataPipe());
+		if (dpipe)
+			dpipe->SetInputConnection(m_Glyph->GetOutputPort());
 
 		//Removing current Data Vector
 		m_DataVector->RemoveAllItems();
@@ -618,8 +647,8 @@ void albaVMELandmarkCloud::SetRadius(double rad, bool force_update)
     return;
 
   m_Radius = rad;
+  UpdateSphereSource();
   Modified();
-  InvokeEvent(this, ID_CLOUD_RADIUS_MODIFIED);
 }
 
 //-------------------------------------------------------------------------
@@ -635,9 +664,8 @@ void albaVMELandmarkCloud::SetSphereResolution(int res, bool force_update)
     return;
 
   m_SphereResolution = res;
+  UpdateSphereSource();
   Modified();
-
-  InvokeEvent(this, ID_CLOUD_SPHERE_RES);
 }
 
 //-------------------------------------------------------------------------
@@ -860,9 +888,11 @@ void albaVMELandmarkCloud::OnEvent(albaEventBase *alba_event)
     {
       case ID_LM_RADIUS:
         SetRadius(m_Radius, true);
+        GetViewManager()->CameraUpdate();
       break;
       case ID_LM_SPHERE_RESOLUTION:
         SetSphereResolution(m_SphereResolution, true);
+        GetViewManager()->CameraUpdate();
       break;
       default:
         albaVME::OnEvent(alba_event);
@@ -897,6 +927,7 @@ int albaVMELandmarkCloud::InternalRestore(albaStorageElement *node)
     if (node->RestoreInteger("LM_SPHERE_RESOLUTION", m_SphereResolution) == ALBA_OK &&
         node->RestoreDouble("LM_RADIUS", m_Radius) == ALBA_OK)
     {
+      UpdateSphereSource();
       return ALBA_OK;
     }
   }
@@ -912,7 +943,7 @@ mmaMaterial *albaVMELandmarkCloud::GetMaterial()
     SetAttribute("MaterialAttributes", material);
     if (m_Output)
     {
-      ((albaVMEOutputLandmarkCloud *)m_Output)->SetMaterial(material);
+      ((albaVMEOutputSurface *)m_Output)->SetMaterial(material);
     }
   }
   return material;
@@ -1105,15 +1136,39 @@ albaVMEOutput *albaVMELandmarkCloud::GetOutput()
 {
 	// allocate the right type of output on demand
 	if (m_Output == NULL)
-		SetOutput(albaVMEOutputLandmarkCloud::New()); // create the output
+		SetOutput(albaVMEOutputSurface::New()); // create the output
 
 	return m_Output;
 }
 
 //-------------------------------------------------------------------------
-vtkPolyData *albaVMELandmarkCloud::GetPointSetData()
+vtkPolyData *albaVMELandmarkCloud::GetPointSetData(albaTimeStamp t)
 {
-	return GetDataPipe() ? vtkPolyData::SafeDownCast(GetDataPipe()->GetVTKData()) : NULL;
+	// the points are in the data vector, the data pipe gives the spheres
+	t = t < 0 ? m_CurrentTime : t;
+	albaVMEItemVTK *item = albaVMEItemVTK::SafeDownCast(m_DataVector->GetItemBefore(t));
+	return item ? vtkPolyData::SafeDownCast(item->GetData()) : NULL;
+}
+
+//-------------------------------------------------------------------------
+void albaVMELandmarkCloud::InternalPreUpdate()
+{
+	Superclass::InternalPreUpdate();
+
+	// the spheres are drawn on the points of the current time
+	vtkPolyData *points = GetPointSetData();
+	if (points == NULL)
+		points = m_EmptyPoints;
+	if (m_Glyph->GetInputDataObject(0, 0) != points)
+		m_Glyph->SetInputData(points);
+}
+
+//-------------------------------------------------------------------------
+void albaVMELandmarkCloud::UpdateSphereSource()
+{
+	m_SphereSource->SetRadius(m_Radius);
+	m_SphereSource->SetThetaResolution(m_SphereResolution);
+	m_SphereSource->SetPhiResolution(m_SphereResolution);
 }
 
 //-------------------------------------------------------------------------
@@ -1164,27 +1219,11 @@ int albaVMELandmarkCloud::SetPoint(vtkPolyData *polydata, int idx, double x, dou
 //-------------------------------------------------------------------------
 int albaVMELandmarkCloud::GetPoint(int idx, double xyz[3], albaTimeStamp t)
 {
-	t = t < 0 ? m_CurrentTime : t;
-
 	int ret = ALBA_ERROR;
 
-	if (t != m_CurrentTime)
-	{
-		// force the pipe to the specified timestamp
-		GetDataPipe()->SetTimeStamp(t);
-		GetDataPipe()->Update();
-	}
-
-	vtkPolyData *polydata = GetPointSetData();
+	vtkPolyData *polydata = GetPointSetData(t);
 	if (polydata)
 		ret = GetPoint(polydata, idx, xyz);
-
-	// reset the pipe timestamp and its output
-	if (t != m_CurrentTime)
-	{
-		GetDataPipe()->SetTimeStamp(m_CurrentTime);
-		GetDataPipe()->Update();
-	}
 
 	return ret;
 }

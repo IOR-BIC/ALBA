@@ -88,8 +88,6 @@ void albaPipeLandmarkCloud::Create(albaSceneNode *n)
   double r = 0;
   int resolution = 15;
 
-  m_Vme->AddObserver(this);
-
   assert(m_Vme->IsALBAType(albaVMELandmarkCloud) || m_Vme->IsALBAType(albaVMELandmark));
   
   m_Cloud     = albaVMELandmarkCloud::SafeDownCast(m_Vme);
@@ -108,11 +106,6 @@ void albaPipeLandmarkCloud::Create(albaSceneNode *n)
 albaPipeLandmarkCloud::~albaPipeLandmarkCloud()
 //----------------------------------------------------------------------------
 {
-  if (m_Vme)
-  {
-  	m_Vme->RemoveObserver(this);
-  }
-
   RemoveClosedCloudPipe();
 
   cppDEL(m_MaterialButton);
@@ -152,24 +145,7 @@ void albaPipeLandmarkCloud::UpdateProperty(bool fromTag)
 void albaPipeLandmarkCloud::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 {
-	// the ids of the landmark cloud start from MINID as the ones of the gui: the sender tells them apart
-	if (alba_event->GetSender() == m_Vme)
-	{
-		if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_RADIUS_MODIFIED)
-		{
-			double radius = m_Cloud->GetRadius();
-			m_SphereSource->SetRadius(radius);
-			m_CloundCornerFilter->SetCloudRadius(radius);
-			GetViewManager()->CameraUpdate();
-		}
-		else if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_SPHERE_RES)
-		{
-			m_SphereSource->SetThetaResolution(m_Cloud->GetSphereResolution());
-			m_SphereSource->SetPhiResolution(m_Cloud->GetSphereResolution());
-			GetViewManager()->CameraUpdate();
-		}
-	}
-	else switch (alba_event->GetId())
+	switch (alba_event->GetId())
 	{
 		case ID_SCALAR_VISIBILITY:
 		{

@@ -90,6 +90,10 @@ protected:
 
 	void UpdateReferenceSystem();
 
+	/** Return the absolute bounds of the relative reference system vme: for a landmark cloud the bounds of its points,
+	not of its spheres, which depend on the resolution */
+	void GetRelativeRefSysBounds(double bounds[6]);
+
 	void OnEventPoseTextEntries(albaEventBase *alba_event);
 
 	void OpStop(int result);

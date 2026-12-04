@@ -37,12 +37,19 @@ class albaPipeSurfaceTest : public albaTest
   CPPUNIT_TEST(TestFixture); // just to test that the fixture has no leaks
 	CPPUNIT_TEST(TestPipeExecution);
 	CPPUNIT_TEST(TestPipeDensityMap);
+	CPPUNIT_TEST(TestCloudSpheres);
+	CPPUNIT_TEST(TestCloudSelection);
+	CPPUNIT_TEST(TestCloudHiddenLandmark);
 	CPPUNIT_TEST_SUITE_END();
 
 protected:
   void TestFixture();
 	void TestPipeExecution();
 	void TestPipeDensityMap();
+	/** A landmark cloud is drawn as a surface: its output gives a sphere for each shown landmark */
+	void TestCloudSpheres();
+	void TestCloudSelection();
+	void TestCloudHiddenLandmark();
 
   /** Select The Actor that will be controlled*/
   vtkProp *SelectActorToControl(vtkPropCollection* propList, int index);

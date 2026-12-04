@@ -129,7 +129,8 @@ void albaPipeSurfaceSliceTest::TestCloudPipeExecution()
   ldm->Update();
 
   double bounds[6];
-  ldm->GetOutput()->GetVTKData()->GetBounds(bounds);
+  // the camera is set on the points, not on the spheres
+  ldm->GetPointSetData()->GetBounds(bounds);
 
   //Assembly will be create when instancing albaSceneNode
   albaSceneNode *sceneNode;

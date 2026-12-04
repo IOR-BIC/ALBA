@@ -31,7 +31,7 @@
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"
 #include "albaMatrix.h"
-#include "albaVMEOutputLandmarkCloud.h"
+#include "albaVMEOutputVTK.h"
 #include "mmaMaterial.h"
 
 #include "vtkPolyData.h"
@@ -254,14 +254,13 @@ void albaVMELandmarkTest::OutputTest()
   albaVMELandmark *landmark = cloud->GetLandmark("lm");
   CPPUNIT_ASSERT(landmark != NULL);
 
-  albaVMEOutputLandmarkCloud *output = albaVMEOutputLandmarkCloud::SafeDownCast(landmark->GetOutput());
+  albaVMEOutputVTK *output = albaVMEOutputVTK::SafeDownCast(landmark->GetOutput());
   CPPUNIT_ASSERT(output != NULL);
   output->Update();
 
   // a single point in the origin of the landmark, the position is in its matrix
-  vtkPolyData *data = output->GetPointSetData();
+  vtkPolyData *data = vtkPolyData::SafeDownCast(output->GetVTKData());
   CPPUNIT_ASSERT(data != NULL);
-  CPPUNIT_ASSERT(data == landmark->GetOutput()->GetVTKData());
   CPPUNIT_ASSERT(data->GetNumberOfPoints() == 1);
   double xyz[3];
   data->GetPoint(0, xyz);
@@ -275,5 +274,4 @@ void albaVMELandmarkTest::OutputTest()
   // the material is the one of the cloud
   mmaMaterial *material = cloud->GetMaterial();
   CPPUNIT_ASSERT(landmark->GetMaterial() == material);
-  CPPUNIT_ASSERT(output->GetMaterial() == material);
 }

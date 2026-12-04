@@ -27,9 +27,10 @@
 // forward declarations :
 //----------------------------------------------------------------------------
 class albaVMELandmark;
-class albaVMEOutputLandmarkCloud;
 class mmaMaterial;
 class vtkPolyData;
+class vtkSphereSource;
+class vtkALBAExtendedGlyph3D;
 
 /** albaVMELandmarkCloud - this class represents a cloud of landmarks whose relative
 position can change along time.
@@ -56,28 +57,15 @@ albaVME albaVMELandmark albaLogicWithManagers.*/
 class ALBA_EXPORT albaVMELandmarkCloud : public albaVMEGeneric
 {
 public:
-  //------------------------------------------------------------------------------
-  // Events
-  //------------------------------------------------------------------------------
-  /** Events sent to the observers, such as the visual pipes: they start from MINID as the gui ids of the receivers, which check the sender */
-  enum LANDMARK_CLOUD_EVENT_IDS
-  {
-    ID_CLOUD_RADIUS_MODIFIED = MINID, ///< the radius is changed with SetRadius()
-    ID_CLOUD_SPHERE_RES,              ///< the sphere resolution is changed with SetSphereResolution()
-  };
-
   albaTypeMacro(albaVMELandmarkCloud, albaVMEGeneric);
 
   /** return the right type of output */
   virtual albaVMEOutput *GetOutput();
 
-  /** return the output casted to albaVMEOutputLandmarkCloud */
-  albaVMEOutputLandmarkCloud *GetPointSetOutput() {return (albaVMEOutputLandmarkCloud *)GetOutput();}
-
-  /** Return the points of the cloud at the current time: one point for each landmark, relative to the cloud,
-  with the visibility scalar and a vertex for the shown landmarks. Use it, not the output, where the landmark
-  positions are needed (registration, export, centers): the output data is meant for the visualization. */
-  vtkPolyData *GetPointSetData();
+  /** Return the points of the cloud at the time stamp t (the current time if t<0): one point for each landmark,
+  relative to the cloud, with the visibility scalar and a vertex for the shown landmarks. Use it, not the output,
+  where the landmark positions are needed (registration, export, centers): the output data are the spheres. */
+  vtkPolyData *GetPointSetData(albaTimeStamp t = -1);
 
   /** Get the coordinates of the idx-th point at the time stamp t (the current time if t<0).
   Return ALBA_ERROR if the index is out of range. */
@@ -211,7 +199,7 @@ public:
   mmaMaterial *GetMaterial();
 
   /** Return the suggested pipe-typename for the visualization of this vme */
-  virtual albaString GetVisualPipe() {return albaString("albaPipeLandmarkCloud");};
+  virtual albaString GetVisualPipe() {return albaString("albaPipeSurface");};
 
   void Print(std::ostream &os, const int tabs=0);
 
@@ -261,6 +249,12 @@ protected:
   /** Return the polydata of all the time stamps */
   std::vector<vtkPolyData *> GetAllPolyData();
 
+  /** Give the points of the current time to the spheres, called by the data pipe before an update */
+  virtual void InternalPreUpdate();
+
+  /** Set the radius and the resolution of the cloud in the sphere of the landmarks */
+  void UpdateSphereSource();
+
   /** Set the number of points of all the time stamps: new points are added in the origin, exceeding points are removed.
   Called when a landmark is added, the landmark children are not changed. */
   int SetNumberOfLandmarks(int num);
@@ -286,6 +280,9 @@ protected:
   int m_DefaultVisibility;
   int m_SphereResolution;
   double m_Radius;
+  vtkSphereSource *m_SphereSource; ///< the sphere drawn on each shown landmark
+  vtkALBAExtendedGlyph3D *m_Glyph; ///< the spheres of the shown landmarks, input of the data pipe
+  vtkPolyData *m_EmptyPoints; ///< empty input of the spheres when the cloud has no points
   bool m_Pickable; ///< false if the picking goes through the landmarks
 
 	int m_LandmarkShowNumber;
