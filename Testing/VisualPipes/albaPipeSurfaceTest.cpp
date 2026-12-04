@@ -623,3 +623,34 @@ void albaPipeSurfaceTest::TestCloudHiddenLandmark()
 
   delete sceneNode;
 }
+//----------------------------------------------------------------------------
+void albaPipeSurfaceTest::TestCloudRadius()
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe = new albaPipeSurface();
+  pipe->Create(sceneNode);
+
+  // the spheres of an existing pipe follow the radius and the resolution of the cloud
+  cloud->SetRadius(3);
+  vtkPolyData *spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 30, 3));
+
+  cloud->SetSphereResolution(21);
+  spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPolys() == 3 * GetSpherePolys(21));
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 30, 3));
+
+  // also with a single landmark shown
+  cloud->ShowLandmark(cloud->GetLandmark("second"), false);
+  cloud->ShowLandmark(cloud->GetLandmark("third"), false);
+  cloud->SetRadius(4);
+  cloud->SetSphereResolution(25);
+  spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPolys() == GetSpherePolys(25));
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 10, 4));
+
+  delete sceneNode;
+}

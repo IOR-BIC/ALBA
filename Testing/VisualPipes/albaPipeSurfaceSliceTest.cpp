@@ -359,5 +359,21 @@ void albaPipeSurfaceSliceTest::TestCloudSlice()
   CPPUNIT_ASSERT(slice != NULL && slice->GetNumberOfPoints() > 0);
   CPPUNIT_ASSERT(CheckSliceBounds(slice, 0, 10, 2));
 
+  // the slice of an existing pipe follows the radius of the cloud
+  cloud->SetRadius(3);
+  CPPUNIT_ASSERT(CheckSliceBounds(GetSliceData(pipe), 0, 10, 3));
+
+  // and its resolution: the slice is the same of a pipe created after the change
+  int oldPoints = GetSliceData(pipe)->GetNumberOfPoints();
+  cloud->SetSphereResolution(21);
+  albaSceneNode *newSceneNode = new albaSceneNode(NULL, NULL, cloud, m_Renderer);
+  albaPipeSurfaceSlice *newPipe = CreateSlicePipe(newSceneNode);
+  int newPoints = GetSliceData(newPipe)->GetNumberOfPoints();
+  delete newSceneNode;
+  CPPUNIT_ASSERT(newPoints != oldPoints);
+  slice = GetSliceData(pipe);
+  CPPUNIT_ASSERT(slice->GetNumberOfPoints() == newPoints);
+  CPPUNIT_ASSERT(CheckSliceBounds(slice, 0, 10, 3));
+
   delete sceneNode;
 }
