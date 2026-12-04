@@ -78,7 +78,6 @@ albaPipeSurfaceSlice::albaPipeSurfaceSlice()
 
   m_ScalarVisibility = 0;
   m_Border=1;
-	m_Pickable = true;
 
 	m_ShowSelection = false;
 
@@ -195,7 +194,7 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	}
 	m_Actor->GetProperty()->SetLineWidth(1);
 
-	m_Actor->SetPickable(m_Pickable);
+	m_Actor->SetPickable(m_Vme->GetPickable());
 	m_AssemblyFront->AddPart(m_Actor);
 
 	// selection highlight
@@ -251,15 +250,10 @@ void albaPipeSurfaceSlice::Select(bool sel)
 }
 
 //----------------------------------------------------------------------------
-void albaPipeSurfaceSlice::SetActorPicking(int enable)
+void albaPipeSurfaceSlice::UpdatePickable()
 {
-	m_Pickable = enable;
-	if (m_Actor != NULL)
-	{
-		m_Actor->SetPickable(enable);
-		m_Actor->Modified();
-	}
-	GetViewManager()->CameraUpdate();
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }
 
 //----------------------------------------------------------------------------
@@ -305,7 +299,7 @@ void albaPipeSurfaceSlice::OnEvent(albaEventBase *alba_event)
 			GetViewManager()->CameraUpdate();
 			break;
 		default:
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 	}
 }
 

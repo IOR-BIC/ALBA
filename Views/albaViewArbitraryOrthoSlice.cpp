@@ -1059,10 +1059,9 @@ void albaViewArbitraryOrthoSlice::BuildCameraConeVME(int side)
 	if (m_CameraConeVME[side]->GetParent() != m_InputVolume)
 		m_CameraConeVME[side]->ReparentTo(m_InputVolume);
 
+	m_CameraConeVME[side]->SetPickable(false);
 	m_ChildViewList[PERSPECTIVE_VIEW]->VmeShow(m_CameraConeVME[side], true);
 
-	albaPipeSurface *pipeY = (albaPipeSurface *)(m_ChildViewList[PERSPECTIVE_VIEW])->GetNodePipe(m_CameraConeVME[side]);
-	pipeY->SetActorPicking(false);
 
 	cameraConeSource->Delete();
 }

@@ -40,6 +40,7 @@ class albaPipeSurfaceTest : public albaTest
 	CPPUNIT_TEST(TestCloudSpheres);
 	CPPUNIT_TEST(TestCloudSelection);
 	CPPUNIT_TEST(TestCloudHiddenLandmark);
+	CPPUNIT_TEST(TestCloudPickable);
 	CPPUNIT_TEST_SUITE_END();
 
 protected:
@@ -50,6 +51,8 @@ protected:
 	void TestCloudSpheres();
 	void TestCloudSelection();
 	void TestCloudHiddenLandmark();
+	/** The actor follows the pickable flag of the VME, in every pipe that draws it */
+	void TestCloudPickable();
 
   /** Select The Actor that will be controlled*/
   vtkProp *SelectActorToControl(vtkPropCollection* propList, int index);

@@ -52,11 +52,14 @@ void albaEventBroadcaster::AddObserver(albaObserver &obj)
 //------------------------------------------------------------------------------
 void albaEventBroadcaster::AddObserver(albaObserver *obj)
 {
+	// an observer is registered only once
+	if (obj == NULL || IsObserver(obj))
+		return;
+
 	if (m_Observers.empty())
 		m_Listener = obj;
 
-	if(obj)
-		m_Observers.push_front(obj);
+	m_Observers.push_front(obj);
 }
 bool albaEventBroadcaster::RemoveObserver(albaObserver *obj)
 //------------------------------------------------------------------------------
@@ -64,7 +67,7 @@ bool albaEventBroadcaster::RemoveObserver(albaObserver *obj)
   if (m_Observers.empty())
     return false;
 
-  // an observer could be present more then one time!
+  // an observer is registered only once (see AddObserver)
   bool flag = false;
   albaObserversList::iterator it;
   for (it=m_Observers.begin(); it!=m_Observers.end() ;it++)

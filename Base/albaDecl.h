@@ -241,6 +241,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	VME_OUTPUT_DATA_PREUPDATE, ///< issued by albaDataPipe before the output data is actually updated
 	VME_OUTPUT_DATA_UPDATE, ///< issued when the output data is updated
 	VME_ITEM_DATA_MODIFIED, ///< issued by albaVMEItem to advise the data vector that a dataset has been modified
+	VME_PICKABLE_MODIFIED,  ///< issued by albaVME when its pickable flag changes
 	MSF_FILENAME_CHANGED,   ///< forwarded down the tree by albaVMEStorage when the msf file name changes
 
 

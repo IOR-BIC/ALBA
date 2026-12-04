@@ -96,6 +96,8 @@ public:
 
   /** Create the VTK rendering pipeline*/
   virtual void Create(albaSceneNode *n);
+  /** Apply the pickable flag of the VME to the actors */
+  virtual void UpdatePickable();
 
 	/** Set the range to the lookup table for the slice. */
 	void SetLutRange(double low, double high);

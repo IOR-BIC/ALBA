@@ -105,9 +105,6 @@ public:
 
 	void SetShowSphere(bool show);
 
-  /**Set if actor is pickable */
-  void SetActorPicking(int enable);
-
   /** Set Tube Capping */
   void SetTubeCapping(int capping){m_Capping = capping;};
   /** Set/Get Tube Capping */

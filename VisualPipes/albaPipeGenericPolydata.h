@@ -83,9 +83,6 @@ public:
   virtual void AddActorsToAssembly(vtkALBAAssembly *assembly);
   virtual void RemoveActorsFromAssembly(vtkALBAAssembly *assembly);
   
-  /** Set the actor picking*/
-	void SetActorPicking(int enable = true);
-
 	/** Set Normal type generation */
 	void SetNormalsTypeToPoints();
 	void SetNormalsTypeToCells();

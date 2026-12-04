@@ -66,7 +66,6 @@ void albaPipeSurfaceEditor::Create(albaSceneNode *n)
 
 	albaVMEOutputSurfaceEditor *out_polyline = albaVMEOutputSurfaceEditor::SafeDownCast(m_Vme->GetOutput());
 	assert(out_polyline);
-	m_Vme->AddObserver(this);
 	vtkPolyData *data = vtkPolyData::SafeDownCast(out_polyline->GetVTKData());
 	assert(data);
 	vtkAlgorithmOutput *port = out_polyline->GetVTKOutputPort();
@@ -94,13 +93,13 @@ void albaPipeSurfaceEditor::Create(albaSceneNode *n)
 	vtkNEW(m_Actor);
 	m_Actor->SetMapper(m_Mapper);
 	m_AssemblyFront->AddPart(m_Actor);
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeSurfaceEditor::~albaPipeSurfaceEditor()
 //----------------------------------------------------------------------------
 {
 	m_AssemblyFront->RemovePart(m_Actor);
-	m_Vme->RemoveObserver(this);
 
 	vtkDEL(m_Actor);
 	vtkDEL(m_Mapper);
@@ -162,5 +161,15 @@ void albaPipeSurfaceEditor::OnEvent(albaEventBase *alba_event)
 			m_Mapper->Update();
 			GetViewManager()->CameraUpdate();
 		}
+		else
+			Superclass::OnEvent(alba_event);
 	}
+	else
+		Superclass::OnEvent(alba_event);
+}
+//----------------------------------------------------------------------------
+void albaPipeSurfaceEditor::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

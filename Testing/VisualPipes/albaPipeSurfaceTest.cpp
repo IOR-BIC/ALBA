@@ -547,6 +547,44 @@ void albaPipeSurfaceTest::TestCloudSpheres()
   delete sceneNode;
 }
 //----------------------------------------------------------------------------
+void albaPipeSurfaceTest::TestCloudPickable()
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+  cloud->SetPickable(false);
+
+  // two pipes, as in two views
+  albaSceneNode *sceneNode1 = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe1 = new albaPipeSurface();
+  pipe1->Create(sceneNode1);
+  albaSceneNode *sceneNode2 = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe2 = new albaPipeSurface();
+  pipe2->Create(sceneNode2);
+
+  vtkPropCollection *actors = vtkPropCollection::New();
+  pipe1->GetAssemblyFront()->GetActors(actors);
+  vtkActor *actor1 = vtkActor::SafeDownCast(actors->GetItemAsObject(0));
+  actors->RemoveAllItems();
+  pipe2->GetAssemblyFront()->GetActors(actors);
+  vtkActor *actor2 = vtkActor::SafeDownCast(actors->GetItemAsObject(0));
+  actors->Delete();
+  CPPUNIT_ASSERT(actor1 != NULL && actor2 != NULL);
+
+  // the pipes read the flag of the VME at creation and follow its changes
+  CPPUNIT_ASSERT(!actor1->GetPickable() && !actor2->GetPickable());
+  cloud->SetPickable(true);
+  CPPUNIT_ASSERT(actor1->GetPickable() && actor2->GetPickable());
+  cloud->SetPickable(false);
+  CPPUNIT_ASSERT(!actor1->GetPickable() && !actor2->GetPickable());
+
+  // a deleted pipe stops listening to the VME
+  delete sceneNode2;
+  cloud->SetPickable(true);
+  CPPUNIT_ASSERT(actor1->GetPickable());
+
+  delete sceneNode1;
+}
+//----------------------------------------------------------------------------
 void albaPipeSurfaceTest::TestCloudSelection()
 {
   albaSmartPointer<albaVMELandmarkCloud> cloud;

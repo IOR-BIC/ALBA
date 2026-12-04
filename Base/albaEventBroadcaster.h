@@ -51,7 +51,7 @@ public:
  
   albaEventBroadcaster(const albaEventBroadcaster& c) {}
 
-  /** Register an observer of this subject */
+  /** Register an observer of this subject: an observer already registered is not added again */
   void AddObserver(albaObserver *obj);
 
   /** Register an observer of this subject */

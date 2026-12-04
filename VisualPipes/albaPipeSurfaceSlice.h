@@ -91,8 +91,8 @@ public:
   /** Hide bounding box when selection is off. */
 	void ShowBoxSelectionOff(){m_ShowSelection=false;};
 
-	/** Set the actor picking*/
-	void SetActorPicking(int enable);
+	/** Apply the pickable flag of the VME to the actor */
+	virtual void UpdatePickable();
 
 	/** Set the lookup table */
 	void SetLookupTable(vtkLookupTable *table);
@@ -130,7 +130,6 @@ protected:
   double				           m_Border;
 
 	bool	m_ShowSelection;
-	bool	m_Pickable;
 
 
   int m_ScalarVisibility;

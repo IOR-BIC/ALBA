@@ -46,6 +46,8 @@ public:
   virtual void OnEvent(albaEventBase *alba_event);
 
   virtual void Create(albaSceneNode *n /*,bool use_axes = true*/ ); //Can't add parameters - is Virtual
+  /** Apply the pickable flag of the VME to the actors */
+  virtual void UpdatePickable();
   virtual void Select(bool select); 
 
   /** IDs for the GUI */

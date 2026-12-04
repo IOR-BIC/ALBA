@@ -341,6 +341,11 @@ public:
 	/**  Return true if visible to tree traversal*/
 	bool IsVisible() { return m_VisibleToTraverse; }
 
+	/** Set/Get if the VME can be picked in the views: when false the picking goes through it. It is not stored.
+	When it changes the VME issues VME_PICKABLE_MODIFIED, so that the visual pipes in all the views update their actors. */
+	void SetPickable(bool pickable);
+	bool GetPickable() { return m_Pickable; }
+
 	/**
 	Compare the two subtrees starting from this node with the given one. Two trees
 	are considered equivalent if they have equivalent nodes (@sa Equals() ), and are
@@ -769,6 +774,7 @@ protected:
 	albaID             m_Id;           ///< ID of this node
 
 	bool m_VisibleToTraverse;         ///< enable/disable traversing visit of this node
+	bool m_Pickable;                  ///< enable/disable the picking of this node in the views
 	bool m_Initialized;               ///< set true by Initialize()
 	bool m_DependsOnLinkedNode;       ///< enable/disable calculation of MTime considering links
 	bool m_TestMode; ///< Flag used with cppunitTest: put this flag at true when executing tests to avoid busy-info or splash screen to be created, default is false.

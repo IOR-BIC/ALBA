@@ -68,6 +68,8 @@ public:
   void InitializeSliceParameters(int direction, double slice_origin0[3],double slice_origin1[3], bool show_vol_bbox,bool show_bounds=false);
  // void InitializeSliceParameters(int direction, double slice_origin0[3],double slice_origin1[3], float slice_xVect[3], float slice_yVect[3], bool show_vol_bbox,bool show_bounds=false);
   virtual void Create(albaSceneNode *n);
+  /** Apply the pickable flag of the VME to the actors */
+  virtual void UpdatePickable();
 
   /** Set the range to the lookup table for the slice. */
   void SetLutRange(double low, double high);

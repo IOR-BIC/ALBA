@@ -65,6 +65,8 @@ public:
 	};
 
 	virtual void Create(albaSceneNode *n);
+	/** Apply the pickable flag of the VME to the actors */
+	virtual void UpdatePickable();
 	void Show(bool show); 
 	virtual void Select(bool select);
 

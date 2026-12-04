@@ -118,6 +118,7 @@ void albaPipeVolumeMIP::Create(albaSceneNode *n)
 
     m_AssemblyFront->AddPart(m_Actor);
 
+    UpdatePickable();
     return;
   }
 
@@ -185,6 +186,7 @@ void albaPipeVolumeMIP::Create(albaSceneNode *n)
   m_Volume->PickableOff();
 
   m_AssemblyFront->AddPart(m_Volume);
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeVolumeMIP::~albaPipeVolumeMIP()
@@ -261,7 +263,8 @@ void albaPipeVolumeMIP::OnEvent(albaEventBase *alba_event)
       Superclass::OnEvent(alba_event);
     }
   }
-
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeMIP::SetResampleFactor(double value)
@@ -302,4 +305,10 @@ void albaPipeVolumeMIP::UpdateMIPFromLUT()
 		GetViewManager()->CameraUpdate();
   }
 
+}
+//----------------------------------------------------------------------------
+void albaPipeVolumeMIP::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

@@ -88,6 +88,9 @@ public:
   /** Creates the VTK rendering pipeline */
   /*virtual*/ void Create(albaSceneNode *n);
 
+  /** The pipes of the pages follow the pickable flag of the VME by themselves */
+  virtual void UpdatePickable() {}
+
 	/** Processes events coming from GUI */
 	/*virtual*/ void OnEvent(albaEventBase *alba_event);
 

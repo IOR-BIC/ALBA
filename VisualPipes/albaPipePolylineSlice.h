@@ -192,8 +192,8 @@ public:
 	/** Get Glyph Resolution */
 	double GetGlyphResolution() { return m_SphereResolution; };
 
-  /**Set if actor is pickable */
-  void SetActorPicking(int enable);
+	/** Apply the pickable flag of the VME to the actor */
+	virtual void UpdatePickable();
 
 	void ShowSpheres(bool show) { m_ShowSpheres = show; };
 

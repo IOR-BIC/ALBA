@@ -40,6 +40,8 @@ public:
 
   /** Create the VTK rendering pipeline*/
   virtual void Create(albaSceneNode *n);
+  /** The selection actor is never pickable: nothing to update */
+  virtual void UpdatePickable() {}
 
 	/** Show the selection corners, with the current radius of the cloud. */
   virtual void Select(bool select);

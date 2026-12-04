@@ -167,6 +167,7 @@ void albaPipeImage3D::Create(albaSceneNode *n)
 	{
 		m_GhostActor = NULL;
 	}
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeImage3D::~albaPipeImage3D()
@@ -224,6 +225,8 @@ void albaPipeImage3D::OnEvent(albaEventBase* alba_event)
     break;
     }
   }
+  else
+    Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------
@@ -266,4 +269,10 @@ bool albaPipeImage3D::IsGrayImage()
     }
   }
   return grayImage;
+}
+//----------------------------------------------------------------------------
+void albaPipeImage3D::UpdatePickable()
+{
+	if (m_ImageActor)
+		m_ImageActor->SetPickable(m_Vme->GetPickable());
 }

@@ -115,7 +115,6 @@ void albaPipeRayCast::Create(albaSceneNode *n)
 
 	assert(m_Vme->GetOutput()->IsA("albaVMEOutputVolume"));
 
-  m_Vme->AddObserver(this);
 
   vtkDataSet *dataset = m_Vme->GetOutput()->GetVTKData();
 	vtkAlgorithmOutput *port = m_Vme->GetOutput()->GetVTKOutputPort();
@@ -166,7 +165,6 @@ albaPipeRayCast::~albaPipeRayCast()
 {
 
   //Removing pipe binding
-  m_Vme->RemoveObserver(this);
 
 	m_AssemblyFront->RemovePart(m_Volume);
 	
@@ -288,10 +286,13 @@ void albaPipeRayCast::OnEvent(albaEventBase *alba_event)
 		}
 	}
   //Call UpdadeFromData only on non-loadings volume updates
-  if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE && !m_OnLoading)
+  else if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
   {
+    if (!m_OnLoading)
       UpdateFromData();
   }
+  else
+    Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------
