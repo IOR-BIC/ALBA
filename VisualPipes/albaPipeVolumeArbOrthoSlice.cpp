@@ -116,7 +116,6 @@ void albaPipeVolumeArbOrthoSlice::Create(albaSceneNode *n)
 {
   Superclass::Create(n); // Always call this to initialize m_Vme, m_AssemblyFront, ... vars
 
-  m_Vme->AddObserver(this);
 
   m_AssemblyUsed = m_AssemblyBack ? m_AssemblyBack : m_AssemblyFront;
 
@@ -208,6 +207,7 @@ void albaPipeVolumeArbOrthoSlice::Create(albaSceneNode *n)
 	}
 
 	n->SetPipe(this);
+	UpdatePickable();
 }
 
 void albaPipeVolumeArbOrthoSlice::CreateSlice(int direction, albaSceneNode *n)
@@ -253,7 +253,6 @@ void albaPipeVolumeArbOrthoSlice::CreateTICKs()
 //----------------------------------------------------------------------------
 albaPipeVolumeArbOrthoSlice::~albaPipeVolumeArbOrthoSlice()
 {
-  m_Vme->RemoveObserver(this);
 	
   if(m_VolumeBoxActor)
     m_AssemblyFront->RemovePart(m_VolumeBoxActor);
@@ -378,9 +377,7 @@ void albaPipeVolumeArbOrthoSlice::OnEvent(albaEventBase *alba_event)
     }
   }
   else
-  {
-    albaEventMacro(*alba_event);
-  }
+    Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------
@@ -436,4 +433,10 @@ void albaPipeVolumeArbOrthoSlice::SetTrilinearInterpolation(int on)
 	m_TrilinearInterpolationOn = on; 
 	for (int i = 0; i < 3; i++)
 		m_SlicingPipes[i]->SetTrilinearInterpolation(on);
+}
+//----------------------------------------------------------------------------
+void albaPipeVolumeArbOrthoSlice::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

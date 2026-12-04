@@ -152,8 +152,8 @@ public:
 	/** returns a slicer*/
 	vtkALBAVolumeOrthoSlicer *GetSlicer(int slicerDirection);
 
-	/** Set the actor picking*/
-	void SetActorPicking(int enable);
+	/** Apply the pickable flag of the VME to the actor */
+	virtual void UpdatePickable();
 
 	vtkImageData *GetImageData();
 
@@ -207,7 +207,6 @@ protected:
 	bool										m_ShowBounds;
 	bool										m_ShowSlider;
 	bool										m_ShowTICKs;
-	bool										m_Pickable;
   int                     m_Interpolate;
 
 	double m_GUIOrigin[3];     ///< origin of the cutting plane for the GUI.

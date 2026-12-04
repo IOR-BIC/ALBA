@@ -173,6 +173,7 @@ void albaPipeVolumeProjected::Create(albaSceneNode *n)
   //-----------------------------------------------
 	m_UsedAssembly->AddPart(m_TickActor);
 	m_UsedAssembly->AddPart(m_RXActor);	
+	UpdatePickable();
 
   // selection pipeline ////////////////////////////////
 	vtkALBASmartPointer<vtkOutlineCornerFilter> corner;
@@ -317,13 +318,10 @@ void albaPipeVolumeProjected::TickActorVisibilityOff()
   m_TickActor->Modified();
 }
 //----------------------------------------------------------------------------
-void albaPipeVolumeProjected::SetActorPicking(int enable)
-//----------------------------------------------------------------------------
+void albaPipeVolumeProjected::UpdatePickable()
 {
-  m_RXActor->SetPickable(enable);
-  m_RXActor->Modified();
-	
-	GetViewManager()->CameraUpdate();
+	if (m_RXActor)
+		m_RXActor->SetPickable(m_Vme->GetPickable());
 }
 
 //----------------------------------------------------------------------------

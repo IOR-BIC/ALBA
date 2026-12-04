@@ -75,7 +75,6 @@ void albaVisualPipeCollisionDetection::Create(albaSceneNode *n/*, bool use_axes*
 
   assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface));
   //To capture matrix changes events
-  m_Vme->AddObserver(this);
   albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
   assert(surface_output);
   surface_output->Update();
@@ -155,6 +154,7 @@ void albaVisualPipeCollisionDetection::Create(albaSceneNode *n/*, bool use_axes*
   vtkNEW(m_Actor);
   m_Actor->SetMapper(m_Mapper);
   m_AssemblyFront->AddPart(m_Actor);
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaVisualPipeCollisionDetection::~albaVisualPipeCollisionDetection()
@@ -165,7 +165,6 @@ albaVisualPipeCollisionDetection::~albaVisualPipeCollisionDetection()
   {
     m_SurfacesToCollide[i]->RemoveObserver(this);
   }
-  m_Vme->RemoveObserver(this);
   m_AssemblyFront->RemovePart(m_Actor);
   vtkDEL(m_Actor);
   vtkDEL(m_Mapper);
@@ -247,6 +246,8 @@ void albaVisualPipeCollisionDetection::OnEvent(albaEventBase *alba_event)
       break;
     }
   }
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaVisualPipeCollisionDetection::UpdatePipeline(bool force /* = false */)
@@ -552,4 +553,10 @@ void albaVisualPipeCollisionDetection::SetColorForNotCollisionSurface( double rg
 
     m_SurfaceToCollideMapper[i]->SetLookupTable(table);
   }
+}
+//----------------------------------------------------------------------------
+void albaVisualPipeCollisionDetection::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

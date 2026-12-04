@@ -110,7 +110,7 @@ public:
   mmaMaterial *GetMaterial();
 
   /** Return the suggested pipe-typename for the visualization of this vme */
-  virtual albaString GetVisualPipe() {return albaString("albaPipeLandmarkCloud");};
+  virtual albaString GetVisualPipe() {return albaString("albaPipeLandmark");};
 
   /** Set the current TimeStamp */
   virtual void SetTimeStamp(albaTimeStamp t);

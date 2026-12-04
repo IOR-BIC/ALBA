@@ -52,10 +52,8 @@ IF (ALBA_USE_VTK)
   albaVMEMesh.cpp  							albaVMEMesh.h
   albaVMEMeter.cpp  							albaVMEMeter.h
   albaVMEOutputImage.cpp  					albaVMEOutputImage.h
-  albaVMEOutputLandmarkCloud.cpp  			albaVMEOutputLandmarkCloud.h
   albaVMEOutputMesh.cpp  					albaVMEOutputMesh.h
   albaVMEOutputMeter.cpp  					albaVMEOutputMeter.h
-  albaVMEOutputPointSet.cpp  				albaVMEOutputPointSet.h
   albaVMEOutputPolyline.cpp  				albaVMEOutputPolyline.h
   albaVMEOutputSurface.cpp  					albaVMEOutputSurface.h
   albaVMEOutputVolume.cpp  					albaVMEOutputVolume.h

@@ -63,6 +63,8 @@ public:
 
   /** Create the VTK rendering pipeline*/
   virtual void Create(albaSceneNode *n);
+  /** Apply the pickable flag of the VME to the actors */
+  virtual void UpdatePickable();
 
   /** Manage the actor selection by showing the corner box around the actor when the corresponding VME is selected.*/
   virtual void Select(bool select); 

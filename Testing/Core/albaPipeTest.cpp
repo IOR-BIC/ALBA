@@ -36,6 +36,16 @@
 
 #define TEST_RESULT CPPUNIT_ASSERT(result);
 
+/** Minimal concrete pipe: albaPipe is abstract */
+class albaPipeDummy : public albaPipe
+{
+public:
+	albaTypeMacro(albaPipeDummy, albaPipe);
+
+	/** No actors to update */
+	virtual void UpdatePickable() {}
+};
+albaCxxTypeMacro(albaPipeDummy);
 
 
 //----------------------------------------------------------------------------
@@ -49,7 +59,7 @@ void albaPipeTest::TestDynamicAllocation()
 {
   albaPipe *pipe;
 
-  pipe = new albaPipe();
+  pipe = new albaPipeDummy();
 
   delete pipe;
 }
@@ -57,7 +67,7 @@ void albaPipeTest::TestDynamicAllocation()
 void albaPipeTest::TestStaticAllocation()
 //----------------------------------------------------------------------------
 {
-  albaPipe pipe;
+  albaPipeDummy pipe;
 }
 //----------------------------------------------------------------------------
 void albaPipeTest::OnEventTest()
@@ -83,7 +93,7 @@ void albaPipeTest::CreateTest()
 
   albaPipe *pipe;
 
-  pipe = new albaPipe();
+  pipe = new albaPipeDummy();
   pipe->Create(node);
 
   result = node->GetAssemblyBack() == pipe->m_AssemblyBack;
@@ -109,8 +119,8 @@ void albaPipeTest::CreateTest()
 void albaPipeTest::GetSetListenerTest()
 //----------------------------------------------------------------------------
 {
-  albaPipe pipe;
-  albaPipe *pipeListener = new albaPipe();
+  albaPipeDummy pipe;
+  albaPipe *pipeListener = new albaPipeDummy();
   pipe.SetListener(pipeListener);
   albaObserver *observer = pipe.GetListener();
   result = observer == pipeListener;

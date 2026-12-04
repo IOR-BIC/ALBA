@@ -117,7 +117,6 @@ void albaPipePolyline::Create(albaSceneNode *n)
 
 
 	m_ObjectMaterial = out_polyline->GetMaterial();
-	m_Vme->AddObserver(this);
 
 	InitializeFromTag();
 
@@ -184,6 +183,7 @@ void albaPipePolyline::Create(albaSceneNode *n)
 	m_Mapper->Modified();
 
 	m_AssemblyFront->AddPart(m_Actor);
+	UpdatePickable();
 
 	// selection highlight
 	m_OutlineBox = vtkOutlineCornerFilter::New();
@@ -211,7 +211,6 @@ void albaPipePolyline::Create(albaSceneNode *n)
 //----------------------------------------------------------------------------
 albaPipePolyline::~albaPipePolyline()
 {
-	m_Vme->RemoveObserver(this);
 
 	m_AssemblyFront->RemovePart(m_Actor);
 	m_AssemblyFront->RemovePart(m_OutlineActor);
@@ -413,14 +412,13 @@ void albaPipePolyline::OnEvent(albaEventBase *alba_event)
 		UpdateActiveScalarsInVMEDataVectorItems();
 		UpdateProperty();
 	}
-	else if (alba_event->GetSender() == m_Vme)
+	else if (alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
 	{
-		if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-		{
-			UpdateActiveScalarsInVMEDataVectorItems();
-			UpdateProperty();
-		}
+		UpdateActiveScalarsInVMEDataVectorItems();
+		UpdateProperty();
 	}
+	else
+		Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipePolyline::UpdateProperty(bool fromTag)
@@ -631,11 +629,4 @@ void albaPipePolyline::SetOpacity(double opacity)
 
   if(m_Actor) m_Actor->GetProperty()->SetOpacity(m_Opacity);
   if(m_OutlineActor) m_OutlineActor->GetProperty()->SetOpacity(m_Opacity);
-}
-//----------------------------------------------------------------------------
-void albaPipePolyline::SetActorPicking(int enable)
-//----------------------------------------------------------------------------
-{
-  m_Actor->SetPickable(enable);
-  m_Actor->Modified();
 }

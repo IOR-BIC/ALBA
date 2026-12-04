@@ -79,8 +79,8 @@ public:
   void TickActorVisibilityOn();
   void TickActorVisibilityOff();
 
-  /** Set the actor picking*/
-  void SetActorPicking(int enable = true);
+	/** Apply the pickable flag of the VME to the actor */
+	virtual void UpdatePickable();
 
 protected:   
 

@@ -20,7 +20,7 @@ SET(PROJECT_SRCS
 	albaPipeIsosurfaceTest.h albaPipeIsosurfaceTest.cpp
 	albaPipeFactoryVMETest.h albaPipeFactoryVMETest.cpp
 	albaPipePolylineTest.h albaPipePolylineTest.cpp
-	albaPipeLandmarkCloudTest.h albaPipeLandmarkCloudTest.cpp
+	albaPipeLandmarkTest.h albaPipeLandmarkTest.cpp
 	albaPipeMeterTest.h albaPipeMeterTest.cpp
 	albaPipeVolumeProjectedTest.h albaPipeVolumeProjectedTest.cpp
 	albaPipePolylineGraphEditorTest.h albaPipePolylineGraphEditorTest.cpp

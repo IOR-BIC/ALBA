@@ -896,8 +896,9 @@ void albaViewSlice::GetVisualPipeName(albaVME *node, albaString &pipe_name)
 		albaString vme_type = node->GetTypeName();
 		if (m_PipeMap.count(vme_type))
 		{
-			// pick up the visual pipe from the view's visual pipe map
+			// pick up the visual pipe from the view's visual pipe map, an empty name means no pipe in this view
 			pipe_name = m_PipeMap[vme_type].m_PipeName;
+			return;
 		}
 	}
 

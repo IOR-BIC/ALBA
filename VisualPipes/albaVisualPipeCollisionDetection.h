@@ -53,6 +53,9 @@ public:
 
   /** function that create the pipeline instancing vtk graphic pipe. */
   /*virtual*/ void Create(albaSceneNode *n /*,bool use_axes = true*/ ); //Can't add parameters - is Virtual
+
+  /** Apply the pickable flag of the VME to the actors */
+  virtual void UpdatePickable();
   
   /** During selection of vme, it can visualize graphic element (actually empty)*/
   /*virtual*/ void Select(bool select); 

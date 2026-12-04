@@ -59,6 +59,7 @@ albaVME::albaVME()
 	m_Initialized = false;
 	m_DependsOnLinkedNode = false;
 	m_VisibleToTraverse = true;
+	m_Pickable = true;
 	m_Id = -1; // invalid ID
 	m_Gui = NULL;
 	SetChannel(MCH_NODE);
@@ -400,7 +401,16 @@ void albaVME::SetTimeStamp(albaTimeStamp t)
 }
 
 //-------------------------------------------------------------------------
-albaTimeStamp albaVME::GetTimeStamp() 
+void albaVME::SetPickable(bool pickable)
+{
+	if (pickable == m_Pickable)
+		return;
+	m_Pickable = pickable;
+	InvokeEvent(this, VME_PICKABLE_MODIFIED);
+}
+
+//-------------------------------------------------------------------------
+albaTimeStamp albaVME::GetTimeStamp()
 {
   return m_CurrentTime;
 }

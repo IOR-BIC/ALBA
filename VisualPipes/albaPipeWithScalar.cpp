@@ -355,6 +355,8 @@ void albaPipeWithScalar::OnEvent(albaEventBase *alba_event)
   {
     UpdateActiveScalarsInVMEDataVectorItems();
   }
+  else
+    albaPipe::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------
@@ -912,4 +914,10 @@ void albaPipeWithScalar::UpdateLutGui()
 	m_ObjectMaterial->UpdateFromLut();
 	if (m_LutSwatch)
 		m_LutSwatch->SetLut(m_Table);
+}
+//----------------------------------------------------------------------------
+void albaPipeWithScalar::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

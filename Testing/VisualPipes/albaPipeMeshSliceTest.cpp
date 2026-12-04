@@ -641,7 +641,6 @@ void albaPipeMeshSliceTest::TestPipeExecution_Thickness_PickActor()
   pipeMeshSlice->SetThickness(3.0);
 	pipeMeshSlice->SetRepresentation(albaPipeGenericPolydata::WIREFRAME_REP);
 	pipeMeshSlice->SetEdgesVisibilityOn();
-  pipeMeshSlice->SetActorPicking(false);
   pipeMeshSlice->OnEvent(&albaEvent(this, VME_TIME_SET));
 
   ////////// ACTORS List ///////////////

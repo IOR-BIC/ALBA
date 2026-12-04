@@ -180,8 +180,7 @@ void albaPipeTensorFieldSurface::OnEvent(albaEventBase *alba_event)
     }     
   }
 
-  //forward it to our listener to deal with it
-  albaEventMacro(*alba_event);
+  Superclass::OnEvent(alba_event);
 }
 
 //------------------------------------------------------------------------

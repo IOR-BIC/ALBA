@@ -292,6 +292,8 @@ void albaPipeVolumeDRR::OnEvent(albaEventBase *alba_event)
 
 		this->m_Gui->Update();
   }
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeDRR::SetColor(wxColor color)

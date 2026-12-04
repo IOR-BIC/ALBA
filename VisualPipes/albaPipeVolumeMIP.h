@@ -69,6 +69,8 @@ public:
  
   /** pipe creation */
   virtual void Create(albaSceneNode *n);
+  /** Apply the pickable flag of the VME to the actors */
+  virtual void UpdatePickable();
   /** called when vme associated with the pipe is selected */
   virtual void Select(bool select); 
 

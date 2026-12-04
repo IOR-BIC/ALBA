@@ -36,6 +36,7 @@
 #include "vtkALBAAssembly.h"
 #include "vtkALBASmartPointer.h"
 #include "vtkMapper.h"
+#include "vtkActor.h"
 #include "vtkPointData.h"
 #include "vtkPolyData.h"
 
@@ -50,6 +51,41 @@
 #include <iostream>
 
 #define NUM_OF_CENTERS 3
+#define BOUNDS_TOLERANCE 1.0e-6
+
+//----------------------------------------------------------------------------
+// Return the input of the mapper of the slice actor of the pipe
+static vtkDataSet *GetSliceData(albaPipeSurfaceSlice *pipe)
+{
+  vtkPropCollection *actors = vtkPropCollection::New();
+  pipe->GetAssemblyFront()->GetActors(actors);
+  vtkActor *actor = vtkActor::SafeDownCast(actors->GetItemAsObject(0));
+  actors->Delete();
+  if (actor == NULL)
+    return NULL;
+  actor->GetMapper()->Update();
+  return actor->GetMapper()->GetInput();
+}
+//----------------------------------------------------------------------------
+// Check the bounds of the slice at z=0 of spheres centered on the x axis from xMin to xMax.
+// A sphere with an odd resolution has a vertex at +x, but not at -x: there the bound is a bit
+// smaller than the radius (0.978 for 15), so it is checked with a tolerance; y is not checked.
+static bool CheckSliceBounds(vtkDataSet *data, double xMin, double xMax, double radius)
+{
+  double b[6];
+  data->GetBounds(b);
+  return fabs(b[0] - (xMin - radius)) < 0.03 * radius && fabs(b[1] - (xMax + radius)) < BOUNDS_TOLERANCE && fabs(b[4]) < BOUNDS_TOLERANCE && fabs(b[5]) < BOUNDS_TOLERANCE;
+}
+//----------------------------------------------------------------------------
+// Return a new pipe on the vme of the scene node, with the default slice at z=0.
+// The scene node owns the pipe, and each pipe needs its own scene node, because GetSliceData
+// takes the first actor of the assembly.
+static albaPipeSurfaceSlice *CreateSlicePipe(albaSceneNode *sceneNode)
+{
+  albaPipeSurfaceSlice *pipe = new albaPipeSurfaceSlice;
+  pipe->Create(sceneNode);
+  return pipe;
+}
 
 //----------------------------------------------------------------------------
 void albaPipeSurfaceSliceTest::TestFixture()
@@ -93,7 +129,8 @@ void albaPipeSurfaceSliceTest::TestCloudPipeExecution()
   ldm->Update();
 
   double bounds[6];
-  ldm->GetOutput()->GetVTKData()->GetBounds(bounds);
+  // the camera is set on the points, not on the spheres
+  ldm->GetPointSetData()->GetBounds(bounds);
 
   //Assembly will be create when instancing albaSceneNode
   albaSceneNode *sceneNode;
@@ -298,6 +335,45 @@ void albaPipeSurfaceSliceTest::TestSetGetThickness()
   CPPUNIT_ASSERT(result_thickness == thickness);
 
   vtkDEL(actorList);
+
+  delete sceneNode;
+}
+//----------------------------------------------------------------------------
+void albaPipeSurfaceSliceTest::TestCloudSlice()
+//----------------------------------------------------------------------------
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  cloud->TestModeOn();
+  cloud->AppendLandmark(0, 0, 0, "first");
+  cloud->AppendLandmark(10, 0, 0, "second");
+  cloud->SetRadius(2);
+  cloud->SetSphereResolution(15);
+  cloud->ShowAllLandmarks();
+  cloud->GetMaterial()->m_MaterialType = mmaMaterial::USE_LOOKUPTABLE;
+  cloud->GetOutput()->Update();
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, m_Renderer);
+  albaPipeSurfaceSlice *pipe = CreateSlicePipe(sceneNode);
+
+  vtkDataSet *slice = GetSliceData(pipe);
+  CPPUNIT_ASSERT(slice != NULL && slice->GetNumberOfPoints() > 0);
+  CPPUNIT_ASSERT(CheckSliceBounds(slice, 0, 10, 2));
+
+  // the slice of an existing pipe follows the radius of the cloud
+  cloud->SetRadius(3);
+  CPPUNIT_ASSERT(CheckSliceBounds(GetSliceData(pipe), 0, 10, 3));
+
+  // and its resolution: the slice is the same of a pipe created after the change
+  int oldPoints = GetSliceData(pipe)->GetNumberOfPoints();
+  cloud->SetSphereResolution(21);
+  albaSceneNode *newSceneNode = new albaSceneNode(NULL, NULL, cloud, m_Renderer);
+  albaPipeSurfaceSlice *newPipe = CreateSlicePipe(newSceneNode);
+  int newPoints = GetSliceData(newPipe)->GetNumberOfPoints();
+  delete newSceneNode;
+  CPPUNIT_ASSERT(newPoints != oldPoints);
+  slice = GetSliceData(pipe);
+  CPPUNIT_ASSERT(slice->GetNumberOfPoints() == newPoints);
+  CPPUNIT_ASSERT(CheckSliceBounds(slice, 0, 10, 3));
 
   delete sceneNode;
 }
