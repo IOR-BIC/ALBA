@@ -37,10 +37,8 @@ class albaAxes;
 class albaGUIMaterialButton;
 class vtkALBAFixedCutter;
 class vtkPlane;
-class vtkSphereSource;
 class vtkALBAToLinearTransform;
 class vtkLookupTable;
-class vtkALBAExtendedGlyph3D;
 class vtkTextureMapToPlane;
 class vtkTextureMapToCylinder;
 class vtkTextureMapToSphere;
@@ -126,9 +124,7 @@ protected:
   vtkPlane				        *m_Plane;
   vtkALBAFixedCutter		      *m_Cutter;
 
-  vtkSphereSource         *m_SphereSource;
 
-	vtkALBAExtendedGlyph3D *m_Glyph;
 	vtkLookupTable *m_Table;
 
   double				           m_Border;

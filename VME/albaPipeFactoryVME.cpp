@@ -34,7 +34,7 @@
 #include "albaPipeVolumeProjected.h"
 #include "albaPipeMeter.h"
 #include "albaPipeGizmo.h"
-#include "albaPipeLandmarkCloud.h"
+#include "albaPipeLandmark.h"
 #include "albaPipePointCloud.h"
 #include "albaPipePolyline.h"
 #include "albaPipeIsosurface.h"
@@ -119,7 +119,7 @@ albaPipeFactoryVME::albaPipeFactoryVME()
   albaPlugPipeMacro(albaPipeVolumeProjected,"Pipe for render vtk volumes as a projected image along X,Y or Z axes");
 	albaPlugPipeMacro(albaPipePointCloud, "Pipe for render pointcloud");
   albaPlugPipeMacro(albaPipePolyline,"Pipe for render polylines");
-  albaPlugPipeMacro(albaPipeLandmarkCloud,"Pipe for render landmark clouds");
+  albaPlugPipeMacro(albaPipeLandmark,"Pipe for the selection of a landmark");
   albaPlugPipeMacro(albaPipeIsosurface,"Pipe for render vtk volumes as a iso-surface");
   albaPlugPipeMacro(albaPipeImage3D,"Pipe for render images");
 	albaPlugPipeMacro(albaPipeMesh,"Pipe for render Mesh");

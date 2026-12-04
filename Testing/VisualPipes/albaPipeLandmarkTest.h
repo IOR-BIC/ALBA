@@ -1,9 +1,9 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaPipeLandmarkCloudTest
+ Module: albaPipeLandmarkTest
  Authors: Matteo Giacomoni
- 
+
  Copyright (c) BIC
  All rights reserved. See Copyright.txt or
 
@@ -14,15 +14,13 @@
 
 =========================================================================*/
 
-#ifndef __CPP_UNIT_albaPipeLandmarkCloudTest_H__
-#define __CPP_UNIT_albaPipeLandmarkCloudTest_H__
+#ifndef __CPP_UNIT_albaPipeLandmarkTest_H__
+#define __CPP_UNIT_albaPipeLandmarkTest_H__
 
 #include "albaTest.h"
 
-class vtkRenderWindowInteractor;
-
-/** Test for albaVMELandmarkCloud */
-class albaPipeLandmarkCloudTest : public albaTest
+/** Test for albaPipeLandmark */
+class albaPipeLandmarkTest : public albaTest
 {
 
 public:
@@ -32,16 +30,18 @@ public:
   // Executed after each test
   void AfterTest();
 
-  CPPUNIT_TEST_SUITE( albaPipeLandmarkCloudTest );
-  //CPPUNIT_TEST( DynamicAllocationTest );
-  CPPUNIT_TEST( TestLandmarkSpheres );
+  CPPUNIT_TEST_SUITE( albaPipeLandmarkTest );
+  CPPUNIT_TEST( DynamicAllocationTest );
+  CPPUNIT_TEST( TestSelectionCorners );
+  CPPUNIT_TEST( TestCloudRadius );
   CPPUNIT_TEST_SUITE_END();
 
 protected:
   void DynamicAllocationTest();
-  /** The pipe of a landmark draws a sphere with the radius and the resolution of its cloud */
-  void TestLandmarkSpheres();
-
+  /** The pipe draws only the selection corners, visible only when the landmark is selected */
+  void TestSelectionCorners();
+  /** The corners follow the radius of the cloud when the landmark is selected again */
+  void TestCloudRadius();
 };
 
 #endif

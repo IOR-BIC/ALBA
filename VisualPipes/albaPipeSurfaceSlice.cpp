@@ -32,7 +32,6 @@
 #include "albaAxes.h"
 #include "albaDataVector.h"
 #include "albaVMEGenericAbstract.h"
-#include "albaVMELandmark.h"
 #include "albaAbsMatrixPipe.h"
 #include "vtkALBAToLinearTransform.h"
 #include "albaVMELandmarkCloud.h"
@@ -53,8 +52,6 @@
 #include "vtkTextureMapToSphere.h"
 #include "vtkALBAFixedCutter.h"
 #include "vtkPlane.h"
-#include "vtkALBAExtendedGlyph3D.h"
-#include "vtkSphereSource.h"
 #include "vtkLookupTable.h"
 
 #include <vector>
@@ -73,9 +70,6 @@ albaPipeSurfaceSlice::albaPipeSurfaceSlice()
   m_MaterialButton  = NULL;
   m_Cutter			= NULL;
   m_Plane			= NULL;
-
-  m_SphereSource = NULL;
-	m_Glyph = NULL;
 
 	m_PlaneTextureMapper = NULL;
 	m_CylinderTextureMapper = NULL;
@@ -103,58 +97,20 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	m_OutlineActor = NULL;
 	m_Axes = NULL;
 
-	assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface) || m_Vme->IsALBAType(albaVMELandmark));
-	vtkPolyData *data = NULL;
-	vtkAlgorithmOutput *port = NULL;
-	mmaMaterial *material = NULL;
+	assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface));
 
+	albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
+	assert(surface_output);
+	surface_output->Update();
+	vtkPolyData *data = vtkPolyData::SafeDownCast(surface_output->GetVTKData());
+	vtkAlgorithmOutput *port = surface_output->GetVTKOutputPort();
 
-	if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface))
-	{
-		albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
-		assert(surface_output);
-		surface_output->Update();
-		data = vtkPolyData::SafeDownCast(surface_output->GetVTKData());
-		port = surface_output->GetVTKOutputPort();
+	mmaMaterial *material = (mmaMaterial *)m_Vme->GetAttribute("MaterialAttributes");
+	if(!material)
+		material = surface_output->GetMaterial();
 
-
-		material = (mmaMaterial *)m_Vme->GetAttribute("MaterialAttributes");
-		if(!material)
-			material = surface_output->GetMaterial();
-
-		vtkNEW(m_Table);
-		m_Table->DeepCopy(material->m_ColorLut);
-	}
-	else
-	{
-		// a landmark gives its point: the sphere and the material come from its cloud
-		albaVMEOutput *landmark_output = m_Vme->GetOutput();
-		albaVMELandmarkCloud *lmc = albaVMELandmarkCloud::SafeDownCast(m_Vme->GetParent());
-		if (lmc)
-		{
-			landmark_output->Update();
-
-			vtkNEW(m_SphereSource);
-			m_SphereSource->SetRadius(lmc->GetRadius());
-			m_SphereSource->SetThetaResolution(lmc->GetSphereResolution());
-			m_SphereSource->SetPhiResolution(lmc->GetSphereResolution());
-			m_SphereSource->Update();
-
-			vtkNEW(m_Glyph);
-			m_Glyph->SetSource(m_SphereSource->GetOutput());
-			m_Glyph->SetInputConnection(landmark_output->GetVTKOutputPort());
-			m_Glyph->OrientOff();
-			m_Glyph->ScalingOff();
-			m_Glyph->ScalarVisibilityOn();
-			m_Glyph->Update();
-
-			data = vtkPolyData::SafeDownCast(m_Glyph->GetOutput());
-			port = m_Glyph->GetOutputPort();
-
-			material = lmc->GetMaterial();
-		}
-	}
-
+	vtkNEW(m_Table);
+	m_Table->DeepCopy(material->m_ColorLut);
 
 	assert(data);
 	vtkDataArray *scalars = data->GetPointData()->GetScalars();
@@ -197,8 +153,8 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	{
     m_Mapper->SetInputConnection(m_Cutter->GetOutputPort());
 	}
-	// the scalar of the landmarks is their visibility
-	if (m_Vme->IsALBAType(albaVMELandmarkCloud) || m_Vme->IsALBAType(albaVMELandmark))
+	// the scalar of the landmark cloud is the visibility of the landmarks
+	if (m_Vme->IsALBAType(albaVMELandmarkCloud))
 		m_ScalarVisibility = 0;
 	m_Mapper->SetScalarVisibility(m_ScalarVisibility);
 	//m_Mapper->SetScalarRange(sr);
@@ -280,8 +236,6 @@ albaPipeSurfaceSlice::~albaPipeSurfaceSlice()
   vtkDEL(m_Plane);
   vtkDEL(m_Cutter);
   cppDEL(m_Axes);
-  vtkDEL(m_SphereSource);
-  vtkDEL(m_Glyph);
 	vtkDEL(m_PlaneTextureMapper);
 	vtkDEL(m_CylinderTextureMapper);
 	vtkDEL(m_SphereTextureMapper);

@@ -361,30 +361,3 @@ void albaPipeSurfaceSliceTest::TestCloudSlice()
 
   delete sceneNode;
 }
-//----------------------------------------------------------------------------
-void albaPipeSurfaceSliceTest::TestLandmarkSlice()
-//----------------------------------------------------------------------------
-{
-  albaSmartPointer<albaVMELandmarkCloud> cloud;
-  cloud->TestModeOn();
-  cloud->AppendLandmark(0, 0, 0, "first");
-  cloud->AppendLandmark(10, 0, 0, "second");
-  cloud->SetRadius(2);
-  cloud->SetSphereResolution(15);
-  cloud->ShowAllLandmarks();
-  cloud->GetMaterial()->m_MaterialType = mmaMaterial::USE_LOOKUPTABLE;
-  cloud->GetOutput()->Update();
-
-  albaVMELandmark *landmark = cloud->GetLandmark("first");
-  landmark->GetMaterial();
-  landmark->GetOutput()->Update();
-
-  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, landmark, m_Renderer);
-  albaPipeSurfaceSlice *pipe = CreateSlicePipe(sceneNode);
-
-  vtkDataSet *slice = GetSliceData(pipe);
-  CPPUNIT_ASSERT(slice != NULL && slice->GetNumberOfPoints() > 0);
-  CPPUNIT_ASSERT(CheckSliceBounds(slice, 0, 0, 2));
-
-  delete sceneNode;
-}

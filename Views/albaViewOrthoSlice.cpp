@@ -497,7 +497,7 @@ void albaViewOrthoSlice::PackageView()
       m_Views[v]->PlugVisualPipe("albaVMESurface", "albaPipeSurfaceSlice",MUTEX);
       m_Views[v]->PlugVisualPipe("albaVMESurfaceParametric", "albaPipeSurfaceSlice",MUTEX);
       m_Views[v]->PlugVisualPipe("albaVMEMesh", "albaPipeMeshSlice");
-      m_Views[v]->PlugVisualPipe("albaVMELandmark", "albaPipeSurfaceSlice",MUTEX);
+      m_Views[v]->PlugVisualPipe("albaVMELandmark", "");
       m_Views[v]->PlugVisualPipe("albaVMELandmarkCloud", "albaPipeSurfaceSlice",MUTEX);
       m_Views[v]->PlugVisualPipe("albaVMEPolyline", "albaPipePolylineSlice");
       m_Views[v]->PlugVisualPipe("albaVMEPolylineSpline", "albaPipePolylineSlice");

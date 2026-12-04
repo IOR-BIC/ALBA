@@ -154,7 +154,7 @@ void albaViewRXCT::PackageView()
 	vs->PlugVisualPipe("albaVMESurface", "albaPipeSurfaceSlice", MUTEX);
 	vs->PlugVisualPipe("albaVMEPolyline", "albaPipePolylineSlice", MUTEX);
 	vs->PlugVisualPipe("albaVMESurfaceParametric", "albaPipeSurfaceSlice", MUTEX);
-	vs->PlugVisualPipe("albaVMELandmark", "albaPipeSurfaceSlice", MUTEX);
+	vs->PlugVisualPipe("albaVMELandmark", "");
 	vs->PlugVisualPipe("albaVMELandmarkCloud", "albaPipeSurfaceSlice", MUTEX);
 	vs->PlugVisualPipe("albaVMEMesh", "albaPipeMeshSlice", MUTEX);
 	vs->PlugVisualPipe("albaVMEMeter", "albaPipePolylineSlice", MUTEX);
