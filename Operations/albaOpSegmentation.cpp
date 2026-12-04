@@ -242,6 +242,10 @@ void albaOpSegmentation::OpRun()
 
   m_OldVolumeParent = m_Volume->GetParent();
 
+  // the picking goes through the volume during the segmentation
+  bool volumePickable = m_Volume->GetPickable();
+  m_Volume->SetPickable(false);
+
   m_View->VmeAdd(m_Volume);
   
   Init();
@@ -249,6 +253,7 @@ void albaOpSegmentation::OpRun()
   int result = m_Dialog->ShowModal() == wxID_OK ? OP_RUN_OK : OP_RUN_CANCEL;
 
   DeleteOpDialog();
+  m_Volume->SetPickable(volumePickable);
   m_Volume->SetMatrix(m_Matrix);
   m_Volume->GetOutput()->Update();
   OpStop(result);

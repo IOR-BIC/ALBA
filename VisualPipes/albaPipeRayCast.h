@@ -60,6 +60,8 @@ public:
 
   /** Create the VTK rendering pipeline*/
 	virtual void Create(albaSceneNode *n);
+	/** The actors of this pipe are never pickable: nothing to update */
+	virtual void UpdatePickable() {}
 
   /** Manage the actor selection by showing the corner box around the actor when the corresponding VME is selected.*/
 	virtual void Select(bool select);

@@ -38,6 +38,7 @@ class albaVMELandmarkTest : public albaTest
     CPPUNIT_TEST( CanReparentToTest );
     CPPUNIT_TEST( SetMatrixTest );
     CPPUNIT_TEST( DeepCopyTest ) ;
+    CPPUNIT_TEST( OutputTest );
     CPPUNIT_TEST_SUITE_END();
 
   protected:
@@ -50,6 +51,8 @@ class albaVMELandmarkTest : public albaTest
     void SetLandmarkVisibilityTest();
     void CanReparentToTest();
     void SetMatrixTest();
+    /** The output gives the point of the landmark with its visibility and the material of the cloud */
+    void OutputTest();
     void DeepCopyTest();
 
 };

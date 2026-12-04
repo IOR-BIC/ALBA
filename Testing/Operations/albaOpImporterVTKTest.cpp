@@ -204,7 +204,7 @@ void albaOpImporterVTKTest::TestImportVTKPointSet()
 	lmc->Update();
 
 	lmc->GetOutput()->Update();
-	vtkPolyData *pts = vtkPolyData::SafeDownCast(lmc->GetOutput()->GetVTKData());
+	vtkPolyData *pts = lmc->GetPointSetData();
 
 	CPPUNIT_ASSERT(pts != NULL);
 	CPPUNIT_ASSERT(pts->GetNumberOfPoints() == 2);

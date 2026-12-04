@@ -77,7 +77,6 @@ void albaPipeBox::Create(albaSceneNode *n/*, bool use_axes*/)
 
   m_BoundsMode = 0;
 
-	m_Vme->AddObserver(this);
 
   double b[6];
   m_Vme->GetOutput()->Update();
@@ -121,12 +120,12 @@ void albaPipeBox::Create(albaSceneNode *n/*, bool use_axes*/)
     m_Axes = new albaAxes(m_RenFront, m_Vme);
     m_Axes->SetVisibility(0);
   }
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeBox::~albaPipeBox()
 //----------------------------------------------------------------------------
 {
-	m_Vme->RemoveObserver(this);
 
   m_AssemblyFront->RemovePart(m_Actor);
   m_AssemblyFront->RemovePart(m_OutlineActor);
@@ -259,8 +258,14 @@ void albaPipeBox::OnEvent(albaEventBase *alba_event)
     }
 		GetViewManager()->CameraUpdate();
   }
-	if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-	{
+	else if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
 		UpdateProperty();
-	}
+	else
+		Superclass::OnEvent(alba_event);
+}
+//----------------------------------------------------------------------------
+void albaPipeBox::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

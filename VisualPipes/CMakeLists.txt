@@ -53,7 +53,7 @@ IF (ALBA_USE_VTK)
   albaPipeGizmo.cpp  						albaPipeGizmo.h
   albaPipeImage3D.cpp  						albaPipeImage3D.h
   albaPipeIsosurface.cpp  					albaPipeIsosurface.h
-  albaPipeLandmarkCloud.cpp  				albaPipeLandmarkCloud.h
+  albaPipeLandmark.cpp  					albaPipeLandmark.h
   albaPipeMeter.cpp  						albaPipeMeter.h
   albaPipePolyline.cpp  						albaPipePolyline.h
   albaPipeSurfaceTextured.cpp  				albaPipeSurfaceTextured.h

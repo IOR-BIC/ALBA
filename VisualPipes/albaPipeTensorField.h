@@ -51,6 +51,9 @@ public:
   if there is any tensor field in the input VME. */
   /*virtual*/ void Create(albaSceneNode *n);  
 
+  /** The actors of the tensor field pipes are never pickable: nothing to update */
+  virtual void UpdatePickable() {}
+
   /** Gets the current status of m_bCreateVTKPipeAlways. */
   inline bool GetCreateVTKPipeAlways() {
     return m_BCreateVTKPipeAlways;

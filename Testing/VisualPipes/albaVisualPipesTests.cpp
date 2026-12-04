@@ -31,7 +31,7 @@
 #include "albaPipeGizmoTest.h"
 #include "albaPipeImage3DTest.h"
 #include "albaPipeIsosurfaceTest.h"
-#include "albaPipeLandmarkCloudTest.h"
+#include "albaPipeLandmarkTest.h"
 #include "albaPipeMeshSliceTest.h"
 #include "albaPipeMeshTest.h"
 #include "albaPipeMeterTest.h"
@@ -129,7 +129,7 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaPipeIsosurfaceTest::suite());
 	runner.addTest(albaPipeFactoryVMETest::suite());
 	runner.addTest(albaPipePolylineTest::suite()); 
-	runner.addTest(albaPipeLandmarkCloudTest::suite()); 
+	runner.addTest(albaPipeLandmarkTest::suite()); 
 	runner.addTest(albaPipeMeterTest::suite());
 	runner.addTest(albaPipeVolumeProjectedTest::suite());
 	runner.addTest(albaPipePolylineGraphEditorTest::suite()); 

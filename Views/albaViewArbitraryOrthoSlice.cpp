@@ -169,7 +169,7 @@ void albaViewArbitraryOrthoSlice::CreateAndPlugSliceView(int v)
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEPointCloud", "albaPipePointCloudSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMESurfaceParametric", "albaPipeSurfaceSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEMesh", "albaPipeMeshSlice");
-	m_ViewSlice[v]->PlugVisualPipe("albaVMELandmark", "albaPipeSurfaceSlice");
+	m_ViewSlice[v]->PlugVisualPipe("albaVMELandmark", "");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMELandmarkCloud", "albaPipeSurfaceSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEPolyline", "albaPipePolylineSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEPolylineSpline", "albaPipePolylineSlice");
@@ -1059,10 +1059,9 @@ void albaViewArbitraryOrthoSlice::BuildCameraConeVME(int side)
 	if (m_CameraConeVME[side]->GetParent() != m_InputVolume)
 		m_CameraConeVME[side]->ReparentTo(m_InputVolume);
 
+	m_CameraConeVME[side]->SetPickable(false);
 	m_ChildViewList[PERSPECTIVE_VIEW]->VmeShow(m_CameraConeVME[side], true);
 
-	albaPipeSurface *pipeY = (albaPipeSurface *)(m_ChildViewList[PERSPECTIVE_VIEW])->GetNodePipe(m_CameraConeVME[side]);
-	pipeY->SetActorPicking(false);
 
 	cameraConeSource->Delete();
 }

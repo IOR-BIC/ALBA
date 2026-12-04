@@ -79,8 +79,8 @@ public:
   /** Callback used to choose a node type albaVMEImage to be used as a texture to apply on the polydata.*/
   static bool ImageAccept(albaVME*node) {return(node != NULL && node->IsALBAType(albaVMEImage));};
 
-  /** Set the actor picking*/
-  void SetActorPicking(int enable = true);
+	/** Apply the pickable flag of the VME to the actor */
+	virtual void UpdatePickable();
 
   /** Turn On the axes visibility.*/
 	void ShowAxisOn(){m_ShowAxis = 1;m_Axes->SetVisibility(m_Selected&&m_ShowAxis);};

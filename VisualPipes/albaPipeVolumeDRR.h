@@ -70,6 +70,8 @@ public:
   };
   /** create pipe*/
   virtual void Create(albaSceneNode *n);
+  /** The actors of this pipe are never pickable: nothing to update */
+  virtual void UpdatePickable() {}
   /** called when the vme has been selected*/
   virtual void Select(bool select); 
         /** set color used by the mapper*/

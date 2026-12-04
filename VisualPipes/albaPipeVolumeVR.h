@@ -65,6 +65,8 @@ public:
 
   /** Create. */
   virtual void Create(albaSceneNode *n);
+  /** The actors of this pipe are never pickable: nothing to update */
+  virtual void UpdatePickable() {}
 
   /** Show. */
   void Show(bool show); 

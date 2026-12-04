@@ -54,6 +54,9 @@ public:
 	/** process events coming from Gui */
 	virtual void OnEvent(albaEventBase *alba_event);
 
+	/** Apply the pickable flag of the VME to the actor */
+	virtual void UpdatePickable();
+
 	void SetScalarBarLabelsNum(int num);
 
 	void SetScalarRange(double * sr);

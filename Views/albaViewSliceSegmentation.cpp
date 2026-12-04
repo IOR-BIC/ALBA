@@ -172,7 +172,6 @@ void albaViewSliceSegmentation::VmeCreatePipeForSegmentation(albaVME *vme)
         else
 					orthoPipe->ShowTICKsOff();
 				orthoPipe->SetInterpolation(m_TrilinearInterpolationOn);
-				orthoPipe->SetActorPicking(false);
 
 				UpdateText();
       }

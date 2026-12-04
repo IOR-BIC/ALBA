@@ -37,12 +37,25 @@ class albaPipeSurfaceTest : public albaTest
   CPPUNIT_TEST(TestFixture); // just to test that the fixture has no leaks
 	CPPUNIT_TEST(TestPipeExecution);
 	CPPUNIT_TEST(TestPipeDensityMap);
+	CPPUNIT_TEST(TestCloudSpheres);
+	CPPUNIT_TEST(TestCloudSelection);
+	CPPUNIT_TEST(TestCloudHiddenLandmark);
+	CPPUNIT_TEST(TestCloudPickable);
+	CPPUNIT_TEST(TestCloudRadius);
 	CPPUNIT_TEST_SUITE_END();
 
 protected:
   void TestFixture();
 	void TestPipeExecution();
 	void TestPipeDensityMap();
+	/** A landmark cloud is drawn as a surface: its output gives a sphere for each shown landmark */
+	void TestCloudSpheres();
+	void TestCloudSelection();
+	void TestCloudHiddenLandmark();
+	/** The actor follows the pickable flag of the VME, in every pipe that draws it */
+	void TestCloudPickable();
+	/** The spheres of an existing pipe follow the radius and the resolution of the cloud */
+	void TestCloudRadius();
 
   /** Select The Actor that will be controlled*/
   vtkProp *SelectActorToControl(vtkPropCollection* propList, int index);

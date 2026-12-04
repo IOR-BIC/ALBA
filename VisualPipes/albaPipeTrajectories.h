@@ -53,6 +53,8 @@ public:
   virtual void OnEvent(albaEventBase *alba_event);
 
   virtual void Create(albaSceneNode *n);
+  /** Apply the pickable flag of the VME to the actors */
+  virtual void UpdatePickable();
   virtual void Select(bool select); 
 
   /** Set trajectories interval */

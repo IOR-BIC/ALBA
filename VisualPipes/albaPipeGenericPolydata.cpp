@@ -108,6 +108,7 @@ void albaPipeGenericPolydata::Create(albaSceneNode *n)
 	m_Axes            = NULL;
 
 	ExecutePipe();
+	UpdatePickable();
 
 	AddActorsToAssembly(m_AssemblyFront);
 
@@ -393,13 +394,8 @@ void albaPipeGenericPolydata::OnEvent(albaEventBase *alba_event)
     UpdateActiveScalarsInVMEDataVectorItems();
     UpdateProperty();
   }
-}
-//----------------------------------------------------------------------------
-void albaPipeGenericPolydata::SetActorPicking(int enable)
-{
-	m_Actor->SetPickable(enable);
-	m_Actor->Modified();
-	GetViewManager()->CameraUpdate();
+  else
+    albaPipeWithScalar::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------

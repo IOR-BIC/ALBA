@@ -125,6 +125,7 @@ void albaPipePolylineGraphEditor::Create(albaSceneNode *n)
   //m_Actor->PickableOff();
 	m_Actor->SetMapper(m_Mapper);
 	m_AssemblyFront->AddPart(m_Actor);
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipePolylineGraphEditor::~albaPipePolylineGraphEditor()
@@ -231,4 +232,12 @@ void albaPipePolylineGraphEditor::OnEvent(albaEventBase *alba_event)
 			//}
 		//}
 	}
+	else
+		Superclass::OnEvent(alba_event);
+}
+//----------------------------------------------------------------------------
+void albaPipePolylineGraphEditor::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

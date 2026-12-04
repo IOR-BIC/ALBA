@@ -224,8 +224,7 @@ void albaPipeCompound::OnEvent(albaEventBase *alba_event)
     //Superclass::OnEvent(alba_event);
 	}
   
-  //forward the event to our listener to deal with it
-  albaEventMacro(*alba_event);    
+  albaPipe::OnEvent(alba_event);
 }
 
 //------------------------------------------------------------------------

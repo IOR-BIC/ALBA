@@ -36,6 +36,9 @@ class albaPipeCustom : public albaPipe
 public:
   albaTypeMacro(albaPipeCustom,albaPipe);
 
+  /** No actors to update */
+  virtual void UpdatePickable() {}
+
 protected:
   albaPipeCustom();
   virtual ~albaPipeCustom();

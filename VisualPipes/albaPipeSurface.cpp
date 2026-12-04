@@ -24,10 +24,8 @@
 //----------------------------------------------------------------------------
 
 #include "albaPipeSurface.h"
-#include "albaVMEOutputSurface.h"
 #include "albaVME.h"
 #include "vtkPolyData.h"
-#include "vtkTrivialProducer.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaPipeSurface);
@@ -40,7 +38,6 @@ albaPipeSurface::albaPipeSurface():albaPipeGenericPolydata()
 //----------------------------------------------------------------------------
 albaPipeSurface::~albaPipeSurface()
 {
-	vtkDEL(m_TrivialProd);
 }
 
 //----------------------------------------------------------------------------
@@ -48,13 +45,7 @@ vtkAlgorithmOutput* albaPipeSurface::GetPolyDataOutputPort()
 {
 	if (!m_PolydataConnection)
 	{
-		assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface));
-		albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
-		assert(surface_output);
-		surface_output->Update();
-		vtkNEW(m_TrivialProd);
-		m_TrivialProd->SetOutput(surface_output->GetVTKData());
-		m_PolydataConnection = m_TrivialProd->GetOutputPort();
+		m_PolydataConnection = m_Vme->GetOutput()->GetVTKOutputPort();
 	}
 
 	return m_PolydataConnection;
