@@ -285,8 +285,6 @@ void albaLogicWithManagers::Configure()
 	if (m_UseInteractionManager)
 	{
 		m_InteractionManager = new albaInteractionManager();
-		m_InteractionManager->SetListener(this);
-
 	}
 	
 	if (m_UseViewManager)

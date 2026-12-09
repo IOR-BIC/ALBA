@@ -283,7 +283,6 @@ ENDIF (ALBA_USE_VTK)
 #INTERACTION
 ###############################################
 SET(INTERACTION_SRCS
-  ../Interaction/albaAgent.cpp  							../Interaction/albaAgent.h
   ../Interaction/albaGizmoAutoscaleHelper.cpp  				../Interaction/albaGizmoAutoscaleHelper.h
   ../Interaction/albaGizmoBoundingBox.cpp  					../Interaction/albaGizmoBoundingBox.h
   ../Interaction/albaGizmoHandle.cpp  						../Interaction/albaGizmoHandle.h

@@ -8,7 +8,6 @@ DBG_MESSAGE("Configuring project ${PROJECT_NAME}")
 
 # Set your list of sources here.
 SET(PROJECT_SRCS
-  albaAgent.cpp  							albaAgent.h
   albaGizmoAutoscaleHelper.cpp  				albaGizmoAutoscaleHelper.h
   albaGizmoBoundingBox.cpp  					albaGizmoBoundingBox.h
   albaGizmoHandle.cpp  						albaGizmoHandle.h

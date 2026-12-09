@@ -52,7 +52,6 @@ albaPositionalEventRouter::albaPositionalEventRouter()
 
   m_CameraTool = albaToolCamera::New();
   m_SelectTool = albaToolSelect::New();
-  m_SelectTool->SetListener(this);
 }
 
 //------------------------------------------------------------------------------
