@@ -365,6 +365,10 @@ protected:
 	virtual void VmeRemove(albaVME *vme);
 	/** Called by the VME manager for each VME that is going to be removed: tell it to SideBar, ViewManager, ecc.. */
 	virtual void VmeRemoving(albaVME *vme) override;
+	/** Called by a VME just attached to a tree: passed to the VME manager */
+	virtual void VmeAttached(albaVME *vme) override;
+	/** Called by a VME that is going to be detached from its tree: passed to the VME manager */
+	virtual void VmeDetaching(albaVME *vme) override;
 	/** called from VME after removing*/
 	virtual void VmeRemoved();
 

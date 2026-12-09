@@ -925,6 +925,18 @@ void albaLogicWithManagers::VmeRemoving(albaVME *vme)
 	if (m_SelectedLandmark == vme)
 		m_SelectedLandmark = NULL;
 }
+//----------------------------------------------------------------------------
+void albaLogicWithManagers::VmeAttached(albaVME *vme)
+{
+	if (m_VMEManager)
+		m_VMEManager->VmeAttached(vme);
+}
+//----------------------------------------------------------------------------
+void albaLogicWithManagers::VmeDetaching(albaVME *vme)
+{
+	if (m_VMEManager)
+		m_VMEManager->VmeDetaching(vme);
+}
 
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::VmeRemoved()

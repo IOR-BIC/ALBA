@@ -61,6 +61,12 @@ public:
 	/** Called by the VME manager for each VME that is going to be removed from the tree */
 	virtual void VmeRemoving(albaVME *vme) = 0;
 
+	/** Called by a VME just attached to a tree: the VME manager notifies it if the tree is the managed one */
+	virtual void VmeAttached(albaVME *vme) = 0;
+
+	/** Called by a VME that is going to be detached from its tree: the VME manager notifies it if the tree is the managed one */
+	virtual void VmeDetaching(albaVME *vme) = 0;
+
 	/** Called by the VME manager to replace its storage: delete oldStorage (if any) and return a new one */
 	virtual albaVMEStorage *CreateStorage(albaVMEStorage *oldStorage) = 0;
 

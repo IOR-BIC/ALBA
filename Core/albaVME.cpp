@@ -287,7 +287,8 @@ int albaVME::SetParent(albaVME *parent)
 			// if the Node was attached to another tree, first send detaching event
 			if (old_root && (new_root != old_root))
 			{
-				ForwardUpEvent(&albaEventBase(this, NODE_DETACHED_FROM_TREE));
+				if (GetLogicManager())
+					GetLogicManager()->VmeDetaching(this);
 				InvokeEvent(this, NODE_DETACHED_FROM_TREE);
 			}
 
@@ -330,7 +331,8 @@ int albaVME::SetParent(albaVME *parent)
 			// if the Node was attached to another tree, first attaching event
 			if (old_root && (new_root != old_root))
 			{
-				ForwardUpEvent(&albaEventBase(this, NODE_ATTACHED_TO_TREE));
+				if (GetLogicManager())
+					GetLogicManager()->VmeAttached(this);
 				InvokeEvent(this, NODE_ATTACHED_TO_TREE);
 			}
 
@@ -349,7 +351,8 @@ int albaVME::SetParent(albaVME *parent)
 		if (m_Parent != NULL)
 		{
 			// send event about detachment from the tree
-			ForwardUpEvent(&albaEventBase(this, NODE_DETACHED_FROM_TREE));
+			if (GetLogicManager())
+				GetLogicManager()->VmeDetaching(this);
 			InvokeEvent(this, NODE_DETACHED_FROM_TREE);
 
 			m_Parent = parent;
@@ -1269,7 +1272,8 @@ int albaVME::AddChild(albaVME *node)
 	{
 		m_Children.push_back(node);
 		// send attachment event from the child node
-		node->ForwardUpEvent(&albaEventBase(node, NODE_ATTACHED_TO_TREE));
+		if (GetLogicManager())
+			GetLogicManager()->VmeAttached(node);
 		node->InvokeEvent(this, NODE_ATTACHED_TO_TREE);
 
 		Modified();

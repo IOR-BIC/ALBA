@@ -76,6 +76,7 @@ albaVMEManager::albaVMEManager()
 //----------------------------------------------------------------------------
 albaVMEManager::~albaVMEManager()
 {
+  m_LoadingFlag = true; // the VMEs detached while the tree is destroyed are not notified
   if(m_Storage) 
     NotifyRemove( m_Storage->GetRoot() ); // //SIL. 11-4-2005:  - cast root to node -- maybe to be removed
 
@@ -87,34 +88,22 @@ albaVMEManager::~albaVMEManager()
   cppDEL(m_Config);
 }
 //----------------------------------------------------------------------------
-void albaVMEManager::OnEvent(albaEventBase *alba_event)
-//----------------------------------------------------------------------------
+void albaVMEManager::VmeAttached(albaVME *vme)
 {
-  if (alba_event->GetChannel()==MCH_UP)
-  {
-    // events coming from the tree...
-    switch (alba_event->GetId())
-    {
-      case NODE_ATTACHED_TO_TREE:
-      {
-        if (!m_LoadingFlag)
-        {
-          NotifyAdd((albaVME *)alba_event->GetSender());
-          MSFModified(true);
-        }
-      }
-      break;
-      case NODE_DETACHED_FROM_TREE:
-      {
-        if (!m_LoadingFlag)
-        {
-          NotifyRemove((albaVME *)alba_event->GetSender());
-          MSFModified(true);
-        }
-      }
-      break;
-    }
-  }
+	if (!m_LoadingFlag && GetRoot() && vme->GetRoot() == GetRoot())
+	{
+		NotifyAdd(vme);
+		MSFModified(true);
+	}
+}
+//----------------------------------------------------------------------------
+void albaVMEManager::VmeDetaching(albaVME *vme)
+{
+	if (!m_LoadingFlag && GetRoot() && vme->GetRoot() == GetRoot())
+	{
+		NotifyRemove(vme);
+		MSFModified(true);
+	}
 }
 
 //----------------------------------------------------------------------------
@@ -181,12 +170,11 @@ void albaVMEManager::MSFNew()
   m_Modified = false;
 
   m_LoadingFlag = true; // set the loading flag to prevent the manager
-                        // listen to NODE_ATTACHED_TO_TREE and NODE_DETACHED_TO_TREE events
+                        // notify the VMEs attached and detached while the tree is loaded
 
   if (m_Storage)
     NotifyRemove(m_Storage->GetRoot());
   m_Storage = albaServiceLocator::GetLogicManager()->CreateStorage(m_Storage); // the logic deletes the old storage and creates the new one
-  m_Storage->SetListener(this);
   m_Storage->GetRoot()->Initialize();
   m_LoadingFlag = false;
 	  
@@ -332,7 +320,7 @@ int albaVMEManager::MSFOpen(albaString filename)
   m_Storage->SetURL(m_MSFFile.GetCStr());
  
   m_LoadingFlag = true; // set m_LoadingFlag to prevent the manager
-                        // listen to NODE_ATTACHED_TO_TREE and NODE_DETACHED_TO_TREE events
+                        // notify the VMEs attached and detached while the tree is loaded
   int res = m_Storage->Restore(); // restore the tree
   if (res != ALBA_OK)
   {

@@ -179,7 +179,6 @@ albaVMEStorage * albaVMERoot::GetStorage() const
 void albaVMERoot::SetStorage(albaVMEStorage * storage)
 {
 	m_Storage = storage;
-	SetListener(storage);
 }
 
 //-------------------------------------------------------------------------

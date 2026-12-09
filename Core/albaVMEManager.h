@@ -37,7 +37,7 @@ It can add or remove VME to the current tree, add a new tree, load and save a tr
 
 */
 //----------------------------------------------------------------------------
-class ALBA_EXPORT albaVMEManager: public albaObserver
+class ALBA_EXPORT albaVMEManager
 //----------------------------------------------------------------------------
 {
 public:
@@ -47,8 +47,11 @@ public:
   /** destructor */
   ~albaVMEManager(); 
 
-  /** Process events coming from other components */
-  void OnEvent(albaEventBase *e);
+  /** Called through the logic by a VME just attached to a tree: if the tree is the managed one, tell the logic of the VME and its subtree (VmeAdded) */
+  void VmeAttached(albaVME *vme);
+
+  /** Called through the logic by a VME that is going to be detached from its tree: if the tree is the managed one, tell the logic of the VME and its subtree (VmeRemoving) */
+  void VmeDetaching(albaVME *vme);
  
   /** Destroy all nodes (also the root), for each destroyed node the manager send 
   VmeRemoving to the logic, then search the root and select it. */ 

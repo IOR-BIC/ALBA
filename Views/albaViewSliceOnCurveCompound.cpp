@@ -97,36 +97,12 @@ albaViewSliceOnCurveCompound::albaViewSliceOnCurveCompound(wxString label) : alb
   m_EnableGPU=false;
 }
 
-#include "albaVMERoot.h"
 //----------------------------------------------------------------------------
 albaViewSliceOnCurveCompound::~albaViewSliceOnCurveCompound()
 //----------------------------------------------------------------------------
 {  
   if (m_Gizmo != NULL)
-  {
-    //BES: 8.4.2008 - albaGizmoXXXX connects its VME gizmo to the VME tree,
-    //thus logically, it needs to disconnect it when it is being destroyed
-    //disconnection triggers an event at root node that is forwarded to 
-    //the listener. There is, however, somewhere a bug. When application
-    //terminates, listener is destroyed but reference on it is kept in node root,
-    //which means that the application crashes here.
-    //Probably the problem roots from multiple inheritance.
-    //This is hack to deal with it:
-
-    // find the root
-    albaObserver* listener = NULL;
-    albaVMERoot* root = albaVMERoot::SafeDownCast(m_Gizmo->GetOutput()->GetParent());
-    if (root != NULL)
-    {
-      listener = root->GetListener();
-      root->SetListener(NULL);
-    }
-
-    DestroyGizmo();  
-
-    if (root != NULL)
-      root->SetListener(listener);
-  }
+    DestroyGizmo();
 
   vtkDEL(m_TextMapper);
   vtkDEL(m_TextActor);

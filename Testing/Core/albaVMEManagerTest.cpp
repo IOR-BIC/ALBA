@@ -48,10 +48,13 @@ class albaVMEManagerTestLogic : public albaFakeLogicForTest // counts the notifi
 //----------------------------------------------------------------------------
 {
 public:
+	virtual void VmeAttached(albaVME *vme) override { if (*m_Manager) (*m_Manager)->VmeAttached(vme); } // as albaLogicWithManagers
+	virtual void VmeDetaching(albaVME *vme) override { if (*m_Manager) (*m_Manager)->VmeDetaching(vme); }
 	virtual void VmeAdded(albaVME *vme) override { m_VmeAddedCalls++; }
 	virtual void VmeRemoving(albaVME *vme) override { m_VmeRemovingCalls++; }
 	int m_VmeAddedCalls = 0;
 	int m_VmeRemovingCalls = 0;
+	albaVMEManager **m_Manager = NULL; ///< the manager of the running test
 };
 
 //----------------------------------------------------------------------------
@@ -72,6 +75,8 @@ void albaVMEManagerTest::BeforeTest()
 
   m_OldLogic = albaServiceLocator::GetLogicManager();
   m_Logic = new albaVMEManagerTestLogic();
+  m_Manager = NULL;
+  m_Logic->m_Manager = &m_Manager;
   albaServiceLocator::SetLogicManager(m_Logic);
 }
 //----------------------------------------------------------------------------
