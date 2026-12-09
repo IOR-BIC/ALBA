@@ -399,14 +399,18 @@ void albaVMEGenericAbstract::OnEvent(albaEventBase *alba_event)
     case ID_VME_CRYPTING:
       SetCrypting(m_Crypting);
       break;
-    case MSF_FILENAME_CHANGED:
-      // force the data vector to save its data to file
-      if (GetDataVector())
-        GetDataVector()->Modified();
-      break;
   }
 
   Superclass::OnEvent(alba_event);
+}
+
+//-------------------------------------------------------------------------
+void albaVMEGenericAbstract::MSFFileNameChanged()
+{
+  if (GetDataVector())
+    GetDataVector()->Modified();
+
+  Superclass::MSFFileNameChanged();
 }
 
 //-----------------------------------------------------------------------

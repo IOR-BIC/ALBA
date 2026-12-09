@@ -85,22 +85,6 @@ albaGUI* albaVMEGroup::CreateGui()
 	return m_Gui;
 }
 
-//-------------------------------------------------------------------------
-void albaVMEGroup::OnEvent(albaEventBase *alba_event)
-//-------------------------------------------------------------------------
-{
-  if (alba_event->GetChannel()==MCH_UP)
-    Superclass::OnEvent(alba_event);
-  else if (alba_event->GetChannel()==MCH_DOWN)
-  {
-    ForwardDownEvent(alba_event);
-    return;
-  }
-  else if (alba_event->GetChannel() == MCH_NODE)
-  {
-	  Superclass::OnEvent(alba_event);
-  }
-}
 
 //-------------------------------------------------------------------------
 char** albaVMEGroup::GetIcon() 

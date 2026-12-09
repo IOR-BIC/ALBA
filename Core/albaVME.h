@@ -463,10 +463,6 @@ public:
 	void ForwardUpEvent(albaEventBase *alba_event);
 	void ForwardUpEvent(albaEventBase &alba_event);
 
-	/** used to send an event down in the tree */
-	void ForwardDownEvent(albaEventBase *alba_event);
-	void ForwardDownEvent(albaEventBase &alba_event);
-
 
 	/** create and return the GUI for changing the node parameters */
 	albaGUI *GetGui();
@@ -528,16 +524,16 @@ public:
   /** Compare two VMEs. The specific comparison must be implemented by subclasses. */
   virtual bool Equals(albaVME *vme);
 
-  /**
-   Set the time for this VME (not for the whole tree). Normally time 
-   of the tree is set by sending an event with id VME_TIME_SET */
+  /** Set the time for this VME (not for the whole tree, see SetTreeTime) and notify the observers with VME_TIME_SET */
   virtual void SetTimeStamp(albaTimeStamp t);
   virtual albaTimeStamp GetTimeStamp();  
 
-  /**
-    Set/Get CurrentTime for this VME and all subtree. Normally time 
-    of the tree is set by sending an event with id VME_TIME_SET*/
+  /** Set the time of this VME, then of its subtree, then notify the observers with VME_TIME_SET:
+    when a VME notifies, its ancestors and its whole subtree already have the new time */
   void SetTreeTime(albaTimeStamp t);
+
+  /** Called on the root, through the subtree, when the msf file name changes: by default it calls the children */
+  virtual void MSFFileNameChanged();
 
   /**
     Set the Pose matrix of the VME. This function modifies pose matrix of the VME.

@@ -415,12 +415,21 @@ albaTimeStamp albaVME::GetTimeStamp()
 //-------------------------------------------------------------------------
 void albaVME::SetTreeTime(albaTimeStamp t)
 {
-	//BES: 26.11.2012 - avoid calling SetTimeStamp because it notifies our listeners
-	//before all VMEs are correctly set, which would cause time inconsistency between VMEs
-  this->OnEvent(&albaEventBase(this,VME_TIME_SET,&t, MCH_DOWN));
+	// the children find their parent already updated (e.g. its pose)
+	InternalSetTimeStamp(t);
 
-	//now all VMEs have consistent times, so notify our listeners
-	this->OnEvent(&albaEventBase(this,VME_TIME_SET, NULL, MCH_DOWN));
+	for (unsigned int i = 0; i < GetNumberOfChildren(); i++)
+		m_Children[i]->SetTreeTime(t);
+
+	// the observers are notified when the ancestors and the whole subtree have the new time
+	InvokeEvent(this, VME_TIME_SET);
+}
+
+//-------------------------------------------------------------------------
+void albaVME::MSFFileNameChanged()
+{
+	for (unsigned int i = 0; i < GetNumberOfChildren(); i++)
+		m_Children[i]->MSFFileNameChanged();
 }
 
 //-------------------------------------------------------------------------
@@ -735,26 +744,6 @@ void albaVME::OnEvent(albaEventBase *alba_event)
     // Paolo 25-05-2007: Intercept the item data modified to update the output
     this->GetOutput()->Update();
   }
-  else if (alba_event->GetChannel()==MCH_DOWN)
-  {
-		switch (alba_event->GetId())
-		{
-		case VME_TIME_SET:
-			{
-				albaTimeStamp* pTS = ((albaTimeStamp *)alba_event->GetData());
-				if (pTS != NULL) {	//valid timestamp passed, change the current time of this VME
-					InternalSetTimeStamp(*pTS);
-				} 
-				else {	//no valid timestamp passed, so this is notification that time has been changed, notify our listeners						
-					InvokeEvent(this, VME_TIME_SET);
-				}
-				break;
-			}			
-		}
-
-		//Forward the event to our children (default behaviour of albaVME, which is our parent)
-		NodeOnEvent(alba_event);
-  }
   else if (alba_event->GetChannel()==MCH_UP)
   {
     switch (alba_event->GetId())
@@ -1043,26 +1032,6 @@ void albaVME::ForwardUpEvent(albaEventBase *alba_event)
 		OnEvent(alba_event);
 	}
 }
-//-------------------------------------------------------------------------
-void albaVME::ForwardDownEvent(albaEventBase &alba_event)
-{
-	ForwardDownEvent(&alba_event);
-}
-
-//-------------------------------------------------------------------------
-void albaVME::ForwardDownEvent(albaEventBase *alba_event)
-{
-	if (GetNumberOfChildren()>0)
-	{
-		alba_event->SetChannel(MCH_DOWN);
-		for (unsigned int i = 0; i<GetNumberOfChildren(); i++)
-		{
-			albaVME *child = m_Children[i];
-			child->OnEvent(alba_event);
-		}
-	}
-}
-
 //-------------------------------------------------------------------------
 void albaVME::SetName(const char *name)
 {
@@ -1959,11 +1928,6 @@ void albaVME::NodeOnEvent(albaEventBase *e)
 		else
 			ForwardUpEvent(e);
 		//    return;
-	}
-	else if (e->GetChannel() == MCH_DOWN)
-	{
-		ForwardDownEvent(e);
-		return;
 	}
 	// events arriving directly from another node
 	else if (e->GetChannel() == MCH_NODE)

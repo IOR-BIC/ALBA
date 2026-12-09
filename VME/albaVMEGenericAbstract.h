@@ -131,6 +131,9 @@ public:
 	/** Precess events coming from other objects */
   virtual void OnEvent(albaEventBase *alba_event);
 
+  /** Force the data vector to save its data in the new msf file, then call the children */
+  virtual void MSFFileNameChanged();
+
 
 	/** Returns StoreDataVector */
 	bool GetStoreDataVector() const { return m_StoreDataVector; }
