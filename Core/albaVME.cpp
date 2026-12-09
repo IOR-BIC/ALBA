@@ -62,7 +62,6 @@ albaVME::albaVME()
 	m_Pickable = true;
 	m_Id = -1; // invalid ID
 	m_Gui = NULL;
-	SetChannel(MCH_NODE);
 
   m_TestMode = false;
 
@@ -735,35 +734,21 @@ int albaVME::SetDataPipe(albaDataPipe *dpipe)
 //-------------------------------------------------------------------------
 void albaVME::OnEvent(albaEventBase *alba_event)
 {
-  if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-  {
-		NodeOnEvent(alba_event);
-  }
-  else if (alba_event->GetId() == VME_ITEM_DATA_MODIFIED)
-  {
-    // Paolo 25-05-2007: Intercept the item data modified to update the output
-    this->GetOutput()->Update();
-  }
-  else if (alba_event->GetChannel()==MCH_UP)
-  {
-    switch (alba_event->GetId())
-    {
-      case VME_OUTPUT_DATA_PREUPDATE:      
-        InternalPreUpdate();  // self process the event
-        InvokeEvent(alba_event); // forward event to observers
-      break;
-      case VME_OUTPUT_DATA_UPDATE:
-        InternalUpdate();   // self process the event
-        InvokeEvent(alba_event); // forward event to observers
-      break;
-      default:
-				NodeOnEvent(alba_event);
-    }
-  }
-  else if (alba_event->GetChannel() == MCH_NODE)
-  {
-		NodeOnEvent(alba_event);
-  }
+	NodeOnEvent(alba_event);
+}
+
+//-------------------------------------------------------------------------
+void albaVME::OutputDataPreUpdate(albaEventBase *pipeEvent)
+{
+	InternalPreUpdate();
+	InvokeEvent(pipeEvent);
+}
+
+//-------------------------------------------------------------------------
+void albaVME::OutputDataUpdate(albaEventBase *pipeEvent)
+{
+	InternalUpdate();
+	InvokeEvent(pipeEvent);
 }
 
 //-------------------------------------------------------------------------
@@ -1012,26 +997,6 @@ void albaVME::Shutdown()
 	}
 }
 
-//-------------------------------------------------------------------------
-void albaVME::ForwardUpEvent(albaEventBase &alba_event)
-{
-	ForwardUpEvent(&alba_event);
-}
-//-------------------------------------------------------------------------
-void albaVME::ForwardUpEvent(albaEventBase *alba_event)
-//-------------------------------------------------------------------------
-{
-	if (m_Parent)
-	{
-		alba_event->SetChannel(MCH_UP);
-		m_Parent->OnEvent(alba_event);
-	}
-	else if (this->IsA("albaVMERoot"))
-	{
-		alba_event->SetChannel(MCH_UP);
-		OnEvent(alba_event);
-	}
-}
 //-------------------------------------------------------------------------
 void albaVME::SetName(const char *name)
 {
@@ -1872,78 +1837,68 @@ void albaVME::OnNodeDestroyed(albaEventBase *e)
 //-------------------------------------------------------------------------
 void albaVME::NodeOnEvent(albaEventBase *e)
 {
-	// events to be sent up or down in the tree are simply forwarded
-	if (e->GetChannel() == MCH_UP)
+	// events of the GUI of this VME
+	if (albaEvent *gui_event = albaEvent::SafeDownCast(e))
 	{
-		if (albaEvent *gui_event = albaEvent::SafeDownCast(e))
+		if (gui_event->GetSender() == m_Gui)
 		{
-			if (gui_event->GetSender() == m_Gui)
+			switch (gui_event->GetId())
 			{
-				switch (gui_event->GetId())
-				{
-				case ID_NAME:
-				{
-					SetName(m_GuiName.GetCStr());
-				}
-				break;
-
-				case ID_HELP:
-				{
-					if (GetHelpManager())
-						GetHelpManager()->ShowHelpEntry(GetTypeName());
-				}
-				break;
-
-				case ID_PRINT_INFO:
-				{
-#ifdef VTK_USE_ANSI_STDLIB
-					std::stringstream ss1;
-
-					Print(ss1);
-					wxString message = ss1.str().c_str();
-
-					albaLogMessage("[VME PRINTOUT:]\n");
-
-					for (int pos = message.Find('\n'); pos >= 0; pos = message.Find('\n'))
-					{
-						wxString tmp = message.Mid(0, pos);
-						albaLogMessage(tmp.ToAscii());
-						message = message.Mid(pos + 1);
-					}
-#else
-					std::strstream ss1, ss2;
-					Print(ss1);
-					ss1 << std::ends;   // Paolo 13/06/2005: needed to close correctly the strstream
-															//albaLogMessage("[VME PRINTOUT:]\n%s\n", ss1.str()); 
-					albaLogMessage("[VME PRINTOUT:]\n");
-					albaLogMessage(ss1.str());
-#endif
-				}
-				break;
-				}
+			case ID_NAME:
+			{
+				SetName(m_GuiName.GetCStr());
 			}
-			else
-				ForwardUpEvent(e);
+			break;
+
+			case ID_HELP:
+			{
+				if (GetHelpManager())
+					GetHelpManager()->ShowHelpEntry(GetTypeName());
+			}
+			break;
+
+			case ID_PRINT_INFO:
+			{
+#ifdef VTK_USE_ANSI_STDLIB
+				std::stringstream ss1;
+
+				Print(ss1);
+				wxString message = ss1.str().c_str();
+
+				albaLogMessage("[VME PRINTOUT:]\n");
+
+				for (int pos = message.Find('\n'); pos >= 0; pos = message.Find('\n'))
+				{
+					wxString tmp = message.Mid(0, pos);
+					albaLogMessage(tmp.ToAscii());
+					message = message.Mid(pos + 1);
+				}
+#else
+				std::strstream ss1, ss2;
+				Print(ss1);
+				ss1 << std::ends;   // Paolo 13/06/2005: needed to close correctly the strstream
+														//albaLogMessage("[VME PRINTOUT:]\n%s\n", ss1.str()); 
+				albaLogMessage("[VME PRINTOUT:]\n");
+				albaLogMessage(ss1.str());
+#endif
+			}
+			break;
+			}
 		}
-		else
-			ForwardUpEvent(e);
-		//    return;
 	}
-	// events arriving directly from another node
-	else if (e->GetChannel() == MCH_NODE)
+
+	// events of the linked VMEs observed by this VME
+	switch (e->GetId())
 	{
-		switch (e->GetId())
-		{
-		case NODE_DETACHED_FROM_TREE:
-			OnNodeDetachedFromTree(e);
-			break;
-		case NODE_ATTACHED_TO_TREE:
-			OnNodeAttachedToTree(e);
-			break;
-		case NODE_DESTROYED:
-			OnNodeDestroyed(e);
-			break;
-		}
+	case NODE_DETACHED_FROM_TREE:
+		OnNodeDetachedFromTree(e);
+		break;
+	case NODE_ATTACHED_TO_TREE:
+		OnNodeAttachedToTree(e);
+		break;
+	case NODE_DESTROYED:
+		OnNodeDestroyed(e);
+		break;
 	}
 }
 

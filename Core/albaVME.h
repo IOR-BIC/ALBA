@@ -459,10 +459,6 @@ public:
 	/** return links array: links from this node to other arrays */
 	albaLinksMap *GetLinks() { return &m_Links; }
 
-	/** used to send an event up in the tree */
-	void ForwardUpEvent(albaEventBase *alba_event);
-	void ForwardUpEvent(albaEventBase &alba_event);
-
 
 	/** create and return the GUI for changing the node parameters */
 	albaGUI *GetGui();
@@ -534,6 +530,12 @@ public:
 
   /** Called on the root, through the subtree, when the msf file name changes: by default it calls the children */
   virtual void MSFFileNameChanged();
+
+  /** Called by the data pipe before updating the output data: InternalPreUpdate, then the event of the data pipe goes to the observers */
+  void OutputDataPreUpdate(albaEventBase *pipeEvent);
+
+  /** Called by the data pipe after updating the output data: InternalUpdate, then the event of the data pipe goes to the observers */
+  void OutputDataUpdate(albaEventBase *pipeEvent);
 
   /**
     Set the Pose matrix of the VME. This function modifies pose matrix of the VME.
@@ -749,7 +751,7 @@ protected:
 	same pannel GUI, each CreateGUI() function should first call the superclass' one.*/
 	virtual albaGUI  *CreateGui();
 
-	/** Precess Tree management events */
+	/** Process the events of the GUI of this VME (name, help, print) and of the linked VMEs it observes (NODE_*) */
 	void NodeOnEvent(albaEventBase *e);
 
 

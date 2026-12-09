@@ -177,13 +177,13 @@ void albaDataPipe::OnEvent(albaEventBase *alba_event)
       m_PreExecuteTime.Modified();
       PreExecute();
       // forward event to VME
-      if (m_VME) m_VME->OnEvent(alba_event);
+      if (m_VME) m_VME->OutputDataPreUpdate(alba_event);
     }
   break;
   case VME_OUTPUT_DATA_UPDATE:
     Execute();
     // forward event to VME
-    if (m_VME) m_VME->OnEvent(alba_event);
+    if (m_VME) m_VME->OutputDataUpdate(alba_event);
   break;
   }; 
 }

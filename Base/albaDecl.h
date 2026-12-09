@@ -254,18 +254,6 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	ALBA_BASE_ID ///< base numeric ID used by albaIdFactory. This must be the LAST ONE!!!
 };
 
-/** Event channels (albaEventBase::GetChannel). They start from 1: albaEventBroadcaster takes 0 or less as no channel */
-enum EVENT_CHANNELS
-{
-	MCH_UP = 1, ///< channel used to send events up in the tree
-	MCH_DOWN,   ///< channel used to send events down in the tree
-	MCH_INPUT,  ///< channel used for events coming from an input device
-	MCH_OUTPUT, ///< channel used for events sent to an output device
-	MCH_NODE,   ///< channel used by nodes for sending events to observers
-	MCH_ANY,    ///< Id used by albaAgent to identify any channel connected to it
-	MCH_VTK,    ///< channel used to as a bridge from VTK objects
-};
-
 /** @} */
 
 //----------------------------------------------------------------------------

@@ -35,7 +35,6 @@
 //------------------------------------------------------------------------------
 albaEventBroadcaster::albaEventBroadcaster(void *owner)
 {
-  m_Channel     = -1;
 }
 
 //------------------------------------------------------------------------------
@@ -129,26 +128,13 @@ void albaEventBroadcaster::InvokeEvent(albaEventBase *e)
 {
   if (m_Observers.empty())
     return;
-  
-  // store old channel
-  albaID old_ch=(m_Channel<0)?-1:e->GetChannel();
-    
   albaObserversList::iterator it;
   for (it=m_Observers.begin();it!=m_Observers.end();it++)
   {
-    // Set the event channel (if necessary).
-    // Must set it at each iteration since it could have
-    // been changed by other event sources on the path
-    if (m_Channel>=0&&m_Channel!=e->GetChannel())
-      e->SetChannel(m_Channel);
-
     // rise an event to observers
     albaObserver *observer=*it;
     observer->OnEvent(e);
   }
-
-	// restore old channel
-  if (old_ch>0) e->SetChannel(old_ch);
 }
 
 //------------------------------------------------------------------------------
@@ -173,16 +159,6 @@ albaObserverCallback *albaEventBroadcaster::AddObserverCallback(void (*f)(void *
   return observer;
 }
 
-//------------------------------------------------------------------------------
-void albaEventBroadcaster::SetChannel(albaID ch)
-{
-  m_Channel = ch;
-}
-//------------------------------------------------------------------------------
-albaID albaEventBroadcaster::GetChannel()
-{
-  return m_Channel;
-}
 
 //----------------------------------------------------------------------------
 void albaEventBroadcaster::SetListener(albaObserver *o)

@@ -87,16 +87,6 @@ public:
   /** invoke an event of this subject */
 	void InvokeEvent(void *sender,albaID id = ID_NO_EVENT, void *data = NULL);
 	 
-  /** 
-    set the channel Id assigned to this event source. If set to <0 
-    no channel is assigned */
-  void SetChannel(albaID ch);
-
-  /** 
-    return the channel assigned to this event source. If <0 no 
-    channel has been assigned */
-  albaID GetChannel();
-
 	/** Removes all the observer and add o to the observer list */
 	virtual void SetListener(albaObserver *o);
 
@@ -104,7 +94,6 @@ protected:
 	typedef std::list<albaObserver *> albaObserversList;
 
   albaObserversList  m_Observers;  ///< list of observers
-  albaID             m_Channel;     ///< a channel assigned to this event source, if <0 no channel is assigned
 private:
   
 };

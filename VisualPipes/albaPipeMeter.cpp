@@ -329,9 +329,6 @@ void albaPipeMeter::OnEvent(albaEventBase *alba_event)
         m_MeterVME->GetDataPipe()->Update();
       }
       break;
-      default:
-        m_MeterVME->ForwardUpEvent(*e);
-      break;
     }
 		GetViewManager()->CameraUpdate();
   }

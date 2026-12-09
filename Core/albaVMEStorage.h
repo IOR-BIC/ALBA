@@ -17,8 +17,6 @@
 #define __albaVMEStorage_h__
 
 #include "albaXMLStorage.h"
-#include "albaObserver.h"
-#include "albaEventSender.h"
 #include "albaUtility.h"
 #include "albaStorable.h"
 
@@ -45,7 +43,7 @@ protected:
   @todo
     - 
 */  
-class ALBA_EXPORT albaVMEStorage: public albaXMLStorage, public albaObserver, public albaEventSender
+class ALBA_EXPORT albaVMEStorage: public albaXMLStorage
 {
 public:
   albaTypeMacro(albaVMEStorage,albaXMLStorage)
@@ -62,9 +60,6 @@ public:
   void SetRoot (albaVMERoot *root);
 
   virtual void SetURL(const char *name);
-
-  /** process events coming from tree */
-  virtual void OnEvent(albaEventBase *e);
 
 protected:  
   /** Do not allow changing the file type from external objects. */

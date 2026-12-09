@@ -139,19 +139,11 @@ void albaVMERoot::OnEvent(albaEventBase *alba_event)
       }
 
 			GetLogicManager()->VmeModified(this);
+      return;
     }
-		else if(m_Storage)
-			m_Storage->OnEvent(alba_event);
   }
-  else if (alba_event->GetChannel()==MCH_UP)
-  {
-		if(m_Storage)
-			m_Storage->OnEvent(alba_event);
-  }
-  else
-  {
-    Superclass::OnEvent(alba_event);
-  }
+
+  Superclass::OnEvent(alba_event);
 }
 
 //-------------------------------------------------------------------------

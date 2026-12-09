@@ -117,14 +117,3 @@ void albaVMEStorage::SetURL(const char *name)
   }
 }
 
-//------------------------------------------------------------------------------
-void albaVMEStorage::OnEvent(albaEventBase *e)
-//------------------------------------------------------------------------------
-{
-  // default forward events to 
-  if (e->GetChannel()==MCH_UP)
-  {
-    // by default send events to listener
-    InvokeEvent(e);
-  }
-}

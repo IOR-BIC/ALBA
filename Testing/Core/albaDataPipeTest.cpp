@@ -43,7 +43,9 @@ public:
 	albaVMETestClass(const char *name=NULL):Name(name) {}
 	albaTypeMacro(albaVMETestClass,albaVMESurface);
 
-	virtual void OnEvent(albaEventBase *event) {Name = "CATCHED";};
+	/** the data pipe calls them before and after updating the output data */
+	virtual void InternalPreUpdate() {Name = "CATCHED";};
+	virtual void InternalUpdate() {Name = "CATCHED";};
 
 	albaString     Name;
 };
