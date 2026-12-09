@@ -71,16 +71,15 @@ albaViewCompound::~albaViewCompound()
   m_ChildViewList.clear();
 }
 //----------------------------------------------------------------------------
-albaView *albaViewCompound::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewCompound::Copy(bool lightCopyEnabled)
 //----------------------------------------------------------------------------
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewCompound *v = new albaViewCompound(m_Label, m_ViewRowNum, m_ViewColNum);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   for (int i=0;i<m_PluggedChildViewList.size();i++)
   {
-    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy(this,m_LightCopyEnabled));
+    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy(m_LightCopyEnabled));
   }
   v->m_NumOfPluggedChildren = m_NumOfPluggedChildren;
   v->m_LightCopyEnabled = lightCopyEnabled;
@@ -109,7 +108,7 @@ void albaViewCompound::Create()
 
   for(int i=0; i<m_NumOfPluggedChildren; i++)
   {
-    m_ChildViewList.push_back(m_PluggedChildViewList[i]->Copy(this, m_LightCopyEnabled));
+    m_ChildViewList.push_back(m_PluggedChildViewList[i]->Copy(m_LightCopyEnabled));
     if(m_ChildViewList[i]->GetWindow()) {//MOD_DAN_LIGHT
       m_ChildViewList[i]->GetWindow()->Reparent(m_Win);
       m_ChildViewList[i]->GetWindow()->Show(true);
@@ -117,7 +116,7 @@ void albaViewCompound::Create()
   }
   for (int f=m_NumOfPluggedChildren; f < m_ViewColNum * m_ViewRowNum; f++)
   {
-    m_ChildViewList.push_back(m_PluggedChildViewList[m_NumOfPluggedChildren-1]->Copy(this, m_LightCopyEnabled));
+    m_ChildViewList.push_back(m_PluggedChildViewList[m_NumOfPluggedChildren-1]->Copy(m_LightCopyEnabled));
     if(m_ChildViewList[f]->GetWindow()) {//MOD_DAN_LIGHT
         m_ChildViewList[f]->GetWindow()->Reparent(m_Win);
         m_ChildViewList[f]->GetWindow()->Show(true);

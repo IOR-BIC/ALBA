@@ -2202,7 +2202,6 @@ void albaOpMML::CreateRegistrationDlg()
 
   // alba model view RWI
   m_ModelalbaRWI = new albaRWI(m_OpDlg);
-  m_ModelalbaRWI->SetListener(this);
   m_ModelalbaRWI->m_RwiBase->SetInteractorStyle(NULL);
 
   // width/height
@@ -2711,7 +2710,6 @@ albaRWI* albaOpMML::CreateParameterViewalbaRWI(wxString lab, float r, float g, f
 //----------------------------------------------------------------------------
 { 
   albaRWI *rwi = new albaRWI(m_OpDlg);
-  rwi->SetListener(this);
   rwi->m_RwiBase->SetInteractorStyle(NULL);
 
   // width/height

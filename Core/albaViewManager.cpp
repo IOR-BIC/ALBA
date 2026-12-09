@@ -195,7 +195,6 @@ void albaViewManager::ViewAdd(albaView *view, bool visibleInMenu)
   // Update the view ID (starting from VIEW_START)
 	view->m_Id = m_TemplateNum + VIEW_START;
   view->m_Mult = 0; // template views multiplicity is always 0
-  view->SetListener(this);
 
   if (!visibleInMenu)
   {
@@ -383,7 +382,7 @@ albaView *albaViewManager::ViewCreate(int id)
 	
   // Paolo 2005-04-22
   int view_mult = 0;
-  new_view = view->Copy(this); // the crated view is a copy of the specified template view
+  new_view = view->Copy(); // the crated view is a copy of the specified template view
 
   for(;view_mult < MAXVIEW; view_mult++) // iterate over view matrix to calculate the multiplicity
     if(m_ViewMatrixID[index][view_mult] == NULL)
@@ -437,7 +436,7 @@ albaView *albaViewManager::ViewCreate(wxString label)
 
   // Paolo 2005-04-22
   int view_mult = 0;
-	new_view = view->Copy(this); // the crated view is a copy of the specified template view
+	new_view = view->Copy(); // the crated view is a copy of the specified template view
 
   for(;view_mult < MAXVIEW; view_mult++)
     if(m_ViewMatrixID[index][view_mult] == NULL)
@@ -459,7 +458,6 @@ albaView *albaViewManager::ViewCreate(wxString label)
 //----------------------------------------------------------------------------
 void albaViewManager::ViewInsert(albaView *view)
 {
-	view->SetListener(this);
   if(m_RootVme != NULL)
   {
     albaVMEIterator *iter = m_RootVme->NewIterator(); // iterate over inserted vme

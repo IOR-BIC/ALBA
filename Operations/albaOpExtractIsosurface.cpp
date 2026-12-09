@@ -262,7 +262,6 @@ void albaOpExtractIsosurface::CreateOpDialog()
   m_View->VmeSelect(m_Input, true);
 
   m_Rwi = m_View->m_Rwi;
-  m_Rwi->SetListener(this);//SIL. 16-6-2004: 
   m_Rwi->CameraSet(CAMERA_PERSPECTIVE);
   //m_Rwi->SetAxesVisibility(true);
   //m_Rwi->SetGridVisibility(false);

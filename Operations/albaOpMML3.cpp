@@ -664,7 +664,6 @@ void albaOpMML3::CreateRegistrationDlg()
 
   // alba model view RWI
   m_ModelalbaRWI = new albaRWI(m_OpDlg);
-  m_ModelalbaRWI->SetListener(this);
   m_ModelalbaRWI->m_RwiBase->SetInteractorStyle(NULL);
   m_ModelalbaRWI->SetSize(0,0,420,420);
   m_ModelalbaRWI->Show(true);
@@ -916,7 +915,6 @@ void albaOpMML3::CreateNonUniformSlicesDlg()
 
   // create render window
   m_SectionsViewRWI = new albaRWI(m_NonUniformSlicesDlg);
-  m_SectionsViewRWI->SetListener(this);
   m_SectionsViewRWI->m_RwiBase->SetInteractorStyle(NULL);
   m_SectionsViewRWI->SetSize(0,0,winSize,winSize);
   m_SectionsViewRWI->Show(true);
@@ -3671,7 +3669,6 @@ albaRWI* albaOpMML3::CreateParameterViewalbaRWI(vtkTextSource *ts, wxString lab,
 //----------------------------------------------------------------------------
 { 
   albaRWI *rwi = new albaRWI(m_OpDlg);
-  rwi->SetListener(this);
   rwi->m_RwiBase->SetInteractorStyle(NULL);
 
   // width/height

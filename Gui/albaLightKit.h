@@ -43,11 +43,10 @@ class albaGUI;
 class ALBA_EXPORT albaLightKit : public albaObserver, public albaServiceClient
 {
 public:
-	albaLightKit(wxWindow* parent, vtkRenderer *r, albaObserver *Listener = NULL);
+	albaLightKit(wxWindow* parent, vtkRenderer *r);
 	~albaLightKit(); 
 	
 	void OnEvent(albaEventBase *alba_event);
-	void SetListener(albaObserver *Listener) {m_Listener = Listener;};
 	void CreateGui();
 
 	/** Returns the albaLightKit's GUI */
@@ -78,7 +77,6 @@ protected:
 	/** Enable-Disable interface's widgets. */
 	void EnableWidget(bool enable);
 
-	albaObserver	*m_Listener;
 
 	albaGUIButton  *m_ButtonAdd; 
 	albaGUIButton  *m_ButtonRemove;

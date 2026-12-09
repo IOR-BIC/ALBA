@@ -72,7 +72,7 @@ public:
   Redefine this method to package the compounded view */
   virtual void PackageView() {};
 
-  virtual albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView *Copy(bool lightCopyEnabled = false);
   
   /** 
   Create the plugged sub-view and call virtual method CreateGuiView() */

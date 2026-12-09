@@ -103,16 +103,15 @@ albaViewOrthoSlice::~albaViewOrthoSlice()
   m_VMElist.clear();
 }
 //----------------------------------------------------------------------------
-albaView *albaViewOrthoSlice::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewOrthoSlice::Copy(bool lightCopyEnabled)
 //----------------------------------------------------------------------------
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewOrthoSlice *v = new albaViewOrthoSlice(m_Label);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   for (int i=0;i<m_PluggedChildViewList.size();i++)
   {
-    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy(this));
+    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy());
   }
   v->m_NumOfPluggedChildren = m_NumOfPluggedChildren;
   v->Create();

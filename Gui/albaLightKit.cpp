@@ -33,7 +33,7 @@
 #include "vtkRenderer.h"
 
 //----------------------------------------------------------------------------
-albaLightKit::albaLightKit(wxWindow* parent, vtkRenderer *r, albaObserver *Listener)
+albaLightKit::albaLightKit(wxWindow* parent, vtkRenderer *r)
 //----------------------------------------------------------------------------
 {
 	m_LightRenderer = r;
@@ -49,7 +49,6 @@ albaLightKit::albaLightKit(wxWindow* parent, vtkRenderer *r, albaObserver *Liste
 	m_SelectedLight	  = NULL;
 	m_LightCounter		= 0;
 
-	m_Listener				= Listener;
 	m_LightParentPanel= parent;
 	
 	CreateGui();

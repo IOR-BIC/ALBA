@@ -815,7 +815,6 @@ void albaVMEMeter::OnEvent(albaEventBase *alba_event)
           y_init = albaGetFrame()->GetPosition().y;
           m_HistogramDialog = new albaGUIDialogPreview(_("Histogram Dialog"), albaCLOSEWINDOW | albaUSERWI);
           m_HistogramRWI = m_HistogramDialog->GetRWI();
-          m_HistogramRWI->SetListener(this);
           m_HistogramRWI->m_RenFront->AddActor2D(m_PlotActor);
           m_HistogramRWI->m_RenFront->SetBackground(1,1,1);
           m_HistogramRWI->SetSize(0,0,width,height);

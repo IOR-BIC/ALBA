@@ -93,16 +93,15 @@ albaViewRXCompound::~albaViewRXCompound()
   }
 }
 //----------------------------------------------------------------------------
-albaView *albaViewRXCompound::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewRXCompound::Copy(bool lightCopyEnabled)
 //----------------------------------------------------------------------------
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewRXCompound *v = new albaViewRXCompound(m_Label);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   for (int i=0;i<m_PluggedChildViewList.size();i++)
   {
-    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy(this));
+    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy());
   }
   v->m_NumOfPluggedChildren = m_NumOfPluggedChildren;
   v->Create();

@@ -189,7 +189,6 @@ void albaOpMeshQuality::CreateOpDialog()
 	m_View->VmeSelect(m_Input, true);
 
 	m_Rwi = m_View->m_Rwi;
-	m_Rwi->SetListener(this);//SIL. 16-6-2004: 
 	m_Rwi->CameraSet(CAMERA_PERSPECTIVE);
 	m_Rwi->m_RenderWindow->SetDesiredUpdateRate(0.0001f);
 	m_Rwi->SetSize(0,0,500,500);
