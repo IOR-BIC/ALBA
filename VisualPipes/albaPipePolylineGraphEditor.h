@@ -47,9 +47,6 @@ public:
 	albaPipePolylineGraphEditor();
 	virtual ~albaPipePolylineGraphEditor();
 
-	/** process events coming from gui */
-	virtual void OnEvent(albaEventBase *alba_event);
-
 	/** IDs for the GUI */
 	enum PIPE_VOLUME_MIP_WIDGET_ID
 	{

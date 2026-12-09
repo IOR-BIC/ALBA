@@ -432,9 +432,6 @@ void albaPipePolylineSlice::OnEvent(albaEventBase *alba_event)
 			GetViewManager()->CameraUpdate();
 		}
 		break;
-		default:
-			albaEventMacro(*e);
-			break;
 		}
 	}
 	else if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE && alba_event->GetSender() == m_Vme)

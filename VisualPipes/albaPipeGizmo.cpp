@@ -245,19 +245,8 @@ void albaPipeGizmo::Select(bool sel)
 void albaPipeGizmo::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 {
-	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-	{
-		switch(e->GetId()) 
-		{
-		default:
-			albaEventMacro(*e);
-			break;
-		}
-	}
-	else if(alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-	{
+	if (alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
 		UpdatePipe();
-	}
 	else
 		Superclass::OnEvent(alba_event);
 }

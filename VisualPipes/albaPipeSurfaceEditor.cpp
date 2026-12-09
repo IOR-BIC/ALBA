@@ -130,17 +130,7 @@ albaGUI *albaPipeSurfaceEditor::CreateGui()
 void albaPipeSurfaceEditor::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 {
-	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-	{
-		/*switch(e->GetId()) 
-		{
-		default:
-			{*/
-				albaEventMacro(*e);
-			//}
-		//}
-	}
-	else if (alba_event->GetSender() == m_Vme)
+	if (alba_event->GetSender() == m_Vme)
 	{
 		if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
 		{

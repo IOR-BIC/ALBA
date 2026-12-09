@@ -422,9 +422,6 @@ void albaPipeSurfaceTextured::OnEvent(albaEventBase *alba_event)
 			GenerateTextureMapCoordinate();
 			GetViewManager()->CameraUpdate();
 			break;
-		default:
-			albaEventMacro(*e);
-			break;
 		}
 	}
 	else if (alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)

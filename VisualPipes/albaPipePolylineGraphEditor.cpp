@@ -219,23 +219,6 @@ void albaPipePolylineGraphEditor::SetModalitySlice()
 }
 
 //----------------------------------------------------------------------------
-void albaPipePolylineGraphEditor::OnEvent(albaEventBase *alba_event)
-//----------------------------------------------------------------------------
-{
-	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-	{
-		/*switch(e->GetId()) 
-		{
-		default:
-			{*/
-				albaEventMacro(*e);
-			//}
-		//}
-	}
-	else
-		Superclass::OnEvent(alba_event);
-}
-//----------------------------------------------------------------------------
 void albaPipePolylineGraphEditor::UpdatePickable()
 {
 	if (m_Actor)

@@ -655,9 +655,6 @@ void albaVisualPipePolylineGraph::OnEvent(albaEventBase *alba_event)
       }
 			GetViewManager()->CameraUpdate();
       break;
-    default:
-      albaEventMacro(*e);
-      break;
     }
   }
   else if(alba_event->GetId() == VME_TIME_SET)
