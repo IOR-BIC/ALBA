@@ -738,17 +738,16 @@ void albaVME::OnEvent(albaEventBase *alba_event)
 }
 
 //-------------------------------------------------------------------------
-void albaVME::OutputDataPreUpdate(albaEventBase *pipeEvent)
+void albaVME::OutputDataPreUpdate()
 {
 	InternalPreUpdate();
-	InvokeEvent(pipeEvent);
 }
 
 //-------------------------------------------------------------------------
-void albaVME::OutputDataUpdate(albaEventBase *pipeEvent)
+void albaVME::OutputDataUpdate()
 {
 	InternalUpdate();
-	InvokeEvent(pipeEvent);
+	InvokeEvent(this, VME_OUTPUT_DATA_UPDATE);
 }
 
 //-------------------------------------------------------------------------

@@ -412,11 +412,6 @@ void albaPipePolyline::OnEvent(albaEventBase *alba_event)
 		UpdateActiveScalarsInVMEDataVectorItems();
 		UpdateProperty();
 	}
-	else if (alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-	{
-		UpdateActiveScalarsInVMEDataVectorItems();
-		UpdateProperty();
-	}
 	else
 		Superclass::OnEvent(alba_event);
 }

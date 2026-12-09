@@ -424,8 +424,6 @@ void albaPipeSurfaceTextured::OnEvent(albaEventBase *alba_event)
 			break;
 		}
 	}
-	else if (alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-		UpdateProperty();
 	else
 		Superclass::OnEvent(alba_event);
 }

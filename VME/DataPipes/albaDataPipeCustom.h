@@ -35,9 +35,6 @@ class ALBA_EXPORT albaDataPipeCustom : public albaDataPipe
 public:
   albaTypeMacro(albaDataPipeCustom,albaDataPipe);
 
-  /** process events coming from vtkALBADataPipe bridge component */
-  void OnEvent(albaEventBase *e);
-
   /** return the VTK dataset generated as output to this data pipe */
   virtual vtkDataSet *GetVTKData();
 

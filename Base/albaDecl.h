@@ -241,7 +241,6 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	NODE_ATTACHED_TO_TREE,  ///< issued when the node is attached to the tree
 	NODE_DESTROYED,         ///< issued when the node is destroyed
 	VME_TIME_SET,           ///< used either to set or to advise of time changes
-	VME_OUTPUT_DATA_PREUPDATE, ///< issued by albaDataPipe before the output data is actually updated
 	VME_OUTPUT_DATA_UPDATE, ///< issued when the output data is updated
 	VME_ITEM_DATA_MODIFIED, ///< issued by albaVMEItem to advise the data vector that a dataset has been modified
 	VME_PICKABLE_MODIFIED,  ///< issued by albaVME when its pickable flag changes

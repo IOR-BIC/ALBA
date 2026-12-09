@@ -465,7 +465,6 @@ wxString  albaIdString(int id)
      case NODE_ATTACHED_TO_TREE:    s="NODE_ATTACHED_TO_TREE"; break;
      case NODE_DESTROYED:           s="NODE_DESTROYED"; break;
      case VME_TIME_SET:             s="VME_TIME_SET"; break;
-     case VME_OUTPUT_DATA_PREUPDATE:s="VME_OUTPUT_DATA_PREUPDATE"; break;
      case VME_OUTPUT_DATA_UPDATE:   s="VME_OUTPUT_DATA_UPDATE"; break;
      case VME_ITEM_DATA_MODIFIED:   s="VME_ITEM_DATA_MODIFIED"; break;
      case KEY_PRESSED:              s="KEY_PRESSED"; break;

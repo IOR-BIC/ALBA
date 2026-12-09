@@ -434,11 +434,6 @@ void albaPipePolylineSlice::OnEvent(albaEventBase *alba_event)
 		break;
 		}
 	}
-	else if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE && alba_event->GetSender() == m_Vme)
-	{
-		if (m_Vme->GetOutput() && m_Vme->GetOutput()->GetVTKData() && m_Actor)
-			UpdateProperty();
-	}
 	else
 		Superclass::OnEvent(alba_event);
 }

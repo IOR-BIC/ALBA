@@ -531,11 +531,11 @@ public:
   /** Called on the root, through the subtree, when the msf file name changes: by default it calls the children */
   virtual void MSFFileNameChanged();
 
-  /** Called by the data pipe before updating the output data: InternalPreUpdate, then the event of the data pipe goes to the observers */
-  void OutputDataPreUpdate(albaEventBase *pipeEvent);
+  /** Called by the data pipe before updating the output data: it calls InternalPreUpdate */
+  void OutputDataPreUpdate();
 
-  /** Called by the data pipe after updating the output data: InternalUpdate, then the event of the data pipe goes to the observers */
-  void OutputDataUpdate(albaEventBase *pipeEvent);
+  /** Called by the data pipe after updating the output data: it calls InternalUpdate, then notifies the observers with VME_OUTPUT_DATA_UPDATE */
+  void OutputDataUpdate();
 
   /**
     Set the Pose matrix of the VME. This function modifies pose matrix of the VME.

@@ -65,7 +65,9 @@ public:
 	albaVMETestClass(const char *name=NULL):Name(name) {}
 	albaTypeMacro(albaVMETestClass,albaVMESurface);
 
-	virtual void OnEvent(albaEventBase *event) {Name = "CATCHED";};
+	/** the data pipe calls them before and after updating the output data */
+	virtual void InternalPreUpdate() {Name = "CATCHED";};
+	virtual void InternalUpdate() {Name = "CATCHED";};
 
 	albaString     Name;
 };
@@ -123,20 +125,20 @@ void albaDataInterpolatorTest::TestAccept()
 void albaDataInterpolatorTest::TestOnEvent()
 //----------------------------------------------------------------------------
 {
-  //catch events inside vme : VME_OUTPUT_DATA_PREUPDATE, VME_OUTPUT_DATA_UPDATE
+  //catch events inside vme : the calls of the data pipe before and after the update
 
   albaSmartPointer<albaVMETestClass> surfaceTest1;
 
   albaSmartPointer<albaDataInterpolatorTestClass> di;
   di->SetVME(surfaceTest1);
-  di->OnEvent(&albaEvent(this,VME_OUTPUT_DATA_PREUPDATE));
+  di->OnPreUpdate();
   
   result = surfaceTest1->Name.Equals("CATCHED");
   TEST_RESULT;
 
   albaSmartPointer<albaVMETestClass> surfaceTest2;
   di->SetVME(surfaceTest2);
-  di->OnEvent(&albaEvent(this,VME_OUTPUT_DATA_UPDATE));
+  di->OnUpdate();
 
   result = surfaceTest2->Name.Equals("CATCHED");
   TEST_RESULT;

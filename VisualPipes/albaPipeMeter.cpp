@@ -356,15 +356,11 @@ void albaPipeMeter::UpdateProperty(bool fromTag)
     return;
   
 	vtkPolyData *data = m_MeterVME->GetPolylineOutput()->GetPolylineData();
+  // no forced Update(): this is also called while a view renders the meter output
   if (m_MeterVME->GetMeterRepresentation() == albaVMEMeter::LINE_REPRESENTATION)
-  {
     m_DataMapper->SetInputConnection(m_MeterVME->GetOutput()->GetVTKOutputPort());
-  }
   else
-  {
-    m_Tube->Update();
     m_DataMapper->SetInputConnection(m_Tube->GetOutputPort());
-  }
 
   double distance_value = m_MeterVME->GetDistance();
   if(m_MeterVME->GetMeterMode() == albaVMEMeter::LINE_ANGLE) distance_value = m_MeterVME->GetAngle();

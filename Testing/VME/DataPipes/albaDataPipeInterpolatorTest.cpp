@@ -97,20 +97,20 @@ void albaDataPipeInterpolatorTest::TestAccept()
 void albaDataPipeInterpolatorTest::TestOnEvent()
 //----------------------------------------------------------------------------
 {
-  //catch events inside vme : VME_OUTPUT_DATA_PREUPDATE, VME_OUTPUT_DATA_UPDATE
+  //catch events inside vme : the calls of the data pipe before and after the update
 
   albaSmartPointer<albaVMESurfaceTestClass> surfaceTest1;
 
   albaSmartPointer<albaDataPipeInterpolatorTestClass> di;
   di->SetVME(surfaceTest1);
-  di->OnEvent(&albaEvent(this,VME_OUTPUT_DATA_PREUPDATE));
+  di->OnPreUpdate();
   
   result = surfaceTest1->Name.Equals("CATCHED");
   TEST_RESULT;
 
   albaSmartPointer<albaVMESurfaceTestClass> surfaceTest2;
   di->SetVME(surfaceTest2);
-  di->OnEvent(&albaEvent(this,VME_OUTPUT_DATA_UPDATE));
+  di->OnUpdate();
 
   result = surfaceTest2->Name.Equals("CATCHED");
   TEST_RESULT;

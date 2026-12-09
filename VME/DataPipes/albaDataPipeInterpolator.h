@@ -39,7 +39,8 @@ public:
   /** This DataPipe accepts only VME's with internal DataArray. */
   virtual bool Accept(albaVME *vme);
 
-  void OnEvent(albaEventBase *alba_event);
+  /** PreExecute also when the current item has no data loaded */
+  virtual void OnPreUpdate();
 
   /**
     This function makes the current bounds to be updated. It's optimized

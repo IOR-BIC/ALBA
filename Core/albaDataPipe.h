@@ -19,7 +19,6 @@
 // includes :
 //----------------------------------------------------------------------------
 #include "albaReferenceCounted.h"
-#include "albaObserver.h"
 #include "albaTimeStamped.h"
 #include "albaOBB.h"
 
@@ -48,7 +47,7 @@ class albaVME;
   - rewrite GetOutput()
   - reerite UpdateBounds()
 */
-class ALBA_EXPORT albaDataPipe:public albaReferenceCounted, public albaTimeStamped, public albaObserver
+class ALBA_EXPORT albaDataPipe:public albaReferenceCounted, public albaTimeStamped
 {
 public:
   albaDataPipe();
@@ -124,7 +123,11 @@ public:
   /** print a dump of this object */
   virtual void Print(std::ostream& os, const int tabs=0) const;
 
-  virtual void OnEvent(albaEventBase *alba_event);
+  /** Called by the VTK data pipe before updating the output (UpdateInformation): PreExecute if the pipe was modified, then the VME is advised */
+  virtual void OnPreUpdate();
+
+  /** Called by the VTK data pipe when the output is updated (RequestData): Execute, then the VME is advised */
+  virtual void OnUpdate();
   
 protected:
   /** function called before of data pipe execution */

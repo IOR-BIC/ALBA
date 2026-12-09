@@ -257,9 +257,6 @@ void albaPipeGizmo::UpdatePipe()
 	assert(m_Vme->IsALBAType(albaVMEGizmo));
 	albaVMEGizmo *gizmo = albaVMEGizmo::SafeDownCast(m_Vme);
 	assert(gizmo);
-	gizmo->Update();
-	vtkPolyData *data = gizmo->GetData();
-	assert(data);
 
 	if(m_CaptionActor != NULL)
 	{
