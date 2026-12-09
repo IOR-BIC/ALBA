@@ -43,7 +43,9 @@ public:
 	albaVMETestClass(const char *name=NULL):Name(name) {}
 	albaTypeMacro(albaVMETestClass,albaVMESurface);
 
-	virtual void OnEvent(albaEventBase *event) {Name = "CATCHED";};
+	/** the data pipe calls them before and after updating the output data */
+	virtual void InternalPreUpdate() {Name = "CATCHED";};
+	virtual void InternalUpdate() {Name = "CATCHED";};
 
 	albaString     Name;
 };
@@ -304,17 +306,17 @@ void albaDataPipeTest::TestPrint()
 void albaDataPipeTest::TestOnEvent()
 //----------------------------------------------------------------------------
 {
-	//VME_OUTPUT_DATA_PREUPDATE , VME_OUTPUT_DATA_UPDATE
+	//the calls of the data pipe before and after the update
 
 	albaVMETestClass *vmeTest;
 	albaNEW(vmeTest);
 
 	albaSmartPointer<albaDataPipe> dp;
 	dp->SetVME(vmeTest);
-	dp->OnEvent(&albaEvent(vmeTest,VME_OUTPUT_DATA_PREUPDATE));
+	dp->OnPreUpdate();
   result = vmeTest->Name.Equals("CATCHED");
   TEST_RESULT;
-	dp->OnEvent(&albaEvent(vmeTest,VME_OUTPUT_DATA_UPDATE));
+	dp->OnUpdate();
 	result = vmeTest->Name.Equals("CATCHED");
   TEST_RESULT;
 

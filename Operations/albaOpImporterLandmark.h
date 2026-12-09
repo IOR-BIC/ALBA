@@ -46,6 +46,8 @@ this class provides the landmark importing written in the following format:
 class ALBA_EXPORT albaOpImporterLandmark : public albaOp
 {
 public:
+	albaTypeMacro(albaOpImporterLandmark, albaOp);
+
   /** object constructor */
 	albaOpImporterLandmark(wxString label="Landmark");
   /** object destructor */

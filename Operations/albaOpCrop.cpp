@@ -448,7 +448,7 @@ void albaOpCrop::OnEvent(albaEventBase *alba_event)
 				UpdateGui();
 			break;
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 			break;
 		}	
 	}

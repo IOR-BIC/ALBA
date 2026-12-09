@@ -59,11 +59,10 @@ void albaViewPlot::PlugVisualPipe(albaString vme_type, albaString pipe_type, lon
 }
 
 //----------------------------------------------------------------------------
-albaView *albaViewPlot::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewPlot::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewPlot *v = new albaViewPlot(m_Label);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->Create();
@@ -73,7 +72,6 @@ albaView *albaViewPlot::Copy(albaObserver *Listener, bool lightCopyEnabled)
 void albaViewPlot::Create()
 {
   m_Sg  = new albaSceneGraph(this,NULL);
-  m_Sg->SetListener(this);
 }
 //----------------------------------------------------------------------------
 void albaViewPlot::VmeAdd(albaVME *vme)
@@ -165,7 +163,6 @@ void albaViewPlot::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       albaSceneNode *n = m_Sg->Vme2Node(vme);
       assert(n && !n->GetPipe());
       pipe->Create(n);
@@ -190,25 +187,6 @@ albaGUI *albaViewPlot::CreateGui()
 
   return m_Gui;
 }
-//----------------------------------------------------------------------------
-void albaViewPlot::OnEvent(albaEventBase *alba_event)
-{
-  /*if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-  {
-    switch(e->GetId()) 
-    {
-      default:
-        albaEventMacro(*alba_event);
-      break;
-    }
-  }
-  else
-  {
-    albaEventMacro(*alba_event);
-  }*/
-  Superclass::OnEvent(alba_event);
-}
-
 //----------------------------------------------------------------------------
 void albaViewPlot::SetBackgroundColor(wxColor color)
 {

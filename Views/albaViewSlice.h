@@ -53,7 +53,7 @@ public:
   /** The view shows a slice */
   virtual bool IsSliceView() { return true; }
 
-  virtual albaView*  Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView*  Copy(bool lightCopyEnabled = false);
   virtual void			OnEvent(albaEventBase *alba_event);
 
     /** Set the origin of the slice */

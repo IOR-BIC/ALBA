@@ -73,7 +73,7 @@ albaGizmoROI::albaGizmoROI(albaVME *input, albaObserver* listener /* = NULL  */,
     m_GHandle[i]->GetHandleCenter(i,m_Center[i]);
   } 
 	// create the outline gizmo
-	m_OutlineGizmo = new albaGizmoBoundingBox(input, this,parent);
+	m_OutlineGizmo = new albaGizmoBoundingBox(input, parent);
 
   UpdateOutlineBounds();
 	UpdateGizmosLength();
@@ -103,11 +103,6 @@ void albaGizmoROI::OnEvent(albaEventBase *alba_event)
   if (sender == m_GHandle[0] || sender == m_GHandle[1] || sender == m_GHandle[2] || sender == m_GHandle[3] || sender == m_GHandle[4] || sender == m_GHandle[5])
   {
     OnEventGizmoComponents(alba_event); // process events from gizmo handles
-  }
-  else
-  {
-    // forward event to the listener
-    albaEventMacro(*alba_event);
   }
 }
 
@@ -340,11 +335,6 @@ void albaGizmoROI::OnEventGizmoComponents(albaEventBase *alba_event)
       }
       break;
 
-      default:
-      {
-        albaEventMacro(*e);
-      }
-      break;
     }
   }
 }

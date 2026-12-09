@@ -349,7 +349,7 @@ void albaOpImporterRAWVolume::	OnEvent(albaEventBase *alba_event)
         m_Dialog->EndModal(wxID_CANCEL);
       break;
       default:
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       break;
     }	
   }

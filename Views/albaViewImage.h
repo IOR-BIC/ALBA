@@ -47,7 +47,7 @@ public:
 
   albaTypeMacro(albaViewImage, albaViewVTK);
 
-  virtual albaView*  Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView*  Copy(bool lightCopyEnabled = false);
  
   virtual void Create();
       

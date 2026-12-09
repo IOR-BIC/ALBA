@@ -39,9 +39,6 @@ albaInteractionManager::albaInteractionManager()
   m_FlyToTool = NULL;
 
   albaNEW(m_PositionalEventRouter);
-  m_PositionalEventRouter->SetName("PositionalEventRouter");
-  m_PositionalEventRouter->SetListener(this);
-  m_PositionalEventRouter->Initialize();
 
   // the render windows send the mouse events to the registered router
   albaServiceLocator::SetPositionalEventRouter(m_PositionalEventRouter);
@@ -56,12 +53,6 @@ albaInteractionManager::~albaInteractionManager()
   if (albaServiceLocator::GetPositionalEventRouter() == m_PositionalEventRouter)
     albaServiceLocator::SetPositionalEventRouter(NULL);
   albaDEL(m_PositionalEventRouter);
-}
-
-//----------------------------------------------------------------------------
-void albaInteractionManager::OnEvent(albaEventBase *event)
-{
-  InvokeEvent(event);
 }
 
 //----------------------------------------------------------------------------

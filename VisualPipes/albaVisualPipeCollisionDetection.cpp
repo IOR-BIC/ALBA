@@ -241,9 +241,6 @@ void albaVisualPipeCollisionDetection::OnEvent(albaEventBase *alba_event)
         return;
       }
       break;
-      default:
-        albaEventMacro(*e);
-      break;
     }
   }
   else

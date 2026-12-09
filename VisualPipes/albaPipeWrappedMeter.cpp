@@ -286,9 +286,6 @@ void albaPipeWrappedMeter::OnEvent(albaEventBase *alba_event)
       case ID_DELTA_PERCENT:
         m_WrappedMeterVME->GetDataPipe()->Update();
       break;
-      default:
-        m_WrappedMeterVME->ForwardUpEvent(*e);
-      break;
     }
 		GetViewManager()->CameraUpdate();
   }

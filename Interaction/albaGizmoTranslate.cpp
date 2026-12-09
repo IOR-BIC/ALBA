@@ -127,10 +127,6 @@ void albaGizmoTranslate::OnEvent(albaEventBase *alba_event)
   {
     OnEventGizmoGui(alba_event); // process events from the gui
   }
-  else
-  {
-    albaEventMacro(*alba_event);
-  }
 }
 //----------------------------------------------------------------------------
 void albaGizmoTranslate::OnEventGizmoComponents(albaEventBase *alba_event)
@@ -265,11 +261,6 @@ void albaGizmoTranslate::OnEventGizmoComponents(albaEventBase *alba_event)
       }
       break;
 
-      default:
-      {
-        albaEventMacro(*e);
-      }
-      break;
     }
   }
 }
@@ -294,11 +285,6 @@ void albaGizmoTranslate::OnEventGizmoGui(albaEventBase *alba_event)
     case (albaGizmoTranslateGUI::ID_TRANSLATE_Z):
     {
       SendTransformMatrixFromGui(alba_event);     
-    }
-    break;
-    default:
-    {
-      albaEventMacro(*alba_event);
     }
     break;
   }

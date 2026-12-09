@@ -72,7 +72,7 @@ public:
   };
   
   /** Function that clones instance of the object. */
-	virtual albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+	virtual albaView *Copy(bool lightCopyEnabled = false);
 
   /** Function that creates renderwindow, scenegraph, specific actors and interactors. */
 	virtual void Create();

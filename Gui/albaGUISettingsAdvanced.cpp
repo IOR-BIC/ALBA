@@ -27,8 +27,8 @@
 #include "albaGUI.h"
 
 //----------------------------------------------------------------------------
-albaGUISettingsAdvanced::albaGUISettingsAdvanced(albaObserver *Listener, const albaString &label):
-albaGUISettings(Listener, label)
+albaGUISettingsAdvanced::albaGUISettingsAdvanced(const albaString &label):
+albaGUISettings(label)
 //----------------------------------------------------------------------------
 {
   m_ConversionUnits = NONE;
@@ -63,9 +63,6 @@ void albaGUISettingsAdvanced::OnEvent(albaEventBase *alba_event)
       m_Config->Write("ConversionUnits",m_ConversionUnits);
     }
     break;
-  default:
-    albaEventMacro(*alba_event);
-    break; 
   }
 
   m_Config->Flush();

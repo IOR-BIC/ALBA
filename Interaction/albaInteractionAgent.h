@@ -17,7 +17,8 @@
 #ifndef __albaInteractionAgent_h
 #define __albaInteractionAgent_h
 
-#include "albaAgent.h"
+#include "albaReferenceCounted.h"
+#include "albaEventBroadcaster.h"
 #include "vtkType.h"
 
 //----------------------------------------------------------------------------
@@ -28,14 +29,15 @@ class vtkRenderer;
 
 /** Common base class of the interaction tools and behaviors.
   It holds the state of the modifier keys and the helpers that do not depend on devices or buttons:
-  the tools and the behaviors receive the render window, the renderer and the position of each event from the PER. */
-class ALBA_EXPORT albaInteractionAgent : public albaAgent
+  the tools and the behaviors receive the render window, the renderer and the position of each event from the PER,
+  and send their events to the listener (SetListener). */
+class ALBA_EXPORT albaInteractionAgent : public albaReferenceCounted, public albaEventBroadcaster
 {
 public:
   albaInteractionAgent();
   virtual ~albaInteractionAgent();
 
-  albaAbstractTypeMacro(albaInteractionAgent, albaAgent);
+  albaAbstractTypeMacro(albaInteractionAgent, albaReferenceCounted);
 
   /** Set the state of the modifier keys: the PER updates it from the mouse events and the keys,
     for all the tools and for the behavior receiving the events */

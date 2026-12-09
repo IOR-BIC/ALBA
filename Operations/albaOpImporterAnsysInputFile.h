@@ -33,7 +33,7 @@ public:
 	albaOpImporterAnsysInputFile(const wxString &label = "MeshImporter");
 	~albaOpImporterAnsysInputFile(); 
 	
-  albaTypeMacro(albaOpImporterAnsysInputFile, albaOpImporterFile);
+  albaTypeMacro(albaOpImporterAnsysInputFile, albaOpImporterAnsysCommon);
 
   albaOp* Copy();
 

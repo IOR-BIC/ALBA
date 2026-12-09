@@ -41,7 +41,6 @@ class ALBA_EXPORT albaSceneGraph : public albaServiceClient  /*, public albaObse
 public:
 								albaSceneGraph(albaView	*view, vtkRenderer *ren1, vtkRenderer *ren2=NULL, vtkRenderer *ren3 = NULL);
 	virtual			 ~albaSceneGraph();
-  virtual void	SetListener(albaObserver *Listener) {m_Listener = Listener;};
 	//virtual void	OnEvent(albaEvent& e);
 
 	/** Add a vme to the scene graph. */
@@ -96,7 +95,6 @@ protected:
 	albaSceneNode *NodeAdd(albaVME *vme);
 
   albaSceneNode *m_List;      ///< list of visualized node
-  albaObserver	 *m_Listener;
 	albaGUI			 *m_Gui;
 	albaVME			 *m_SelectedVme;
  

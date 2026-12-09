@@ -624,11 +624,6 @@ void albaOpManager::OpRun(albaOp *op, void *op_param)
   {
     m_RunningOp->SetParameters(op_param);
   }
-  albaGUISettings *settings = m_RunningOp->GetSetting();
-  if (settings != NULL)
-  {
-    settings->SetListener(m_RunningOp);
-  }
 
   if (m_Context.Caller() == NULL)
     GetLogicManager()->OpRunStarting();

@@ -45,11 +45,10 @@
 #include "vtkMath.h"
 
 //----------------------------------------------------------------------------
-albaGizmoBoundingBox::albaGizmoBoundingBox(albaVME *input, albaObserver *listener,albaVME *parent)
+albaGizmoBoundingBox::albaGizmoBoundingBox(albaVME *input, albaVME *parent)
 //----------------------------------------------------------------------------
 {
 
-  m_Listener = listener;
   m_InputVme = input;
   m_BoxGizmo = NULL;
   m_BoxOutline = NULL;
@@ -95,14 +94,6 @@ void albaGizmoBoundingBox::Highlight(bool highlight)
 {
   double hl = highlight ? 1 : 0;
   this->SetColor(1, hl, 0);
-}
-
-//----------------------------------------------------------------------------
-void albaGizmoBoundingBox::OnEvent(albaEventBase *alba_event)
-//----------------------------------------------------------------------------
-{
-  // forward events to the listener
-  albaEventMacro(*alba_event);
 }
 
 //----------------------------------------------------------------------------

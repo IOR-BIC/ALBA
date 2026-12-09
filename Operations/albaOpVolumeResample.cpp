@@ -739,15 +739,15 @@ void albaOpVolumeResample::OnEvent(albaEventBase *alba_event)
         else
           m_Input->GetOutput()->GetVMELocalBounds(m_VolumeBounds);
 					m_Gui->Update();
-					albaEventMacro(*e);
+					Superclass::OnEvent(alba_event);
 					break;
 				default:
-					albaEventMacro(*e);
+					Superclass::OnEvent(alba_event);
 					break;
 			}
 		}
 		else
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 	}
 }
 //----------------------------------------------------------------------------
@@ -764,7 +764,7 @@ void albaOpVolumeResample::OnEventGizmoROI(albaEventBase *alba_event)
 			}
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break;
 		}
 	}
@@ -917,7 +917,7 @@ void albaOpVolumeResample::OnEventThis(albaEventBase *alba_event)
 				}
 				break;
       default:
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       break;
     }	
   }
@@ -957,7 +957,7 @@ void albaOpVolumeResample::OnEventGizmoTranslate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -977,7 +977,7 @@ void albaOpVolumeResample::OnEventGizmoRotate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }

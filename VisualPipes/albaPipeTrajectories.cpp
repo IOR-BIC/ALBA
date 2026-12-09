@@ -187,8 +187,6 @@ void albaPipeTrajectories::OnEvent(albaEventBase *alba_event)
         UpdateProperty();
 				GetViewManager()->CameraUpdate();
         break;
-      default:
-        albaEventMacro(*e);
     }
   }
   else if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)

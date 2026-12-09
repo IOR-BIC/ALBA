@@ -131,7 +131,6 @@ int albaOpExporterMSF::StorageFile()
 	albaVMEStorage storage;
 	storage.SetURL(m_MSFFile.GetCStr());
 	storage.GetRoot()->SetName("root");
-	storage.SetListener(this);
 	storage.GetRoot()->Initialize();
 	
 	// Copy Tree 

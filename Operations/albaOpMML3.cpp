@@ -123,6 +123,8 @@ enum MML_IDS
 
 
 
+albaCxxTypeMacro(albaOpMML3);
+
 //----------------------------------------------------------------------------
 // Constructor
 albaOpMML3::albaOpMML3(const wxString &label) : albaOp(label)
@@ -662,7 +664,6 @@ void albaOpMML3::CreateRegistrationDlg()
 
   // alba model view RWI
   m_ModelalbaRWI = new albaRWI(m_OpDlg);
-  m_ModelalbaRWI->SetListener(this);
   m_ModelalbaRWI->m_RwiBase->SetInteractorStyle(NULL);
   m_ModelalbaRWI->SetSize(0,0,420,420);
   m_ModelalbaRWI->Show(true);
@@ -805,7 +806,7 @@ void albaOpMML3::CreateRegistrationDlg()
   m_Model->Update() ; // update because SetUpParameterViews intializes the transform splines
   SetUpContourWidget();
  
-  albaEventMacro(albaEvent(this, ID_REG_T_OPERATION));
+  OnTOperationButton();
   
   m_OpDlg->ShowModal();	
 }
@@ -914,7 +915,6 @@ void albaOpMML3::CreateNonUniformSlicesDlg()
 
   // create render window
   m_SectionsViewRWI = new albaRWI(m_NonUniformSlicesDlg);
-  m_SectionsViewRWI->SetListener(this);
   m_SectionsViewRWI->m_RwiBase->SetInteractorStyle(NULL);
   m_SectionsViewRWI->SetSize(0,0,winSize,winSize);
   m_SectionsViewRWI->Show(true);
@@ -1256,7 +1256,7 @@ void albaOpMML3::OnEvent(albaEventBase *alba_event)
       break;
 
     default:
-      albaEventMacro(*e); 
+      Superclass::OnEvent(alba_event); 
       break;
     }
   }
@@ -3669,7 +3669,6 @@ albaRWI* albaOpMML3::CreateParameterViewalbaRWI(vtkTextSource *ts, wxString lab,
 //----------------------------------------------------------------------------
 { 
   albaRWI *rwi = new albaRWI(m_OpDlg);
-  rwi->SetListener(this);
   rwi->m_RwiBase->SetInteractorStyle(NULL);
 
   // width/height

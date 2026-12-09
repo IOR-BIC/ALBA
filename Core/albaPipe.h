@@ -60,8 +60,6 @@ public:
   /** The real setup must be performed here - not in the ctor */
   virtual void Create(albaSceneNode *n);
 
-  void SetListener(albaObserver *listener) {m_Listener = listener;};
-
 	/** Change the visibility of the bounding box actor representing the selection for the vme. */
 	virtual	void Select(bool select)										{};
 
@@ -94,9 +92,6 @@ public:
   /** destroy the Gui */
   void DeleteGui();
 
-  /* Return Listener */
-  albaObserver *GetListener(){return m_Listener;};
-
   albaGUI         *m_Gui;      ///< User Interface
   albaVME         *m_Vme;      ///< VME used as input for the visual pipe
 	vtkALBAAssembly *m_AssemblyFront; ///< Assembly used to contain the actor in the front layer
@@ -118,7 +113,6 @@ protected:
   same panel GUI, each CreateGUI() function should first call the superclass' one.*/
   virtual albaGUI  *CreateGui();
 
-  albaObserver *m_Listener;
   bool m_VmeObserved; ///< true while the pipe is an observer of its VME, false after the VME is destroyed
 };
 #endif

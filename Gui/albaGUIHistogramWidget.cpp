@@ -110,7 +110,6 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /
   wxBoxSizer *sizerV = new wxBoxSizer(wxVERTICAL);
 
   m_HistogramRWI = new albaRWI(albaGetFrame());
-  m_HistogramRWI->SetListener(this);
   m_HistogramRWI->m_RenFront->AddActor2D(m_Histogram);
   //m_HistogramRWI->m_RenFront->AddActor2D(actor);
   m_HistogramRWI->m_RenFront->SetBackground(0.28,0.28,0.28);

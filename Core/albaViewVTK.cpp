@@ -97,11 +97,10 @@ void albaViewVTK::PlugVisualPipe(albaString vme_type, albaString pipe_type, long
 }
 
 //----------------------------------------------------------------------------
-albaView *albaViewVTK::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewVTK::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewVTK *v = new albaViewVTK(m_Label, m_CameraPositionId, m_ShowAxes, m_ShowGrid, m_StereoType, m_ShowOrientator, m_AxesType);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->Create();
@@ -113,12 +112,10 @@ void albaViewVTK::Create()
   if(m_LightCopyEnabled == true) return;
   m_Rwi = new albaRWI(albaGetFrame(), ONE_LAYER, m_ShowGrid, m_ShowAxes, m_StereoType, m_ShowOrientator, m_AxesType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
-  m_Rwi->SetListener(this);
   m_Rwi->CameraSet(m_CameraPositionId);
   m_Win = m_Rwi->m_RwiBase;
 
   m_Sg  = new albaSceneGraph(this,m_Rwi->m_RenFront,m_Rwi->m_RenBack,m_Rwi->m_AlwaysVisibleRenderer);
-  m_Sg->SetListener(this);
   m_Rwi->m_Sg = m_Sg;
 
 	m_BackgroundColor = m_Rwi->GetBackgroundColor();
@@ -285,7 +282,6 @@ void albaViewVTK::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       albaSceneNode *n = m_Sg->Vme2Node(vme);
       assert(n && !n->GetPipe());
       pipe->Create(n);
@@ -316,11 +312,11 @@ albaGUI *albaViewVTK::CreateGui()
   m_Gui->RollOut(ID_ROLLOUT_ATTACH_CAMERA, " Attach camera", m_AttachCamera->GetGui(), false);
 
   /////////////////////////////////////////Text GUI
-  m_TextKit = new albaTextKit(m_Gui, m_Rwi->m_RenFront, this);
+  m_TextKit = new albaTextKit(m_Gui, m_Rwi->m_RenFront);
   m_Gui->RollOut(ID_ROLLOUT_TEXT_KIT, " Text kit", m_TextKit->GetGui(), false);
 
   /////////////////////////////////////////Light GUI
-  m_LightKit = new albaLightKit(m_Gui, m_Rwi->m_RenFront, this);
+  m_LightKit = new albaLightKit(m_Gui, m_Rwi->m_RenFront);
   m_Gui->RollOut(ID_ROLLOUT_LIGHT_KIT, " Light kit", m_LightKit->GetGui(), false);
   
   // Animate kit

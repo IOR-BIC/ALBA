@@ -33,8 +33,8 @@ albaCxxTypeMacro(albaEventBase)
 // bool albaEventBase::m_LogVerbose = false;
 
 //------------------------------------------------------------------------------
-albaEventBase::albaEventBase(void *sender, albaID id, void *data, albaID channel):
-m_Sender(sender),m_Data(data),m_Id(id),m_Channel(channel)
+albaEventBase::albaEventBase(void *sender, albaID id, void *data):
+m_Sender(sender),m_Data(data),m_Id(id)
 //------------------------------------------------------------------------------
 {
 }
@@ -100,17 +100,3 @@ albaID albaEventBase::GetId()
   return m_Id;
 }
 
-
-//------------------------------------------------------------------------------
-albaID albaEventBase::GetChannel()
-//------------------------------------------------------------------------------
-{
-  return m_Channel;
-}
-  
-//------------------------------------------------------------------------------
-void albaEventBase::SetChannel(albaID channel)
-//------------------------------------------------------------------------------
-{
-  m_Channel=channel;
-}

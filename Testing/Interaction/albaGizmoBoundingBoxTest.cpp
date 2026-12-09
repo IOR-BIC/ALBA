@@ -109,21 +109,6 @@ void albaGizmoBoundingBoxTest::TestConstructor()
 
 }
 //----------------------------------------------------------------------------
-void albaGizmoBoundingBoxTest::TestSetListener()
-{
-  albaGizmoBoundingBox *gizmoBoundingBox = new albaGizmoBoundingBox(m_GizmoInputSurface);
-
-  gizmoBoundingBox->SetListener(gizmoBoundingBox);
-  
-  // using friend albaGizmoBoundingBox
-  CPPUNIT_ASSERT(gizmoBoundingBox->m_Listener == gizmoBoundingBox);
-
-  gizmoBoundingBox->SetListener(NULL);
-  CPPUNIT_ASSERT(gizmoBoundingBox->m_Listener == NULL);
-
-  cppDEL(gizmoBoundingBox);
-}
-//----------------------------------------------------------------------------
 void albaGizmoBoundingBoxTest::TestSetInput()
 {
   albaGizmoBoundingBox *gizmoBoundingBox = new albaGizmoBoundingBox(m_GizmoInputSurface);

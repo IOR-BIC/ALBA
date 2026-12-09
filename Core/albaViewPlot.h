@@ -55,9 +55,8 @@ public:
 
   albaTypeMacro(albaViewPlot, albaView);
 
-  virtual albaView*  Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView*  Copy(bool lightCopyEnabled = false);
   virtual void      Create();
-  virtual void			OnEvent(albaEventBase *alba_event);
 
   /** IDs for the GUI */
 /*  enum VIEW_VTK_WIDGET_ID

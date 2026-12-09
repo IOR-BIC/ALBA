@@ -106,11 +106,10 @@ albaViewSlice::~albaViewSlice()
 	m_SlicingVector.clear();
 }
 //----------------------------------------------------------------------------
-albaView *albaViewSlice::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewSlice::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewSlice *v = new albaViewSlice(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType,m_ShowVolumeTICKs,m_TextureInterpolate);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->m_LightCopyEnabled = lightCopyEnabled;
@@ -127,12 +126,10 @@ void albaViewSlice::Create()
   
   m_Rwi = new albaRWI(albaGetFrame(), num_layers, m_ShowGrid, m_ShowAxes, m_StereoType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
-  m_Rwi->SetListener(this);
   m_Rwi->CameraSet(m_CameraPositionId);
   m_Win = m_Rwi->m_RwiBase;
 
   m_Sg  = new albaSceneGraph(this,m_Rwi->m_RenFront,m_Rwi->m_RenBack,m_Rwi->m_AlwaysVisibleRenderer);
-  m_Sg->SetListener(this);
   m_Rwi->m_Sg = m_Sg;
 
   vtkNEW(m_Picker2D);
@@ -320,7 +317,6 @@ void albaViewSlice::VmeCreatePipe(albaVME *vme)
 
     if (pipe != NULL)
     {
-      pipe->SetListener(this);
       if (pipe->IsA("albaPipeVolumeOrthoSlice"))  
       {
         m_CurrentVolume = n;

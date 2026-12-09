@@ -1125,6 +1125,7 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 			OnKeyEvent(e);
 			break;
 		case MOUSE_WHEEL:
+		if (e->GetSender() == m_EditTool) // wheel with SHIFT in the view
 		{
 			// Shift+Alt Change Slice
 			if (wxGetKeyState(WXK_ALT))
@@ -1448,7 +1449,7 @@ void albaOpSegmentation::OnInitEvent(albaEvent *e)
 			OnLoadMask();
 		break;
 	default:
-		albaEventMacro(*e);
+		Superclass::OnEvent(e);
 		return;
 	}
 	m_GuiDialog->Update();
@@ -1883,7 +1884,7 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 			OnUndoRedo(false);
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(e);
 	}
 	m_GuiDialog->SetFocusIgnoringChildren();
 }

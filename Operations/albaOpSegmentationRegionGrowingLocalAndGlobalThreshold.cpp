@@ -632,7 +632,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
       }
       break;
     default:
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
       break; 
     }
   }

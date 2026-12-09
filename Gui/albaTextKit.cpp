@@ -36,12 +36,11 @@
 #include "vtkRenderer.h"
 
 //----------------------------------------------------------------------------
-albaTextKit::albaTextKit(wxWindow* parent, vtkRenderer *renderer, albaObserver *Listener)
+albaTextKit::albaTextKit(wxWindow* parent, vtkRenderer *renderer)
 //----------------------------------------------------------------------------
 {
 	m_TextRenderer = renderer;
 	
-	m_Listener		= Listener;
 	m_ParentPanel = parent;
   m_ShowText = 1;
   m_TextAlign = 0;

@@ -60,10 +60,7 @@ public:
   virtual bool IsSliceView() { return true; }
 
   /** clone an instance of the object*/
-  virtual albaView*  Copy(albaObserver *Listener, bool lightCopyEnabled = false);
-
-  /** Precess events coming from other objects */
-  virtual void			OnEvent(albaEventBase *alba_event);
+  virtual albaView*  Copy(bool lightCopyEnabled = false);
 
   /** create render window interactor, picker and scenegraph */
   void Create();

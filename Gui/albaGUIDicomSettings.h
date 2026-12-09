@@ -43,7 +43,7 @@ class ALBA_EXPORT albaGUIDicomSettings : public albaGUISettings
 {
 public:
   /** constructor.*/
-	albaGUIDicomSettings(albaObserver *Listener, const albaString &label = _("Dicom"));
+	albaGUIDicomSettings(const albaString &label = _("Dicom"));
   /** destructor.*/
 	~albaGUIDicomSettings(); 
 

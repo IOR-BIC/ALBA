@@ -91,9 +91,6 @@ void albaRotateTranslateGUI::OnEvent(albaEventBase *alba_event)
     case ID_TRASLATION_AXES:
       m_Behavior->SetTranslationConstraint(m_TranslationConstraintId);
     break;
-    default:
-      albaEventMacro(*alba_event);
-    break;
   }
 }
 //----------------------------------------------------------------------------

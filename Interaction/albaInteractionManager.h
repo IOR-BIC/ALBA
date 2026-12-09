@@ -17,21 +17,18 @@
 #define __albaInteractionManager_h
 
 #include "albaObject.h"
-#include "albaObserver.h"
-#include "albaEventSender.h"
 
 //----------------------------------------------------------------------------
 // forward declarations
 //----------------------------------------------------------------------------
-class albaEventBase;
 class albaToolFlyTo;
 class albaPositionalEventRouter;
 
 /** Owner of the interaction inside the views: it creates the PER (positional event router) and registers it in
   albaServiceLocator. The render windows send it their mouse events, and it routes them to the tools and to the
-  behavior of the picked VME; the tools are pushed directly on the PER. The events sent by the PER go to the listener.
+  behavior of the picked VME; the tools are pushed directly on the PER. The PER sends no events: the tools send theirs to their listener.
   @sa albaPositionalEventRouter albaRWIBase */
-class ALBA_EXPORT albaInteractionManager : public albaObject, public albaObserver, public albaEventSender
+class ALBA_EXPORT albaInteractionManager : public albaObject
 {
 public:
   albaInteractionManager();
@@ -41,9 +38,6 @@ public:
 
   /** Enable/Disable VME selection by picking */
   void EnableSelect(bool enable);
-
-  /** The events of the PER are forwarded to the listener */
-  virtual void OnEvent(albaEventBase *event);
 
   /** Send a key pressed or released to the tools of the PER; return true if a tool used it */
   bool OnKey(int keyCode, bool pressed);

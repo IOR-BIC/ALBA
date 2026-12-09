@@ -428,13 +428,13 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
       //------------------------------------------//
       default:
       {
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       }
     }
   }
   else
   {
-    albaEventMacro(*e);
+    Superclass::OnEvent(alba_event);
   }
 }
 //----------------------------------------------------------------------------

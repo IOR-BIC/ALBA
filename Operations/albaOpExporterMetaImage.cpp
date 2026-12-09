@@ -113,7 +113,7 @@ void albaOpExporterMetaImage::OnEvent(albaEventBase *alba_event)
 			case ID_ABS_MATRIX:
 				break;
       default:
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       break;
     }
 	}

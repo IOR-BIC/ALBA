@@ -114,7 +114,7 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	albaProgressBarHelper::SetMainWindow(m_Win);
 
 	m_ViewListSeparator = NULL;
-	m_ApplicationSettings = new albaGUIApplicationSettings(this);
+	m_ApplicationSettings = new albaGUIApplicationSettings();
 	m_TimeBarSettings = NULL;
 
 	m_ToolBar = NULL;
@@ -271,7 +271,7 @@ void albaLogicWithManagers::Configure()
 
 	if (m_PlugTimebar)
 	{
-		m_TimeBarSettings = new albaGUISettingsTimeBar(this);
+		m_TimeBarSettings = new albaGUISettingsTimeBar();
 
 		m_SettingsDialog->AddPage(m_TimeBarSettings->GetGui(), m_TimeBarSettings->GetLabel());
 	}
@@ -285,8 +285,6 @@ void albaLogicWithManagers::Configure()
 	if (m_UseInteractionManager)
 	{
 		m_InteractionManager = new albaInteractionManager();
-		m_InteractionManager->SetListener(this);
-
 	}
 	
 	if (m_UseViewManager)
@@ -924,6 +922,18 @@ void albaLogicWithManagers::VmeRemoving(albaVME *vme)
 
 	if (m_SelectedLandmark == vme)
 		m_SelectedLandmark = NULL;
+}
+//----------------------------------------------------------------------------
+void albaLogicWithManagers::VmeAttached(albaVME *vme)
+{
+	if (m_VMEManager)
+		m_VMEManager->VmeAttached(vme);
+}
+//----------------------------------------------------------------------------
+void albaLogicWithManagers::VmeDetaching(albaVME *vme)
+{
+	if (m_VMEManager)
+		m_VMEManager->VmeDetaching(vme);
 }
 
 //----------------------------------------------------------------------------

@@ -89,7 +89,7 @@ public:
 	virtual void OnEvent(albaEventBase *alba_event);
 
 	/** Function that clones instance of the object. */
-	virtual albaView* Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+	virtual albaView* Copy(bool lightCopyEnabled = false);
 
 	/** Force the updating of the camera. */
 	virtual void CameraUpdate();

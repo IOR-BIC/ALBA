@@ -28,4 +28,11 @@
 - Direct commits to `master` are allowed only for changes that cannot affect
   code or tests (icons, splash screen, documentation). If more than one such
   commit is needed, create a branch instead, even for non-code changes.
+- After the last merge into `master`, delete the feature branch locally and on
+  `origin`: the work is finished only when its feature branch is deleted. A
+  branch merged more than once (e.g. a round of fixes) is deleted only after
+  its last merge, when the work is declared finished.
+- `git branch -r --merged master` must list only the branches of work still in
+  progress: a merged branch left there is a leftover, to be deleted after
+  checking with its author.
 - Never force-push, never rewrite history on a shared branch.

@@ -50,7 +50,7 @@ public:
 
   albaTypeMacro(albaViewSliceSegmentation, albaViewSlice);
 
-  virtual albaView*  Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView*  Copy(bool lightCopyEnabled = false);
 	
 	virtual void VmeShow(albaVME *vme, bool show);
 

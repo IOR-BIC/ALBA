@@ -44,6 +44,8 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaGUIBusyInfo.h"
 #define min(a,b)  (((a) < (b)) ? (a) : (b))
 
+albaCxxAbstractTypeMacro(albaOpImporterAnsysCommon);
+
 //----------------------------------------------------------------------------
 albaOpImporterAnsysCommon::albaOpImporterAnsysCommon(const wxString &label) :
 albaOpImporterFile(label)
@@ -123,7 +125,7 @@ void albaOpImporterAnsysCommon::OnEvent(albaEventBase *alba_event)
       }
       break;
     default:
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
       break;
     }	
   }

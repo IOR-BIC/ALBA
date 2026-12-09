@@ -50,7 +50,7 @@ public:
  ~albaOpMove(); 
   virtual void OnEvent(albaEventBase *alba_event);
   
-  albaTypeMacro(albaOpMove, albaOp);
+  albaTypeMacro(albaOpMove, albaOpTransformInterface);
 
   albaOp* Copy();
 

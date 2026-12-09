@@ -182,6 +182,9 @@ void albaOpEditNormals::OnEvent(albaEventBase *alba_event)
 				OnClear();
 			OpStop(OP_RUN_CANCEL);        
 			break;
+		default:
+			Superclass::OnEvent(alba_event);
+			break;
 		}
 	}
 }

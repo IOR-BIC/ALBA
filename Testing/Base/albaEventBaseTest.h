@@ -33,7 +33,6 @@ public:
   CPPUNIT_TEST(TestCopy);
   CPPUNIT_TEST(TestSender);
   CPPUNIT_TEST(TestId);
-  CPPUNIT_TEST(TestChannel);
   CPPUNIT_TEST(TestData);
   CPPUNIT_TEST_SUITE_END();
   
@@ -46,7 +45,6 @@ private:
   void TestCopy();
   void TestSender();
   void TestId();
-  void TestChannel();
   void TestData();
 };
 

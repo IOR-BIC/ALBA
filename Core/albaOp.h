@@ -55,12 +55,6 @@ enum OPERATIONS_TYPE_ID
 class ALBA_EXPORT albaOp : public albaObserver, public albaObject, public albaServiceClient
 {
 public:
-	enum ALBAOP_ID
-	{
-		ID_HELP = MINID,
-		MINID,
-	};
-
 	albaTypeMacro(albaOp, albaObject);
 
 	albaOp();

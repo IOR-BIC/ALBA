@@ -167,7 +167,7 @@ void albaOpImporterPointCloud::OnEvent(albaEventBase *alba_event)
 				EnableDisableGui();
 				break;
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 				break;
 		}
 	}

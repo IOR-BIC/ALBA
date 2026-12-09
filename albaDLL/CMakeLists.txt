@@ -283,7 +283,6 @@ ENDIF (ALBA_USE_VTK)
 #INTERACTION
 ###############################################
 SET(INTERACTION_SRCS
-  ../Interaction/albaAgent.cpp  							../Interaction/albaAgent.h
   ../Interaction/albaGizmoAutoscaleHelper.cpp  				../Interaction/albaGizmoAutoscaleHelper.h
   ../Interaction/albaGizmoBoundingBox.cpp  					../Interaction/albaGizmoBoundingBox.h
   ../Interaction/albaGizmoHandle.cpp  						../Interaction/albaGizmoHandle.h
@@ -906,7 +905,6 @@ SET(VIEWS_SRCS
   ../Views/albaViewSlicer.cpp								../Views/albaViewSlicer.h
   ../Views/albaViewSliceOnCurve.cpp					../Views/albaViewSliceOnCurve.h
   ../Views/albaViewSliceOnCurveCompound.cpp	../Views/albaViewSliceOnCurveCompound.h
-  ../Views/albaViewSliceGlobal.cpp					../Views/albaViewSliceGlobal.h
   ../Views/albaViewArbitraryOrthoSlice.cpp	../Views/albaViewArbitraryOrthoSlice.h
   ../Views/albaViewSliceBlendRX.cpp					../Views/albaViewSliceBlendRX.h
   ../Views/albaViewSliceBlend.cpp						../Views/albaViewSliceBlend.h
