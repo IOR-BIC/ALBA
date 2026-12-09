@@ -113,7 +113,6 @@ void albaViewRX::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       if (pipe_name.Equals("albaPipeVolumeProjected"))
       {
         ((albaPipeVolumeProjected *)pipe)->InitializeProjectParameters(m_CameraPositionId);

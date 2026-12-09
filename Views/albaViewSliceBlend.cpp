@@ -152,7 +152,6 @@ void albaViewSliceBlend::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       // Initialize albaPipeVolumeSliceBlend
       if (pipe_name.Equals("albaPipeVolumeSliceBlend"))
       {

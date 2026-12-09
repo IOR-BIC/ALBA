@@ -285,7 +285,6 @@ void albaViewVTK::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       albaSceneNode *n = m_Sg->Vme2Node(vme);
       assert(n && !n->GetPipe());
       pipe->Create(n);

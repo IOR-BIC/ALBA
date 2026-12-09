@@ -49,7 +49,6 @@ albaPipe::albaPipe()
 	m_RenBack       = NULL;
 	m_AlwaysVisibleRenderer = NULL;
   m_Gui           = NULL;
-  m_Listener      = NULL;
   m_VmeObserved = false;
 	m_Selected = false;
 }
@@ -84,7 +83,6 @@ void albaPipe::Create(albaSceneNode *n)
 albaPipe::~albaPipe()
 //----------------------------------------------------------------------------
 {
-  m_Listener = NULL;
   cppDEL(m_Gui);
 
   if (m_VmeObserved)

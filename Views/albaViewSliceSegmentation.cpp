@@ -134,7 +134,6 @@ void albaViewSliceSegmentation::VmeCreatePipeForSegmentation(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe != NULL)
     {
-      pipe->SetListener(this);
 			albaPipeVolumeOrthoSlice *orthoPipe;
       if (orthoPipe=albaPipeVolumeOrthoSlice::SafeDownCast(pipe))
       {

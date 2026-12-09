@@ -351,7 +351,6 @@ void albaViewGlobalSlice::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       if (pipe_name.Equals("albaPipeVolumeArbSlice"))
       {
 				int volNum = m_Volumes.size();

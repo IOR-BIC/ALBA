@@ -307,7 +307,6 @@ void albaView3D::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       albaSceneNode *n = m_Sg->Vme2Node(vme);
       assert(n && !n->GetPipe());
 			if(pipe_name == "albaPipeVolumeDRR")

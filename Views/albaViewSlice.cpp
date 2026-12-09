@@ -320,7 +320,6 @@ void albaViewSlice::VmeCreatePipe(albaVME *vme)
 
     if (pipe != NULL)
     {
-      pipe->SetListener(this);
       if (pipe->IsA("albaPipeVolumeOrthoSlice"))  
       {
         m_CurrentVolume = n;
