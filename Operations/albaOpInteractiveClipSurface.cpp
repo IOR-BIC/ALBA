@@ -377,7 +377,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 			break;
     
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}
@@ -463,7 +463,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoTranslate(albaEventBase *alba_eve
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -483,7 +483,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoRotate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -501,7 +501,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoScale(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -548,7 +548,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoPlane(albaEventBase *alba_event)
 			break;
 		default:
 			{
-				albaEventMacro(*alba_event);
+				Superclass::OnEvent(alba_event);
 			}
 		}
 	}

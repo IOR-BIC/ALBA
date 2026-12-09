@@ -137,6 +137,9 @@ void albaOpMeshQuality::OnEvent(albaEventBase *alba_event)
 		case wxOK:
 			OpStop(OP_RUN_OK);        
 			break;
+    default:
+      Superclass::OnEvent(alba_event);
+      break;
 		}
 	}
 }

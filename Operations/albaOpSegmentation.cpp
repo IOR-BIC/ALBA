@@ -1448,7 +1448,7 @@ void albaOpSegmentation::OnInitEvent(albaEvent *e)
 			OnLoadMask();
 		break;
 	default:
-		albaEventMacro(*e);
+		Superclass::OnEvent(e);
 		return;
 	}
 	m_GuiDialog->Update();
@@ -1883,7 +1883,7 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 			OnUndoRedo(false);
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(e);
 	}
 	m_GuiDialog->SetFocusIgnoringChildren();
 }

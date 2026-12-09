@@ -66,6 +66,8 @@ Importer for Ansys Input files
 class ALBA_EXPORT albaOpImporterAnsysCommon : public albaTextFileReaderHelper, public albaOpImporterFile
 {
 public:
+	albaAbstractTypeMacro(albaOpImporterAnsysCommon, albaOpImporterFile);
+
 
 	albaOpImporterAnsysCommon(const wxString &label = "MeshImporter");
 	~albaOpImporterAnsysCommon(); 

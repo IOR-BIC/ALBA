@@ -123,6 +123,8 @@ enum MML_IDS
 
 
 
+albaCxxTypeMacro(albaOpMML3);
+
 //----------------------------------------------------------------------------
 // Constructor
 albaOpMML3::albaOpMML3(const wxString &label) : albaOp(label)
@@ -805,7 +807,7 @@ void albaOpMML3::CreateRegistrationDlg()
   m_Model->Update() ; // update because SetUpParameterViews intializes the transform splines
   SetUpContourWidget();
  
-  albaEventMacro(albaEvent(this, ID_REG_T_OPERATION));
+  OnTOperationButton();
   
   m_OpDlg->ShowModal();	
 }
@@ -1256,7 +1258,7 @@ void albaOpMML3::OnEvent(albaEventBase *alba_event)
       break;
 
     default:
-      albaEventMacro(*e); 
+      Superclass::OnEvent(alba_event); 
       break;
     }
   }

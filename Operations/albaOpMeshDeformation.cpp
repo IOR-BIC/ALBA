@@ -731,6 +731,9 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
     case ID_CANCEL:
       m_Dialog->EndModal(wxID_CANCEL);
       break;
+    default:
+      Superclass::OnEvent(alba_event);
+      break;
     }
   }
 }

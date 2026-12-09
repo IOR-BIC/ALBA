@@ -59,6 +59,8 @@ class albaGUIButton;
 class ALBA_EXPORT albaOpMML: public albaOp
 {
 public:
+	albaTypeMacro(albaOpMML, albaOp);
+
   void ApplyInverseRegistrationOps();
   void ApplyRegistrationOps();        // Apply the deformations to the model
   void OnSOperationButton();
@@ -68,7 +70,7 @@ public:
   void Update();
   bool SetUpWidget();
 
-  albaOpMML(const wxString &label);
+  albaOpMML(const wxString &label = "MML");
   virtual ~albaOpMML(); 
   void   OnEvent(albaEventBase *e);
   albaOp* Copy();

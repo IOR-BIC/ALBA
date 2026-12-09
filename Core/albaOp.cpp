@@ -79,13 +79,8 @@ albaOp::~albaOp()
 void albaOp::OnEvent(albaEventBase *alba_event)
 {
 	albaEvent *event = albaEvent::SafeDownCast(alba_event);
-	if (event	&& event->GetId() == ID_HELP)
-	{
-		if (GetHelpManager())
-			GetHelpManager()->ShowHelpEntry(GetTypeName());
-	}
-	else
-		albaEventMacro(*alba_event);
+	if (event && event->GetId() == ID_HELP && GetHelpManager())
+		GetHelpManager()->ShowHelpEntry(GetTypeName());
 }
 //----------------------------------------------------------------------------
 bool albaOp::Accept(albaVME*vme)

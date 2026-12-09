@@ -710,7 +710,7 @@ void albaOpImporterDicom::OnEvent(albaEventBase *alba_event)
 				SetVMEName();
 			break;
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 		}
 	}
 }

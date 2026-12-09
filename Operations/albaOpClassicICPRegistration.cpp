@@ -46,6 +46,8 @@
 #include "vtkIterativeClosestPointTransform.h"
 #include "albaVMEIterator.h"
 
+albaCxxTypeMacro(albaOpClassicICPRegistration);
+
 //----------------------------------------------------------------------------
 albaOpClassicICPRegistration::albaOpClassicICPRegistration(wxString label) :
 albaOp(label)
@@ -153,7 +155,7 @@ void albaOpClassicICPRegistration::OnEvent(albaEventBase *alba_event)
 			break;
 			
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}

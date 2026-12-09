@@ -274,7 +274,7 @@ void albaOpExporterFEMCommon::OnEvent(albaEventBase *alba_event)
 				m_Gui->FitGui();
 			break;
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 			break;
 		}
 	}

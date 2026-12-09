@@ -311,7 +311,7 @@ void albaOpSplitSurface::OnEventThis(albaEventBase *alba_event)
 			OpStop(OP_RUN_CANCEL);
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}
@@ -367,7 +367,7 @@ void albaOpSplitSurface::OnEventGizmoTranslate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -387,7 +387,7 @@ void albaOpSplitSurface::OnEventGizmoRotate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -405,7 +405,7 @@ void albaOpSplitSurface::OnEventGizmoScale(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -439,7 +439,7 @@ void albaOpSplitSurface::OnEventGizmoPlane(albaEventBase *alba_event)
 			break;
 		default:
 			{
-				albaEventMacro(*alba_event);
+				Superclass::OnEvent(alba_event);
 			}
 		}
 	}

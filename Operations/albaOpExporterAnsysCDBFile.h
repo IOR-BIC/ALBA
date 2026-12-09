@@ -33,7 +33,7 @@ public:
 	albaOpExporterAnsysCDBFile(const wxString &label = "albaOpExporterAnsysCDBFile");
 	~albaOpExporterAnsysCDBFile(); 
 	
-  albaTypeMacro(albaOpExporterAnsysCDBFile, albaOp);
+  albaTypeMacro(albaOpExporterAnsysCDBFile, albaOpExporterAnsysCommon);
   
   /** Export the input mesh by writing it in Ansys .cdb format */
   int Write();

@@ -49,7 +49,7 @@ public:
  ~albaOpTransformOld(); 
   virtual void OnEvent(albaEventBase *alba_event);
   
-  albaTypeMacro(albaOpTransformOld, albaOp);
+  albaTypeMacro(albaOpTransformOld, albaOpTransformInterface);
 
   albaOp* Copy();
 

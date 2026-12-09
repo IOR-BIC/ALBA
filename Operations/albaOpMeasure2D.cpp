@@ -466,6 +466,9 @@ void albaOpMeasure2D::OnEvent(albaEventBase *alba_event)
 				}
 			}
 			break;
+			default:
+				Superclass::OnEvent(alba_event);
+				break;
 			}
 		}
 	}

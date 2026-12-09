@@ -182,7 +182,7 @@ void albaOpTransformOld::OnEvent(albaEventBase *alba_event)
   else
   {
     // if no one can handle this event send it to the operation listener
-    albaEventMacro(*alba_event); 
+    Superclass::OnEvent(alba_event); 
   }	
 }
 	  
@@ -368,7 +368,7 @@ void albaOpTransformOld::OnEventThis(albaEventBase *alba_event)
 
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
     break;
   }
@@ -396,7 +396,7 @@ void albaOpTransformOld::OnEventGizmoTranslate(albaEventBase *alba_event)
   
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
   }
 }
@@ -424,7 +424,7 @@ void albaOpTransformOld::OnEventGizmoRotate(albaEventBase *alba_event)
 
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
   }
 }
@@ -449,7 +449,7 @@ void albaOpTransformOld::OnEventGizmoScale(albaEventBase *alba_event)
 
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
   }
 }
@@ -479,7 +479,7 @@ void albaOpTransformOld::OnEventMouseBehavior(albaEventBase *alba_event)
     break;
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
   }
 }             
@@ -506,7 +506,7 @@ void albaOpTransformOld::OnEventGuiSaveRestorePose(albaEventBase *alba_event)
     break;
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
   }
 }
@@ -540,7 +540,7 @@ void albaOpTransformOld::OnEventGuiTransformTextEntries(albaEventBase *alba_even
       break;
       default:
       {
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       }
     }
   }

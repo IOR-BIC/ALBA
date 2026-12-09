@@ -242,6 +242,8 @@ void albaOpImageCalibration::OnEvent(albaEventBase *alba_event)
 	{
 		UpdateGui();
 	}
+	else
+		Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------

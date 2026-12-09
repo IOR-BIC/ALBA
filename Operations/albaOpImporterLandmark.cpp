@@ -40,6 +40,8 @@
 #include "wx/filename.h"
 
 
+albaCxxTypeMacro(albaOpImporterLandmark);
+
 //----------------------------------------------------------------------------
 albaOpImporterLandmark::albaOpImporterLandmark(wxString label) : albaOp(label)
 {
@@ -121,7 +123,7 @@ void albaOpImporterLandmark::	OnEvent(albaEventBase *alba_event)
 			case ID_TYPE_SEPARATION:
 				break;
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 		}
   }
 }

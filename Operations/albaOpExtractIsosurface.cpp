@@ -736,7 +736,7 @@ void albaOpExtractIsosurface::OnEvent(albaEventBase *alba_event)
         m_Rwi->CameraUpdate();
       }
     default:
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
       break; 
     }
   }

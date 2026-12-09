@@ -431,7 +431,7 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::OnEvent(albaEventBase *a
       }
       break;
     default:
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
       break;
     }
   }

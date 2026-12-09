@@ -90,6 +90,8 @@ enum
   //ID_FAKE,
 };
 
+albaCxxTypeMacro(albaOpMML);
+
 //----------------------------------------------------------------------------
 albaOpMML::albaOpMML(const wxString &label) : albaOp(label)
 //----------------------------------------------------------------------------
@@ -360,7 +362,7 @@ void albaOpMML::OnEvent(albaEventBase *alba_event)
       break;
 
     default:
-      albaEventMacro(*e); 
+      Superclass::OnEvent(alba_event); 
       break;
     }
   }
@@ -2314,7 +2316,8 @@ void albaOpMML::CreateRegistrationDlg()
   SetUpModelView();
   SetUpParameterViews();
   //
-  albaEventMacro(albaEvent(this, ID_T_OPERATION));
+  if (m_Flag3D == 0)
+    OnTOperationButton();
   //
 
   m_OpDlg->ShowModal();	

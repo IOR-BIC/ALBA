@@ -186,7 +186,7 @@ void albaOpIterativeRegistration::OnEvent(albaEventBase *alba_event)
     else
     {
       // if no one can handle this event send it to the operation listener
-      albaEventMacro(*e); 
+      Superclass::OnEvent(alba_event); 
     }	
   }
   
@@ -294,7 +294,7 @@ void albaOpIterativeRegistration::OnEventThis(albaEventBase *alba_event)
 
     default:
     {
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
     } 
   } 
   }

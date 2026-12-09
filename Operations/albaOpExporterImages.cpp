@@ -50,6 +50,8 @@
 #include "vtkTIFFWriter.h"
 #include "wx/dir.h"
 
+albaCxxTypeMacro(albaOpExporterImages);
+
 //----------------------------------------------------------------------------
 albaOpExporterImages::albaOpExporterImages(const wxString &label) :
 albaOp(label)
@@ -302,7 +304,7 @@ void albaOpExporterImages::OnEvent(albaEventBase *alba_event)
     break;
     default:
     {
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
     }
     break;
     }

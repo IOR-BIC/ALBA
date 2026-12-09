@@ -38,7 +38,7 @@ public:
 		MINID
 	};
 	
-  albaTypeMacro(albaOpExporterAnsysInputFile, albaOp);
+  albaTypeMacro(albaOpExporterAnsysInputFile, albaOpExporterAnsysCommon);
 
   /** Export the input mesh by writing it in Ansys .inp format */
   int Write();
