@@ -148,6 +148,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	REGISTER_PRODUCT,
 	GENERATE_LICENCE,
 	HELP_HOME,
+	ID_HELP, // help button of ops, VMEs and views: shows the help entry of the type; global, so it never collides with the MINID-based GUI ids
 
 	// events about vme
 	VME_SELECTED,  // from albaGUIVMEChooserTree
