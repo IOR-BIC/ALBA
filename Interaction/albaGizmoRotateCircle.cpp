@@ -287,10 +287,6 @@ void albaGizmoRotateCircle::OnEvent(albaEventBase *alba_event)
       e->SetSender(this);
       albaEventMacro(*e);
     }
-    else
-    {
-      albaEventMacro(*e);
-    }
   }
 }
 /** Gizmo color */

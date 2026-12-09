@@ -335,10 +335,6 @@ void albaGizmoCrossRotateFan::OnEvent(albaEventBase *alba_event)
         }
       }
       break;
-      default:
-      {
-        albaEventMacro(*e);
-      }
     }
   }
 } 

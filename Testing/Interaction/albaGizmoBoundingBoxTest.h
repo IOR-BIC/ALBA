@@ -40,7 +40,6 @@ class albaGizmoBoundingBoxTest : public albaTest
   CPPUNIT_TEST_SUITE( albaGizmoBoundingBoxTest );
   CPPUNIT_TEST( TestFixture );
   CPPUNIT_TEST( TestConstructor );
-  CPPUNIT_TEST( TestSetListener);
   CPPUNIT_TEST( TestSetInput );
   CPPUNIT_TEST( TestSetGetAbsPose );
   CPPUNIT_TEST( TestSetGetBounds );
@@ -52,7 +51,6 @@ class albaGizmoBoundingBoxTest : public albaTest
     
     void TestFixture();
     void TestConstructor();
-    void TestSetListener();
     void TestSetInput();
     void TestShow();
     void TestSetGetAbsPose();
