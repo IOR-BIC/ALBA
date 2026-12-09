@@ -1125,6 +1125,7 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 			OnKeyEvent(e);
 			break;
 		case MOUSE_WHEEL:
+		if (e->GetSender() == m_EditTool) // wheel with SHIFT in the view
 		{
 			// Shift+Alt Change Slice
 			if (wxGetKeyState(WXK_ALT))

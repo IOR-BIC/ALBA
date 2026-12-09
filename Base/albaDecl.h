@@ -172,7 +172,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	//used by albaISATransform to talk with albaOpTransform
 	MOUSE_MOVE, // the mouse moved: sent by albaGizmoSlice while dragging and by the segmentation tools
 	MOUSE_UP,   // the mouse button was released: sent by albaGizmoSlice and albaToolSegmentation
-	MOUSE_WHEEL, //(Used by albaGUI to send mouse wheel event to the listener) added by Losi 06/28/2012
+	MOUSE_WHEEL, ///< sent by albaToolSegmentationEdit for the wheel with SHIFT: rotation (GetArg) and picked position (GetPointer)
 	KEY_PRESSED,  // a key was pressed: sent by albaToolSegmentation with the key code (arg); the modifiers are read from the tool, the listener sets the bool to true if it used the key
 	KEY_RELEASED, // a key was released: as KEY_PRESSED
 
