@@ -99,9 +99,6 @@ public:
 	/** set expire date to the argument, return false if there is no expire date */
 	bool albaLicenceManager::IsRegistred();
 
-	/** sets the listener */
-	void SetListener(albaObserver *Listener) { m_Listener = Listener; };
-		
 	/** Sets CryptKey, if not set the alba default key will be used for enc/decryption */
 	void SetCryptKey(wxString cryptKey) { m_CryptKey = cryptKey; }
 
@@ -158,8 +155,6 @@ protected:
 	wxString m_RegistryBaseKey;
 	wxString m_RegMail;
 	wxString m_RegImagePath;
-
-	albaObserver *m_Listener;
 
 	//GUI
 

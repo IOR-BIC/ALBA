@@ -29,7 +29,7 @@
 #include "albaGUIDialog.h"
 
 //----------------------------------------------------------------------------
-albaWizardSettings::albaWizardSettings(albaObserver *Listener, const albaString &label):albaGUISettings(Listener, label)
+albaWizardSettings::albaWizardSettings(const albaString &label):albaGUISettings(label)
 //----------------------------------------------------------------------------
 {
   //default constructor
@@ -72,9 +72,6 @@ void albaWizardSettings::OnEvent(albaEventBase *alba_event)
       m_Config->Flush();
     }
     break;
-    default:
-      albaEventMacro(*alba_event);
-    break; 
   }
 }
 

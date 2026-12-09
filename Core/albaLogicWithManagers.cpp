@@ -114,7 +114,7 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	albaProgressBarHelper::SetMainWindow(m_Win);
 
 	m_ViewListSeparator = NULL;
-	m_ApplicationSettings = new albaGUIApplicationSettings(this);
+	m_ApplicationSettings = new albaGUIApplicationSettings();
 	m_TimeBarSettings = NULL;
 
 	m_ToolBar = NULL;
@@ -271,7 +271,7 @@ void albaLogicWithManagers::Configure()
 
 	if (m_PlugTimebar)
 	{
-		m_TimeBarSettings = new albaGUISettingsTimeBar(this);
+		m_TimeBarSettings = new albaGUISettingsTimeBar();
 
 		m_SettingsDialog->AddPage(m_TimeBarSettings->GetGui(), m_TimeBarSettings->GetLabel());
 	}

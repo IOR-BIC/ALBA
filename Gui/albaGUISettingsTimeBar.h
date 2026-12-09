@@ -31,9 +31,12 @@ class albaGUISettingsTimeBar : public albaGUISettings
 {
 public:
   /** constructor */
-	albaGUISettingsTimeBar(albaObserver *Listener, const albaString &label = _("Time Bar"));
+	albaGUISettingsTimeBar(const albaString &label = _("Time Bar"));
   /** destructor */
 	~albaGUISettingsTimeBar(); 
+
+  /** Set the time bar, notified of every change of the settings */
+  void SetListener(albaObserver *Listener) {m_Listener = Listener;};
 
   enum STORAGE_SETTINGS_WIDGET_ID
   {
@@ -114,6 +117,8 @@ public:
   void SetTimeStep(double step);
 
 protected:
+  albaObserver *m_Listener; ///< The time bar, notified of every change of the settings
+
   /** Create the GUI for the setting panel.*/
   void CreateGui();
 

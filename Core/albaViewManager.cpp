@@ -51,7 +51,7 @@
 #include "vtkBMPWriter.h"
 */
 //----------------------------------------------------------------------------
-albaViewManager::albaViewManager() :	albaGUISettings(this, _("View Manager"))
+albaViewManager::albaViewManager() :	albaGUISettings(_("View Manager"))
 //----------------------------------------------------------------------------
 {
   m_SelectedRWI = NULL;

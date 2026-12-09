@@ -121,7 +121,7 @@ bool AlbaViewer::OnInit()
 	m_Logic->Plug(new albaOpImporterMesh("Generic Mesh"), "Finite Element");
 
 #ifdef ALBA_USE_GDCM
-	albaGUIDicomSettings *dicomSettings = new albaGUIDicomSettings(NULL, "DICOM");
+	albaGUIDicomSettings *dicomSettings = new albaGUIDicomSettings("DICOM");
 	m_Logic->Plug(new albaOpImporterDicom("DICOM"), "", true, dicomSettings);
 #endif
 	m_Logic->Plug(new albaOpImporterLandmark("Landmark"));

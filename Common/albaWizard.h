@@ -45,7 +45,7 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,albaWizardBlock *);
   Class Name: albaWizard.
   Class for wizard creation each wizard must extend this block
 */
-class ALBA_EXPORT albaWizard : albaObserver
+class ALBA_EXPORT albaWizard
 {
 public:
 
@@ -96,9 +96,6 @@ protected:
   /** Execute the wizard */
   void Execute();
 
-  /** Sets The event listener */
-  void SetListener(albaObserver *Listener);
-
   /** returns a description about current step in wizard */
   albaString GetDescriptionTitle();
 
@@ -112,16 +109,12 @@ protected:
       Added blocks will be auto-deleted form the wizard*/
   void AddBlock(albaWizardBlock *block);
 
-  /** Event management */
-  virtual void OnEvent(albaEventBase *alba_event);
-
   /** Used to continue wizard execution after operation termination */
   void ContinueExecution(int opSuccess);
 
   /** Set the selected VME, this function must be called before execution begin*/
   void SetSelectedVME(albaVME *node);
 
-  albaObserver    *m_Listener;
   albaWizardManager *m_Manager;
 
 private:

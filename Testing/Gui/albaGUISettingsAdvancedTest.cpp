@@ -43,14 +43,14 @@ void albaGUISettingsAdvancedTest::AfterTest()
 void albaGUISettingsAdvancedTest::TestDynamicAllocation()
 //---------------------------------------------------------
 {
-  albaGUISettingsAdvanced *settings = new albaGUISettingsAdvanced(NULL,"test");
+  albaGUISettingsAdvanced *settings = new albaGUISettingsAdvanced("test");
   cppDEL(settings);
 }
 //---------------------------------------------------------
 void albaGUISettingsAdvancedTest::TestSetConversionType()
 //---------------------------------------------------------
 {
-  albaGUISettingsAdvanced *settings = new albaGUISettingsAdvanced(NULL,"test");
+  albaGUISettingsAdvanced *settings = new albaGUISettingsAdvanced("test");
   settings->SetConversionType(albaGUISettingsAdvanced::NONE);
   m_Result = settings->GetConversionType() == albaGUISettingsAdvanced::NONE;
   TEST_RESULT;
@@ -63,7 +63,7 @@ void albaGUISettingsAdvancedTest::TestSetConversionType()
 void albaGUISettingsAdvancedTest::TestSettingsAdvanced()
 //---------------------------------------------------------
 {
-  albaGUISettingsAdvanced *settings = new albaGUISettingsAdvanced(NULL,"test");
+  albaGUISettingsAdvanced *settings = new albaGUISettingsAdvanced("test");
   wxConfig *config = new wxConfig(wxEmptyString);
 
   long long_item;

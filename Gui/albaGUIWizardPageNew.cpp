@@ -166,9 +166,6 @@ void albaGUIWizardPageNew::OnEvent(albaEventBase *alba_event)
         albaEventMacro(*alba_event);
     }
     break;
-
-  default:
-    albaEventMacro(*alba_event);
   }
 }
 //----------------------------------------------------------------------------

@@ -150,14 +150,6 @@ void albaWizardBlock::SetSelectedVME( albaVME *node )
 }
 
 //----------------------------------------------------------------------------
-void albaWizardBlock::SetListener( albaObserver *Listener )
-//----------------------------------------------------------------------------
-{
-  //setting the event listener
-  m_Listener = Listener;
-}
-
-//----------------------------------------------------------------------------
 albaString albaWizardBlock::GetDescriptionLabel()
 //----------------------------------------------------------------------------
 {
