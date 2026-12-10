@@ -100,7 +100,7 @@ void albaOpExporterSTL::OnEvent(albaEventBase *alba_event)
         OpStop(OP_RUN_CANCEL);
       break;
       default:
-        e->Log();
+        Superclass::OnEvent(alba_event);
       break;
     }
 	}

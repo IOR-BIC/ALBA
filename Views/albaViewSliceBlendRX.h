@@ -51,7 +51,7 @@ public:
 	albaTypeMacro(albaViewSliceBlendRX, albaViewCompound);
 
 	/** clone the object*/
-	/*virtual*/ albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+	/*virtual*/ albaView *Copy(bool lightCopyEnabled = false);
 
 	/** listen to other object events*/
 	/*virtual*/ void OnEvent(albaEventBase *alba_event);

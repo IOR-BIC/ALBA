@@ -31,8 +31,8 @@
 #include "albaGUIDialogAskAndRemember.h"
 
 //----------------------------------------------------------------------------
-albaGUIDicomSettings::albaGUIDicomSettings(albaObserver *Listener, const albaString &label):
-albaGUISettings(Listener, label)
+albaGUIDicomSettings::albaGUIDicomSettings(const albaString &label):
+albaGUISettings(label)
 //----------------------------------------------------------------------------
 {
 	// m_Dictionary = "";
@@ -144,9 +144,6 @@ void albaGUIDicomSettings::OnEvent(albaEventBase *alba_event)
 			m_Config->Write("AcquisitionNumberStrategy", m_AcquisitionNumberStrategy);
 		}
 		break;
-		default:
-			albaEventMacro(*alba_event);
-			break;
 	}
 	EnableItems();
 	m_Config->Flush();

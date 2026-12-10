@@ -116,19 +116,6 @@ void albaPipeTest::CreateTest()
   delete sg;
 }
 //----------------------------------------------------------------------------
-void albaPipeTest::GetSetListenerTest()
-//----------------------------------------------------------------------------
-{
-  albaPipeDummy pipe;
-  albaPipe *pipeListener = new albaPipeDummy();
-  pipe.SetListener(pipeListener);
-  albaObserver *observer = pipe.GetListener();
-  result = observer == pipeListener;
-  delete pipeListener;
-  TEST_RESULT;
-}
-
-//----------------------------------------------------------------------------
 void albaPipeTest::SelectTest()
 //----------------------------------------------------------------------------
 {

@@ -51,6 +51,8 @@
 
 #include <fstream>
 
+albaCxxTypeMacro(albaOpExporterRAW);
+
 //----------------------------------------------------------------------------
 albaOpExporterRAW::albaOpExporterRAW(const wxString &label) :
 albaOp(label)
@@ -507,7 +509,7 @@ void albaOpExporterRAW::OnEvent(albaEventBase *alba_event)
 			break;
 			default:
 			{
-				albaEventMacro(*e); 
+				Superclass::OnEvent(alba_event); 
 			}
 			break;
 		}

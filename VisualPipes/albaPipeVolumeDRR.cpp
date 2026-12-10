@@ -285,7 +285,6 @@ void albaPipeVolumeDRR::OnEvent(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 				break;
 			default:
-				albaEventMacro(*e);
 				return;
 			/////
     }

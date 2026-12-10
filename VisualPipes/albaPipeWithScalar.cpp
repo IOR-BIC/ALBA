@@ -346,9 +346,6 @@ void albaPipeWithScalar::OnEvent(albaEventBase *alba_event)
 			case ID_SHOW_HISTOGRAM:
 				CreateHistogramDialog();
 				break;
-			default:
-				albaEventMacro(*e);
-				break;
 		}
 	}
   else if(alba_event->GetId() == VME_TIME_SET)

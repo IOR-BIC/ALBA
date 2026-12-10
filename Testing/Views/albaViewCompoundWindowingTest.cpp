@@ -39,7 +39,7 @@ public:
 	albaTypeMacro(dummyView, albaViewCompoundWindowing);
 
 	void PackageView(){};
-	albaView* Copy(albaObserver *Listener,bool lightCopyEnabled = false){return NULL;};
+	albaView* Copy(bool lightCopyEnabled = false){return NULL;};
 
 protected:
 	albaGUI* CreateGui(){return NULL;};

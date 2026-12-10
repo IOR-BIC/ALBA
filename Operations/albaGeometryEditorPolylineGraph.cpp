@@ -246,9 +246,6 @@ void albaGeometryEditorPolylineGraph::OnEvent(albaEventBase *alba_event)
 					GetViewManager()->CameraUpdate();
 
 				}
-		default:
-			albaEventMacro(*e);
-			break; 
 		}
 	}
 }

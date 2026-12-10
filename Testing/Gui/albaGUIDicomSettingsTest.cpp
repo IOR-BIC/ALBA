@@ -53,13 +53,13 @@ void albaGUIDicomSettingsTest::AfterTest()
 void albaGUIDicomSettingsTest::TestDynamicAllocation()
 //---------------------------------------------------------
 {
-  albaGUIDicomSettings *settings = new albaGUIDicomSettings(NULL,"test");
+  albaGUIDicomSettings *settings = new albaGUIDicomSettings("test");
   cppDEL(settings);
 }
 //---------------------------------------------------------
 void albaGUIDicomSettingsTest::TestGetBuildStep()
 {
-  albaGUIDicomSettings *settings = new albaGUIDicomSettings(NULL,"test");
+  albaGUIDicomSettings *settings = new albaGUIDicomSettings("test");
   wxConfig *config = new wxConfig(wxEmptyString);
   config->SetPath("Importer Dicom");
 
@@ -114,7 +114,7 @@ void albaGUIDicomSettingsTest::TestGetBuildStep()
 void albaGUIDicomSettingsTest::TestAutoVMEType()
 //---------------------------------------------------------
 {
-  albaGUIDicomSettings *settings = new albaGUIDicomSettings(NULL,"test");
+  albaGUIDicomSettings *settings = new albaGUIDicomSettings("test");
   wxConfig *config = new wxConfig(wxEmptyString);
   config->SetPath("Importer Dicom");
 
@@ -169,7 +169,7 @@ void albaGUIDicomSettingsTest::TestAutoVMEType()
 void albaGUIDicomSettingsTest::TestGetVMEType()
 //---------------------------------------------------------
 {
-  albaGUIDicomSettings *settings = new albaGUIDicomSettings(NULL,"test");
+  albaGUIDicomSettings *settings = new albaGUIDicomSettings("test");
   wxConfig *config = new wxConfig(wxEmptyString);
   config->SetPath("Importer Dicom");
 

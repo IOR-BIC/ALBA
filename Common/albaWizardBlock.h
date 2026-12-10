@@ -95,9 +95,6 @@ protected:
   /** Set the selected VME, this function must be called before execution begin*/
   void SetSelectedVME(albaVME *node);
 
-  /** Sets The event listener */
-  void SetListener(albaObserver *Listener);
-
   /** Return true if the user has aborted the operation */
   int Success();
 
@@ -113,7 +110,6 @@ protected:
   albaVME *m_InputVME; ///< The vme selected on operation start.
   int m_Success;
   int m_Running;
-  albaObserver    *m_Listener;
   albaWizard      *m_Wizard; ///< The wizard of the block, set by albaWizard::AddBlock
   albaString m_DescriptionLabel;
   long m_BlockProgress;

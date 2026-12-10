@@ -239,6 +239,9 @@ void albaOpComputeHausdorffDistance::OnEvent(albaEventBase *alba_event)
     case ID_OP_CANCEL:
       OpStop(OP_RUN_CANCEL);        
       break;
+    default:
+      Superclass::OnEvent(alba_event);
+      break;
     }
   }
 }

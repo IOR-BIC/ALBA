@@ -30,7 +30,6 @@ public:
   CPPUNIT_TEST(TestStaticAllocation);
   CPPUNIT_TEST(OnEventTest);
   CPPUNIT_TEST(CreateTest);
-  CPPUNIT_TEST(GetSetListenerTest);
   CPPUNIT_TEST(SelectTest);
   CPPUNIT_TEST(UpdateProperty);
   CPPUNIT_TEST(GetGui);
@@ -43,7 +42,6 @@ private:
   void TestStaticAllocation();
   void OnEventTest();
   void CreateTest();
-  void GetSetListenerTest();
   void SelectTest();
   void UpdateProperty();
   void GetGui();

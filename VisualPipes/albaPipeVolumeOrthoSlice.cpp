@@ -458,21 +458,10 @@ void albaPipeVolumeOrthoSlice::OnEvent(albaEventBase *alba_event)
       case ID_ENABLE_TRILINEAR_INTERPOLATION:
 				SetInterpolation(m_Interpolate);
         break;
-      default:
-      break;
     }
   }
-  else if (alba_event->GetSender() == m_Vme)
-  {
-    if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-      UpdateSlice();
-    else
-      Superclass::OnEvent(alba_event);
-  }
   else
-  {
-    albaEventMacro(*alba_event);
-  }
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeOrthoSlice::SetColorLookupTable(vtkLookupTable *lut)

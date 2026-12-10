@@ -235,10 +235,6 @@ void albaWizardBlockInformation::OnEvent( albaEventBase *alba_event )
           m_Wizard->GetManager()->SetShowInformationBoxes(m_ShowBoxes);
       }
       break;
-    default:
-      //All event will be forwarded up
-      albaEventMacro(*e);
-      break;
     } // end switch case
   }
 }

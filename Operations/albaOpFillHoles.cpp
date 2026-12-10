@@ -233,6 +233,9 @@ void albaOpFillHoles::OnEvent(albaEventBase *alba_event)
 		case ID_CANCEL:
 			m_Dialog->EndModal(wxID_CANCEL);
 			break;
+    default:
+      Superclass::OnEvent(alba_event);
+      break;
 		}
 	}
 }
@@ -290,7 +293,6 @@ void albaOpFillHoles::CreateOpDialog()
 	m_View->VmeSelect(m_Input, true);
 
 	m_Rwi = m_View->m_Rwi;
-	m_Rwi->SetListener(this);
 	m_Rwi->CameraSet(CAMERA_PERSPECTIVE);
 	m_Rwi->m_RenderWindow->SetDesiredUpdateRate(0.0001f);
 	m_Rwi->SetSize(0,0,500,500);

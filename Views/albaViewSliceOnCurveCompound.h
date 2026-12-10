@@ -130,7 +130,7 @@ protected:
   int m_EnableGPU; ///<Non-zero, if the GPU support for slicing is used (default)
 
 public:
-  /*virtual*/ albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  /*virtual*/ albaView *Copy(bool lightCopyEnabled = false);
   /*virtual*/ void OnEvent(albaEventBase *alba_event);	
 
   /** 

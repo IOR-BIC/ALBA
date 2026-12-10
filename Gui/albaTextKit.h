@@ -43,11 +43,10 @@ albaTextKit is tool to visualize text into a given albaRWI.
 class ALBA_EXPORT albaTextKit : public albaObserver, public albaServiceClient
 {
 public:
-	albaTextKit(wxWindow* parent, vtkRenderer *renderer, albaObserver *Listener = NULL);
+	albaTextKit(wxWindow* parent, vtkRenderer *renderer);
 	~albaTextKit(); 
 	
 	void OnEvent(albaEventBase *alba_event);
-	void SetListener(albaObserver *Listener) {m_Listener = Listener;};
 
   enum TEXT_KIT_ALIGN_MODALITY
   {
@@ -96,7 +95,6 @@ protected:
   vtkTextMapper	*m_TextMapper;
   vtkActor2D    *m_TextActor;
 
-  albaObserver	*m_Listener;
 	albaGUI			*m_Gui;
 	vtkRenderer *m_TextRenderer;
 	wxWindow	  *m_ParentPanel;

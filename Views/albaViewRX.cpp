@@ -64,11 +64,10 @@ albaViewRX::~albaViewRX()
 {
 }
 //----------------------------------------------------------------------------
-albaView *albaViewRX::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewRX::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewRX *v = new albaViewRX(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->m_LightCopyEnabled = lightCopyEnabled;
@@ -82,12 +81,10 @@ void albaViewRX::Create()
 
   m_Rwi = new albaRWI(albaGetFrame(), TWO_LAYER, m_ShowGrid, m_ShowAxes, m_StereoType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
-  m_Rwi->SetListener(this);
   m_Rwi->CameraSet(m_CameraPositionId);
   m_Win = m_Rwi->m_RwiBase;
 
   m_Sg  = new albaSceneGraph(this,m_Rwi->m_RenFront,m_Rwi->m_RenBack,m_Rwi->m_AlwaysVisibleRenderer);
-  m_Sg->SetListener(this);
   m_Rwi->m_Sg = m_Sg;
 
   vtkNEW(m_Picker2D);
@@ -113,7 +110,6 @@ void albaViewRX::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       if (pipe_name.Equals("albaPipeVolumeProjected"))
       {
         ((albaPipeVolumeProjected *)pipe)->InitializeProjectParameters(m_CameraPositionId);
@@ -224,12 +220,6 @@ albaGUI *albaViewRX::CreateGui()
   m_Gui->AddGui(m_AttachCamera->GetGui());
 	m_Gui->Divider();
   return m_Gui;
-}
-
-//----------------------------------------------------------------------------
-void albaViewRX::OnEvent(albaEventBase *alba_event)
-{
-  Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------

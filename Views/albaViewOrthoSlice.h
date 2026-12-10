@@ -55,7 +55,7 @@ public:
   albaTypeMacro(albaViewOrthoSlice, albaViewCompound);
 
   /** clone an instance of the object*/
-  virtual albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView *Copy(bool lightCopyEnabled = false);
 
   /** Precess events coming from other objects */
   virtual void OnEvent(albaEventBase *alba_event);

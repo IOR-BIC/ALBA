@@ -512,7 +512,7 @@ void albaDicomClassesTest::TestStudyAddSlice()
 	sliceDicom3->SetSeriesID(D_NewDcmSeriesID);
 
 	albaDicomStudy *study = new albaDicomStudy(D_DcmStudyID);
-	albaGUIDicomSettings *settings=new albaGUIDicomSettings(NULL);
+	albaGUIDicomSettings *settings=new albaGUIDicomSettings();
 	settings->SetAcquisitionNumberStrategy(albaGUIDicomSettings::SPLIT_DIFFERNT_ACQUISITION_NUMBER);
 
 	//first slice
@@ -560,7 +560,7 @@ void albaDicomClassesTest::TestStudyGetSeriesNum()
 	albaDicomSlice *sliceDicom = CreateBaseSlice();
 	albaDicomSlice *sliceDicom2 = CreateBaseSlice();
 	albaDicomSlice *sliceDicom3 = CreateBaseSlice();
-	albaGUIDicomSettings *settings=new albaGUIDicomSettings(NULL);
+	albaGUIDicomSettings *settings=new albaGUIDicomSettings();
 	settings->SetAcquisitionNumberStrategy(albaGUIDicomSettings::SPLIT_DIFFERNT_ACQUISITION_NUMBER);
 
 	sliceDicom2->SetSeriesID(D_NewDcmSeriesID);
@@ -584,7 +584,7 @@ void albaDicomClassesTest::TestStudyGetSeries()
 	albaDicomSlice *sliceDicom = CreateBaseSlice();
 	albaDicomSlice *sliceDicom2 = CreateBaseSlice();
 	albaDicomSlice *sliceDicom3 = CreateBaseSlice();
-	albaGUIDicomSettings *settings=new albaGUIDicomSettings(NULL);
+	albaGUIDicomSettings *settings=new albaGUIDicomSettings();
 	settings->SetAcquisitionNumberStrategy(albaGUIDicomSettings::SPLIT_DIFFERNT_ACQUISITION_NUMBER);
 
 	sliceDicom2->SetSeriesID(D_NewDcmSeriesID);
@@ -618,7 +618,7 @@ void albaDicomClassesTest::TestStudyListAddSlice()
 	albaDicomSlice *sliceDicom = CreateBaseSlice();
 	albaDicomSlice *sliceDicom2 = CreateBaseSlice();
 	albaDicomSlice *sliceDicom3 = CreateBaseSlice();
-	albaGUIDicomSettings *settings=new albaGUIDicomSettings(NULL);
+	albaGUIDicomSettings *settings=new albaGUIDicomSettings();
 	settings->SetAcquisitionNumberStrategy(albaGUIDicomSettings::SPLIT_DIFFERNT_ACQUISITION_NUMBER);
 
 	sliceDicom2->SetSeriesID(D_NewDcmSeriesID);
@@ -648,7 +648,7 @@ void albaDicomClassesTest::TestStudyListGetStudy()
 	albaDicomSlice *sliceDicom = CreateBaseSlice();
 	albaDicomSlice *sliceDicom2 = CreateBaseSlice();
 	albaDicomSlice *sliceDicom3 = CreateBaseSlice();
-	albaGUIDicomSettings *settings=new albaGUIDicomSettings(NULL);
+	albaGUIDicomSettings *settings=new albaGUIDicomSettings();
 	settings->SetAcquisitionNumberStrategy(albaGUIDicomSettings::SPLIT_DIFFERNT_ACQUISITION_NUMBER);
 
 	sliceDicom2->SetSeriesID(D_NewDcmSeriesID);
@@ -675,7 +675,7 @@ void albaDicomClassesTest::TestStudyListGetStudiesNum()
 	albaDicomSlice *sliceDicom = CreateBaseSlice();
 	albaDicomSlice *sliceDicom2 = CreateBaseSlice();
 	albaDicomSlice *sliceDicom3 = CreateBaseSlice();
-	albaGUIDicomSettings *settings=new albaGUIDicomSettings(NULL);
+	albaGUIDicomSettings *settings=new albaGUIDicomSettings();
 	settings->SetAcquisitionNumberStrategy(albaGUIDicomSettings::SPLIT_DIFFERNT_ACQUISITION_NUMBER);
 
 	sliceDicom2->SetSeriesID(D_NewDcmSeriesID);
@@ -699,7 +699,7 @@ void albaDicomClassesTest::TestStudyListGetSeriesTotalNum()
 	albaDicomSlice *sliceDicom = CreateBaseSlice();
 	albaDicomSlice *sliceDicom2 = CreateBaseSlice();
 	albaDicomSlice *sliceDicom3 = CreateBaseSlice();
-	albaGUIDicomSettings *settings=new albaGUIDicomSettings(NULL);
+	albaGUIDicomSettings *settings=new albaGUIDicomSettings();
 	settings->SetAcquisitionNumberStrategy(albaGUIDicomSettings::SPLIT_DIFFERNT_ACQUISITION_NUMBER);
 
 	sliceDicom2->SetSeriesID(D_NewDcmSeriesID);

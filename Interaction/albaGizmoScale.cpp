@@ -136,11 +136,6 @@ void albaGizmoScale::OnEvent(albaEventBase *alba_event)
 		// process events from the gui
 		OnEventGizmoGui(alba_event); 
 	}
-	else
-	{
-		// otherwise send to the listener
-		albaEventMacro(*alba_event);
-	}
 }
 
 //----------------------------------------------------------------------------
@@ -383,11 +378,6 @@ void albaGizmoScale::OnEventGizmoComponents(albaEventBase *alba_event)
 			}
 			break;
 
-		default:
-			{
-				albaEventMacro(*e);
-			}
-			break;
 		}
 	}
 }
@@ -412,11 +402,6 @@ void albaGizmoScale::OnEventGizmoGui(albaEventBase *alba_event)
 	case (albaGizmoScaleGUI::ID_SCALE_Z):
 		{
 			SendTransformMatrixFromGui(alba_event);
-		}
-		break;
-	default:
-		{
-			albaEventMacro(*alba_event);
 		}
 		break;
 	}

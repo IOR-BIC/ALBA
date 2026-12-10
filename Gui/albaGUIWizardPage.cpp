@@ -49,8 +49,6 @@ albaGUIWizardPage::albaGUIWizardPage(albaGUIWizard *wizardParent,long style /* =
 
   m_Style = style;
 
-	m_Listener = NULL;
-
 	m_FirstPage = NULL;
 
 	m_GUISizer = new wxBoxSizer( wxHORIZONTAL );
@@ -121,10 +119,7 @@ albaGUIWizardPage::~albaGUIWizardPage()
 void albaGUIWizardPage::OnEvent(albaEventBase *alba_event)
 //--------------------------------------------------------------------------------
 {
-	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-	{
-			albaEventMacro(*e);
-	}
+	// the events of the inner GUIs are not forwarded
 }
 //--------------------------------------------------------------------------------
 void albaGUIWizardPage::AddGuiLowerRight(albaGUI *gui)

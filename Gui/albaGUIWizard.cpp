@@ -84,10 +84,7 @@ void albaGUIWizard::OnWizardPageChange(wxWizardEvent& event)
 void albaGUIWizard::OnEvent(albaEventBase *alba_event)
 //--------------------------------------------------------------------------------
 {
-	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-	{
-			albaEventMacro(*e);
-	}
+	// nothing sends events to the wizard: it only notifies its listener of the page changes
 }
 //--------------------------------------------------------------------------------
 bool albaGUIWizard::Run()

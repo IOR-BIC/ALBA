@@ -43,8 +43,10 @@ class albaString;
 class ALBA_EXPORT albaOpClassicICPRegistration: public albaOp
 {
 public:
+	albaTypeMacro(albaOpClassicICPRegistration, albaOp);
+
   /** constructor */
-	albaOpClassicICPRegistration(wxString label);
+	albaOpClassicICPRegistration(wxString label = "Surface");
   /** destructor */
 	~albaOpClassicICPRegistration();
   /** method allows to handle events from other objects*/

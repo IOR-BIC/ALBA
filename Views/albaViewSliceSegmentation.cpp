@@ -82,11 +82,10 @@ albaViewSliceSegmentation::~albaViewSliceSegmentation()
   
 }
 //----------------------------------------------------------------------------
-albaView *albaViewSliceSegmentation::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewSliceSegmentation::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewSliceSegmentation *v = new albaViewSliceSegmentation(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType,m_ShowVolumeTICKs,m_TextureInterpolate);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->m_LightCopyEnabled = lightCopyEnabled;
@@ -134,7 +133,6 @@ void albaViewSliceSegmentation::VmeCreatePipeForSegmentation(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe != NULL)
     {
-      pipe->SetListener(this);
 			albaPipeVolumeOrthoSlice *orthoPipe;
       if (orthoPipe=albaPipeVolumeOrthoSlice::SafeDownCast(pipe))
       {

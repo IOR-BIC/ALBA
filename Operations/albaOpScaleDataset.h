@@ -47,7 +47,7 @@ public:
  ~albaOpScaleDataset(); 
   virtual void OnEvent(albaEventBase *alba_event);
   
-  albaTypeMacro(albaOpScaleDataset, albaOp);
+  albaTypeMacro(albaOpScaleDataset, albaOpTransformInterface);
 
   albaOp* Copy();
 

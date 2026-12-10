@@ -27,8 +27,8 @@
 #include "albaAbsOpManager.h"
 
 //----------------------------------------------------------------------------
-albaGUIApplicationSettings::albaGUIApplicationSettings(albaObserver *Listener, const albaString &label):
-albaGUISettings(Listener, label)
+albaGUIApplicationSettings::albaGUIApplicationSettings(const albaString &label):
+albaGUISettings(label)
 {
   // Default values for the application.
   m_LogToFile   = 1; //logging enabled for correcting bug #820
@@ -103,9 +103,6 @@ void albaGUIApplicationSettings::OnEvent(albaEventBase *alba_event)
 		case ID_AUTOSAVE:
 			m_Config->Write("AutoSave", m_AutoSaveProject);
 			break;
-    default:
-      albaEventMacro(*alba_event);
-    break; 
   }
   EnableItems();
   m_Config->Flush();

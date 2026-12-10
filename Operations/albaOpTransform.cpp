@@ -805,13 +805,6 @@ void albaOpTransform::OnEventPoseTextEntries(albaEventBase *alba_event)
 
 	m_Input->SetAbsMatrix(m_NewAbsMatrix, m_CurrentTime);
 	m_TransformVME->SetAbsMatrix(m_NewAbsMatrix, m_CurrentTime);
-
-	// Notify the listener about the new abs pose
-	albaEvent e2s;
-	e2s.SetSender(this);
-	e2s.SetMatrix(tran.GetMatrixPointer());
-	e2s.SetId(ID_TRANSFORM);
-	albaEventMacro(e2s);
 }
 
 //----------------------------------------------------------------------------

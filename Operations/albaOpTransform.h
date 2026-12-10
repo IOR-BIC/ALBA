@@ -45,7 +45,7 @@ public:
 	albaOpTransform(const wxString &label = "Transform  \tCtrl+T");
   ~albaOpTransform();
 
-  albaTypeMacro(albaOpTransform, albaOp);
+  albaTypeMacro(albaOpTransform, albaOpTransformInterface);
 
 	virtual void OnEvent(albaEventBase *alba_event);
 

@@ -113,20 +113,7 @@ void albaVMEStorage::SetURL(const char *name)
   if (m_URL!=name)
   {
     Superclass::SetURL(name);
-    // forward down the event informing that msf file name is changed
-    albaEventBase e(this,MSF_FILENAME_CHANGED);
-    GetRoot()->ForwardDownEvent(e);
+    GetRoot()->MSFFileNameChanged();
   }
 }
 
-//------------------------------------------------------------------------------
-void albaVMEStorage::OnEvent(albaEventBase *e)
-//------------------------------------------------------------------------------
-{
-  // default forward events to 
-  if (e->GetChannel()==MCH_UP)
-  {
-    // by default send events to listener
-    InvokeEvent(e);
-  }
-}

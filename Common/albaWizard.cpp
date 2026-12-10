@@ -41,7 +41,6 @@ albaWizard::albaWizard(const wxString &label,  const wxString &name)
   m_Name=name;
   m_Label     = label;
   m_CurrentBlock=NULL;
-  m_Listener=NULL;
   m_Manager=NULL;
   m_ShowProgressBar=false;
 }
@@ -53,7 +52,6 @@ albaWizard::albaWizard()
   //Setting default values
   m_Label  = "Default Wizard Name";
   m_CurrentBlock=NULL;
-  m_Listener=NULL;
   m_Manager=NULL;
 }
 
@@ -91,8 +89,7 @@ void albaWizard::Execute()
 void albaWizard::AddBlock( albaWizardBlock *block)
 //----------------------------------------------------------------------------
 {
-  //Add a new block to the wizard and setting is listener 
-  block->SetListener(this);
+  //Add a new block to the wizard
   block->m_Wizard=this;
   m_Blocks.push_back(block);
 }
@@ -103,14 +100,6 @@ void albaWizard::SetMenuPath( wxString path )
 {
   //Set the menu path for the wizard 
   m_MenuPath=path;
-}
-
-//----------------------------------------------------------------------------
-void albaWizard::SetListener( albaObserver *Listener )
-//----------------------------------------------------------------------------
-{
-  //Setting the listener 
-  m_Listener = Listener;
 }
 
 //----------------------------------------------------------------------------
@@ -275,15 +264,6 @@ void albaWizard::BlockExecutionEnd()
       BlockExecutionBegin();
   }
 }
-
-//----------------------------------------------------------------------------  
-void albaWizard::OnEvent(albaEventBase *alba_event)
-//----------------------------------------------------------------------------  
-{
-  //forward up event;
-  albaEventMacro(*alba_event);
-}
-
 
 //----------------------------------------------------------------------------  
 void albaWizard::SetSelectedVME( albaVME *node )

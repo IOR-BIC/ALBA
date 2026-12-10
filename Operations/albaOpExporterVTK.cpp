@@ -142,7 +142,7 @@ void albaOpExporterVTK::OnEvent(albaEventBase *alba_event)
 			case ID_LEGACY_MODE:
 				break;
       default:
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       break;
     }
 	}

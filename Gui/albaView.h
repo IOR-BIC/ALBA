@@ -80,9 +80,8 @@ public:
 
 	albaAbstractTypeMacro(albaView, albaObject);
 
-  virtual void			SetListener(albaObserver *Listener) {m_Listener = Listener;};
   virtual void			OnEvent(albaEventBase *alba_event);
-  virtual albaView*  Copy(albaObserver *Listener, bool lightCopyEnabled = false) {m_LightCopyEnabled = lightCopyEnabled; return NULL;};
+  virtual albaView*  Copy(bool lightCopyEnabled = false) {m_LightCopyEnabled = lightCopyEnabled; return NULL;};
   virtual void      Create() {};
 
   virtual void			VmeAdd(albaVME *vme)															{};
@@ -156,7 +155,6 @@ public:
   {
     ID_FIRST = MINID,
     ID_PRINT_INFO,
-	ID_HELP,
     ID_LAST
   };
 
@@ -180,7 +178,6 @@ public:
 	void SetCanSpin(bool canSpin) { m_CanSpin = canSpin; }
 
 protected:
-  albaObserver   *m_Listener;
   wxString       m_Label;
   wxString       m_Name;
   wxWindow			*m_Win;

@@ -339,9 +339,6 @@ void albaGizmoPolylineGraph::DestroyVMEGizmo()
       OnTransform(e);
       break;
 
-    default:
-      albaEventMacro(*e);
-      break; 
     }
   }
 } 

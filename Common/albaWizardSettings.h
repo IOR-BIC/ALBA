@@ -37,7 +37,7 @@ class ALBA_EXPORT albaWizardSettings : public albaGUISettings
 
 public:
   /** constructor */
-	albaWizardSettings(albaObserver *Listener, const albaString &label = _("Wizard Settings"));
+	albaWizardSettings(const albaString &label = _("Wizard Settings"));
   /** destructor */
 	~albaWizardSettings(); 
 

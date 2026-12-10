@@ -158,7 +158,7 @@ void albaOpVOIDensityEditor::OnEvent(albaEventBase *alba_event)
       case ID_SCALAR_VALUE:
       break;
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}

@@ -124,9 +124,6 @@ void albaSaveRestorePoseGUI::OnEvent(albaEventBase *alba_event)
         RestorePose(sel_pose);
       }
       break;
-      default:
-        albaEventMacro(*e);
-      break;
     }
   }
 }

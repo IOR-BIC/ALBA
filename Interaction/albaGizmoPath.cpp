@@ -135,9 +135,6 @@ void albaGizmoPath::OnEvent(albaEventBase *alba_event)
         // nothing is done for the moment since this needs to be implemented at interactor level
       }
       break;
-      default:
-        albaEventMacro(*e);
-      break; 
     }
 	}
 }

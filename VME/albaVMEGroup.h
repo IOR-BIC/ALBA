@@ -37,9 +37,6 @@ class ALBA_EXPORT albaVMEGroup : public albaVMEGenericAbstract
 public:
   albaTypeMacro(albaVMEGroup,albaVMEGenericAbstract);
 
-  /** Precess events coming from other objects */ 
-  virtual void OnEvent(albaEventBase *alba_event);
-
   /** Return the right type of output.*/  
   albaVMEOutputNULL *GetVTKOutput() {return (albaVMEOutputNULL *)GetOutput();}
 

@@ -47,7 +47,7 @@ void albaWizardSettingsTest::AfterTest()
 void albaWizardSettingsTest::TestDynamicAllocation()
 //---------------------------------------------------------
 {
-  albaWizardSettings *settings = new albaWizardSettings(NULL,"test");
+  albaWizardSettings *settings = new albaWizardSettings("test");
   cppDEL(settings);
 }
 
@@ -55,7 +55,7 @@ void albaWizardSettingsTest::TestDynamicAllocation()
 void albaWizardSettingsTest::TestSettings()
 //---------------------------------------------------------
 {
-  albaWizardSettings *settings = new albaWizardSettings(NULL,"test");
+  albaWizardSettings *settings = new albaWizardSettings("test");
   wxConfig *config = new wxConfig(wxEmptyString);
 
   long long_item;

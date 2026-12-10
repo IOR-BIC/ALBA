@@ -80,8 +80,6 @@ public:
 	albaRWI(wxWindow *parent, RWI_LAYERS layers = ONE_LAYER, bool use_grid = false, bool show_axes = false, int stereo = 0, bool show_orientator = false, int axesType = albaAxes::TRIAD) ;
 	virtual	~albaRWI();
 
-	virtual void SetListener(albaObserver *Listener) {m_Listener = Listener;};
-
 	virtual void OnEvent(albaEventBase *alba_event);
 
 	/** Create all the elements necessary to build the rendering scene.*/
@@ -197,7 +195,6 @@ protected:
 	int           m_StereoType;
 	vtkALBATextOrientator     *m_Orientator;
 	int          m_ShowOrientator;
-	albaObserver  *m_Listener;
 
 
 	albaString m_StereoMovieDir;

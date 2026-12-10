@@ -21,7 +21,6 @@
 
 #include "albaInteractionTests.h"
 
-#include "albaAgentTest.h"
 #include "albaFakeLogicForTest.h"
 #include "albaFakeViewManagerForTest.h"
 #include "albaGizmoInterfaceGUITest.h"
@@ -129,7 +128,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaGizmoScaleIsotropicTest::suite()); 
 	runner.addTest(albaGizmoROITest::suite());
 	runner.addTest(albaGizmoHandleTest::suite());
-	runner.addTest(albaAgentTest::suite());
 	runner.addTest(albaGizmoRotateCircleTest::suite());
 	runner.addTest(albaGizmoTranslateTest::suite());
 	runner.addTest(albaGizmoRotateTest::suite());

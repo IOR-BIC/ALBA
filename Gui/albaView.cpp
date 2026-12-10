@@ -49,7 +49,6 @@ albaView::albaView(const wxString &label)
   m_Name					= "";
 	m_Win						= NULL;
   m_Frame					= NULL;
-	m_Listener			= NULL;
 	m_Next					= NULL;
   m_Guih					= NULL;
 	m_Gui					 	= NULL;
@@ -100,13 +99,7 @@ void albaView::OnEvent(albaEventBase *alba_event)
 	  }
 	  break;
 
-      default:
-        albaEventMacro(*alba_event);
     }
-  }
-  else
-  {
-    albaEventMacro(*alba_event);
   }
 }
 

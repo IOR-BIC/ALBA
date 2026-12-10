@@ -351,7 +351,6 @@ protected:
   void OnListCtrl      (wxCommandEvent &event);
   void OnCheckListBox (wxCommandEvent &event);
 	void OnRadioButton	(wxCommandEvent &event);
-  void OnMouseWheel   (wxMouseEvent &event);
 
 	void DisableRecursive(wxWindow* parent);
 

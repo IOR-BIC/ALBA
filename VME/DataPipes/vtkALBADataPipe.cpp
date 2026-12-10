@@ -119,7 +119,7 @@ void vtkALBADataPipe::UpdateInformation()
 {
   // forward event to ALBA data pipe
   if (m_DataPipe)
-    m_DataPipe->OnEvent(&albaEventBase(this,VME_OUTPUT_DATA_PREUPDATE));
+    m_DataPipe->OnPreUpdate();
 
   this->Superclass::UpdateInformation();	
 }
@@ -128,7 +128,7 @@ void vtkALBADataPipe::UpdateInformation()
 int vtkALBADataPipe::RequestData(vtkInformation *request,	vtkInformationVector **inputVector,	vtkInformationVector *outputVector)
 {
 	if(m_DataPipe && m_DataPipe->IsA("albaDataPipeCustom"))
-     m_DataPipe->OnEvent(&albaEventBase(this,VME_OUTPUT_DATA_UPDATE));
+     m_DataPipe->OnUpdate();
 
 
 	for (int i = 0; i < this->GetNumberOfInputPorts(); ++i)
@@ -155,7 +155,7 @@ int vtkALBADataPipe::RequestData(vtkInformation *request,	vtkInformationVector *
 
   // forward event to ALBA data pipe
   if(m_DataPipe && !m_DataPipe->IsA("albaDataPipeCustom"))
-    m_DataPipe->OnEvent(&albaEventBase(this,VME_OUTPUT_DATA_UPDATE));
+    m_DataPipe->OnUpdate();
 
   return 1;
 }

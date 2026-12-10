@@ -56,7 +56,7 @@ public:
   albaTypeMacro(albaViewVTK, albaView);
 
   /** clone the object*/
-  virtual albaView*  Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView*  Copy(bool lightCopyEnabled = false);
   /** create rwi */
   virtual void Create();
   /** listen to other object events*/

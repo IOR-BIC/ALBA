@@ -68,6 +68,10 @@ public:
 
 	virtual void VmeRemoving(albaVME *vme) override {}
 
+	virtual void VmeAttached(albaVME *vme) override {}
+
+	virtual void VmeDetaching(albaVME *vme) override {}
+
 	/** Delete oldStorage and return a new storage with an initialized root */
 	virtual albaVMEStorage *CreateStorage(albaVMEStorage *oldStorage) override;
 

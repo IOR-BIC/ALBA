@@ -188,26 +188,23 @@ void albaDataPipe::Execute()
 }
 
 //------------------------------------------------------------------------------
-void albaDataPipe::OnEvent(albaEventBase *alba_event)
+void albaDataPipe::OnPreUpdate()
 //------------------------------------------------------------------------------
 {
-  switch (alba_event->GetId())
+  if (GetMTime()>m_PreExecuteTime.GetMTime())
   {
-  case VME_OUTPUT_DATA_PREUPDATE: 
-    if (GetMTime()>m_PreExecuteTime.GetMTime())
-    {
-      m_PreExecuteTime.Modified();
-      PreExecute();
-      // forward event to VME
-      if (m_VME) m_VME->OnEvent(alba_event);
-    }
-  break;
-  case VME_OUTPUT_DATA_UPDATE:
-    Execute();
-    // forward event to VME
-    if (m_VME) m_VME->OnEvent(alba_event);
-  break;
-  }; 
+    m_PreExecuteTime.Modified();
+    PreExecute();
+    if (m_VME) m_VME->OutputDataPreUpdate();
+  }
+}
+
+//------------------------------------------------------------------------------
+void albaDataPipe::OnUpdate()
+//------------------------------------------------------------------------------
+{
+  Execute();
+  if (m_VME) m_VME->OutputDataUpdate();
 }
 
 //------------------------------------------------------------------------------

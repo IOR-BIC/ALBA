@@ -108,12 +108,3 @@ void albaDataPipeInterpolatorVTK::PreExecute()
     }
   } 
 }
-
-//------------------------------------------------------------------------------
-void albaDataPipeInterpolatorVTK::OnEvent(albaEventBase *e)
-//------------------------------------------------------------------------------
-{
-  assert(e->GetSender()==m_VTKDataPipe); // should not receive events from other sources
-
-  Superclass::OnEvent(e); // this also forwards the event to parent class
-}

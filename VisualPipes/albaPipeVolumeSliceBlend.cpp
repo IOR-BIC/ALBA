@@ -437,10 +437,6 @@ void albaPipeVolumeSliceBlend::OnEvent(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
       }
       break;
-    default:
-      //Other events
-      albaEventMacro(*alba_event);
-      break;
     }
   }
   else

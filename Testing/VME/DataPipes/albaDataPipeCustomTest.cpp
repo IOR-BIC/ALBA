@@ -61,19 +61,19 @@ void albaDataPipeCustomTest::TestDynamicAllocation()
 //----------------------------------------------------------------------------
 void albaDataPipeCustomTest::TestOnEvent()
 {
-  //catch events inside vme : VME_OUTPUT_DATA_PREUPDATE, VME_OUTPUT_DATA_UPDATE
+  //catch events inside vme : the calls of the data pipe before and after the update
 
   albaSmartPointer<albaVMESurfaceTestClass> surfaceTest1;
 
   albaSmartPointer<albaDataPipeCustom> di;
   di->SetVME(surfaceTest1);
-  di->OnEvent(&albaEvent(di->GetVTKDataPipe(),VME_OUTPUT_DATA_PREUPDATE)); //sender must be datapipe
+  di->OnPreUpdate();
 
   CPPUNIT_ASSERT(surfaceTest1->Name.Equals("CATCHED"));
 
   albaSmartPointer<albaVMESurfaceTestClass> surfaceTest2;
   di->SetVME(surfaceTest2);
-  di->OnEvent(&albaEvent(di->GetVTKDataPipe(),VME_OUTPUT_DATA_UPDATE)); //sender must be datapipe
+  di->OnUpdate();
 
 	CPPUNIT_ASSERT(surfaceTest2->Name.Equals("CATCHED"));
  }
