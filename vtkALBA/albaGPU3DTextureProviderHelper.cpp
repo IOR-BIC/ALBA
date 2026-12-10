@@ -162,9 +162,9 @@ bool albaGPU3DTextureProviderHelper::UploadVolume(TextureList &item)
 
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
 	//normalized formats keep the size of the input type: the shader reads value / max of the type, as the readback expects
 	GLint iformat;
@@ -328,7 +328,11 @@ albaGPUOGL *albaGPU3DTextureProviderHelper::CreateGPUProvider()
 		"  vec3 pos_in_space = pl_ofs + gl_FragCoord.x*pl_x + gl_FragCoord.y*pl_y;\n"
 		"\n"
 		"  //voxel k has its centre at the texture coordinate (k + 0.5) / dims\n"
-		"  fragColor = texture(voxels, (pos_in_space / spacing + 0.5) / dims);\n"
+		"  vec3 tc = (pos_in_space / spacing + 0.5) / dims;\n"
+		"\n"
+		"  //the voxels extend half a spacing around their centres, so the volume covers the texture coordinates 0 to 1:\n"
+		"  //in the half voxel border the edge voxels are repeated (clamp to edge), outside the volume the slice is empty\n"
+		"  fragColor = all(greaterThanEqual(tc, vec3(0.0))) && all(lessThanEqual(tc, vec3(1.0))) ? texture(voxels, tc) : vec4(0.0);\n"
 		"}\n";
 
 

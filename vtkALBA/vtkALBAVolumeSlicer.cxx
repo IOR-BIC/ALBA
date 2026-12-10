@@ -65,7 +65,7 @@ vtkALBAVolumeSlicer::vtkALBAVolumeSlicer()
     this->StIndices[i] = NULL;
     this->StOffsets[i] = NULL;
 		DataOrigin[i]=0;
-		DataBounds[i][0] = DataBounds[i][1] = 0;
+		DataBounds[i][0] = DataBounds[i][1] = GeometryBounds[i][0] = GeometryBounds[i][1] = 0;
 		DataDimensions[i] = 0;
 		SamplingTableMultiplier[i] = 0;
   }  
@@ -206,6 +206,26 @@ void vtkALBAVolumeSlicer::SetPlaneOrigin(double x, double y, double z)
       gridData->GetZCoordinates()->GetTuple(this->DataDimensions[2] - 1)[0]);
   }
 
+  //the voxels extend half a spacing around their centres: the slice covers them whole
+  for (int i = 0; i < 3; i++)
+  {
+    double first = 0, last = 0;
+    if (this->DataDimensions[i] > 1)
+    {
+      if (imageData != NULL)
+        first = last = (this->DataBounds[i][1] - this->DataBounds[i][0]) / (this->DataDimensions[i] - 1);
+      else
+      {
+        vtkRectilinearGrid *gridData = vtkRectilinearGrid::SafeDownCast(input);
+        vtkDataArray *coords = (i == 0) ? gridData->GetXCoordinates() : (i == 1 ? gridData->GetYCoordinates() : gridData->GetZCoordinates());
+        first = fabs(coords->GetTuple1(1) - coords->GetTuple1(0));
+        last = fabs(coords->GetTuple1(this->DataDimensions[i] - 1) - coords->GetTuple1(this->DataDimensions[i] - 2));
+      }
+    }
+    this->GeometryBounds[i][0] = this->DataBounds[i][0] - first / 2;
+    this->GeometryBounds[i][1] = this->DataBounds[i][1] + last / 2;
+  }
+
   //---------------------------------------------
   //Output Management
 
@@ -258,14 +278,14 @@ void vtkALBAVolumeSlicer::SetPlaneOrigin(double x, double y, double z)
             //compute intersection of the bounding box edge denoted by i, j, k coordinate system and
             //the index (jj, kk) with the cutting plane
             float p[3];
-            p[j] = this->DataBounds[j][jj];
-            p[k] = this->DataBounds[k][kk];
+            p[j] = this->GeometryBounds[j][jj];
+            p[k] = this->GeometryBounds[k][kk];
             p[i] = -(d + this->PlaneAxisZ[j] * p[j] + this->PlaneAxisZ[k] * p[k]) /
               this->PlaneAxisZ[i];
 
             // check that p[i] is in inside the box
-            float dbi0 = ((float)(this->DataBounds[i][0]));//Added by Losi 07.15.2009:	Bug #1721 fix
-            float dbi1 = ((float)(this->DataBounds[i][1]));
+            float dbi0 = ((float)(this->GeometryBounds[i][0]));//Added by Losi 07.15.2009:	Bug #1721 fix
+            float dbi1 = ((float)(this->GeometryBounds[i][1]));
             //Bug #1721: No image at the boundary box extremes
             //http://bugzilla.hpc.cineca.it/show_bug.cgi?id=1721
             //cause: float, double comparsion
@@ -436,14 +456,14 @@ void vtkALBAVolumeSlicer::RequestDataHotFix(vtkInformation *request,	vtkInformat
         //compute intersection of the bounding box edge denoted by i, j, k coordinate system and
         //the index (jj, kk) with the cutting plane
         float (&p)[3] = points[numberOfPoints];
-        p[j] = this->DataBounds[j][jj];
-        p[k] = this->DataBounds[k][kk];
+        p[j] = this->GeometryBounds[j][jj];
+        p[k] = this->GeometryBounds[k][kk];
         p[i] = -(d + this->PlaneAxisZ[j] * p[j] + this->PlaneAxisZ[k] * p[k]) / 
           this->PlaneAxisZ[i];
 
         // check that p[i] is in inside the box
-        float dbi0 = ((float)(this->DataBounds[i][0]));//Added by Losi 07.15.2009:	Bug #1721 fix
-        float dbi1 = ((float)(this->DataBounds[i][1]));
+        float dbi0 = ((float)(this->GeometryBounds[i][0]));//Added by Losi 07.15.2009:	Bug #1721 fix
+        float dbi1 = ((float)(this->GeometryBounds[i][1]));
         //Bug #1721: No image at the boundary box extremes
         //http://bugzilla.hpc.cineca.it/show_bug.cgi?id=1721
         //cause: float, double comparsion
@@ -932,6 +952,14 @@ void vtkALBAVolumeSlicer::CreateImage(const InputDataType *input, OutputDataType
     (this->PlaneOrigin[1] - this->DataOrigin[1]) * this->SamplingTableMultiplier[1] + (xaxis[1] + yaxis[1]) / 2,
     (this->PlaneOrigin[2] - this->DataOrigin[2]) * this->SamplingTableMultiplier[2] + (xaxis[2] + yaxis[2]) / 2};
       
+  //the voxels extend half a spacing around their centres: size of this border in samples, before the first voxel and after the last one
+  float border[3][2];
+  for (int c = 0; c < 3; c++)
+  {
+    border[c][0] = (this->DataDimensions[c] > 1) ? (this->DataBounds[c][0] - this->GeometryBounds[c][0]) * this->SamplingTableMultiplier[c] : 0;
+    border[c][1] = (this->DataDimensions[c] > 1) ? (this->GeometryBounds[c][1] - this->DataBounds[c][1]) * this->SamplingTableMultiplier[c] : 0;
+  }
+
   memset(output, 0, sizeof(OutputDataType) * xs * ys * numComp);
   OutputDataType* pixel = output;
   vtkIdType samplingOffs[8] = { 
@@ -960,10 +988,12 @@ void vtkALBAVolumeSlicer::CreateImage(const InputDataType *input, OutputDataType
     for (int xi = 0; xi < xs; xi++, 
       p[0] += xaxis[0], p[1] += xaxis[1], p[2] += xaxis[2], pixel += numComp) 
     {
+      //skip the points outside the volume, the ones in the half voxel border take the edge voxels
+      if (p[0] < -border[0][0] || p[1] < -border[1][0] || p[2] < -border[2][0] || p[0] > SamplingTableSize + border[0][1] || p[1] > SamplingTableSize + border[1][1] || p[2] > SamplingTableSize + border[2][1])
+        continue;
+
       //round p to integers
-      const unsigned int pi[3] = { u_int(p[0]), u_int(p[1]), u_int(p[2])};
-      if (pi[0] > SamplingTableSize || pi[1] > SamplingTableSize || pi[2] > SamplingTableSize)
-        continue;   //point is outside the volume
+      const unsigned int pi[3] = { u_int(max(0.f, min(p[0], (float)SamplingTableSize))), u_int(max(0.f, min(p[1], (float)SamplingTableSize))), u_int(max(0.f, min(p[2], (float)SamplingTableSize)))};
 
       //get the voxel where the current pixel lies
       vtkIdType index = StIndices[0][pi[0]] + StIndices[1][pi[1]] + StIndices[2][pi[2]];

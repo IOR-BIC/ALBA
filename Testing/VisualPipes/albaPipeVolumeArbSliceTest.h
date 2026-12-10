@@ -44,6 +44,7 @@ public:
 	CPPUNIT_TEST( TestPipeExecution_Arbitrary);
 	CPPUNIT_TEST( TestSliceBoundaryPosition );
 	CPPUNIT_TEST( TestSliceOrthoComparison );
+	CPPUNIT_TEST( TestSliceBorderVoxel );
 
   CPPUNIT_TEST_SUITE_END();
 
@@ -61,6 +62,9 @@ protected:
 
 	/** Shows the same axial slice of a binary volume with the ortho pipe and with the arbitrary pipe, on GPU and CPU */
 	void TestSliceOrthoComparison();
+
+	/** Shows the slices of a binary volume with ones on its border voxels, with the 0.5 isosurface of the volume padded with zeros */
+	void TestSliceBorderVoxel();
 
 	/** Fills image with a 6x6x6 binary volume, spacing 10, with an asymmetric box of ones */
 	void CreateBinaryBoxImage(vtkImageData *image);

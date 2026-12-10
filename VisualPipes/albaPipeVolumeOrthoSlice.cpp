@@ -220,6 +220,31 @@ void albaPipeVolumeOrthoSlice::CreateTICKs()
 	vtkDEL(TickProperty);
 }
 //----------------------------------------------------------------------------
+//The bounds of the data go from the centre of the first voxel to the centre of the last one:
+//enlarges them by half a voxel on each side, so that the slice shows the edge voxels whole
+//and each texel of the slice texture is centred on its voxel
+static void AddHalfVoxelBorder(vtkDataSet *data, double bounds[6])
+//----------------------------------------------------------------------------
+{
+	vtkImageData *imageData = vtkImageData::SafeDownCast(data);
+	vtkRectilinearGrid *gridData = vtkRectilinearGrid::SafeDownCast(data);
+	for (int axis = 0; axis < 3; axis++)
+	{
+		double first = 0, last = 0;
+		if (imageData && imageData->GetDimensions()[axis] > 1)
+			first = last = fabs(imageData->GetSpacing()[axis]);
+		else if (gridData && gridData->GetDimensions()[axis] > 1)
+		{
+			vtkDataArray *coords = (axis == 0) ? gridData->GetXCoordinates() : (axis == 1 ? gridData->GetYCoordinates() : gridData->GetZCoordinates());
+			int n = coords->GetNumberOfTuples();
+			first = fabs(coords->GetTuple1(1) - coords->GetTuple1(0));
+			last = fabs(coords->GetTuple1(n - 1) - coords->GetTuple1(n - 2));
+		}
+		bounds[2 * axis] -= first / 2;
+		bounds[2 * axis + 1] += last / 2;
+	}
+}
+//----------------------------------------------------------------------------
 void albaPipeVolumeOrthoSlice::CreateSlice()
 {
 	for (int i = 0; i < 3; i++)
@@ -245,6 +270,7 @@ void albaPipeVolumeOrthoSlice::CreateSlice()
 
 			vtkNEW(m_SlicePlane[i]);
 			vtk_data->GetBounds(bounds);
+			AddHalfVoxelBorder(vtk_data, bounds);
 
 			double xmin, xmax, ymin, ymax, zmin, zmax;
 			xmin = bounds[0];

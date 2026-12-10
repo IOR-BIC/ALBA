@@ -198,7 +198,8 @@ protected:
   vtkTimeStamp PreprocessingTime;
   
   double DataOrigin[3];
-  double DataBounds[3][2];
+  double DataBounds[3][2];     //from the centre of the first voxel to the centre of the last one
+  double GeometryBounds[3][2]; //DataBounds plus half a voxel on each side: the voxels extend half a spacing around their centres
   int    DataDimensions[3];
   double SamplingTableMultiplier[3];  
 	
