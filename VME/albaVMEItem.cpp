@@ -67,7 +67,6 @@ albaVMEItem::albaVMEItem()
 
   m_ArchiveFileName = "";
   m_TmpFileName     = "";
-  m_ChecksumMD5     = "";
 }
 
 //-------------------------------------------------------------------------

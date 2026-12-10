@@ -48,7 +48,7 @@ MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 #include "vtkALBASmartPointer.h"
 #include "vtkCellLocator.h"
 #include "vtkRectilinearGrid.h"
-#include "vtkStructuredPoints.h"
+#include "vtkImageData.h"
 #include "vtkInformation.h"
 #include "vtkInformationVector.h"
 #include "vtkAlgorithm.h"
@@ -346,8 +346,8 @@ int vtkMaskPolyDataFilter::TriplePassAlgorithm(vtkDataSet *input, vtkDataSet *ou
 
 	if (vtkRectilinearGrid::SafeDownCast(input))
 		vtkRectilinearGrid::SafeDownCast(input)->GetDimensions(dims);
-	else if (vtkStructuredPoints::SafeDownCast(input))
-		vtkStructuredPoints::SafeDownCast(input)->GetDimensions(dims);
+	else if (vtkImageData::SafeDownCast(input)) // also vtkStructuredPoints, volumes read from VTK XML files are vtkImageData
+		vtkImageData::SafeDownCast(input)->GetDimensions(dims);
 
 	for (i = 0; i < numPts && !abortExecute; i++)
 			outPointData->GetScalars()->SetTuple1(i, 0);

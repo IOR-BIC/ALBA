@@ -53,7 +53,7 @@ public:
 	vtkMTimeType GetMTime();
 
   /** return the modification time for internally stored information */
-  virtual unsigned long GetInformationTime();
+  virtual vtkMTimeType GetInformationTime();
 
   /** the data pipe it is linked to */
   void SetDataPipe(albaDataPipe *dpipe);
@@ -71,6 +71,9 @@ protected:
   virtual ~vtkALBADataPipe();
   	
   int RequestData(vtkInformation *request,	vtkInformationVector **inputVector,	vtkInformationVector *outputVector);
+
+  /** Create the executive that gives access to the information time */
+  virtual vtkExecutive *CreateDefaultExecutive();
 
   albaDataPipe *m_DataPipe; ///< the data pipe this object is linked to
 
