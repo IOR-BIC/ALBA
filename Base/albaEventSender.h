@@ -52,7 +52,7 @@ public:
 	virtual void InvokeEvent(albaEventBase *e) {if (m_Listener) m_Listener->OnEvent(e);}
 
   /** invoke an event of this subject */
-	virtual void InvokeEvent(void *sender, albaID id=ID_NO_EVENT, void *data=NULL) {if (m_Listener) m_Listener->OnEvent(&albaEventBase(sender,id,data));}
+	virtual void InvokeEvent(void *sender, albaID id=ID_NO_EVENT, void *data=NULL) {if (m_Listener) {albaEventBase e(sender,id,data); m_Listener->OnEvent(&e);}}
 
 protected:
   albaObserver *m_Listener;  ///< object to which events issued by this object are sent
