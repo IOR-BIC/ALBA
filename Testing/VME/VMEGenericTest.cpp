@@ -63,13 +63,9 @@ void VMEGenericTest::VMEGenericMainTest()
   root->SetName("ROOT");
 
   // create windows
-  vtkALBASmartPointer<vtkRenderer> renderer;
-  vtkALBASmartPointer<vtkRenderWindow> renWin;
-  renWin->AddRenderer(renderer);
+  InitializeRenderWindow();
 
-  renWin->SetSize(500,500);
-  renWin->SetPosition(600,400);
-  renderer->SetBackground( 0.1, 0.2, 0.4 );
+  m_Renderer->SetBackground( 0.1, 0.2, 0.4 );
 
 
   vtkALBASmartPointer<vtkConeSource> test_cone;
@@ -84,7 +80,7 @@ void VMEGenericTest::VMEGenericMainTest()
   test_actor->SetMapper(test_mapper);
   test_actor->SetPosition(4,0,0);
   //test_actor->GetProperty()->SetColor(1,0,0);
-  renderer->AddActor(test_actor);
+  m_Renderer->AddActor(test_actor);
 
   vtkALBASmartPointer<vtkAxes> axes;
   axes->SetScaleFactor(2);
@@ -306,7 +302,7 @@ void VMEGenericTest::VMEGenericMainTest()
         albaSmartPointer<albaClientData> attr;
         attr->m_Prop3D=vmeasm;
         node->SetAttribute("ClientData",attr);
-        renderer->AddActor(vmeasm);
+        m_Renderer->AddActor(vmeasm);
       }
       else if (node->IsA("albaVMELandmarkCloud"))
       {
@@ -391,7 +387,7 @@ void VMEGenericTest::VMEGenericMainTest()
     }
   }
 
-  renderer->ResetCamera();
+  m_Renderer->ResetCamera();
 
   int t;
   for (t = 0; t < 200; t++) 
@@ -399,9 +395,9 @@ void VMEGenericTest::VMEGenericMainTest()
     // Update time into all the tree
     root->SetTreeTime(t);
   
-    renderer->GetActiveCamera()->Azimuth(-1);
-    renderer->ResetCameraClippingRange();
-    renWin->Render();
+    m_Renderer->GetActiveCamera()->Azimuth(-1);
+    m_Renderer->ResetCameraClippingRange();
+    m_RenderWindow->Render();
   }
 
   //--------------------------------------------------------------------------
@@ -556,13 +552,13 @@ void VMEGenericTest::VMEGenericMainTest()
 
   CPPUNIT_ASSERT(treeBounds.Equals(asmBounds)!=0);
 
-  renderer->AddActor(tree4DBoundsActor);
+  m_Renderer->AddActor(tree4DBoundsActor);
 
-  //renderer->ResetCamera();
-  renWin->Render();
+  //m_Renderer->ResetCamera();
+  m_RenderWindow->Render();
 
-  renderer->AddActor(treeBoundsActor);
-  renderer->AddActor(asmBoundsActor);
+  m_Renderer->AddActor(treeBoundsActor);
+  m_Renderer->AddActor(asmBoundsActor);
 
   tree4DBoundsActor->Delete();
   treeBoundsActor->Delete();
@@ -574,9 +570,9 @@ void VMEGenericTest::VMEGenericMainTest()
     // Update time into all the tree
     root->SetTreeTime(t);
 
-    renderer->ResetCameraClippingRange();
-		renderer->GetActiveCamera()->Azimuth(1);
-		renWin->Render();
+    m_Renderer->ResetCameraClippingRange();
+		m_Renderer->GetActiveCamera()->Azimuth(1);
+		m_RenderWindow->Render();
 
     root->GetOutput()->GetBounds(treeBounds);
     //vtitle->GetOutput()->GetBounds(treeBounds);
@@ -599,7 +595,7 @@ void VMEGenericTest::VMEGenericMainTest()
 
   albaClientData *root_attr=albaClientData::SafeDownCast(root->GetAttribute("ClientData"));
   vtkAssembly *rasm=root_attr->m_Prop3D;
-  renderer->RemoveActor(rasm);
+  m_Renderer->RemoveActor(rasm);
   
   for (node=iter->GetFirstNode();node;node=iter->GetNextNode())
   {

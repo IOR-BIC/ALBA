@@ -42,7 +42,6 @@
 // render window stuff
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
-#include "vtkRenderWindowInteractor.h"
 #include "vtkDataSetMapper.h"
 #include "vtkLookupTable.h"
 #include "vtkActor.h"
@@ -55,7 +54,7 @@ void albaVMEMeshAnsysTextExporterTest::TestFixture()
 //----------------------------------------------------------------------------------------
 void albaVMEMeshAnsysTextExporterTest::BeforeTest()
 {
-
+  InitializeRenderWindow();
 }
 //----------------------------------------------------------------------------------------
 void albaVMEMeshAnsysTextExporterTest::AfterTest()
@@ -289,17 +288,6 @@ void albaVMEMeshAnsysTextExporterTest::RenderData(  vtkUnstructuredGrid *data, i
 
   //----------------------------
 
-  vtkALBASmartPointer<vtkRenderer> renderer;
-  renderer->SetBackground(0.1, 0.1, 0.1);
-
-  vtkALBASmartPointer<vtkRenderWindow> renderWindow;
-  renderWindow->AddRenderer(renderer);
-  renderWindow->SetSize(640, 480);
-  renderWindow->SetPosition(400,0);
-
-  vtkALBASmartPointer<vtkRenderWindowInteractor> renderWindowInteractor;
-  renderWindowInteractor->SetRenderWindow(renderWindow);
-
   vtkALBASmartPointer<vtkDataSetMapper> mapper;
   mapper->ScalarVisibilityOn();
 
@@ -320,12 +308,10 @@ void albaVMEMeshAnsysTextExporterTest::RenderData(  vtkUnstructuredGrid *data, i
   vtkALBASmartPointer<vtkActor> actor;
   actor->SetMapper(mapper);
 
-  renderer->AddActor(actor);
-  renderWindow->Render();
-  
-  // remove comment below for user interaction...
-  // renderWindowInteractor->Start();
-
+  m_Renderer->RemoveAllViewProps();
+  m_Renderer->AddActor(actor);
+  m_Renderer->ResetCamera();
+  m_RenderWindow->Render();
 }
 
 //----------------------------------------------------------------------------------------

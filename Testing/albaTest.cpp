@@ -172,30 +172,13 @@ void albaTest::CompareImage(albaString suiteName, albaString imageName, int inde
 {
 	CPPUNIT_ASSERT(m_RenderWindow);
 
-	// Visualization control
-	void * genericDisplayId = m_RenderWindow->GetGenericDisplayId();
-	vtkRendererCollection * renderers = m_RenderWindow->GetRenderers();
-	m_RenderWindow->OffScreenRenderingOn();
 	vtkWindowToImageFilter *windowToImage;
 	vtkNEW(windowToImage);
 	windowToImage->SetInput(m_RenderWindow);
-	//w2i->SetMagnification(magnification);
 	windowToImage->Update();
 	vtkImageData *imDataComp = windowToImage->GetOutput();
 	CompareVTKImage(imDataComp, suiteName, imageName, index);
 	vtkDEL(windowToImage);
-
-	m_RenderWindow->OffScreenRenderingOff();
-	
-	vtkRenderer * renderer;
-	vtkCollectionSimpleIterator rsit;
-	renderers->InitTraversal(rsit);
-	renderer = renderers->GetNextRenderer(rsit);
-	while (renderer)
-	{
-		renderer->SetRenderWindow(m_RenderWindow);
-		renderer = renderers->GetNextRenderer(rsit);
-	}
 }
 
 //----------------------------------------------------------------------------
@@ -308,8 +291,10 @@ void albaTest::InitializeRenderWindow()
 
 	m_RenderWindow->AddRenderer(m_Renderer);
 	m_RenderWindow->SetSize(800, 600);
-	m_RenderWindow->SetPosition(200, 200);
 	m_RenderWindow->SetMultiSamples(0);
+
+	// Render offscreen, so running the tests does not show any window.
+	m_RenderWindow->OffScreenRenderingOn();
 
 	m_RenderWindowInteractor->SetRenderWindow(m_RenderWindow);
 

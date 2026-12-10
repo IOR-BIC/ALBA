@@ -52,17 +52,7 @@ void VMEGenericBoundsTest::VMEGenericBoundsMainTest()
   root->SetName("ROOT");
 
   // create windows
-  vtkALBASmartPointer<vtkRenderer> renderer;
-  vtkALBASmartPointer<vtkRenderWindow> renWin;
-  renWin->AddRenderer(renderer);
-  vtkALBASmartPointer<vtkRenderWindowInteractor> iren = vtkRenderWindowInteractor::New();
-  iren->SetRenderWindow(renWin);
-
-  //renderer->SetBackground(0.1, 0.1, 0.1);
-  renWin->SetSize(640, 480);
-  renWin->SetPosition(400,0);
-  //renWin->StereoCapableWindowOn();
-  //renWin->StereoRenderOn();
+  InitializeRenderWindow();
 
   // create a tree of VMEs composed of 2 boxes under a root box.
   albaVMEGeneric *box0=albaVMEGeneric::New();
@@ -293,10 +283,10 @@ void VMEGenericBoundsTest::VMEGenericBoundsMainTest()
   albaVMEIterator *iter=root->NewIterator();
 
   root->SetTreeTime(0);
-  //renderer->GetActiveCamera()->Zoom(.5);
-  renderer->Render();
-  renderer->ResetCamera();
-  renderer->GetActiveCamera()->SetViewAngle(0);
+  //m_Renderer->GetActiveCamera()->Zoom(.5);
+  m_Renderer->Render();
+  m_Renderer->ResetCamera();
+  m_Renderer->GetActiveCamera()->SetViewAngle(0);
 
   albaVME *node;
 
@@ -312,7 +302,7 @@ void VMEGenericBoundsTest::VMEGenericBoundsMainTest()
         albaSmartPointer<albaClientData> attr;
         attr->m_Prop3D=vmeasm;
         vme->SetAttribute("ClientData",attr);
-        renderer->AddActor(vmeasm);
+        m_Renderer->AddActor(vmeasm);
       }
       else
       {
@@ -350,12 +340,12 @@ void VMEGenericBoundsTest::VMEGenericBoundsMainTest()
     }
   }
 
-  renderer->GetActiveCamera()->Zoom(.5);
-  renderer->Render();
-  renderer->ResetCamera();
+  m_Renderer->GetActiveCamera()->Zoom(.5);
+  m_Renderer->Render();
+  m_Renderer->ResetCamera();
   
   
-  //renderer->GetActiveCamera()->SetViewAngle(0);
+  //m_Renderer->GetActiveCamera()->SetViewAngle(0);
 
 
 
@@ -365,9 +355,9 @@ void VMEGenericBoundsTest::VMEGenericBoundsMainTest()
     // Update time into all the tree
     root->SetTreeTime(t);
   
-    renderer->ResetCameraClippingRange();
-    //renderer->ResetCamera();
-    renWin->Render();
+    m_Renderer->ResetCameraClippingRange();
+    //m_Renderer->ResetCamera();
+    m_RenderWindow->Render();
     //SLEEP(100);
   }
 
@@ -525,31 +515,31 @@ void VMEGenericBoundsTest::VMEGenericBoundsMainTest()
 
   CPPUNIT_ASSERT(treeBounds.Equals(asmBounds)!=0);
 
-  renderer->AddActor(tree4DBoundsActor);
+  m_Renderer->AddActor(tree4DBoundsActor);
 
   //SLEEP(500);
 
-  //renderer->ResetCamera();
-  renWin->Render();
+  //m_Renderer->ResetCamera();
+  m_RenderWindow->Render();
 
-  renderer->AddActor(treeBoundsActor);
-  renderer->AddActor(asmBoundsActor);
+  m_Renderer->AddActor(treeBoundsActor);
+  m_Renderer->AddActor(asmBoundsActor);
 
   tree4DBoundsActor->Delete();
   treeBoundsActor->Delete();
   asmBoundsActor->Delete();
   
-  //renderer->GetActiveCamera()->SetViewAngle(30);
+  //m_Renderer->GetActiveCamera()->SetViewAngle(30);
 
   for (t = 0; t < 100; t++) 
   {
     // Update time into all the tree
     root->SetTreeTime(t);
 
-    renderer->ResetCameraClippingRange();
-    //renderer->ResetCamera();
-    //renderer->GetActiveCamera()->Yaw(.003);
-    renWin->Render();
+    m_Renderer->ResetCameraClippingRange();
+    //m_Renderer->ResetCamera();
+    //m_Renderer->GetActiveCamera()->Yaw(.003);
+    m_RenderWindow->Render();
 
     SLEEP(300);
 
@@ -570,7 +560,7 @@ void VMEGenericBoundsTest::VMEGenericBoundsMainTest()
 
   albaClientData *root_attr=albaClientData::SafeDownCast(root->GetAttribute("ClientData"));
   vtkAssembly *rasm=root_attr->m_Prop3D;
-  renderer->RemoveActor(rasm);
+  m_Renderer->RemoveActor(rasm);
   
   for (node=iter->GetFirstNode();node;node=iter->GetNextNode())
   {

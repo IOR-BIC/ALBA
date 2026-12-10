@@ -52,9 +52,6 @@ class vtkALBAImplicitPolyDataTest : public albaTest
     void TestClipSphere1PolydataWithSphere2PolydataUsedAsImplicitFunction();
     void TestGenerateOffsetSurfaceFromPolydata();
     void TestUnionBetweenTwoPolydata();
-
-    /** create interactive render window for polydata */
-    void RenderData(vtkPolyData *data);
 };
 
 #endif
