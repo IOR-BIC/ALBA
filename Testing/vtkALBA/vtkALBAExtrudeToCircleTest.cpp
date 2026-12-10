@@ -25,13 +25,6 @@
 
 #include <cppunit/config/SourcePrefix.h>
 
-#include "vtkRenderer.h"
-#include "vtkRenderWindow.h"
-#include "vtkRenderWindowInteractor.h"
-#include "vtkInteractorStyleTrackballCamera.h"
-#include "vtkPolyDataMapper.h"
-#include "vtkActor.h"
-#include "vtkProperty.h"
 #include "vtkPolyData.h"
 #include "vtkCylinderSource.h"
 #include "vtkFeatureEdges.h"
@@ -42,8 +35,6 @@
 
 #include "albaConfigure.h"
 
-
-static const bool renderingOn = false ;  // switch interactive rendering on
 
 void vtkALBAExtrudeToCircleTest::BeforeTest()
 {
@@ -61,73 +52,6 @@ void vtkALBAExtrudeToCircleTest::AfterTest()
 void vtkALBAExtrudeToCircleTest::TestFixture()
 {
 }
-
-
-//------------------------------------------------------------------------------
-// render the input and output data
-void vtkALBAExtrudeToCircleTest::RenderExtrusion()
-//------------------------------------------------------------------------------
-{
-  // Create a Renderer, a RenderWindow and a RenderWindowInteractor
-
-  vtkRenderer *R = vtkRenderer::New();
-  R->SetBackground(0.5, 0.5, 0.5);
-  R->SetLightFollowCamera(1);
-
-  vtkRenderWindow *RW = vtkRenderWindow::New();
-  RW->AddRenderer(R);
-  RW->AddRenderer(R);
-  RW->SetSize(400, 400);
-
-  vtkRenderWindowInteractor *RWI = vtkRenderWindowInteractor::New();
-  RWI->SetRenderWindow(RW);
-
-  vtkInteractorStyleTrackballCamera *style = vtkInteractorStyleTrackballCamera::New() ;
-  RWI->SetInteractorStyle(style) ;
-
-
-  // set up pipeline to visualize original data
-  vtkPolyDataMapper *mapper1 = vtkPolyDataMapper::New();
-  mapper1->SetInputData(m_testData) ;
-
-  vtkActor *A1 = vtkActor::New();
-  A1->SetMapper(mapper1);
-
-
-  // set up pipeline to visualize the extrusion
-  vtkPolyDataMapper *mapper2 = vtkPolyDataMapper::New();
-  mapper2->SetInputData(m_extrusion);
-
-  vtkActor *A2 = vtkActor::New();
-  A2->SetMapper(mapper2);
-  A2->GetProperty()->SetColor(1,1,0) ;
-
-
-  // -------------------------------
-  // Reset the camera and initialize
-  // -------------------------------
-
-  R->AddActor( A1 );
-  R->AddActor( A2 );
-
-  R->ResetCamera();
-  R->ResetCameraClippingRange();
-  RW->Render();
-  RWI->Initialize();
-  RWI->Start();
-
-
-  R->Delete() ;
-  RW->Delete() ;
-  RWI->Delete() ;
-  style->Delete() ;
-  mapper1->Delete();
-  A1->Delete();
-  mapper2->Delete();
-  A2->Delete();
-}
-
-
 
 
 //------------------------------------------------------------------------------
@@ -223,12 +147,6 @@ void vtkALBAExtrudeToCircleTest::TestExtrusion()
   ETC->Update() ;
   m_extrusion = vtkPolyData::New() ;
   m_extrusion->DeepCopy(ETC->GetOutput()) ;
-
-
-
-  // render the data
-  if (renderingOn)
-    RenderExtrusion() ;
 
 
   // delete vtk objects

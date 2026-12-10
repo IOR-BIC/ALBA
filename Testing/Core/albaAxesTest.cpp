@@ -34,9 +34,6 @@
 #include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
 #include "vtkRenderer.h"
-#include "vtkRenderWindow.h"
-#include "vtkRenderWindowInteractor.h"
-#include "vtkDataSetMapper.h"
 #include "vtkSphereSource.h"
 #include "vtkCamera.h"
 
@@ -44,8 +41,8 @@ void albaAxesTest::BeforeTest()
 {
   m_VMESurfaceSphere = NULL;
   m_VMESurfaceSphere = albaVMESurface::New();
-  
-  m_Renderer = vtkRenderer::New();
+
+  InitializeRenderWindow();
 
   vtkALBASmartPointer<vtkSphereSource> sphere;
   sphere->Update();
@@ -58,39 +55,10 @@ void albaAxesTest::BeforeTest()
 void albaAxesTest::AfterTest()
 {
   albaDEL(m_VMESurfaceSphere);
-  vtkDEL(m_Renderer);
 }
 
 void albaAxesTest::TestFixture()
 {
-
-}
-
-void albaAxesTest::RenderData( vtkDataSet *data )
-{
-  m_Renderer->SetBackground(0.1, 0.1, 0.1);
-  
-  vtkALBASmartPointer<vtkRenderWindow> renderWindow;
-  renderWindow->AddRenderer(m_Renderer);
-  renderWindow->SetSize(640, 480);
-  renderWindow->SetPosition(400,0);
-  
-  vtkALBASmartPointer<vtkRenderWindowInteractor> renderWindowInteractor;
-  renderWindowInteractor->SetRenderWindow(renderWindow);
-
-  vtkALBASmartPointer<vtkDataSetMapper> mapper;
-  mapper->SetInputData(data);
-  mapper->ScalarVisibilityOn();
-  
-  vtkALBASmartPointer<vtkActor> actor;
-  actor->SetMapper(mapper);
-  actor->GetProperty()->SetOpacity(0.5);
-
-  m_Renderer->AddActor(actor);
-  
-  renderWindow->Render();
-
-  renderWindowInteractor->Start();
 
 }
 

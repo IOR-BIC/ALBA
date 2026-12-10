@@ -45,8 +45,7 @@ protected:
   void TestFixture();
 	void TestConstructor();
   void TestRemoveCells();
-	void RenderData( vtkPolyData *data );
-  
+
   albaVMEStorage* m_Storage;
   albaVMERoot* m_Root;
   albaVMESurface *m_Surface;
