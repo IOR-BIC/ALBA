@@ -23,6 +23,7 @@
 #include "albaString.h"
 #include "albaMTime.h"
 #include "vtkSmartPointer.h"
+#include <string>
 //----------------------------------------------------------------------------
 // forward declarations :
 //----------------------------------------------------------------------------
@@ -32,7 +33,7 @@ class albaStorageElement;
 class albaTagArray;
 class vtkDataSet;
 class vtkDataReader;
-class vtkDataSetWriter;
+class vtkXMLReader;
 
 /** albaVMEItemVTK - store the single VTK dataset stored into a albaDataVector
   albaVMEItemVTK is an object that stores the single time stamped dataset of a
@@ -98,7 +99,8 @@ public:
   /** Internally used to update data, automatically called by GetData() */
   virtual void UpdateData();
 
-  /** return "vtk" file extension */
+  /** Return the extension of the data file: the VTK XML one of the data type (vti, vtp, vtu, vts, vtr),
+  or "vtk" when a VTK legacy file version is set (see SetVTKFileVersion) or for data types without an XML format */
   virtual const char * GetDataFileExtension();
 
   /** destroy VTK reader and unregister VTK dataset */
@@ -115,23 +117,30 @@ public:
   /** Serialize the data into the compressed archive.*/
   bool StoreToArchive(wxZipOutputStream &zip);
 
-  /** Get the VTK file version, 0 for default */
+  /** Get the VTK legacy file version, 0 for default */
   static int GetVTKFileVersion();
 
-	/** Set the VTK file version, 0 for default */ 
+	/** Set the VTK legacy file version, 0 for default: data are written in VTK XML format by default,
+	  in VTK legacy format (.vtk) of the given version otherwise, to save files readable by old applications */
 	static void SetVTKFileVersion(int version);
 protected:
   albaVMEItemVTK(); // to be allocated with New()
   ~albaVMEItemVTK(); // to be deleted with Delete()
 
-  /** Check that stored file is valid and has the same dimension of that one present in memory.*/
-  int CheckFile(const char *filename);
-
-  /** Check that stored string is valid.*/
-  int CheckFile(const char *input_string, int input_len);
-  
   /** Update the vtk reader to read from memory or file from disk (encrypted or not).*/
   int UpdateReader(vtkDataReader *reader, albaString &filename);
+
+  /** Update the vtk XML reader to read from memory or file from disk (encrypted or not).*/
+  int UpdateXMLReader(vtkXMLReader *reader, albaString &filename);
+
+  /** Write the data into filename, or into the output memory if filename is NULL, in the format of GetDataFileExtension() */
+  int WriteData(vtkDataSet *data, const char *filename);
+
+  /** Return true if the data file of the url is in the VTK legacy file format */
+  static bool IsLegacyFile(const char *url);
+
+  /** Create the VTK XML reader for the extension of the url, NULL if the extension is unknown */
+  static vtkXMLReader *NewXMLReader(const char *url);
 
   /**
     Restore data stored in this object. This function asks the storage
@@ -146,7 +155,7 @@ protected:
 
   vtkSmartPointer<vtkDataSet> m_Data;       ///< pointer to VTK dataset
   vtkDataReader *             m_DataReader; ///< the reader used to read VTK data
-  vtkDataSetWriter *          m_DataWriter; ///< the writer used to write VTK data
+  std::string                 m_OutputString; ///< the output memory, where data is written in MEMORY mode or before the encryption
   int                         m_IOStatus;   ///< internally used to store the IO status
   
 private:

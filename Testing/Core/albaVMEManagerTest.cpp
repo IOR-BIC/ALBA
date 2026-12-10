@@ -42,6 +42,33 @@
 #include <wx/fs_zip.h>
 #include <wx/dir.h>
 #include <wx/filename.h>
+#include "albaVMESurface.h"
+#include "albaVMEVolumeGray.h"
+#include "vtkALBASmartPointer.h"
+#include "vtkSphereSource.h"
+#include "vtkPolyData.h"
+#include "vtkImageData.h"
+#include "vtkPointData.h"
+#include "vtkDataArray.h"
+
+//----------------------------------------------------------------------------
+// Count the files of dir with the extension ext
+static int CountFiles(const albaString &dir, const char *ext)
+{
+  wxArrayString files;
+  wxString spec = wxString("*.") + ext;
+  return wxDir::GetAllFiles(dir.GetCStr(), &files, spec, wxDIR_FILES);
+}
+
+//----------------------------------------------------------------------------
+// Return true if the msf file stores the given version
+static bool HasVersion(const albaString &msfFile, const char *version)
+{
+  wxFFile file(msfFile.GetCStr(), "rb");
+  wxString content;
+  file.ReadAll(&content);
+  return content.Find(wxString("<MSF Version=\"") + version + "\"") != wxNOT_FOUND;
+}
 
 //----------------------------------------------------------------------------
 class albaVMEManagerTestLogic : public albaFakeLogicForTest // counts the notifications of the VME manager
@@ -542,4 +569,123 @@ void albaVMEManagerTest::SetDirNameTest()
   CPPUNIT_ASSERT(m_Manager->m_MSFDir == ALBA_DATA_ROOT);
 
   cppDEL(m_Manager);
+}
+//----------------------------------------------------------------------------
+void albaVMEManagerTest::MSFSaveFormatTest()
+//----------------------------------------------------------------------------
+{
+  albaString xmlDir = GET_TEST_DATA_DIR();
+  xmlDir << "\\SaveFormatXML";
+  albaString legacyDir = GET_TEST_DATA_DIR();
+  legacyDir << "\\SaveFormatLegacy";
+  wxFileName::Rmdir(xmlDir.GetCStr(), wxPATH_RMDIR_RECURSIVE);
+  wxFileName::Rmdir(legacyDir.GetCStr(), wxPATH_RMDIR_RECURSIVE);
+  wxFileName::Mkdir(xmlDir.GetCStr(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+  wxFileName::Mkdir(legacyDir.GetCStr(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+  albaString xmlFile = xmlDir;
+  xmlFile << "\\save_format.msf";
+  albaString legacyFile = legacyDir;
+  legacyFile << "\\save_format.msf";
+
+  // a surface and a volume
+  vtkALBASmartPointer<vtkSphereSource> sphere;
+  sphere->Update();
+  int numPoints = sphere->GetOutput()->GetNumberOfPoints();
+
+  vtkALBASmartPointer<vtkImageData> image;
+  image->SetDimensions(5, 6, 7);
+  image->SetSpacing(1, 2, 3);
+  image->AllocateScalars(VTK_SHORT, 1);
+  for (int i = 0; i < image->GetNumberOfPoints(); i++)
+    image->GetPointData()->GetScalars()->SetTuple1(i, i - 100);
+
+  m_Manager = new albaVMEManager();
+  m_Manager->SetApplicationStamp(albaString("albaVMEManagerTest"));
+  m_Manager->SetTestMode(true);
+  m_Manager->MSFNew();
+
+  albaVMESurface *surface;
+  albaNEW(surface);
+  surface->SetName("Surface");
+  CPPUNIT_ASSERT(surface->SetData(sphere->GetOutput(), 0) == ALBA_OK);
+  albaVMEVolumeGray *volume;
+  albaNEW(volume);
+  volume->SetName("Volume");
+  CPPUNIT_ASSERT(volume->SetData(image, 0) == ALBA_OK);
+  m_Manager->VmeAdd(surface);
+  m_Manager->VmeAdd(volume);
+  albaDEL(surface);
+  albaDEL(volume);
+
+  // default save: version 4.0 and VTK XML data files
+  m_Manager->SetFileName(xmlFile);
+  m_Manager->MSFSave();
+  CPPUNIT_ASSERT(HasVersion(xmlFile, "4.0"));
+  CPPUNIT_ASSERT(CountFiles(xmlDir, "vtp") == 1 && CountFiles(xmlDir, "vti") == 1 && CountFiles(xmlDir, "vtk") == 0);
+
+  // legacy save as: version 2.2 and VTK legacy data files, as before the XML format
+  m_Manager->SetFileName(legacyFile);
+  m_Manager->MSFSave(true);
+  CPPUNIT_ASSERT(HasVersion(legacyFile, "2.2"));
+  CPPUNIT_ASSERT(CountFiles(legacyDir, "vtk") == 2 && CountFiles(legacyDir, "vtp") == 0 && CountFiles(legacyDir, "vti") == 0);
+  // the save as leaves the files of the first save
+  CPPUNIT_ASSERT(CountFiles(xmlDir, "vtp") == 1 && CountFiles(xmlDir, "vti") == 1);
+  cppDEL(m_Manager);
+
+  // both files are read back, the legacy one is then saved again in the new format
+  albaString files[2] = { xmlFile, legacyFile };
+  for (int f = 0; f < 2; f++)
+  {
+    m_Manager = new albaVMEManager();
+    m_Manager->SetApplicationStamp(albaString("albaVMEManagerTest"));
+    m_Manager->SetTestMode(true);
+    m_Manager->MSFNew();
+    m_Manager->MSFOpen(files[f]);
+
+    for (int pass = 0; pass < 2; pass++)
+    {
+      albaVME *readSurface = m_Manager->GetRoot()->FindInTreeByName("Surface");
+      albaVME *readVolume = m_Manager->GetRoot()->FindInTreeByName("Volume");
+      CPPUNIT_ASSERT(readSurface && readVolume);
+
+      readSurface->GetOutput()->Update();
+      vtkPolyData *poly = vtkPolyData::SafeDownCast(readSurface->GetOutput()->GetVTKData());
+      CPPUNIT_ASSERT(poly && poly->GetNumberOfPoints() == numPoints);
+
+      readVolume->GetOutput()->Update();
+      vtkImageData *readImage = vtkImageData::SafeDownCast(readVolume->GetOutput()->GetVTKData());
+      CPPUNIT_ASSERT(readImage);
+      int dims[3];
+      double spacing[3];
+      readImage->GetDimensions(dims);
+      readImage->GetSpacing(spacing);
+      CPPUNIT_ASSERT(dims[0] == 5 && dims[1] == 6 && dims[2] == 7);
+      CPPUNIT_ASSERT(spacing[0] == 1 && spacing[1] == 2 && spacing[2] == 3);
+      CPPUNIT_ASSERT(readImage->GetPointData()->GetScalars()->GetDataType() == VTK_SHORT);
+      CPPUNIT_ASSERT(readImage->GetPointData()->GetScalars()->GetTuple1(150) == 50);
+
+      if (pass == 0 && f == 1)
+      {
+        // saving a legacy file in the new format updates the version, the unchanged data files are not rewritten and are still read as legacy files
+        m_Manager->MSFSave();
+        CPPUNIT_ASSERT(HasVersion(legacyFile, "4.0"));
+        CPPUNIT_ASSERT(CountFiles(legacyDir, "vtk") == 2 && CountFiles(legacyDir, "vtp") == 0 && CountFiles(legacyDir, "vti") == 0);
+
+        // modified data is rewritten in the new format and its legacy file removed
+        CPPUNIT_ASSERT(albaVMESurface::SafeDownCast(readSurface)->SetData(sphere->GetOutput(), 0) == ALBA_OK);
+        m_Manager->MSFSave();
+        CPPUNIT_ASSERT(CountFiles(legacyDir, "vtk") == 1 && CountFiles(legacyDir, "vtp") == 1);
+
+        cppDEL(m_Manager);
+        m_Manager = new albaVMEManager();
+        m_Manager->SetApplicationStamp(albaString("albaVMEManagerTest"));
+        m_Manager->SetTestMode(true);
+        m_Manager->MSFNew();
+        m_Manager->MSFOpen(legacyFile);
+      }
+      else if (pass == 0)
+        break;
+    }
+    cppDEL(m_Manager);
+  }
 }

@@ -62,7 +62,7 @@ albaCxxTypeMacro(albaVMEStorage)
 albaVMEStorage::albaVMEStorage()
 //------------------------------------------------------------------------------
 {
-  SetVersion("3.0");
+  SetVersion("4.0"); // 4.0: data files in VTK XML format, older applications cannot read them
   SetFileType("MSF");
   albaNEW(m_Root); // create a root node
   m_Root->SetName("Root");
