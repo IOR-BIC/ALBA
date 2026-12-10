@@ -95,6 +95,7 @@ SET(PROJECT_SRCS
 	albaDicomClassesTest.h albaDicomClassesTest.cpp
 	albaOpFillHolesTest.h albaOpFillHolesTest.cpp
 	albaOpImporterVTKXMLTest.h albaOpImporterVTKXMLTest.cpp
+	albaOpImporterScancoImageIOTest.h albaOpImporterScancoImageIOTest.cpp
 	albaOpInteractiveClipSurfaceTest.h albaOpInteractiveClipSurfaceTest.cpp
 	albaOpCreateEditSkeletonTest.h albaOpCreateEditSkeletonTest.cpp
 	albaOpRegisterClustersTest.h albaOpRegisterClustersTest.cpp

@@ -117,8 +117,8 @@ public:
 	/** Set the spacing and dimension information for the set filename. */
 	int ReadImageInformation();
 
-	/** Reads the data from disk into the memory buffer provided. */
-	void Read(void * buffer);
+	/** Reads the data from disk into the memory buffer provided, returns ALBA_ERROR if the file cannot be read or is truncated. */
+	int Read(void * buffer);
 
 	/*-------- This part of the interfaces deals with writing data. ----- */
 
