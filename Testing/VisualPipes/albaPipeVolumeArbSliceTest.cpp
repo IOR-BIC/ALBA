@@ -30,6 +30,10 @@
 #include "albaVMEVolumeGray.h"
 #include "albaGUILutPreset.h"
 #include "mmaVolumeMaterial.h"
+#include "albaPipeSurfaceSlice.h"
+#include "albaPipeVolumeOrthoSlice.h"
+#include "albaVMESurface.h"
+#include "albaSmartPointer.h"
 
 #include "vtkALBAAssembly.h"
 #include "vtkMapper.h"
@@ -37,6 +41,12 @@
 #include "vtkStructuredPointsReader.h"
 #include "vtkCamera.h"
 #include "vtkLookupTable.h"
+#include "vtkALBASmartPointer.h"
+#include "vtkContourFilter.h"
+#include "vtkShortArray.h"
+#include "vtkActor.h"
+#include "vtkProperty.h"
+#include "vtkMath.h"
 
 // render window stuff
 #include "vtkPropCollection.h"
@@ -709,4 +719,182 @@ void albaPipeVolumeArbSliceTest::TestPipeExecution_Arbitrary()
 	albaDEL(material);
 	albaDEL(volumeInput);
 	vtkDEL(importer);
+}
+//----------------------------------------------------------------------------
+void albaPipeVolumeArbSliceTest::CreateBinaryBoxImage(vtkImageData *image)
+//----------------------------------------------------------------------------
+{
+	//Binary volume with a large spacing: a box of ones (asymmetric, to detect flips) in a background of zeros
+	int dims[3] = { 6, 6, 6 };
+	image->SetDimensions(dims);
+	image->SetSpacing(10, 10, 10);
+	image->SetOrigin(0, 0, 0);
+
+	vtkALBASmartPointer<vtkShortArray> scalars;
+	scalars->SetName("scalars");
+	scalars->SetNumberOfTuples(dims[0] * dims[1] * dims[2]);
+	for (int k = 0; k < dims[2]; k++)
+		for (int j = 0; j < dims[1]; j++)
+			for (int i = 0; i < dims[0]; i++)
+				scalars->SetValue(i + dims[0] * (j + dims[1] * k), (i >= 1 && i <= 3 && j >= 1 && j <= 2 && k >= 1 && k <= 4) ? 1 : 0);
+	image->GetPointData()->SetScalars(scalars);
+}
+//----------------------------------------------------------------------------
+void albaPipeVolumeArbSliceTest::TestSliceBoundaryPosition()
+//----------------------------------------------------------------------------
+{
+	vtkALBASmartPointer<vtkImageData> image;
+	CreateBinaryBoxImage(image);
+
+	albaSmartPointer<albaVMEVolumeGray> volume;
+	volume->SetData(image, 0.0);
+	volume->GetOutput()->Update();
+	volume->Update();
+
+	albaSmartPointer<mmaVolumeMaterial> material;
+	albaVMEOutputVolume::SafeDownCast(volume->GetOutput())->SetMaterial(material);
+
+	//Reference boundary: the 0.5 isosurface, where the trilinear interpolation of the binary volume crosses 0.5
+	vtkALBASmartPointer<vtkContourFilter> contour;
+	contour->SetInputData(image);
+	contour->SetValue(0, 0.5);
+	contour->Update();
+
+	albaSmartPointer<albaVMESurface> surface;
+	surface->SetData(contour->GetOutput(), 0.0);
+	surface->GetMaterial(); //creates the material used by the slice pipe
+	surface->GetOutput()->Update();
+	surface->Update();
+
+	//slices: axis aligned at positions between the voxels, and an oblique one
+	double origins[4][3] = { { 25, 25, 22 }, { 22, 25, 25 }, { 25, 13, 25 }, { 25, 20, 25 } };
+	float xVects[4][3] = { { 1, 0, 0 }, { 0, 1, 0 }, { 1, 0, 0 }, { 1, -1, 0 } };
+	float yVects[4][3] = { { 0, 1, 0 }, { 0, 0, 1 }, { 0, 0, 1 }, { 1, 1, -2 } };
+
+	for (int gpu = 1; gpu >= 0; gpu--)
+	{
+		for (int s = 0; s < 4; s++)
+		{
+			albaSceneNode *volumeNode = new albaSceneNode(NULL, NULL, volume, NULL);
+			albaPipeVolumeArbSlice *volumePipe = new albaPipeVolumeArbSlice;
+			volumePipe->SetEnableGPU(gpu);
+			volumePipe->InitializeSliceParameters(origins[s], xVects[s], yVects[s], false, false, false);
+			volumePipe->Create(volumeNode);
+			volumePipe->SetLutRange(0.49, 0.51);
+
+			albaSceneNode *surfaceNode = new albaSceneNode(NULL, NULL, surface, m_Renderer);
+			albaPipeSurfaceSlice *surfacePipe = new albaPipeSurfaceSlice;
+			surfacePipe->Create(surfaceNode);
+
+			float normal[3];
+			vtkMath::Cross(xVects[s], yVects[s], normal);
+			vtkMath::Normalize(normal);
+			double surfaceNormal[3] = { normal[0], normal[1], normal[2] };
+			surfacePipe->SetSlice(origins[s], surfaceNormal);
+			surfacePipe->SetThickness(2);
+
+			vtkPropCollection *actorList = vtkPropCollection::New();
+			volumePipe->GetAssemblyFront()->GetActors(actorList);
+			actorList->InitTraversal();
+			for (vtkProp *actor = actorList->GetNextProp(); actor; actor = actorList->GetNextProp())
+				m_Renderer->AddActor(actor);
+
+			actorList->RemoveAllItems();
+			surfacePipe->GetAssemblyFront()->GetActors(actorList);
+			actorList->InitTraversal();
+			for (vtkProp *actor = actorList->GetNextProp(); actor; actor = actorList->GetNextProp())
+			{
+				vtkActor *surfaceActor = vtkActor::SafeDownCast(actor);
+				if (surfaceActor)
+					surfaceActor->GetProperty()->SetColor(1, 0, 0);
+				m_Renderer->AddActor(actor);
+			}
+
+			//look at the slice from the normal side, with the slice y axis up
+			float yVect[3] = { yVects[s][0], yVects[s][1], yVects[s][2] };
+			vtkMath::Normalize(yVect);
+			vtkCamera *camera = m_Renderer->GetActiveCamera();
+			camera->ParallelProjectionOn();
+			camera->SetFocalPoint(origins[s]);
+			camera->SetPosition(origins[s][0] + normal[0] * 200, origins[s][1] + normal[1] * 200, origins[s][2] + normal[2] * 200);
+			camera->SetViewUp(yVect[0], yVect[1], yVect[2]);
+			m_Renderer->ResetCamera();
+			m_RenderWindow->Render();
+
+			COMPARE_IMAGES("TestSliceBoundaryPosition", gpu * 10 + s);
+
+			m_Renderer->RemoveAllViewProps();
+			vtkDEL(actorList);
+			delete volumeNode;
+			delete surfaceNode;
+		}
+	}
+}
+//----------------------------------------------------------------------------
+void albaPipeVolumeArbSliceTest::TestSliceOrthoComparison()
+//----------------------------------------------------------------------------
+{
+	vtkALBASmartPointer<vtkImageData> image;
+	CreateBinaryBoxImage(image);
+
+	albaSmartPointer<albaVMEVolumeGray> volume;
+	volume->SetData(image, 0.0);
+	volume->GetOutput()->Update();
+	volume->Update();
+
+	albaSmartPointer<mmaVolumeMaterial> material;
+	albaVMEOutputVolume::SafeDownCast(volume->GetOutput())->SetMaterial(material);
+
+	//axial slice on a voxel layer: the ortho pipe shows the voxel values without interpolation between layers
+	double origin[3] = { 25, 25, 20 };
+	float xVect[3] = { 1, 0, 0 };
+	float yVect[3] = { 0, 1, 0 };
+
+	m_Renderer->SetBackground(0.1, 0.2, 0.4);
+
+	//image 0: ortho pipe, image 1: arbitrary pipe on GPU, image 2: arbitrary pipe on CPU
+	for (int img = 0; img < 3; img++)
+	{
+		albaSceneNode *volumeNode = new albaSceneNode(NULL, NULL, volume, NULL);
+		albaPipe *pipe;
+		if (img == 0)
+		{
+			albaPipeVolumeOrthoSlice *orthoPipe = new albaPipeVolumeOrthoSlice;
+			orthoPipe->InitializeSliceParameters(albaPipeVolumeOrthoSlice::SLICE_Z, origin, false, false, false);
+			orthoPipe->Create(volumeNode);
+			orthoPipe->SetLutRange(0.49, 0.51);
+			pipe = orthoPipe;
+		}
+		else
+		{
+			albaPipeVolumeArbSlice *arbPipe = new albaPipeVolumeArbSlice;
+			arbPipe->SetEnableGPU(img == 1);
+			arbPipe->InitializeSliceParameters(origin, xVect, yVect, false, false, false);
+			arbPipe->Create(volumeNode);
+			arbPipe->SetLutRange(0.49, 0.51);
+			pipe = arbPipe;
+		}
+
+		vtkPropCollection *actorList = vtkPropCollection::New();
+		pipe->GetAssemblyFront()->GetActors(actorList);
+		actorList->InitTraversal();
+		for (vtkProp *actor = actorList->GetNextProp(); actor; actor = actorList->GetNextProp())
+			m_Renderer->AddActor(actor);
+
+		//same fixed camera for the three images, so that they can be compared pixel by pixel
+		vtkCamera *camera = m_Renderer->GetActiveCamera();
+		camera->ParallelProjectionOn();
+		camera->SetFocalPoint(origin);
+		camera->SetPosition(origin[0], origin[1], origin[2] + 200);
+		camera->SetViewUp(0, 1, 0);
+		camera->SetParallelScale(30);
+		m_Renderer->ResetCameraClippingRange();
+		m_RenderWindow->Render();
+
+		COMPARE_IMAGES("TestSliceOrthoComparison", img);
+
+		m_Renderer->RemoveAllViewProps();
+		vtkDEL(actorList);
+		delete volumeNode;
+	}
 }
