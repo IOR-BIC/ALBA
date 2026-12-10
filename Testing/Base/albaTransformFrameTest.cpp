@@ -34,8 +34,6 @@
 #include "vtkALBASmartPointer.h"
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
-#include "vtkRenderWindowInteractor.h"
-#include "vtkInteractorStyleTrackballCamera.h"
 
 #include "vtkAxes.h"
 #include "vtkMath.h"
@@ -411,26 +409,12 @@ void albaTransformFrameTest::TestMatrixTransformationFromInputFrameToTargetFrame
     }
   }
 
-  vtkRenderer *renderer = vtkRenderer::New();
-  renderer->AddActor(inputFrameActor);
-  renderer->AddActor(targetFrameActor);
-  renderer->AddActor(cubeActor);
-  renderer->AddActor(coneActor);
-
-  vtkRenderWindow *renderWindow = vtkRenderWindow::New();
-  renderWindow->AddRenderer(renderer);
-
-  vtkRenderWindowInteractor *iren = vtkRenderWindowInteractor::New();
-  iren->SetRenderWindow(renderWindow);
-
-  vtkInteractorStyleTrackballCamera *interactorStyleTrackballCamera = vtkInteractorStyleTrackballCamera::New();
-  iren->SetInteractorStyle(interactorStyleTrackballCamera);
-
-  renderWindow->Render();
-  // remove the following comment for user interaction
-  // iren->Start();
-
-  //albaSleep(200);
+  InitializeRenderWindow();
+  m_Renderer->AddActor(inputFrameActor);
+  m_Renderer->AddActor(targetFrameActor);
+  m_Renderer->AddActor(cubeActor);
+  m_Renderer->AddActor(coneActor);
+  m_RenderWindow->Render();
 
   cerr << std::endl;
   cerr << "#### cone pose in input ref sys ####" << std::endl;
@@ -458,8 +442,4 @@ void albaTransformFrameTest::TestMatrixTransformationFromInputFrameToTargetFrame
   vtkDEL(targetFrameActor);
   vtkDEL(coneActor);
   vtkDEL(cubeActor);
-  vtkDEL(renderer);
-  vtkDEL(renderWindow);
-  vtkDEL(iren);
-  vtkDEL(interactorStyleTrackballCamera);
 }

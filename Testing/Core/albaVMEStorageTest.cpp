@@ -41,7 +41,6 @@
 #include "vtkActor.h"
 #include "vtkAssembly.h"
 #include "vtkRenderWindow.h"
-#include "vtkRenderWindowInteractor.h"
 #include "vtkDataSetMapper.h"
 
 #include "vtkSphereSource.h"
@@ -81,23 +80,13 @@ public:
 };
 
 //-------------------------------------------------------------------------
-int play_tree(albaVMERoot *m_StorageRoot)
+int play_tree(albaVMERoot *m_StorageRoot, vtkRenderer *renderer, vtkRenderWindow *renWin)
 //-------------------------------------------------------------------------
 {
   //
   // Test display of generic VME tree of surfaces
   //
-  vtkALBASmartPointer<vtkRenderWindow> renWin;
-  vtkALBASmartPointer<vtkRenderer> renderer;
-  vtkALBASmartPointer<vtkRenderWindowInteractor> iren;
-
-  renWin->AddRenderer(renderer);
-  iren->SetRenderWindow(renWin);
-
-  renderer->SetBackground(0.1, 0.1, 0.1);
-  renWin->SetSize(640, 480);
-  renWin->SetPosition(400,0);
-  renWin->StereoCapableWindowOn();
+  renderer->RemoveAllViewProps();
 
   albaVMEIterator *iter=m_StorageRoot->NewIterator();
 
@@ -190,7 +179,7 @@ void albaVMEStorageTest::TestFixture()
 //----------------------------------------------------------------------------
 {
   // display the tree animation we are going to save
-  CPPUNIT_ASSERT(play_tree(m_StorageRoot)==ALBA_OK);
+  CPPUNIT_ASSERT(play_tree(m_StorageRoot, m_Renderer, m_RenderWindow)==ALBA_OK);
 }
 
 //----------------------------------------------------------------------------
@@ -205,6 +194,8 @@ void albaVMEStorageTest::BeforeTest()
   
   // initialized the VME factory
   albaVMEFactory::Initialize();
+
+  InitializeRenderWindow();
 
   // create test vme tree by filing m_StorageRoot children  
   CreateVMETestTree();
@@ -432,7 +423,7 @@ void albaVMEStorageTest::TestSaveAndReload()
   CPPUNIT_ASSERT(treeEquals);
 
   // display tree animation again (for debug purposes)
-  CPPUNIT_ASSERT(play_tree(loaded_root)==ALBA_OK);
+  CPPUNIT_ASSERT(play_tree(loaded_root, m_Renderer, m_RenderWindow)==ALBA_OK);
 
 }
 //----------------------------------------------------------------------------
@@ -534,5 +525,5 @@ void albaVMEStorageTest::TestTreeEditAndGarbageCollection()
   CPPUNIT_ASSERT(!m_StorageRoot->CompareTree(loaded_root));
 
   // display tree animationa again (for debug purposes)
-  CPPUNIT_ASSERT(play_tree(reloaded_root)==ALBA_OK);  
+  CPPUNIT_ASSERT(play_tree(reloaded_root, m_Renderer, m_RenderWindow)==ALBA_OK);  
 }
