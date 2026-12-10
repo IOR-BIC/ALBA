@@ -1164,7 +1164,8 @@ int albaOpImporterScancoImageIO::ImportFile()
 	wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
 	
 	volume->SetName(name.c_str());
-	volume->SetData(data, 0);
+	// the volume is owned only by this function: no copy, micro CT volumes can take several GB
+	volume->SetDataByDetaching(data, 0);
 	volume->GetTagArray()->DeepCopy(m_TagArray);
 	volume->ReparentTo(m_Input);
 

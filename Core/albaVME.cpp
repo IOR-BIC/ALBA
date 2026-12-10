@@ -367,6 +367,10 @@ int albaVME::SetParent(albaVME *parent)
 	 if (t<0)
     t=0;
 
+  // same time: pipes are already aligned, avoid a Modified() that re-executes the custom data pipes
+  if (t==m_CurrentTime)
+    return;
+
   m_CurrentTime = t;
 
   // Must keep a time variable also on the
@@ -382,7 +386,9 @@ int albaVME::SetParent(albaVME *parent)
   if (m_AbsMatrixPipe)
     m_AbsMatrixPipe->SetTimeStamp(t);
 
-  Modified();
+  // a VME constant in time does not change: Modified() would re-execute its pipes for nothing
+  if (IsAnimated())
+    Modified();
 }
 
 //-------------------------------------------------------------------------

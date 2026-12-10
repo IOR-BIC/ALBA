@@ -29,7 +29,6 @@
 #include "vtkPolyData.h"
 #include "albaGUI.h"
 #include "albaGUIMaterialButton.h"
-#include "vtkTrivialProducer.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaPipePointCloud);
@@ -40,7 +39,6 @@ albaPipePointCloud::albaPipePointCloud()
 :albaPipeGenericPolydata()
 //----------------------------------------------------------------------------
 {
-	m_TrivialProd = NULL;
 	m_Representation = POINTS_REP;
 	m_SkipNormalFilter = true;
 }
@@ -49,7 +47,6 @@ albaPipePointCloud::albaPipePointCloud()
 albaPipePointCloud::~albaPipePointCloud()
 //----------------------------------------------------------------------------
 {
-	vtkDEL(m_TrivialProd);
 }
 
 
@@ -98,9 +95,7 @@ vtkAlgorithmOutput* albaPipePointCloud::GetPolyDataOutputPort()
 		albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
 		assert(surface_output);
 		surface_output->Update();
-		vtkNEW(m_TrivialProd);
-		m_TrivialProd->SetOutput(surface_output->GetVTKData());
-		m_PolydataConnection = m_TrivialProd->GetOutputPort();
+		m_PolydataConnection = surface_output->GetVTKOutputPort();
 		
 	}
 

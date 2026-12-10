@@ -214,11 +214,11 @@ void albaViewSlice::InitializeSlice(double* Origin)
 				m_SliceNormal[0] = 1;
 				break;
 			case CAMERA_OS_Y:
-				m_SliceNormal[1] = 1;
+				m_SliceNormal[1] = -1;
 				break;
 				//case CAMERA_OS_Z, CAMERA_OS_P
 			default:
-				m_SliceNormal[2] = 1;
+				m_SliceNormal[2] = -1;
 				break;
 		}
 	}
@@ -393,19 +393,13 @@ void albaViewSlice::VmeCreatePipe(albaVME *vme)
         albaPipeSlice* spipe = albaPipeSlice::SafeDownCast(pipe);
         if (spipe != NULL)
         { 
-					albaPipeMeshSlice *meshPipe;
 					if(pipe->IsA("albaPipePolylineGraphEditor"))
           {
             if(m_CameraPositionId==CAMERA_OS_P)
               ((albaPipePolylineGraphEditor *)pipe)->SetModalityPerspective();
             else
-              ((albaPipePolylineGraphEditor *)pipe)->SetModalitySlice();				
+              ((albaPipePolylineGraphEditor *)pipe)->SetModalitySlice();
           }
-					else if (meshPipe = albaPipeMeshSlice::SafeDownCast(pipe))
-					{
-						if  (m_CameraPositionId == CAMERA_OS_X)
-							meshPipe->SetFlipNormalOn();
-					}
           //common stuff
 					m_SlicingVector.push_back(n);
           double positionSlice[3];
