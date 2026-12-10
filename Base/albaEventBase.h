@@ -36,7 +36,6 @@
   - Sender: the object who sent this event
   - Source: the event source object who issue the event (NULL for non event source sent events)
   - Id: a numerical an ID identifying the type of content of this message
-  - Channel: a secondary ID identifying the scope of this message.
   - Data: a void * for data to be attached to this event. (No reference counting, smart or autopointer mechanism!!!)
   - SkipFlag: is used to make an event to be skipped by broadcasting mechanism for next observers
 
@@ -48,7 +47,7 @@
 class ALBA_EXPORT albaEventBase: public albaObject
 {
 public:
-  albaEventBase(void *sender=NULL,albaID id=ID_NO_EVENT,void *data=NULL, albaID channel=MCH_UP);
+  albaEventBase(void *sender=NULL,albaID id=ID_NO_EVENT,void *data=NULL);
   virtual ~albaEventBase();
 
   albaTypeMacro(albaEventBase,albaObject);
@@ -70,12 +69,6 @@ public:
   /** return Id of this event */
   albaID GetId();
 
-  /** return channel this event is travelling through */
-  albaID GetChannel();
-  
-  /** set channel this event is travelling through */
-  void SetChannel(albaID channel);
-
   /** set call data, data sent by sender (event's invoker) to all observers */
   void SetData(void *calldata);
 
@@ -86,6 +79,5 @@ protected:
   void            *m_Sender;
   void            *m_Data;
   albaID           m_Id;
-  albaID           m_Channel;
 };
 #endif /* __albaEventBase_h */

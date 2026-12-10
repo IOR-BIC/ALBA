@@ -46,7 +46,7 @@ public:
 	/** return an xpm-icon that can be used to represent this view */
 	char ** GetIcon();
 
-	virtual albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+	virtual albaView *Copy(bool lightCopyEnabled = false);
 	virtual void OnEvent(albaEventBase *alba_event);
 
 	/** Show/Hide VMEs into plugged sub-views*/

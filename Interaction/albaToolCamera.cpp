@@ -41,8 +41,11 @@ albaCxxTypeMacro(albaToolCamera);
 albaToolCamera::albaToolCamera()
 {
   m_Interacting = false;
+  m_Renderer = NULL;
+  m_View = NULL;
   m_CurrentCamera = NULL;
   m_Motion = MOTION_NONE;
+  m_MotionButton = -1;
   m_MousePose[0] = m_MousePose[1] = 0;
   m_LastMousePose[0] = m_LastMousePose[1] = 0;
   m_MotionFactor = 10.0;
@@ -53,41 +56,48 @@ albaToolCamera::albaToolCamera()
 bool albaToolCamera::OnLeftButtonDownImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2])
 {
   if (m_ShiftDown)
-    return Start(rwi, ren, pos, m_CtrlDown ? MOTION_DOLLY : MOTION_PAN);
-  return Start(rwi, ren, pos, m_CtrlDown ? MOTION_SPIN : MOTION_ROTATE);
+    return Start(rwi, ren, pos, m_CtrlDown ? MOTION_DOLLY : MOTION_PAN, ALBA_LEFT_BUTTON);
+  return Start(rwi, ren, pos, m_CtrlDown ? MOTION_SPIN : MOTION_ROTATE, ALBA_LEFT_BUTTON);
 }
 
 //------------------------------------------------------------------------------
-bool albaToolCamera::Start(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], int motion)
+bool albaToolCamera::Start(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], int motion, int button)
 {
   if (m_Interacting)
     return false;
 
   m_Interacting = true;
   m_Motion = motion;
+  m_MotionButton = button;
 
   m_LastMousePose[0] = m_MousePose[0] = (int)pos[0];
   m_LastMousePose[1] = m_MousePose[1] = (int)pos[1];
 
-  SetRendererAndView(ren, rwi->GetView());
+  m_Renderer = ren;
+  m_View = rwi->GetView();
   m_CurrentCamera = m_Renderer ? m_Renderer->GetActiveCamera() : NULL;
   return true;
 }
 
 //------------------------------------------------------------------------------
-bool albaToolCamera::Stop()
+bool albaToolCamera::Stop(int button)
 {
-  if (!m_Interacting)
+  if (!m_Interacting || button != m_MotionButton)
     return false;
 
   m_Interacting = false;
   m_Motion = MOTION_NONE;
+  m_MotionButton = -1;
 
-  if (m_Renderer)
+  // the render window is already detached when its buttons are released at its destruction
+  if (m_Renderer && m_Renderer->GetRenderWindow())
   {
     m_Renderer->GetRenderWindow()->SetDesiredUpdateRate(0.001);
     m_Renderer->GetRenderWindow()->Render();
   }
+  m_Renderer = NULL;
+  m_View = NULL;
+  m_CurrentCamera = NULL;
   return true;
 }
 
@@ -121,9 +131,10 @@ bool albaToolCamera::OnDragImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2
 //------------------------------------------------------------------------------
 bool albaToolCamera::OnWheelImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], double rotation)
 {
-  SetRendererAndView(ren, rwi->GetView());
-  if (m_Renderer == NULL)
+  if (ren == NULL)
     return true;
+  m_Renderer = ren;
+  m_View = rwi->GetView();
   m_CurrentCamera = m_Renderer->GetActiveCamera();
 
   double zoomFactor = 1.0 + (rotation / 1200.0);
@@ -134,6 +145,9 @@ bool albaToolCamera::OnWheelImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[
     m_CurrentCamera->Dolly(zoomFactor);
 
   CameraChanged();
+  m_Renderer = NULL;
+  m_View = NULL;
+  m_CurrentCamera = NULL;
   return true;
 }
 
@@ -212,11 +226,11 @@ void albaToolCamera::Pan()
   double newPickPoint[4], oldPickPoint[4], motionVector[3];
 
   m_CurrentCamera->GetFocalPoint(viewFocus);
-  ComputeWorldToDisplay(viewFocus[0], viewFocus[1], viewFocus[2], viewFocus);
+  ComputeWorldToDisplay(m_Renderer, viewFocus[0], viewFocus[1], viewFocus[2], viewFocus);
   focalDepth = viewFocus[2];
 
-  ComputeDisplayToWorld((double)m_MousePose[0], (double)m_MousePose[1], focalDepth, newPickPoint);
-  ComputeDisplayToWorld((double)m_LastMousePose[0], (double)m_LastMousePose[1], focalDepth, oldPickPoint);
+  ComputeDisplayToWorld(m_Renderer, (double)m_MousePose[0], (double)m_MousePose[1], focalDepth, newPickPoint);
+  ComputeDisplayToWorld(m_Renderer, (double)m_LastMousePose[0], (double)m_LastMousePose[1], focalDepth, oldPickPoint);
 
   // camera motion is reversed
   motionVector[0] = oldPickPoint[0] - newPickPoint[0];

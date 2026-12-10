@@ -204,24 +204,13 @@ void albaDataPipeInterpolator::UpdateCurrentItem(albaVMEItem *item)
   }
 }
 //------------------------------------------------------------------------------
-void albaDataPipeInterpolator::OnEvent(albaEventBase *alba_event)
+void albaDataPipeInterpolator::OnPreUpdate()
 //------------------------------------------------------------------------------
 {
-  switch (alba_event->GetId())
+  if (GetMTime() > m_PreExecuteTime.GetMTime() || (m_CurrentItem && !m_CurrentItem->IsDataPresent()))
   {
-  case VME_OUTPUT_DATA_PREUPDATE:
-    if (GetMTime() > m_PreExecuteTime.GetMTime() || (m_CurrentItem && !m_CurrentItem->IsDataPresent()))
-    {
-      m_PreExecuteTime.Modified();
-      PreExecute();
-      // forward event to VME
-      if (m_VME) m_VME->OnEvent(alba_event);
-    }
-    break;
-  case VME_OUTPUT_DATA_UPDATE:
-    Execute();
-    // forward event to VME
-    if (m_VME) m_VME->OnEvent(alba_event);
-    break;
-  }; 
+    m_PreExecuteTime.Modified();
+    PreExecute();
+    if (m_VME) m_VME->OutputDataPreUpdate();
+  }
 }

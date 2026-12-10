@@ -805,9 +805,6 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 			m_FirstKey_textCtrl->SelectAll();
 		}
 		break;
-		default:
-			albaEventMacro(*e);
-			break;
 		}
 	}
 }

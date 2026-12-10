@@ -45,7 +45,7 @@
 
 //----------------------------------------------------------------------------
 albaSnapshotManager::albaSnapshotManager(/*albaObserver *Listener, const albaString &label*/) :
-	albaGUISettings(this, _("Snapshot Manager"))
+	albaGUISettings(_("Snapshot Manager"))
 {
 	m_SnapshotsGroup = NULL;
 	m_ImageViewer = NULL;

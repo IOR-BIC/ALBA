@@ -54,12 +54,9 @@ public:
 	albaGUIWizardPage (albaGUIWizard *wizardParent,long style = albaWIZARDUSEGUI | albaWIZARDUSERWI,wxString label="",bool plugCentralGui = true,bool plugLeftGui = true,bool plugRightGui = true);
   /** destructor. */
 	virtual ~albaGUIWizardPage ();
-  /** Set the Listener that will receive event-notification. */
-	void SetListener(albaObserver *Listener) {m_Listener = Listener;};
   /** Precess events coming from other objects. */
 	void OnEvent(albaEventBase *alba_event);
 
-	albaObserver *m_Listener;
 
   /** Add in wizard gui, another gui in lower left position. */
 	void AddGuiLowerLeft(albaGUI *gui);

@@ -384,7 +384,6 @@ void albaGUIDynamicVP::SetName(const char* szNewName)
   albaPipe *pipe = (albaPipe*)pipe_factory->CreateInstance(classname);
   if (pipe != NULL)
   {
-    pipe->SetListener(this->GetListener());
     pipe->Create(m_SceneNode);
 
     //if the view associated with this pipe contains only one VME

@@ -608,7 +608,7 @@ void albaOpImporterDicom::CreateCropPage()
 	if (m_Input)
 		m_CropPage->GetView()->VmeSelect(m_Input, true); // the view GUI, built by the side bar, needs the selected VME
 	m_CropPage->GetRWI()->m_RenFront->AddActor(m_SliceActor);
-	m_DicomTool->SetRendererAndView(m_CropPage->GetView()->GetFrontRenderer(), m_CropPage->GetView());
+	m_DicomTool->SetRenderer(m_CropPage->GetView()->GetFrontRenderer());
 	m_DicomTool->OperateOnlyOn(m_CropPage->GetView()->GetRWI());
 }
 //----------------------------------------------------------------------------
@@ -710,7 +710,7 @@ void albaOpImporterDicom::OnEvent(albaEventBase *alba_event)
 				SetVMEName();
 			break;
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 		}
 	}
 }

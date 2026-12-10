@@ -121,7 +121,6 @@ void albaPipePolylineSlice::Create(albaSceneNode *n)
 	m_OutlineProperty		= NULL;
 	m_OutlineActor			= NULL;
 
-	m_Vme->AddObserver(this);
 
 	InitializeFromTag();
 
@@ -234,11 +233,11 @@ void albaPipePolylineSlice::Create(albaSceneNode *n)
 	m_AssemblyFront->AddPart(m_OutlineActor);
 
 	UpdateProperty();
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipePolylineSlice::~albaPipePolylineSlice()
 {
-	m_Vme->RemoveObserver(this);
 
 	m_AssemblyFront->RemovePart(m_Actor);
 	m_AssemblyFront->RemovePart(m_OutlineActor);
@@ -433,16 +432,10 @@ void albaPipePolylineSlice::OnEvent(albaEventBase *alba_event)
 			GetViewManager()->CameraUpdate();
 		}
 		break;
-		default:
-			albaEventMacro(*e);
-			break;
 		}
 	}
-	else if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE && alba_event->GetSender() == m_Vme)
-	{
-		if (m_Vme->GetOutput() && m_Vme->GetOutput()->GetVTKData() && m_Actor)
-			UpdateProperty();
-	}
+	else
+		Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------
@@ -738,8 +731,8 @@ void albaPipePolylineSlice::SetRepresentation(int representation)
 }
 
 //----------------------------------------------------------------------------
-void albaPipePolylineSlice::SetActorPicking(int enable)
+void albaPipePolylineSlice::UpdatePickable()
 {
-  m_Actor->SetPickable(enable);
-  m_Actor->Modified();
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

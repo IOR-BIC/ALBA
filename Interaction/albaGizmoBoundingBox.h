@@ -22,7 +22,6 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaEvent.h"
-#include "albaObserver.h"
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
 #include "albaVMEGizmo.h"
@@ -48,26 +47,16 @@ class albaMatrix;
    Bounding box gizmo for highlighting a region of interest.
    @sa albaGizmoROI               
 */
-class ALBA_EXPORT albaGizmoBoundingBox: public albaObserver, public albaServiceClient 
+class ALBA_EXPORT albaGizmoBoundingBox: public albaServiceClient 
 {
 public:
-           albaGizmoBoundingBox(albaVME *input, albaObserver *listener = NULL,albaVME* parent=NULL);
+           albaGizmoBoundingBox(albaVME *input, albaVME* parent=NULL);
   virtual ~albaGizmoBoundingBox(); 
   
   /** Set the gizmo generating vme; the gizmo will be centered on this vme*/
   void SetInput(albaVME *vme); 
   albaVME *GetInput() {return this->m_InputVme;};
 
-  //----------------------------------------------------------------------------
-  // events handling 
-  //----------------------------------------------------------------------------
-  
-  /** Set the event receiver object*/
-  void  SetListener(albaObserver *Listener) {m_Listener = Listener;};
-  
-  /** Events handling*/        
-  virtual void OnEvent(albaEventBase *alba_event);
-    
   //----------------------------------------------------------------------------
   // highlight and show 
   //----------------------------------------------------------------------------
@@ -99,8 +88,6 @@ protected:
   /** Set gizmo color*/
   void SetColor(double colR, double colG, double colB);
   
-	albaObserver *m_Listener;///<Register the event receiver object
-
 	albaVME *m_InputVme;///<Register input vme
 
   vtkOutlineSource *m_BoxOutline;

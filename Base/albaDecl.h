@@ -148,6 +148,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	REGISTER_PRODUCT,
 	GENERATE_LICENCE,
 	HELP_HOME,
+	ID_HELP, // help button of ops, VMEs and views: shows the help entry of the type; global, so it never collides with the MINID-based GUI ids
 
 	// events about vme
 	VME_SELECTED,  // from albaGUIVMEChooserTree
@@ -171,7 +172,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	//used by albaISATransform to talk with albaOpTransform
 	MOUSE_MOVE, // the mouse moved: sent by albaGizmoSlice while dragging and by the segmentation tools
 	MOUSE_UP,   // the mouse button was released: sent by albaGizmoSlice and albaToolSegmentation
-	MOUSE_WHEEL, //(Used by albaGUI to send mouse wheel event to the listener) added by Losi 06/28/2012
+	MOUSE_WHEEL, ///< sent by albaToolSegmentationEdit for the wheel with SHIFT: rotation (GetArg) and picked position (GetPointer)
 	KEY_PRESSED,  // a key was pressed: sent by albaToolSegmentation with the key code (arg); the modifiers are read from the tool, the listener sets the bool to true if it used the key
 	KEY_RELEASED, // a key was released: as KEY_PRESSED
 
@@ -240,10 +241,9 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	NODE_ATTACHED_TO_TREE,  ///< issued when the node is attached to the tree
 	NODE_DESTROYED,         ///< issued when the node is destroyed
 	VME_TIME_SET,           ///< used either to set or to advise of time changes
-	VME_OUTPUT_DATA_PREUPDATE, ///< issued by albaDataPipe before the output data is actually updated
 	VME_OUTPUT_DATA_UPDATE, ///< issued when the output data is updated
 	VME_ITEM_DATA_MODIFIED, ///< issued by albaVMEItem to advise the data vector that a dataset has been modified
-	MSF_FILENAME_CHANGED,   ///< forwarded down the tree by albaVMEStorage when the msf file name changes
+	VME_PICKABLE_MODIFIED,  ///< issued by albaVME when its pickable flag changes
 
 
 	// const used by albaGUI and albaGUIValidator
@@ -251,18 +251,6 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	MAXID = MINID + MAXWIDGET,
 
 	ALBA_BASE_ID ///< base numeric ID used by albaIdFactory. This must be the LAST ONE!!!
-};
-
-/** Event channels (albaEventBase::GetChannel). They start from 1: albaEventBroadcaster takes 0 or less as no channel */
-enum EVENT_CHANNELS
-{
-	MCH_UP = 1, ///< channel used to send events up in the tree
-	MCH_DOWN,   ///< channel used to send events down in the tree
-	MCH_INPUT,  ///< channel used for events coming from an input device
-	MCH_OUTPUT, ///< channel used for events sent to an output device
-	MCH_NODE,   ///< channel used by nodes for sending events to observers
-	MCH_ANY,    ///< Id used by albaAgent to identify any channel connected to it
-	MCH_VTK,    ///< channel used to as a bridge from VTK objects
 };
 
 /** @} */

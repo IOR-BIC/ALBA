@@ -43,7 +43,7 @@ albaWizardManager::albaWizardManager()
   m_RunningWizard =NULL;
   m_ProgressGauge = NULL;
   m_ProgressLabel = NULL;
-  m_Settings=new albaWizardSettings(this);
+  m_Settings=new albaWizardSettings();
   m_NumWizard = 0;
   m_WizardList.clear();
   m_WaitOp = new albaWizardWaitOp;
@@ -83,8 +83,6 @@ void albaWizardManager::WizardAdd( albaWizard *wizard, wxString menuPath /*= ""*
   wizard->SetMenuPath(menuPath);
   //Setting id starting on WIZARD_START
   wizard->SetId(m_NumWizard+WIZARD_START);
-  //The listener for the wizard is the wizard manager
-  wizard->SetListener(this);
   wizard->m_Manager=this;
   m_NumWizard++;
 }
@@ -242,13 +240,6 @@ void albaWizardManager::EnableWizardMenus( bool CanEnable /*= true*/ )
   }
   //Disabling toolbar
   if(m_ToolBar) EnableToolbar(CanEnable);
-}
-
-//----------------------------------------------------------------------------
-void albaWizardManager::OnEvent( albaEventBase *alba_event )
-//----------------------------------------------------------------------------
-{
-  // the events of the wizards are not forwarded: the logic handles only the menu commands
 }
 
 //----------------------------------------------------------------------------

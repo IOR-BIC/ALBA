@@ -29,10 +29,11 @@
 
 #include "albaPipe.h"
 #include "albaVME.h"
+#include "albaAbsViewManager.h"
 #include "vtkALBAAssembly.h"
 
 //----------------------------------------------------------------------------
-albaCxxTypeMacro(albaPipe);
+albaCxxAbstractTypeMacro(albaPipe);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
@@ -48,7 +49,7 @@ albaPipe::albaPipe()
 	m_RenBack       = NULL;
 	m_AlwaysVisibleRenderer = NULL;
   m_Gui           = NULL;
-  m_Listener      = NULL;
+  m_VmeObserved = false;
 	m_Selected = false;
 }
 //----------------------------------------------------------------------------
@@ -68,6 +69,12 @@ void albaPipe::Create(albaSceneNode *n)
 	  m_AlwaysVisibleRenderer = n->GetAlwaysVisibleRenderer();
 
 		n->SetPipe(this);
+
+		if (m_Vme)
+		{
+			m_Vme->AddObserver(this);
+			m_VmeObserved = true;
+		}
 	
 	  m_Selected = false;
   }
@@ -76,8 +83,29 @@ void albaPipe::Create(albaSceneNode *n)
 albaPipe::~albaPipe()
 //----------------------------------------------------------------------------
 {
-  m_Listener = NULL;
   cppDEL(m_Gui);
+
+  if (m_VmeObserved)
+    m_Vme->RemoveObserver(this);
+}
+//-------------------------------------------------------------------------
+void albaPipe::OnEvent(albaEventBase *alba_event)
+//-------------------------------------------------------------------------
+{
+	if (m_Vme == NULL || alba_event->GetSender() != m_Vme)
+		return;
+
+	switch (alba_event->GetId())
+	{
+		case VME_PICKABLE_MODIFIED:
+			UpdatePickable();
+			if (GetViewManager())
+				GetViewManager()->CameraUpdate();
+			break;
+		case NODE_DESTROYED:
+			m_VmeObserved = false;
+			break;
+	}
 }
 //-------------------------------------------------------------------------
 void albaPipe::DeleteGui()

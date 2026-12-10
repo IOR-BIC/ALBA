@@ -31,6 +31,7 @@
 #include "albaMatrixVector.h"
 #include "albaMatrix.h"
 #include "vtkDataSet.h"
+#include "vtkPolyData.h"
 #include "albaVMEImage.h"
 #include "albaVMEMesh.h"
 #include "albaVMELandmarkCloud.h"
@@ -427,13 +428,13 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
       //------------------------------------------//
       default:
       {
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       }
     }
   }
   else
   {
-    albaEventMacro(*e);
+    Superclass::OnEvent(alba_event);
   }
 }
 //----------------------------------------------------------------------------
@@ -623,7 +624,12 @@ void albaOpMakeVMETimevarying::Execute()
     //Data changes
     albaVMEItemVTK * vmeItem;
     albaNEW(vmeItem);
-    vmeItem->SetData((* AddedVMEsIter)->m_VME->GetOutput()->GetVTKData());
+    // a landmark cloud adds its points, not the spheres of its output
+    albaVMELandmarkCloud *cloud = albaVMELandmarkCloud::SafeDownCast((* AddedVMEsIter)->m_VME);
+    if (cloud)
+      vmeItem->SetData(cloud->GetPointSetData());
+    else
+      vmeItem->SetData((* AddedVMEsIter)->m_VME->GetOutput()->GetVTKData());
 
     vmeItem->SetTimeStamp((albaTimeStamp)(* AddedVMEsIter)->m_TimeStamp);
     if(lastVmeItem == NULL)

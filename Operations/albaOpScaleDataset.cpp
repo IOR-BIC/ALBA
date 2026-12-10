@@ -129,7 +129,7 @@ void albaOpScaleDataset::OnEvent(albaEventBase *alba_event)
   }
   else
   {
-    albaEventMacro(*alba_event); 
+    Superclass::OnEvent(alba_event); 
   }	
 }
 	  
@@ -193,7 +193,7 @@ void albaOpScaleDataset::OnEventThis(albaEventBase *alba_event)
 
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
     break;
   }
@@ -213,7 +213,7 @@ void albaOpScaleDataset::OnEventGizmoScale(albaEventBase *alba_event)
 
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
   }
 }
@@ -232,7 +232,7 @@ void albaOpScaleDataset::OnEventGuiSaveRestorePose(albaEventBase *alba_event)
     break;
     default:
     {
-      albaEventMacro(*alba_event);
+      Superclass::OnEvent(alba_event);
     }
   }
 }

@@ -42,7 +42,7 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,albaWizard *);
   Class for wizards management 
   This class creates the menu, starts the wizards and manage wizard related events
 */
-class ALBA_EXPORT albaWizardManager : albaObserver
+class ALBA_EXPORT albaWizardManager
 {
 public:
 
@@ -51,9 +51,6 @@ public:
 
   /** Default destructor */
   ~albaWizardManager();
-
-  /** Event Management */
-  virtual void OnEvent(albaEventBase *alba_event);
 
   /** Stops the execution of the wizard: called by the running wizard when it ends */
   virtual void WizzardStop();

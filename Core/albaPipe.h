@@ -30,7 +30,6 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaVME;
-class albaVME;
 class albaSceneNode;
 class albaSceneGraph;
 class vtkALBAAssembly;
@@ -49,24 +48,27 @@ class albaGUI;
 class ALBA_EXPORT albaPipe : public albaObject, public albaObserver, public albaServiceClient
 {
 public:
-  albaTypeMacro(albaPipe,albaObject);
+  albaAbstractTypeMacro(albaPipe,albaObject);
   
   albaPipe();
 	virtual			~albaPipe();
 
-  /** process events coming from gui */
-  virtual void OnEvent(albaEventBase *alba_event)           {};
+  /** Process the events: the pipe observes its VME, it handles VME_PICKABLE_MODIFIED and NODE_DESTROYED. The subclasses
+  pass to Superclass::OnEvent the events they do not handle. */
+  virtual void OnEvent(albaEventBase *alba_event);
 
   /** The real setup must be performed here - not in the ctor */
   virtual void Create(albaSceneNode *n);
-
-  void SetListener(albaObserver *listener) {m_Listener = listener;};
 
 	/** Change the visibility of the bounding box actor representing the selection for the vme. */
 	virtual	void Select(bool select)										{};
 
 	/** Update the properties */
 	virtual	void UpdateProperty(bool fromTag = false)		{};
+
+	/** Apply the pickable flag of the VME to the actors: called on VME_PICKABLE_MODIFIED. Every pipe
+	must implement it, and call it at the end of its Create if it draws pickable actors. */
+	virtual void UpdatePickable() = 0;
 
   /** Get assembly front/back */
   virtual vtkALBAAssembly *GetAssemblyFront(){return m_AssemblyFront;};
@@ -90,9 +92,6 @@ public:
   /** destroy the Gui */
   void DeleteGui();
 
-  /* Return Listener */
-  albaObserver *GetListener(){return m_Listener;};
-
   albaGUI         *m_Gui;      ///< User Interface
   albaVME         *m_Vme;      ///< VME used as input for the visual pipe
 	vtkALBAAssembly *m_AssemblyFront; ///< Assembly used to contain the actor in the front layer
@@ -114,6 +113,6 @@ protected:
   same panel GUI, each CreateGUI() function should first call the superclass' one.*/
   virtual albaGUI  *CreateGui();
 
-  albaObserver *m_Listener;
+  bool m_VmeObserved; ///< true while the pipe is an observer of its VME, false after the VME is destroyed
 };
 #endif

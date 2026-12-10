@@ -48,6 +48,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaToolExtractIsosurface.h"
 #include "mmaVolumeMaterial.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkLight.h"
 #include "vtkCamera.h"
 #include "vtkRenderer.h"
@@ -261,7 +262,6 @@ void albaOpExtractIsosurface::CreateOpDialog()
   m_View->VmeSelect(m_Input, true);
 
   m_Rwi = m_View->m_Rwi;
-  m_Rwi->SetListener(this);//SIL. 16-6-2004: 
   m_Rwi->CameraSet(CAMERA_PERSPECTIVE);
   //m_Rwi->SetAxesVisibility(true);
   //m_Rwi->SetGridVisibility(false);
@@ -274,7 +274,6 @@ void albaOpExtractIsosurface::CreateOpDialog()
   GetLogicManager()->SelectView(m_View);
   albaNEW(m_DensityPicker);
   m_DensityPicker->SetListener(this);	
-  m_DensityPicker->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
   m_DensityPicker->OperateOnlyOn(m_View->GetRWI());
   GetPositionalEventRouter()->PushTool(m_DensityPicker);
   m_PIPRen->SetViewport(.6, .01, .99, .4);
@@ -736,7 +735,7 @@ void albaOpExtractIsosurface::OnEvent(albaEventBase *alba_event)
         m_Rwi->CameraUpdate();
       }
     default:
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
       break; 
     }
   }

@@ -39,7 +39,7 @@ class ALBA_EXPORT albaGUISettingsAdvanced : public albaGUISettings
 {
 public:
   /** constructor.  */
-  albaGUISettingsAdvanced(albaObserver *Listener, const albaString &label = _("Advanced"));
+  albaGUISettingsAdvanced(const albaString &label = _("Advanced"));
   /** destructor.  */
   ~albaGUISettingsAdvanced(); 
 

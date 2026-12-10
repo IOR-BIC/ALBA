@@ -40,6 +40,7 @@
 #include "albaVMEGizmo.h"
 #include "albaVMESurfaceEditor.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkPlane.h"
 #include "vtkPlaneSource.h"
 #include "vtkArrowSource.h"
@@ -438,7 +439,7 @@ void albaOpLabelizeSurface::OnEventThis(albaEventBase *alba_event)
 			}
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}
@@ -512,7 +513,7 @@ void albaOpLabelizeSurface::OnEventGizmoPlane(albaEventBase *alba_event)
 			break;
 		default:
 			{
-				albaEventMacro(*alba_event);
+				Superclass::OnEvent(alba_event);
 			}
 		}
 	}
@@ -557,6 +558,8 @@ void albaOpLabelizeSurface::OpStop(int result)
 	vtkDEL(m_Arrow);
 	vtkDEL(m_ClipperPlane);
 
+	if (m_PlaneBehavior)
+		m_PlaneBehavior->SetListener(NULL);
 	albaDEL(m_PlaneBehavior);
 
 	if(m_GizmoTranslate)
@@ -762,7 +765,7 @@ void albaOpLabelizeSurface::OnEventGizmoTranslate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -782,7 +785,7 @@ void albaOpLabelizeSurface::OnEventGizmoRotate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -800,7 +803,7 @@ void albaOpLabelizeSurface::OnEventGizmoScale(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }

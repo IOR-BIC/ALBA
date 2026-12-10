@@ -116,17 +116,6 @@ void albaEventBaseTest::TestId()
 
 }
 //----------------------------------------------------------------------------
-void albaEventBaseTest::TestChannel()
-{
-  int channel = MCH_DOWN;
-
-  // test channel field
-  albaEventBase eventA;
-  CPPUNIT_ASSERT(eventA.GetChannel()==MCH_UP);
-  eventA.SetChannel(channel);
-  CPPUNIT_ASSERT(eventA.GetChannel()== channel);
-}
-//----------------------------------------------------------------------------
 void albaEventBaseTest::TestData()
 {
   typedef std::pair<int,const char *> TestType;

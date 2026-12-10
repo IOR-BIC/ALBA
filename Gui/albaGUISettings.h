@@ -34,15 +34,12 @@ class ALBA_EXPORT albaGUISettings : public albaObserver
 {
 public:
   /** constructor */
-	albaGUISettings(albaObserver *Listener, const albaString &label = _("Settings"));
+	albaGUISettings(const albaString &label = _("Settings"));
   /** destructor */
 	~albaGUISettings(); 
 
   /** Answer to the messages coming from interface. */
   virtual void OnEvent(albaEventBase *alba_event);
-
-  /** Set the listener of the events launched*/
-  void SetListener(albaObserver *Listener) {m_Listener = Listener;};
 
   /** Return the GUI of the setting panel.*/
   albaGUI* GetGui();
@@ -61,7 +58,6 @@ protected:
   albaString m_Label;
 
   wxConfig *m_Config;
-  
-  albaObserver *m_Listener;
+
 };
 #endif

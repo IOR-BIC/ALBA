@@ -85,56 +85,6 @@ albaGUI* albaVMEGroup::CreateGui()
 	return m_Gui;
 }
 
-//-------------------------------------------------------------------------
-void albaVMEGroup::OnEvent(albaEventBase *alba_event)
-//-------------------------------------------------------------------------
-{
-  if (alba_event->GetChannel()==MCH_UP)
-  {
-    switch (alba_event->GetId())
-    {
-      case NODE_ATTACHED_TO_TREE:
-      {
-        albaVME *n = albaVME::SafeDownCast((albaObject *)alba_event->GetSender());
-        if (n)
-        {
-          albaVME *parent = n->GetParent();
-          if (parent == this)
-          {
-            //albaMessage("Ask for shared GUI!!");
-          }
-        }
-        Superclass::OnEvent(alba_event);
-      }
-      break;
-      case NODE_DETACHED_FROM_TREE:
-      {
-        albaVME *n = albaVME::SafeDownCast((albaObject *)alba_event->GetSender());
-        if (n)
-        {
-          albaVME *parent = n->GetParent();
-          if (parent == this)
-          {
-            //albaMessage("Remove shared GUI!!");
-          }
-        }
-        Superclass::OnEvent(alba_event);
-      }
-      break;
-      default:
-        Superclass::OnEvent(alba_event);//ForwardUpEvent(alba_event);
-    }
-  }
-  else if (alba_event->GetChannel()==MCH_DOWN)
-  {
-    ForwardDownEvent(alba_event);
-    return;
-  }
-  else if (alba_event->GetChannel() == MCH_NODE)
-  {
-	  Superclass::OnEvent(alba_event);
-  }
-}
 
 //-------------------------------------------------------------------------
 char** albaVMEGroup::GetIcon() 

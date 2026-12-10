@@ -37,6 +37,8 @@ compatible with microCT software. */
 class ALBA_EXPORT albaOpExporterImages: public albaOp
 {
 public:
+	albaTypeMacro(albaOpExporterImages, albaOp);
+
   albaOpExporterImages(const wxString &label="Images");
  ~albaOpExporterImages(); 
   albaOp* Copy();

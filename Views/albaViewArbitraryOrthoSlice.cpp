@@ -169,7 +169,7 @@ void albaViewArbitraryOrthoSlice::CreateAndPlugSliceView(int v)
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEPointCloud", "albaPipePointCloudSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMESurfaceParametric", "albaPipeSurfaceSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEMesh", "albaPipeMeshSlice");
-	m_ViewSlice[v]->PlugVisualPipe("albaVMELandmark", "albaPipeSurfaceSlice");
+	m_ViewSlice[v]->PlugVisualPipe("albaVMELandmark", "");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMELandmarkCloud", "albaPipeSurfaceSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEPolyline", "albaPipePolylineSlice");
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEPolylineSpline", "albaPipePolylineSlice");
@@ -324,11 +324,9 @@ void albaViewArbitraryOrthoSlice::OnEvent(albaEventBase *alba_event)
 		{
 			if (IsGizmoTranslate(sender))
 				OnEventGizmoTranslate(matrix, plane);
-			else 
+			else
 				OnEventGizmoRotate(matrix, plane);
 		}
-		else
-			albaEventMacro(*alba_event); 
 	}
 	else
 	{
@@ -493,15 +491,14 @@ void albaViewArbitraryOrthoSlice::SetEnableGPU()
 }
 
 //----------------------------------------------------------------------------
-albaView *albaViewArbitraryOrthoSlice::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewArbitraryOrthoSlice::Copy(bool lightCopyEnabled)
 {
 	m_LightCopyEnabled = lightCopyEnabled;
 	albaViewArbitraryOrthoSlice *v = new albaViewArbitraryOrthoSlice(m_Label);
-	v->m_Listener = Listener;
 	v->m_Id = m_Id;
 	for (int i=0;i<m_PluggedChildViewList.size();i++)
 	{
-		v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy(this));
+		v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy());
 	}
 	v->m_NumOfPluggedChildren = m_NumOfPluggedChildren;
 	v->Create();
@@ -1056,10 +1053,9 @@ void albaViewArbitraryOrthoSlice::BuildCameraConeVME(int side)
 	if (m_CameraConeVME[side]->GetParent() != m_InputVolume)
 		m_CameraConeVME[side]->ReparentTo(m_InputVolume);
 
+	m_CameraConeVME[side]->SetPickable(false);
 	m_ChildViewList[PERSPECTIVE_VIEW]->VmeShow(m_CameraConeVME[side], true);
 
-	albaPipeSurface *pipeY = (albaPipeSurface *)(m_ChildViewList[PERSPECTIVE_VIEW])->GetNodePipe(m_CameraConeVME[side]);
-	pipeY->SetActorPicking(false);
 
 	cameraConeSource->Delete();
 }

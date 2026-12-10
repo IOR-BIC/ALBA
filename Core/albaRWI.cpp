@@ -59,7 +59,6 @@
 albaRWI::albaRWI()
 //----------------------------------------------------------------------------
 {
-	m_Listener= NULL;
 	m_Sg      = NULL;
 	m_RenBack = NULL;
 	m_RenFront= NULL;
@@ -96,7 +95,6 @@ albaRWI::albaRWI()
 albaRWI::albaRWI(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
 //----------------------------------------------------------------------------
 {
-	m_Listener= NULL;
 	m_Sg      = NULL;
 	m_RenBack = NULL;
 	m_RenFront= NULL;
@@ -249,6 +247,10 @@ void albaRWI::CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers, bool use
 albaRWI::~albaRWI()
 //----------------------------------------------------------------------------
 {
+	// the interaction in progress ends while the renderers are still in the render window
+	if (m_RwiBase)
+		m_RwiBase->ReleaseButtons();
+
 	if(m_Grid) m_RenFront->RemoveActor(m_Grid);
 	if(m_Grid) m_RenFront->RemoveActor2D(m_Grid->GetLabelActor());
 	vtkDEL(m_Grid);
@@ -965,14 +967,7 @@ void albaRWI::OnEvent(albaEventBase *alba_event)
 				m_TopBottomAccumulationLast = m_TopBottomAccumulation;
 			}
 			break;
-		default:
-			albaEventMacro(*alba_event);
-			break;
 		}
-	}
-	else
-	{
-		albaEventMacro(*alba_event);
 	}
 }
 //----------------------------------------------------------------------------

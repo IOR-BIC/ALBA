@@ -142,7 +142,7 @@ void albaOpImporterAbaqusFile::OnEvent(albaEventBase *alba_event)
       }
       break;
     default:
-      albaEventMacro(*e);
+      Superclass::OnEvent(alba_event);
       break;
     }	
   }

@@ -198,7 +198,7 @@ void albaLogicStandardPlugs::PlugStandardOperations(albaLogicWithManagers *logic
 	logic->Plug(new albaOpMeshScarlarsImporter("Mesh Scalars from Lis files"), ("Finite Element"));
 
 #ifdef ALBA_USE_GDCM
-	albaGUIDicomSettings *dicomSettings = new albaGUIDicomSettings(NULL, "DICOM");
+	albaGUIDicomSettings *dicomSettings = new albaGUIDicomSettings("DICOM");
 	logic->Plug(new albaOpImporterDicom("DICOM"), "", true, dicomSettings);
 #endif
 	logic->Plug(new albaOpImporterLandmark("Landmark"));

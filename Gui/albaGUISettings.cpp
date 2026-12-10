@@ -31,10 +31,9 @@
 //#include "albaMemDbg.h"
 
 //----------------------------------------------------------------------------
-albaGUISettings::albaGUISettings(albaObserver *Listener, const albaString &label)
+albaGUISettings::albaGUISettings(const albaString &label)
 //----------------------------------------------------------------------------
 {
-  m_Listener = Listener;
   m_Label    = label;
 
   m_Gui = NULL;
@@ -69,7 +68,6 @@ albaGUI* albaGUISettings::GetGui()
 void albaGUISettings::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 {
-  albaEventMacro(*alba_event);
   m_Config->Flush();
 }
 //----------------------------------------------------------------------------

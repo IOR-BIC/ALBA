@@ -504,7 +504,7 @@ void albaOpAddLandmark::OnEvent(albaEventBase *alba_event)
 	  case wxCANCEL: OpStop(OP_RUN_CANCEL); break;
 
 	  default:
-		  albaEventMacro(*e);
+		  Superclass::OnEvent(alba_event);
 		  break;
 	  }
   }

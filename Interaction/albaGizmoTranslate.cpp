@@ -127,10 +127,6 @@ void albaGizmoTranslate::OnEvent(albaEventBase *alba_event)
   {
     OnEventGizmoGui(alba_event); // process events from the gui
   }
-  else
-  {
-    albaEventMacro(*alba_event);
-  }
 }
 //----------------------------------------------------------------------------
 void albaGizmoTranslate::OnEventGizmoComponents(albaEventBase *alba_event)
@@ -179,8 +175,11 @@ void albaGizmoTranslate::OnEventGizmoComponents(albaEventBase *alba_event)
             this->Highlight(ZN_PLANE);
             m_ActiveGizmoComponent = ZN_PLANE;
           }
-          // Store pivot position
-          m_PivotPose->DeepCopy(m_GTAxis[m_ActiveGizmoComponent]->GetAbsPose());
+          // Store pivot position: the components 0..2 are the axes, 3..5 the planes
+          if (m_ActiveGizmoComponent < XN_PLANE)
+            m_PivotPose->DeepCopy(m_GTAxis[m_ActiveGizmoComponent]->GetAbsPose());
+          else
+            m_PivotPose->DeepCopy(m_GTPlane[m_ActiveGizmoComponent - XN_PLANE]->GetAbsPose());
         }
         else if (arg == albaBehaviorTransform::MOUSE_ACTION_MOVE)
         {     
@@ -262,11 +261,6 @@ void albaGizmoTranslate::OnEventGizmoComponents(albaEventBase *alba_event)
       }
       break;
 
-      default:
-      {
-        albaEventMacro(*e);
-      }
-      break;
     }
   }
 }
@@ -291,11 +285,6 @@ void albaGizmoTranslate::OnEventGizmoGui(albaEventBase *alba_event)
     case (albaGizmoTranslateGUI::ID_TRANSLATE_Z):
     {
       SendTransformMatrixFromGui(alba_event);     
-    }
-    break;
-    default:
-    {
-      albaEventMacro(*alba_event);
     }
     break;
   }

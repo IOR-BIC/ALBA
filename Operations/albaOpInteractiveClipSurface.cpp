@@ -47,6 +47,7 @@ bool DEBUG_MODE = true;
 #include "albaCurvilinearAbscissaOnSkeletonHelper.h"
 #include "albaVMEPolylineGraph.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
 #include "vtkTransform.h"
 #include "vtkPolyData.h"
@@ -126,6 +127,8 @@ albaOpInteractiveClipSurface::~albaOpInteractiveClipSurface()
 	}
 	m_ResultPolyData.clear();
 
+  if (m_PlaneBehavior)
+    m_PlaneBehavior->SetListener(NULL);
   albaDEL(m_PlaneBehavior);
 	albaDEL(m_ClippedVME);
   vtkDEL(m_ClipperPlane);
@@ -374,7 +377,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 			break;
     
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}
@@ -460,7 +463,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoTranslate(albaEventBase *alba_eve
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -480,7 +483,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoRotate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -498,7 +501,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoScale(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -545,7 +548,7 @@ void albaOpInteractiveClipSurface::OnEventGizmoPlane(albaEventBase *alba_event)
 			break;
 		default:
 			{
-				albaEventMacro(*alba_event);
+				Superclass::OnEvent(alba_event);
 			}
 		}
 	}
@@ -637,6 +640,8 @@ void albaOpInteractiveClipSurface::OpStop(int result)
 		m_GizmoScale->Show(false);
 	}
 
+  if (m_PlaneBehavior)
+    m_PlaneBehavior->SetListener(NULL);
   albaDEL(m_PlaneBehavior);
 
 	cppDEL(m_GizmoTranslate);

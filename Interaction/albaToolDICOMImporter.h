@@ -18,12 +18,14 @@
 #define __albaToolDICOMImporter_h
 
 #include "albaInteractionTool.h"
+#include "vtkALBASmartPointer.h"
 
 //----------------------------------------------------------------------------
 // forward declarations :
 //----------------------------------------------------------------------------
 class vtkPlaneSource;
 class vtkActor;
+class vtkRenderer;
 class albaRWIBase;
 
 /** Tool editing the crop rectangle of the DICOM importer in the render window of its renderer.
@@ -46,8 +48,8 @@ public:
   /** End drawing or dragging the crop rectangle */
   bool OnLeftButtonUpImpl(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]) override;
 
-  /** Redefined to add the crop rectangle to the renderer */
-  virtual void SetRendererAndView(vtkRenderer *ren, albaView *view);
+  /** Set the renderer of the crop rectangle, the front renderer of the crop view: the rectangle is added to it */
+  void SetRenderer(vtkRenderer *ren);
 
   /** Show the crop rectangle */
   void OnPush() override;
@@ -79,6 +81,7 @@ protected:
   int m_SideToBeDragged;
   double m_SliceSize[2];
   double m_Delta;
+  vtkALBASmartPointer<vtkRenderer> m_Renderer; ///< the renderer of the crop rectangle
   wxStockCursor m_CurrentArrow;
 
 private:

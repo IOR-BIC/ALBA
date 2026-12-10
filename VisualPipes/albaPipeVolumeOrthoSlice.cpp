@@ -98,7 +98,6 @@ albaPipeVolumeOrthoSlice::albaPipeVolumeOrthoSlice():albaPipeSlice()
 	m_ShowSlider = true;
 	m_ShowTICKs	 = false;
   m_Interpolate = true;
-	m_Pickable = true;
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeOrthoSlice::InitializeSliceParameters(int direction, bool show_vol_bbox, bool show_bounds/* =false */, bool interpolate/* =true */)
@@ -126,7 +125,6 @@ void albaPipeVolumeOrthoSlice::Create(albaSceneNode *n)
 {
   Superclass::Create(n); // Always call this to initialize m_Vme, m_AssemblyFront, ... vars
 
-  m_Vme->AddObserver(this);
 
   m_AssemblyUsed = m_AssemblyBack ? m_AssemblyBack : m_AssemblyFront;
 
@@ -187,6 +185,7 @@ void albaPipeVolumeOrthoSlice::Create(albaSceneNode *n)
 		m_Actor->SetMapper(m_Mapper);
 		m_AssemblyUsed->AddPart(m_Actor);
 	}
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeOrthoSlice::CreateTICKs()
@@ -284,7 +283,7 @@ void albaPipeVolumeOrthoSlice::CreateSlice()
 			m_SliceActor[i]->GetProperty()->SetAmbient(1.f);
 			m_SliceActor[i]->GetProperty()->SetDiffuse(0.f);
 			m_SliceActor[i]->GetProperty()->SetOpacity(m_SliceOpacity);
-			m_SliceActor[i]->SetPickable(m_Pickable);
+			m_SliceActor[i]->SetPickable(m_Vme->GetPickable());
 
 			m_AssemblyUsed->AddPart(m_SliceActor[i]);
 		}
@@ -324,7 +323,6 @@ void albaPipeVolumeOrthoSlice::UpdatePlaneOrigin(int direction)
 //----------------------------------------------------------------------------
 albaPipeVolumeOrthoSlice::~albaPipeVolumeOrthoSlice()
 {
-  m_Vme->RemoveObserver(this);
 	
   if(m_VolumeBoxActor)
     m_AssemblyFront->RemovePart(m_VolumeBoxActor);
@@ -460,21 +458,10 @@ void albaPipeVolumeOrthoSlice::OnEvent(albaEventBase *alba_event)
       case ID_ENABLE_TRILINEAR_INTERPOLATION:
 				SetInterpolation(m_Interpolate);
         break;
-      default:
-      break;
-    }
-  }
-  else if (alba_event->GetSender() == m_Vme)
-  {
-    if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-    {
-      UpdateSlice();
     }
   }
   else
-  {
-    albaEventMacro(*alba_event);
-  }
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeOrthoSlice::SetColorLookupTable(vtkLookupTable *lut)
@@ -567,18 +554,13 @@ vtkALBAVolumeOrthoSlicer * albaPipeVolumeOrthoSlice::GetSlicer(int slicerDirecti
 }
 
 //----------------------------------------------------------------------------
-void albaPipeVolumeOrthoSlice::SetActorPicking(int enable)
+void albaPipeVolumeOrthoSlice::UpdatePickable()
 {
-	m_Pickable = enable;
 	for (int i = 0; i < 3; i++)
-	{
-		if (m_SliceActor[i] != NULL)
-		{
-			m_SliceActor[i]->SetPickable(enable);
-			m_SliceActor[i]->Modified();
-		}
-	}
-	GetViewManager()->CameraUpdate();
+		if (m_SliceActor[i])
+			m_SliceActor[i]->SetPickable(m_Vme->GetPickable());
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }
 
 //----------------------------------------------------------------------------

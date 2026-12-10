@@ -285,13 +285,14 @@ void albaPipeVolumeDRR::OnEvent(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 				break;
 			default:
-				albaEventMacro(*e);
 				return;
 			/////
     }
 
 		this->m_Gui->Update();
   }
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeDRR::SetColor(wxColor color)

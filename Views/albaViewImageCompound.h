@@ -68,7 +68,7 @@ public:
   virtual void PackageView();
 
   /** Function that clones instance of the object. */
-  virtual albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView *Copy(bool lightCopyEnabled = false);
   
   /**  Create the GUI on the bottom of the compounded view. */
   virtual void     CreateGuiView();

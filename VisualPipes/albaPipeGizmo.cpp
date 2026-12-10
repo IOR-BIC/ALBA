@@ -82,7 +82,6 @@ void albaPipeGizmo::Create(albaSceneNode *n)
 
 	assert(port);
 
-	m_Vme->AddObserver(this);
 
 	m_Mapper = vtkPolyDataMapper::New();
 	m_Mapper->SetInputConnection(port);
@@ -204,13 +203,13 @@ void albaPipeGizmo::Create(albaSceneNode *n)
 	if(NULL != m_RenFront)
 		m_RenFront->AddActor2D(m_CaptionActor);
 
+	UpdatePickable();
 }
 
 //----------------------------------------------------------------------------
 albaPipeGizmo::~albaPipeGizmo()
 //----------------------------------------------------------------------------
 {
-	m_Vme->RemoveObserver(this);
 
 	if (m_Mediator && m_Mediator->GetAlwaysVisible())
 	{
@@ -246,19 +245,10 @@ void albaPipeGizmo::Select(bool sel)
 void albaPipeGizmo::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 {
-	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-	{
-		switch(e->GetId()) 
-		{
-		default:
-			albaEventMacro(*e);
-			break;
-		}
-	}
-	else if(alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-	{
+	if (alba_event->GetSender() == m_Vme && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
 		UpdatePipe();
-	}
+	else
+		Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeGizmo::UpdatePipe()
@@ -267,9 +257,6 @@ void albaPipeGizmo::UpdatePipe()
 	assert(m_Vme->IsALBAType(albaVMEGizmo));
 	albaVMEGizmo *gizmo = albaVMEGizmo::SafeDownCast(m_Vme);
 	assert(gizmo);
-	gizmo->Update();
-	vtkPolyData *data = gizmo->GetData();
-	assert(data);
 
 	if(m_CaptionActor != NULL)
 	{
@@ -308,3 +295,9 @@ void albaPipeGizmo::UpdatePipe()
 }
 
 
+//----------------------------------------------------------------------------
+void albaPipeGizmo::UpdatePickable()
+{
+	if (m_GizmoActor)
+		m_GizmoActor->SetPickable(m_Vme->GetPickable());
+}

@@ -81,7 +81,6 @@ void albaPipeTrajectories::Create(albaSceneNode *n)
  // m_MatrixVector = vmeGeneric->GetMatrixVector();
    m_MatrixVector = m_Landmark->GetMatrixVector();
 
-  m_Vme->AddObserver(this);
 
   double radius;
   if(albaVMELandmarkCloud *cloud = albaVMELandmarkCloud::SafeDownCast(m_Vme->GetParent()))
@@ -134,6 +133,7 @@ void albaPipeTrajectories::Create(albaSceneNode *n)
   m_OutlineActor->SetProperty(m_OutlineProperty);
   
   m_AssemblyFront->AddPart(m_OutlineActor);
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeTrajectories::~albaPipeTrajectories()
@@ -187,15 +187,12 @@ void albaPipeTrajectories::OnEvent(albaEventBase *alba_event)
         UpdateProperty();
 				GetViewManager()->CameraUpdate();
         break;
-      default:
-        albaEventMacro(*e);
     }
   }
-
-  if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-  {
+  else if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
     UpdateProperty();
-  }
+  else
+    Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------
@@ -282,4 +279,10 @@ void albaPipeTrajectories::UpdateProperty(bool fromTag)
   }
   
   m_Traj->Update();
+}
+//----------------------------------------------------------------------------
+void albaPipeTrajectories::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

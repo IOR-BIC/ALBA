@@ -105,7 +105,6 @@ void albaPipeSurfaceTextured::Create(albaSceneNode *n/*, bool use_axes*/)
   assert(data);
 	vtkAlgorithmOutput *port = surface_output->GetVTKOutputPort();
 
-  m_Vme->AddObserver(this);
 
   vtkDataArray *scalars = data->GetPointData()->GetScalars();
   double sr[2] = {0,1};
@@ -247,11 +246,11 @@ void albaPipeSurfaceTextured::Create(albaSceneNode *n/*, bool use_axes*/)
     m_GhostActor->GetProperty()->SetInterpolationToGouraud();
     m_AssemblyFront->AddPart(m_GhostActor);
   }
+  UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeSurfaceTextured::~albaPipeSurfaceTextured()
 {
-  m_Vme->RemoveObserver(this);
 
   if(m_AssemblyBack)
   {
@@ -423,18 +422,10 @@ void albaPipeSurfaceTextured::OnEvent(albaEventBase *alba_event)
 			GenerateTextureMapCoordinate();
 			GetViewManager()->CameraUpdate();
 			break;
-		default:
-			albaEventMacro(*e);
-			break;
 		}
 	}
-	else if (alba_event->GetSender() == m_Vme)
-	{
-		if (alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-		{
-			UpdateProperty();
-		}
-	}
+	else
+		Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeSurfaceTextured::GenerateTextureMapCoordinate()
@@ -476,9 +467,8 @@ void albaPipeSurfaceTextured::GetBounds(double bounds[6])
 }
 
 //----------------------------------------------------------------------------
-void albaPipeSurfaceTextured::SetActorPicking(int enable)
+void albaPipeSurfaceTextured::UpdatePickable()
 {
-	m_Actor->SetPickable(enable);
-  m_Actor->Modified();
-	GetViewManager()->CameraUpdate();
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

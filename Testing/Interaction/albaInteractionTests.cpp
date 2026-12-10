@@ -21,7 +21,6 @@
 
 #include "albaInteractionTests.h"
 
-#include "albaAgentTest.h"
 #include "albaFakeLogicForTest.h"
 #include "albaFakeViewManagerForTest.h"
 #include "albaGizmoInterfaceGUITest.h"
@@ -39,7 +38,6 @@
 #include "albaGizmoHandleTest.h"
 #include "albaGizmoInteractionDebuggerTest.h"
 #include "albaGizmoInterfaceTest.h"
-#include "albaGizmoPathRulerTest.h"
 #include "albaGizmoPathTest.h"
 #include "albaGizmoPolylineGraphTest.h"
 #include "albaGizmoROITest.h"
@@ -123,7 +121,6 @@ int	main( int argc, char* argv[] )
 
 	runner.addTest(albaGizmoRotateFanTest::suite()); 
 	runner.addTest(albaGizmoPathTest::suite());
-	runner.addTest(albaGizmoPathRulerTest::suite());
 	runner.addTest(albaToolSelectCellTest::suite());
 	runner.addTest(albaGizmoTranslateAxisTest::suite());
 	runner.addTest(albaGizmoTranslatePlaneTest::suite());
@@ -131,7 +128,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaGizmoScaleIsotropicTest::suite()); 
 	runner.addTest(albaGizmoROITest::suite());
 	runner.addTest(albaGizmoHandleTest::suite());
-	runner.addTest(albaAgentTest::suite());
 	runner.addTest(albaGizmoRotateCircleTest::suite());
 	runner.addTest(albaGizmoTranslateTest::suite());
 	runner.addTest(albaGizmoRotateTest::suite());

@@ -72,16 +72,15 @@ albaViewGlobalSliceCompound::~albaViewGlobalSliceCompound()
 	cppDEL(m_LutSlider);
 }
 //----------------------------------------------------------------------------
-albaView *albaViewGlobalSliceCompound::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewGlobalSliceCompound::Copy(bool lightCopyEnabled)
 
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewGlobalSliceCompound *v = new albaViewGlobalSliceCompound(m_Label, m_ViewRowNum, m_ViewColNum);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   for (int i=0;i<m_PluggedChildViewList.size();i++)
   {
-    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy(this));
+    v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy());
   }
   v->m_NumOfPluggedChildren = m_NumOfPluggedChildren;
   v->Create();
@@ -193,7 +192,7 @@ void albaViewGlobalSliceCompound::PackageView()
 	m_ViewGlobalSlice->PlugVisualPipe("albaVMEVolumeGray", "albaPipeVolumeOrthoSlice");
   m_ViewGlobalSlice->PlugVisualPipe("albaVMELabeledVolume", "albaPipeVolumeOrthoSlice");
   m_ViewGlobalSlice->PlugVisualPipe("albaVMEMesh", "albaPipeMeshSlice");
-  m_ViewGlobalSlice->PlugVisualPipe("albaVMELandmark", "albaPipeSurfaceSlice");
+  m_ViewGlobalSlice->PlugVisualPipe("albaVMELandmark", "");
   m_ViewGlobalSlice->PlugVisualPipe("albaVMELandmarkCloud", "albaPipeSurfaceSlice");
 	m_ViewGlobalSlice->PlugVisualPipe("albaVMEPointCloud", "albaPipePointCloudSlice");
 	m_ViewGlobalSlice->PlugVisualPipe("albaVMEProsthesis", "albaPipeSurfaceSlice");

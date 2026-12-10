@@ -90,6 +90,8 @@ enum
   //ID_FAKE,
 };
 
+albaCxxTypeMacro(albaOpMML);
+
 //----------------------------------------------------------------------------
 albaOpMML::albaOpMML(const wxString &label) : albaOp(label)
 //----------------------------------------------------------------------------
@@ -360,7 +362,7 @@ void albaOpMML::OnEvent(albaEventBase *alba_event)
       break;
 
     default:
-      albaEventMacro(*e); 
+      Superclass::OnEvent(alba_event); 
       break;
     }
   }
@@ -2200,7 +2202,6 @@ void albaOpMML::CreateRegistrationDlg()
 
   // alba model view RWI
   m_ModelalbaRWI = new albaRWI(m_OpDlg);
-  m_ModelalbaRWI->SetListener(this);
   m_ModelalbaRWI->m_RwiBase->SetInteractorStyle(NULL);
 
   // width/height
@@ -2314,7 +2315,8 @@ void albaOpMML::CreateRegistrationDlg()
   SetUpModelView();
   SetUpParameterViews();
   //
-  albaEventMacro(albaEvent(this, ID_T_OPERATION));
+  if (m_Flag3D == 0)
+    OnTOperationButton();
   //
 
   m_OpDlg->ShowModal();	
@@ -2708,7 +2710,6 @@ albaRWI* albaOpMML::CreateParameterViewalbaRWI(wxString lab, float r, float g, f
 //----------------------------------------------------------------------------
 { 
   albaRWI *rwi = new albaRWI(m_OpDlg);
-  rwi->SetListener(this);
   rwi->m_RwiBase->SetInteractorStyle(NULL);
 
   // width/height

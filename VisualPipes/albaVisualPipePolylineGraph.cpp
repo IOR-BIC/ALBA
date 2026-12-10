@@ -112,11 +112,11 @@ void albaVisualPipePolylineGraph::Create(albaSceneNode *n)
   m_Axes            = NULL;
   m_ActorBranchId   = NULL;
 
-  m_Vme->AddObserver(this);
 
   InitializeFromTag();
 
   ExecutePipe();
+  UpdatePickable();
 
   AddActorsToAssembly(m_AssemblyFront);
 
@@ -412,7 +412,6 @@ albaVisualPipePolylineGraph::~albaVisualPipePolylineGraph()
 {
   RemoveActorsFromAssembly(m_AssemblyFront);
 
-  m_Vme->RemoveObserver(this);
 
   vtkDEL(m_ActorBranchId);
   vtkDEL(m_Sphere);
@@ -656,9 +655,6 @@ void albaVisualPipePolylineGraph::OnEvent(albaEventBase *alba_event)
       }
 			GetViewManager()->CameraUpdate();
       break;
-    default:
-      albaEventMacro(*e);
-      break;
     }
   }
   else if(alba_event->GetId() == VME_TIME_SET)
@@ -667,14 +663,14 @@ void albaVisualPipePolylineGraph::OnEvent(albaEventBase *alba_event)
     UpdateScalars();*/
     UpdatePipeFromScalars();
   }
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
-void albaVisualPipePolylineGraph::SetActorPicking(int enable)
-//----------------------------------------------------------------------------
+void albaVisualPipePolylineGraph::UpdatePickable()
 {
-  m_Actor->SetPickable(enable);
-  m_Actor->Modified();
-	GetViewManager()->CameraUpdate();
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }
 //----------------------------------------------------------------------------
 void albaVisualPipePolylineGraph::UpdateScalars()

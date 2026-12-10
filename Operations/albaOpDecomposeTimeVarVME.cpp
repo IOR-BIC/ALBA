@@ -46,6 +46,8 @@
 #include "albaVMELandmark.h"
 #include "albaVMESurface.h"
 
+albaCxxTypeMacro(albaOpDecomposeTimeVarVME);
+
 //----------------------------------------------------------------------------
 albaOpDecomposeTimeVarVME::albaOpDecomposeTimeVarVME(const wxString& label) :
 albaOp(label)
@@ -207,7 +209,7 @@ void albaOpDecomposeTimeVarVME::OnEvent(albaEventBase *alba_event)
       }
       default:
       {
-        albaEventMacro(*alba_event); 
+        Superclass::OnEvent(alba_event); 
       }
       break;
     }

@@ -178,7 +178,6 @@ void albaPipeVolumeArbSlice::Create(albaSceneNode *n)
 {
   Superclass::Create(n); // Always call this to initialize m_Vme, m_AssemblyFront, ... vars
 
-  m_Vme->AddObserver(this);
 
   m_AssemblyUsed = m_AssemblyBack ? m_AssemblyBack : m_AssemblyFront;
 
@@ -275,6 +274,7 @@ void albaPipeVolumeArbSlice::Create(albaSceneNode *n)
 		m_GhostActor->GetProperty()->SetInterpolationToFlat();
 		m_AssemblyFront->AddPart(m_GhostActor);
   }
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeArbSlice::CreateTICKs()
@@ -380,7 +380,6 @@ void albaPipeVolumeArbSlice::CreateSlice()
 albaPipeVolumeArbSlice::~albaPipeVolumeArbSlice()
 //----------------------------------------------------------------------------
 {
-  m_Vme->RemoveObserver(this);
 	
   if(m_VolumeBoxActor)
     m_AssemblyFront->RemovePart(m_VolumeBoxActor);
@@ -614,21 +613,10 @@ void albaPipeVolumeArbSlice::OnEvent(albaEventBase *alba_event)
         UpdateSlice();
 				GetViewManager()->CameraUpdate();
         break;
-      default:
-      break;
-    }
-  }
-  else if (alba_event->GetSender() == m_Vme)
-  {
-    if(alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
-    {
-      UpdateSlice();
     }
   }
   else
-  {
-    albaEventMacro(*alba_event);
-  }
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeArbSlice::SetColorLookupTable(vtkLookupTable *lut)
@@ -725,4 +713,12 @@ void albaPipeVolumeArbSlice::SetEnableSliceViewCorrection(bool val, double facto
 		else
 			m_SliceMapper->SetInputConnection(m_ArbSlicer->GetPolydataOutputPort());
 	}
+}
+//----------------------------------------------------------------------------
+void albaPipeVolumeArbSlice::UpdatePickable()
+{
+	if (m_SliceActor)
+		m_SliceActor->SetPickable(m_Vme->GetPickable());
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

@@ -56,7 +56,7 @@ public:
 
   albaViewDummy(wxString label="viewDummy");
   ~albaViewDummy(){m_NodeVector.clear();};
-  albaView *Copy(albaObserver *Listener,bool enableLightCopy = false);
+  albaView *Copy(bool enableLightCopy = false);
   void VmeAdd(albaVME *vme){m_NodeVector.push_back(vme);};
   void VmeRemove(albaVME *vme);
   void VmeSelect(albaVME *vme, bool select);
@@ -92,7 +92,7 @@ albaViewDummy::albaViewDummy(wxString label):albaView(label)
   m_CameraReset=false;
   m_CameraUpdate=false;
 }
-albaView *albaViewDummy::Copy(albaObserver *Listener, bool enableLightCopy)
+albaView *albaViewDummy::Copy(bool enableLightCopy)
 {
   albaViewDummy *v = new albaViewDummy(m_Label);
   v->Create();

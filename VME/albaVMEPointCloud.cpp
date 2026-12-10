@@ -25,7 +25,6 @@
 
 #include "albaVMEPointCloud.h"
 #include "albaDataVector.h"
-#include "albaVMEOutputPointSet.h"
 #include "albaDataPipe.h"
 #include "mmaMaterial.h"
 #include "albaVMEItemVTK.h"

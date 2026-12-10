@@ -28,6 +28,7 @@
 #include "albaTool2DMeasurePoint.h"
 #include "albaVMEPolyline.h"
 #include "albaView.h"
+#include "vtkALBASmartPointer.h"
 #include "vtkCellArray.h"
 #include "vtkPolyData.h"
 
@@ -113,7 +114,7 @@ void albaOpCreatePolyline::OpRun()
 		albaNEW(m_PointTool);
 		m_PointTool->SetListener(this);
 		m_PointTool->Enable(false);
-		m_PointTool->SetRendererAndView(view->GetFrontRenderer(), view);
+		m_PointTool->SetRenderer(view->GetFrontRenderer());
 		m_PointTool->SetColorText(1, 0, 0);
 		m_PointTool->ShowText(false);
 
@@ -193,7 +194,7 @@ void albaOpCreatePolyline::OnEvent(albaEventBase *alba_event)
 			case wxCANCEL: OpStop(OP_RUN_CANCEL); break;
 
 			default:
-				albaEventMacro(*e);
+				Superclass::OnEvent(alba_event);
 				break;
 			}
 		}
@@ -215,6 +216,9 @@ void albaOpCreatePolyline::OnEvent(albaEventBase *alba_event)
 					}
 				}
 				break;
+				default:
+					Superclass::OnEvent(alba_event);
+					break;
 				}
 		}
 	}

@@ -29,10 +29,11 @@
 #include "albaGUI.h"
 
 //----------------------------------------------------------------------------
-albaGUISettingsTimeBar::albaGUISettingsTimeBar(albaObserver *Listener, const albaString &label):
-albaGUISettings(Listener, label)
+albaGUISettingsTimeBar::albaGUISettingsTimeBar(const albaString &label):
+albaGUISettings(label)
 //----------------------------------------------------------------------------
 {
+  m_Listener = NULL;
   m_RealTimeMode = 0;
   m_TimeSpeed = 1.0;
   m_TimeScale = 1000.0;
@@ -121,9 +122,6 @@ void albaGUISettingsTimeBar::OnEvent(albaEventBase *alba_event)
     case ID_PLAY_ACTIVE_VIEWPORT:
       PlayInActiveViewport(m_PlayInActiveViewport);
     break;
-    default:
-      albaEventMacro(*alba_event);
-    break; 
   }
   // Update the time bar.
   alba_event->SetSender(this);

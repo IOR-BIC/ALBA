@@ -25,6 +25,11 @@
 #include <cppunit/config/SourcePrefix.h>
 #include "albaPipeSurfaceTest.h"
 #include "albaPipeSurface.h"
+#include "albaVMELandmarkCloud.h"
+#include "vtkALBASmartPointer.h"
+#include "vtkActor.h"
+#include "vtkSphereSource.h"
+#include "vtkDataArray.h"
 
 #include "albaSceneNode.h"
 #include "albaVMESurface.h"
@@ -71,6 +76,56 @@ enum TESTS_PIPE_SURFACE
 	SCALAR_ACTOR_TEST,
   NUMBER_OF_TEST,
 };
+
+//----------------------------------------------------------------------------
+// Return the input of the mapper of the index-th visible actor of the pipe: 0 the surface, 1 the selection corners
+static vtkPolyData *GetActorInput(albaPipe *pipe, int index)
+{
+  vtkPropCollection *actors = vtkPropCollection::New();
+  pipe->GetAssemblyFront()->GetActors(actors);
+  vtkActor *actor = vtkActor::SafeDownCast(actors->GetItemAsObject(index));
+  actors->Delete();
+  if (actor == NULL)
+    return NULL;
+  actor->GetMapper()->Update();
+  return vtkPolyData::SafeDownCast(actor->GetMapper()->GetInput());
+}
+//----------------------------------------------------------------------------
+// Return the number of polygons of a sphere with the given resolution
+static int GetSpherePolys(int resolution)
+{
+  vtkALBASmartPointer<vtkSphereSource> sphere;
+  sphere->SetThetaResolution(resolution);
+  sphere->SetPhiResolution(resolution);
+  sphere->Update();
+  return sphere->GetOutput()->GetNumberOfPolys();
+}
+//----------------------------------------------------------------------------
+// Fill the cloud with three shown landmarks on the x axis, at 10, 20 and 30, radius 2 and resolution 15
+static void CreateCloud(albaVMELandmarkCloud *cloud)
+{
+  cloud->TestModeOn();
+  cloud->AppendLandmark(10, 0, 0, "first");
+  cloud->AppendLandmark(20, 0, 0, "second");
+  cloud->AppendLandmark(30, 0, 0, "third");
+  cloud->SetRadius(2);
+  cloud->SetSphereResolution(15);
+  cloud->ShowAllLandmarks();
+  cloud->GetMaterial();
+  cloud->GetOutput()->Update();
+}
+//----------------------------------------------------------------------------
+// Check that the bounds go from xMin-radius to xMax+radius along x and from -radius to radius along z.
+// A sphere with an odd resolution has a vertex at the poles and at +x, but not at -x: there the bound
+// is a bit smaller than the radius (0.978 for 15), so it is checked with a tolerance; y is not checked.
+static bool CheckCloudBounds(vtkDataSet *data, double xMin, double xMax, double radius)
+{
+  if (data == NULL)
+    return false;
+  double b[6];
+  data->GetBounds(b);
+  return fabs(b[0] - (xMin - radius)) < 0.03 * radius && fabs(b[1] - (xMax + radius)) < 1.0e-6 && fabs(b[4] + radius) < 1.0e-6 && fabs(b[5] - radius) < 1.0e-6;
+}
 
 //----------------------------------------------------------------------------
 void albaPipeSurfaceTest::TestFixture()
@@ -460,4 +515,142 @@ vtkProp *albaPipeSurfaceTest::SelectActorToControl(vtkPropCollection *propList, 
     count ++;
   }
   return NULL;
+}
+//----------------------------------------------------------------------------
+void albaPipeSurfaceTest::TestCloudSpheres()
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe = new albaPipeSurface();
+  pipe->Create(sceneNode);
+
+  // a sphere for each landmark
+  vtkPolyData *spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres != NULL);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPolys() == 3 * GetSpherePolys(15));
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 30, 2));
+
+  // the normals of every sphere point outwards, from the nearest landmark
+  vtkDataArray *normals = spheres->GetPointData()->GetNormals();
+  CPPUNIT_ASSERT(normals != NULL);
+  for (int i = 0; i < spheres->GetNumberOfPoints(); i++)
+  {
+    double p[3], n[3];
+    spheres->GetPoint(i, p);
+    normals->GetTuple(i, n);
+    double center = p[0] < 15 ? 10 : (p[0] < 25 ? 20 : 30);
+    CPPUNIT_ASSERT((p[0] - center) * n[0] + p[1] * n[1] + p[2] * n[2] > 0);
+  }
+
+  delete sceneNode;
+}
+//----------------------------------------------------------------------------
+void albaPipeSurfaceTest::TestCloudPickable()
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+  cloud->SetPickable(false);
+
+  // two pipes, as in two views
+  albaSceneNode *sceneNode1 = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe1 = new albaPipeSurface();
+  pipe1->Create(sceneNode1);
+  albaSceneNode *sceneNode2 = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe2 = new albaPipeSurface();
+  pipe2->Create(sceneNode2);
+
+  vtkPropCollection *actors = vtkPropCollection::New();
+  pipe1->GetAssemblyFront()->GetActors(actors);
+  vtkActor *actor1 = vtkActor::SafeDownCast(actors->GetItemAsObject(0));
+  actors->RemoveAllItems();
+  pipe2->GetAssemblyFront()->GetActors(actors);
+  vtkActor *actor2 = vtkActor::SafeDownCast(actors->GetItemAsObject(0));
+  actors->Delete();
+  CPPUNIT_ASSERT(actor1 != NULL && actor2 != NULL);
+
+  // the pipes read the flag of the VME at creation and follow its changes
+  CPPUNIT_ASSERT(!actor1->GetPickable() && !actor2->GetPickable());
+  cloud->SetPickable(true);
+  CPPUNIT_ASSERT(actor1->GetPickable() && actor2->GetPickable());
+  cloud->SetPickable(false);
+  CPPUNIT_ASSERT(!actor1->GetPickable() && !actor2->GetPickable());
+
+  // a deleted pipe stops listening to the VME
+  delete sceneNode2;
+  cloud->SetPickable(true);
+  CPPUNIT_ASSERT(actor1->GetPickable());
+
+  delete sceneNode1;
+}
+//----------------------------------------------------------------------------
+void albaPipeSurfaceTest::TestCloudSelection()
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe = new albaPipeSurface();
+  pipe->Create(sceneNode);
+
+  // the selection corners are visible, and returned by GetActors, only when selected
+  CPPUNIT_ASSERT(GetActorInput(pipe, 1) == NULL);
+  pipe->Select(true);
+  vtkPolyData *corners = GetActorInput(pipe, 1);
+  CPPUNIT_ASSERT(corners != NULL);
+  CPPUNIT_ASSERT(CheckCloudBounds(corners, 10, 30, 2));
+
+  delete sceneNode;
+}
+//----------------------------------------------------------------------------
+void albaPipeSurfaceTest::TestCloudHiddenLandmark()
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+  cloud->ShowLandmark(cloud->GetLandmark("third"), false);
+  cloud->GetOutput()->Update();
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe = new albaPipeSurface();
+  pipe->Create(sceneNode);
+
+  // a hidden landmark has no sphere
+  vtkPolyData *spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres != NULL);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPolys() == 2 * GetSpherePolys(15));
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 20, 2));
+
+  delete sceneNode;
+}
+//----------------------------------------------------------------------------
+void albaPipeSurfaceTest::TestCloudRadius()
+{
+  albaSmartPointer<albaVMELandmarkCloud> cloud;
+  CreateCloud(cloud);
+
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, cloud, NULL);
+  albaPipeSurface *pipe = new albaPipeSurface();
+  pipe->Create(sceneNode);
+
+  // the spheres of an existing pipe follow the radius and the resolution of the cloud
+  cloud->SetRadius(3);
+  vtkPolyData *spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 30, 3));
+
+  cloud->SetSphereResolution(21);
+  spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPolys() == 3 * GetSpherePolys(21));
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 30, 3));
+
+  // also with a single landmark shown
+  cloud->ShowLandmark(cloud->GetLandmark("second"), false);
+  cloud->ShowLandmark(cloud->GetLandmark("third"), false);
+  cloud->SetRadius(4);
+  cloud->SetSphereResolution(25);
+  spheres = GetActorInput(pipe, 0);
+  CPPUNIT_ASSERT(spheres->GetNumberOfPolys() == GetSpherePolys(25));
+  CPPUNIT_ASSERT(CheckCloudBounds(spheres, 10, 10, 4));
+
+  delete sceneNode;
 }

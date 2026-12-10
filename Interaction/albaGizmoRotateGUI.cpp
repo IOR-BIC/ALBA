@@ -87,9 +87,6 @@ void albaGizmoRotateGUI::OnEvent(albaEventBase *alba_event)
         SendAbsOrientation(e);
       }
       break;
-      default:
-        albaEventMacro(*e);
-      break;
     }
   }
 }

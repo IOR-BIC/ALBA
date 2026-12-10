@@ -88,7 +88,6 @@ void albaPipeMeter::Create(albaSceneNode *n/*, bool use_axes*/)
 
   assert(m_Vme->IsA("albaVMEMeter"));
   m_MeterVME = albaVMEMeter::SafeDownCast(m_Vme);
-  m_MeterVME->AddObserver(this);
   assert(m_MeterVME->GetPolylineOutput());
   m_MeterVME->GetPolylineOutput()->Update();
   vtkAlgorithmOutput *port = m_MeterVME->GetPolylineOutput()->GetVTKOutputPort();
@@ -195,12 +194,12 @@ void albaPipeMeter::Create(albaSceneNode *n/*, bool use_axes*/)
 	if(m_use_axes) m_axes = new albaAxes(m_ren1,m_Vme);
 	if(m_use_axes) m_axes->SetVisibility(0);
 	*/
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeMeter::~albaPipeMeter()
 //----------------------------------------------------------------------------
 {
-  m_MeterVME->RemoveObserver(this);
 
   m_AssemblyFront->RemovePart(m_DataActor);
   m_AssemblyFront->RemovePart(m_SelectionActor);
@@ -330,14 +329,13 @@ void albaPipeMeter::OnEvent(albaEventBase *alba_event)
         m_MeterVME->GetDataPipe()->Update();
       }
       break;
-      default:
-        m_MeterVME->ForwardUpEvent(*e);
-      break;
     }
 		GetViewManager()->CameraUpdate();
   }
   else if (alba_event->GetSender() == m_MeterVME && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
     UpdateProperty();
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeMeter::Select(bool sel)
@@ -358,15 +356,11 @@ void albaPipeMeter::UpdateProperty(bool fromTag)
     return;
   
 	vtkPolyData *data = m_MeterVME->GetPolylineOutput()->GetPolylineData();
+  // no forced Update(): this is also called while a view renders the meter output
   if (m_MeterVME->GetMeterRepresentation() == albaVMEMeter::LINE_REPRESENTATION)
-  {
     m_DataMapper->SetInputConnection(m_MeterVME->GetOutput()->GetVTKOutputPort());
-  }
   else
-  {
-    m_Tube->Update();
     m_DataMapper->SetInputConnection(m_Tube->GetOutputPort());
-  }
 
   double distance_value = m_MeterVME->GetDistance();
   if(m_MeterVME->GetMeterMode() == albaVMEMeter::LINE_ANGLE) distance_value = m_MeterVME->GetAngle();
@@ -409,4 +403,10 @@ void albaPipeMeter::UpdateProperty(bool fromTag)
 
   GetGui()->Update();
   
+}
+//----------------------------------------------------------------------------
+void albaPipeMeter::UpdatePickable()
+{
+	if (m_DataActor)
+		m_DataActor->SetPickable(m_Vme->GetPickable());
 }

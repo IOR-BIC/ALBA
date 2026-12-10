@@ -119,6 +119,8 @@ void albaPipeIsosurface::OnEvent(albaEventBase *alba_event)
 			break;
 		}
 	}
+	else
+		Superclass::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------

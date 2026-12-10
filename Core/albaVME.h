@@ -158,7 +158,6 @@ public:
 	{
 		ID_NAME = MINID,
 		ID_PRINT_INFO,
-		ID_HELP,
 		ID_LAST
 	};
 
@@ -341,6 +340,11 @@ public:
 	/**  Return true if visible to tree traversal*/
 	bool IsVisible() { return m_VisibleToTraverse; }
 
+	/** Set/Get if the VME can be picked in the views: when false the picking goes through it. It is not stored.
+	When it changes the VME issues VME_PICKABLE_MODIFIED, so that the visual pipes in all the views update their actors. */
+	void SetPickable(bool pickable);
+	bool GetPickable() { return m_Pickable; }
+
 	/**
 	Compare the two subtrees starting from this node with the given one. Two trees
 	are considered equivalent if they have equivalent nodes (@sa Equals() ), and are
@@ -455,14 +459,6 @@ public:
 	/** return links array: links from this node to other arrays */
 	albaLinksMap *GetLinks() { return &m_Links; }
 
-	/** used to send an event up in the tree */
-	void ForwardUpEvent(albaEventBase *alba_event);
-	void ForwardUpEvent(albaEventBase &alba_event);
-
-	/** used to send an event down in the tree */
-	void ForwardDownEvent(albaEventBase *alba_event);
-	void ForwardDownEvent(albaEventBase &alba_event);
-
 
 	/** create and return the GUI for changing the node parameters */
 	albaGUI *GetGui();
@@ -524,16 +520,22 @@ public:
   /** Compare two VMEs. The specific comparison must be implemented by subclasses. */
   virtual bool Equals(albaVME *vme);
 
-  /**
-   Set the time for this VME (not for the whole tree). Normally time 
-   of the tree is set by sending an event with id VME_TIME_SET */
+  /** Set the time for this VME (not for the whole tree, see SetTreeTime) and notify the observers with VME_TIME_SET */
   virtual void SetTimeStamp(albaTimeStamp t);
   virtual albaTimeStamp GetTimeStamp();  
 
-  /**
-    Set/Get CurrentTime for this VME and all subtree. Normally time 
-    of the tree is set by sending an event with id VME_TIME_SET*/
+  /** Set the time of this VME, then of its subtree, then notify the observers with VME_TIME_SET:
+    when a VME notifies, its ancestors and its whole subtree already have the new time */
   void SetTreeTime(albaTimeStamp t);
+
+  /** Called on the root, through the subtree, when the msf file name changes: by default it calls the children */
+  virtual void MSFFileNameChanged();
+
+  /** Called by the data pipe before updating the output data: it calls InternalPreUpdate */
+  void OutputDataPreUpdate();
+
+  /** Called by the data pipe after updating the output data: it calls InternalUpdate, then notifies the observers with VME_OUTPUT_DATA_UPDATE */
+  void OutputDataUpdate();
 
   /**
     Set the Pose matrix of the VME. This function modifies pose matrix of the VME.
@@ -749,7 +751,7 @@ protected:
 	same pannel GUI, each CreateGUI() function should first call the superclass' one.*/
 	virtual albaGUI  *CreateGui();
 
-	/** Precess Tree management events */
+	/** Process the events of the GUI of this VME (name, help, print) and of the linked VMEs it observes (NODE_*) */
 	void NodeOnEvent(albaEventBase *e);
 
 
@@ -769,6 +771,7 @@ protected:
 	albaID             m_Id;           ///< ID of this node
 
 	bool m_VisibleToTraverse;         ///< enable/disable traversing visit of this node
+	bool m_Pickable;                  ///< enable/disable the picking of this node in the views
 	bool m_Initialized;               ///< set true by Initialize()
 	bool m_DependsOnLinkedNode;       ///< enable/disable calculation of MTime considering links
 	bool m_TestMode; ///< Flag used with cppunitTest: put this flag at true when executing tests to avoid busy-info or splash screen to be created, default is false.

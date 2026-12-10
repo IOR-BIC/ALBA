@@ -34,8 +34,6 @@ SET(PROJECT_SRCS
 	albaVMEOutputMeterTest.h albaVMEOutputMeterTest.cpp
 	albaVMEOutputPolylineTest.h albaVMEOutputPolylineTest.cpp
 	albaVMEOutputSurfaceTest.h albaVMEOutputSurfaceTest.cpp
-	albaVMEOutputPointSetTest.h albaVMEOutputPointSetTest.cpp
-	albaVMEOutputLandmarkCloudTest.h albaVMEOutputLandmarkCloudTest.cpp
 	albaVMEOutputMeshTest.h albaVMEOutputMeshTest.cpp
 	albaVMEOutputImageTest.h albaVMEOutputImageTest.cpp
 	albaVMEOutputVolumeTest.h albaVMEOutputVolumeTest.cpp

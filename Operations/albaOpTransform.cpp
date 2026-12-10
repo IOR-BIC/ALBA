@@ -41,14 +41,18 @@
 #include "albaMatrix.h"
 #include "albaVME.h"
 #include "albaVMELandmark.h"
+#include "albaVMELandmarkCloud.h"
+#include "albaOBB.h"
 #include "albaVMEOutput.h"
 #include "albaVMESurface.h"
 #include "albaVMEPolyline.h"
 #include "albaTagItem.h"
 #include "albaVMERefSys.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkTransform.h"
 #include "vtkDataSet.h"
+#include "vtkPolyData.h"
 #include "vtkOutlineCornerFilter.h"
 
 #include "mmaMaterial.h"
@@ -179,8 +183,13 @@ void albaOpTransform::OpRun()
 	}
 	else
 	{
+		// the box of a cloud is computed on its points, so its center does not depend on the spheres
 		vtkALBASmartPointer<vtkOutlineCornerFilter> corner;
-		corner->SetInputData(m_Input->GetOutput()->GetVTKData());
+		albaVMELandmarkCloud *cloud = albaVMELandmarkCloud::SafeDownCast(m_Input);
+		if (cloud)
+			corner->SetInputData(cloud->GetPointSetData());
+		else
+			corner->SetInputData(m_Input->GetOutput()->GetVTKData());
 		corner->Update();
 		m_TransformVME->SetData(corner->GetOutput(), m_CurrentTime);
 	}
@@ -585,9 +594,9 @@ void albaOpTransform::SelectRefSys()
 
 			m_LocalRefSysVME->SetAbsMatrix(m_OldAbsMatrix, m_CurrentTime);
 
-			// Calculate centroid of VME using bounds 
+			// Calculate centroid of VME using bounds
 			double bounds[6];
-			m_RelativeRefSysVME->GetOutput()->GetVMEBounds(bounds);
+			GetRelativeRefSysBounds(bounds);
 			albaMatrix mtr;
 			mtr.CopyRotation(*m_RelativeRefSysVME->GetOutput()->GetAbsMatrix());
 			albaTransform tra;
@@ -666,12 +675,27 @@ void albaOpTransform::OnEventTransformGizmo(albaEventBase *alba_event)
 }
 
 //----------------------------------------------------------------------------
+void albaOpTransform::GetRelativeRefSysBounds(double bounds[6])
+{
+	// the centre of a landmark cloud is the one of its points
+	albaVMELandmarkCloud *cloud = albaVMELandmarkCloud::SafeDownCast(m_RelativeRefSysVME);
+	if (cloud && cloud->GetPointSetData())
+	{
+		albaOBB pointBounds(cloud->GetPointSetData()->GetBounds());
+		pointBounds.ApplyTransform(*cloud->GetOutput()->GetAbsMatrix());
+		pointBounds.CopyTo(bounds);
+	}
+	else
+		m_RelativeRefSysVME->GetOutput()->GetVMEBounds(bounds);
+}
+
+//----------------------------------------------------------------------------
 void albaOpTransform::UpdateReferenceSystem()
 {
 	if (m_RefSystemMode == REF_RELATIVE_CENTER)
 	{
 		double bounds[6];
-		m_RelativeRefSysVME->GetOutput()->GetVMEBounds(bounds);
+		GetRelativeRefSysBounds(bounds);
 		albaMatrix mtr;
 		mtr.CopyRotation(*m_RelativeRefSysVME->GetOutput()->GetAbsMatrix());
 		albaTransform tra;
@@ -781,13 +805,6 @@ void albaOpTransform::OnEventPoseTextEntries(albaEventBase *alba_event)
 
 	m_Input->SetAbsMatrix(m_NewAbsMatrix, m_CurrentTime);
 	m_TransformVME->SetAbsMatrix(m_NewAbsMatrix, m_CurrentTime);
-
-	// Notify the listener about the new abs pose
-	albaEvent e2s;
-	e2s.SetSender(this);
-	e2s.SetMatrix(tran.GetMatrixPointer());
-	e2s.SetId(ID_TRANSFORM);
-	albaEventMacro(e2s);
 }
 
 //----------------------------------------------------------------------------

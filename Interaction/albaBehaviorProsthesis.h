@@ -40,9 +40,6 @@ protected:
   /** Free rotation around the pivot, or roll in 2D modality */
   void TrackballRotate() override;
 
-  /** Rotation around the view normal */
-  void TrackballRoll() override;
-
   bool m_Modality2D; ///< true if the left button rotates around the view normal
 
 private:

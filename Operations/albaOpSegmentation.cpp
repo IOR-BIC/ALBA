@@ -56,6 +56,7 @@
 #include "mmaMaterial.h"
 #include "mmaVolumeMaterial.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkActor.h"
 #include "vtkActor2D.h"
 #include "vtkCamera.h"
@@ -241,6 +242,10 @@ void albaOpSegmentation::OpRun()
 
   m_OldVolumeParent = m_Volume->GetParent();
 
+  // the picking goes through the volume during the segmentation
+  bool volumePickable = m_Volume->GetPickable();
+  m_Volume->SetPickable(false);
+
   m_View->VmeAdd(m_Volume);
   
   Init();
@@ -248,6 +253,7 @@ void albaOpSegmentation::OpRun()
   int result = m_Dialog->ShowModal() == wxID_OK ? OP_RUN_OK : OP_RUN_CANCEL;
 
   DeleteOpDialog();
+  m_Volume->SetPickable(volumePickable);
   m_Volume->SetMatrix(m_Matrix);
   m_Volume->GetOutput()->Update();
   OpStop(result);
@@ -417,12 +423,10 @@ void albaOpSegmentation::InitializeTools()
 	GetLogicManager()->SelectView(m_View);
 
 	albaNEW(m_ThresholdTool);
-	m_ThresholdTool->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
 	m_ThresholdTool->OperateOnlyOn(m_View->GetRWI());
 	m_ThresholdTool->SetListener(this);
 
 	albaNEW(m_EditTool);
-	m_EditTool->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
 	m_EditTool->OperateOnlyOn(m_View->GetRWI());
 	m_EditTool->SetListener(this);
 
@@ -1121,6 +1125,7 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 			OnKeyEvent(e);
 			break;
 		case MOUSE_WHEEL:
+		if (e->GetSender() == m_EditTool) // wheel with SHIFT in the view
 		{
 			// Shift+Alt Change Slice
 			if (wxGetKeyState(WXK_ALT))
@@ -1444,7 +1449,7 @@ void albaOpSegmentation::OnInitEvent(albaEvent *e)
 			OnLoadMask();
 		break;
 	default:
-		albaEventMacro(*e);
+		Superclass::OnEvent(e);
 		return;
 	}
 	m_GuiDialog->Update();
@@ -1879,7 +1884,7 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 			OnUndoRedo(false);
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(e);
 	}
 	m_GuiDialog->SetFocusIgnoringChildren();
 }

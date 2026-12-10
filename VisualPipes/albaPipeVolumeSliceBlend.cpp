@@ -199,6 +199,7 @@ void albaPipeVolumeSliceBlend::Create(albaSceneNode *n)
       m_AssemblyFront->AddPart(m_GhostActor[i]);
     }
   }
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeSliceBlend::CreateSlice(int direction)
@@ -436,16 +437,10 @@ void albaPipeVolumeSliceBlend::OnEvent(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
       }
       break;
-    default:
-      //Other events
-      albaEventMacro(*alba_event);
-      break;
     }
   }
   else
-  {
-    albaEventMacro(*alba_event);
-  }
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeSliceBlend::SetColorLookupTable(vtkLookupTable *lut)
@@ -483,4 +478,14 @@ void albaPipeVolumeSliceBlend::Select(bool sel)
   m_Selected = sel;
   m_ShowVolumeBox = sel;
   m_VolumeBoxActor->SetVisibility(sel);
+}
+//----------------------------------------------------------------------------
+void albaPipeVolumeSliceBlend::UpdatePickable()
+{
+	for (int i = 0; i < 2; i++)
+		for (int j = 0; j < 3; j++)
+			if (m_SliceActor[i][j])
+				m_SliceActor[i][j]->SetPickable(m_Vme->GetPickable());
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

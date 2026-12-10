@@ -105,8 +105,8 @@ public:
   virtual void AddActorsToAssembly(vtkALBAAssembly *assembly);
   virtual void RemoveActorsFromAssembly(vtkALBAAssembly *assembly);
 
-  /** Set the actor picking*/
-  void SetActorPicking(int enable = true);
+	/** Apply the pickable flag of the VME to the actor */
+	virtual void UpdatePickable();
 
   /** Set/Get Active Scalar */
   void SetActiveScalar(int index){m_ScalarIndex = index;};

@@ -51,7 +51,6 @@ albaSceneGraph::albaSceneGraph(albaView *view, vtkRenderer *ren1, vtkRenderer *r
 	m_View      = view;
 
   m_Gui          = NULL;
-  m_Listener     = NULL;
   m_List         = NULL;
 	m_SelectedVme  = NULL;
 

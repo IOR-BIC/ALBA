@@ -94,6 +94,8 @@ albaOpBooleanSurface::~albaOpBooleanSurface()
 	}
 	m_VTKResult.clear();
 
+	if (m_PlaneBehavior)
+		m_PlaneBehavior->SetListener(NULL);
 	albaDEL(m_PlaneBehavior);
 	vtkDEL(m_ClipperPlane);
 	vtkDEL(m_Arrow);
@@ -302,7 +304,7 @@ void albaOpBooleanSurface::OnEvent(albaEventBase *alba_event)
 			OpStop(OP_RUN_CANCEL);        
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}

@@ -64,7 +64,7 @@ public:
   virtual void SetExternalView(albaViewVTK *childView);
 
   /** Function that clones instance of the object. */
-  virtual albaView *Copy(albaObserver *Listener, bool lightCopyEnabled = false);
+  virtual albaView *Copy(bool lightCopyEnabled = false);
 
   /** Update camera */
   virtual void CameraUpdate();

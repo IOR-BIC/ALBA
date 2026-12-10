@@ -39,6 +39,7 @@
 #include "albaGizmoScale.h"
 #include "albaVMESurfaceParametric.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
 #include "vtkTransform.h"
 #include "vtkPolyData.h"
@@ -121,6 +122,8 @@ albaOpClipSurface::~albaOpClipSurface()
 
 	vtkDEL(m_ResultPolyData);
 	vtkDEL(m_ClippedPolyData);
+  if (m_PlaneBehavior)
+    m_PlaneBehavior->SetListener(NULL);
   albaDEL(m_PlaneBehavior);
 	albaDEL(m_ReverseClippedVME);
 	albaDEL(m_ClippedVME);
@@ -323,7 +326,7 @@ void albaOpClipSurface::OnEventThis(albaEventBase *alba_event)
 			OpStop(OP_RUN_CANCEL);
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}
@@ -389,7 +392,7 @@ void albaOpClipSurface::OnEventGizmoTranslate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -409,7 +412,7 @@ void albaOpClipSurface::OnEventGizmoRotate(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -427,7 +430,7 @@ void albaOpClipSurface::OnEventGizmoScale(albaEventBase *alba_event)
 
 	default:
 		{
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -461,7 +464,7 @@ void albaOpClipSurface::OnEventGizmoPlane(albaEventBase *alba_event)
 			break;
 		default:
 			{
-				albaEventMacro(*alba_event);
+				Superclass::OnEvent(alba_event);
 			}
 		}
 	}

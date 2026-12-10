@@ -378,6 +378,8 @@ void albaPipeVolumeVR::OnEvent(albaEventBase *alba_event)
       break;
     }
   }
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeVR::AddPoint(int scalarPoint,double opacity)

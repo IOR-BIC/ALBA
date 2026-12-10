@@ -193,7 +193,7 @@ void albaOpExporterDicom::OnEvent(albaEventBase *alba_event)
         OpStop(OP_RUN_CANCEL);
       break;
       default:
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       break;
     }
 	}

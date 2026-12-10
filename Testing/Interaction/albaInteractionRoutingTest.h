@@ -63,6 +63,7 @@ public:
   CPPUNIT_TEST( TestEllipseCtrlRotates );
   CPPUNIT_TEST( TestModifierKeysReachAllTools );
   CPPUNIT_TEST( TestCaptureLostReleasesButtons );
+  CPPUNIT_TEST( TestDisableAndDeleteReleaseButtons );
   CPPUNIT_TEST_SUITE_END();
 
 protected:
@@ -83,6 +84,7 @@ protected:
   void TestEllipseCtrlRotates();
   void TestModifierKeysReachAllTools();
   void TestCaptureLostReleasesButtons();
+  void TestDisableAndDeleteReleaseButtons();
 
   /** Call the method of the mouse event on the registered PER, as the render window interactor does */
   void SendMouse(albaID id, double x, double y, int button = 0, int modifier = -1, int modifier2 = -1);

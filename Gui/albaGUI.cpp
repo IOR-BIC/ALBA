@@ -112,7 +112,6 @@ BEGIN_EVENT_TABLE(albaGUI,albaGUIPanel)
     EVT_COMMAND_RANGE( MINID,MAXID,wxEVT_COMMAND_CHECKLISTBOX_TOGGLED , albaGUI::OnCheckListBox)
 		EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_RADIOBUTTON_SELECTED, albaGUI::OnRadioButton)
 	  EVT_COMMAND_RANGE( MINID,MAXID,wxEVT_COMMAND_SLIDER_UPDATED,				albaGUI::OnSlider)
-    EVT_MOUSEWHEEL(albaGUI::OnMouseWheel)
 END_EVENT_TABLE()
 
 //----------------------------------------------------------------------------
@@ -2005,13 +2004,6 @@ albaGUIRollOut *albaGUI::RollOut(int id, albaString title, albaGUI *roll_gui, bo
 	albaGUIRollOut *roll = new albaGUIRollOut(this, title, roll_gui, w_id, rollOutOpen);
 	roll->SetListener(this);
 	return roll;
-}
-
-//----------------------------------------------------------------------------
-void albaGUI::OnMouseWheel(wxMouseEvent &event)
-  //----------------------------------------------------------------------------
-{
-  OnEvent(&albaEvent(this,MOUSE_WHEEL,(long) event.GetWheelRotation()));
 }
 
 //----------------------------------------------------------------------------

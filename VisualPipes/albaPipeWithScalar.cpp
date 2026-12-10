@@ -346,15 +346,14 @@ void albaPipeWithScalar::OnEvent(albaEventBase *alba_event)
 			case ID_SHOW_HISTOGRAM:
 				CreateHistogramDialog();
 				break;
-			default:
-				albaEventMacro(*e);
-				break;
 		}
 	}
   else if(alba_event->GetId() == VME_TIME_SET)
   {
     UpdateActiveScalarsInVMEDataVectorItems();
   }
+  else
+    albaPipe::OnEvent(alba_event);
 }
 
 //----------------------------------------------------------------------------
@@ -912,4 +911,10 @@ void albaPipeWithScalar::UpdateLutGui()
 	m_ObjectMaterial->UpdateFromLut();
 	if (m_LutSwatch)
 		m_LutSwatch->SetLut(m_Table);
+}
+//----------------------------------------------------------------------------
+void albaPipeWithScalar::UpdatePickable()
+{
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }

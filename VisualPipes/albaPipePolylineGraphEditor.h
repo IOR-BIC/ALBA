@@ -47,9 +47,6 @@ public:
 	albaPipePolylineGraphEditor();
 	virtual ~albaPipePolylineGraphEditor();
 
-	/** process events coming from gui */
-	virtual void OnEvent(albaEventBase *alba_event);
-
 	/** IDs for the GUI */
 	enum PIPE_VOLUME_MIP_WIDGET_ID
 	{
@@ -65,6 +62,8 @@ public:
 	};
 
 	virtual void Create(albaSceneNode *n);
+	/** Apply the pickable flag of the VME to the actors */
+	virtual void UpdatePickable();
 	void Show(bool show); 
 	virtual void Select(bool select);
 

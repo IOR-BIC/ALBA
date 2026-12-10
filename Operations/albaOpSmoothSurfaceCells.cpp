@@ -39,6 +39,7 @@
 #include "albaVMESurface.h"
 #include "albaToolSelectCell.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
 #include "vtkPointData.h"
@@ -232,7 +233,6 @@ void albaOpSmoothSurfaceCells::CreateOpDialog()
 	m_View->VmeSelect(m_Input, true);
 
 	m_Rwi = m_View->m_Rwi;
-	m_Rwi->SetListener(this);
 	m_Rwi->CameraSet(CAMERA_PERSPECTIVE);
 
 	m_Rwi->m_RenderWindow->SetDesiredUpdateRate(0.0001f);
@@ -255,7 +255,6 @@ void albaOpSmoothSurfaceCells::CreateOpDialog()
 	albaNEW(m_SelectCellTool);
 
 	m_SelectCellTool->SetListener(this);
-	m_SelectCellTool->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
 	m_SelectCellTool->OperateOnlyOn(m_View->GetRWI());
 	GetPositionalEventRouter()->PushTool(m_SelectCellTool);
 
@@ -509,7 +508,7 @@ void albaOpSmoothSurfaceCells::OnEvent(albaEventBase *alba_event)
 			break ;
 		
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 			break; 
 		}
 	}

@@ -86,6 +86,14 @@ void albaEventBroadcasterTest::TestAddObserver()
   //Check if the first element oh the list of observers is the one added
   CPPUNIT_ASSERT(observers[0]==&myOb);
 
+  //An observer added twice is registered once, and a single remove unregisters it
+  eventBrc->AddObserver(&myOb);
+  observers.clear();
+  eventBrc->GetObservers(observers);
+  CPPUNIT_ASSERT(observers.size() == 1);
+  eventBrc->RemoveObserver(&myOb);
+  CPPUNIT_ASSERT(!eventBrc->IsObserver(&myOb));
+
   cppDEL(eventBrc);
 }
 //----------------------------------------------------------------------------
@@ -203,18 +211,4 @@ void albaEventBroadcasterTest::TestInvokeEvent()
 
    cppDEL(eventBrc);
    cppDEL(eventSend);
-}
-//----------------------------------------------------------------------------
-void albaEventBroadcasterTest::TestSetChannel()
-//----------------------------------------------------------------------------
-{
-  albaEventBroadcaster *eventBrc = new albaEventBroadcaster;
-
-  albaID ch = MCH_UP;
-
-  eventBrc->SetChannel(ch);
-
-  CPPUNIT_ASSERT(eventBrc->GetChannel() == MCH_UP);
-
-  cppDEL(eventBrc);
 }

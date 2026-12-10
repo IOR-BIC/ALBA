@@ -110,7 +110,7 @@ void albaOpMeasure2D::OpRun()
 		if (view)
 		{
  			for (int i = 0; i < m_ToolVector.size(); i++)
- 				m_ToolVector[i]->SetRendererAndView(view->GetFrontRenderer(), view);
+ 				m_ToolVector[i]->SetRenderer(view->GetFrontRenderer());
 
 			//Load();
 		}
@@ -466,6 +466,9 @@ void albaOpMeasure2D::OnEvent(albaEventBase *alba_event)
 				}
 			}
 			break;
+			default:
+				Superclass::OnEvent(alba_event);
+				break;
 			}
 		}
 	}

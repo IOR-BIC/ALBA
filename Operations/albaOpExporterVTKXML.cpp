@@ -131,7 +131,7 @@ void albaOpExporterVTKXML::OnEvent(albaEventBase *alba_event)
         OpStop(OP_RUN_CANCEL);
       break;
       default:
-        albaEventMacro(*e);
+        Superclass::OnEvent(alba_event);
       break;
     }
 	}
@@ -201,7 +201,13 @@ void albaOpExporterVTKXML::SaveVTKData()
     albaLogMessage(stringStream.str().c_str());
   }
 
-  vtkDataSet *inputData = m_Input->GetOutput()->GetVTKData();
+  // a landmark cloud exports its points, not the spheres of its output
+  vtkDataSet *inputData;
+  albaVMELandmarkCloud *cloud = albaVMELandmarkCloud::SafeDownCast(m_Input);
+  if (cloud)
+    inputData = cloud->GetPointSetData();
+  else
+    inputData = m_Input->GetOutput()->GetVTKData();
   assert(inputData);
 
   vtkDataSet *writerInput = inputData;
@@ -217,7 +223,7 @@ void albaOpExporterVTKXML::SaveVTKData()
 		if (m_Input->IsA("albaVMEMesh"))
 		{
 			vtkALBASmartPointer<vtkTransformFilter> v_tpdf;
-			v_tpdf->SetInputData((vtkUnstructuredGrid *)m_Input->GetOutput()->GetVTKData());
+			v_tpdf->SetInputData((vtkUnstructuredGrid *)inputData);
 			v_tpdf->SetTransform(tra);
 			v_tpdf->Update();
 			writer->SetInputConnection(v_tpdf->GetOutputPort());
@@ -225,7 +231,7 @@ void albaOpExporterVTKXML::SaveVTKData()
 		else
 		{
 			vtkALBASmartPointer<vtkTransformPolyDataFilter> v_tpdf;
-			v_tpdf->SetInputData((vtkPolyData *)m_Input->GetOutput()->GetVTKData());
+			v_tpdf->SetInputData((vtkPolyData *)inputData);
 			v_tpdf->SetTransform(tra);
 			v_tpdf->Update();
 			writer->SetInputConnection(v_tpdf->GetOutputPort());

@@ -168,7 +168,7 @@ void albaViewArbitrarySlice::PackageView()
 	m_ViewSlice->PlugVisualPipe("albaVMEMesh", "albaPipeMeshSlice");
 	m_ViewSlice->PlugVisualPipe("albaVMEGizmo", "albaPipeGizmo", NON_VISIBLE);
 	m_ViewSlice->PlugVisualPipe("albaVMEPointCloud", "albaPipePointCloudSlice");
-	m_ViewSlice->PlugVisualPipe("albaVMELandmark", "albaPipeSurfaceSlice");
+	m_ViewSlice->PlugVisualPipe("albaVMELandmark", "");
 	m_ViewSlice->PlugVisualPipe("albaVMELandmarkCloud", "albaPipeSurfaceSlice");
 	m_ViewSlice->PlugVisualPipe("albaVMERefSys", "albaPipeSurfaceSlice");
 	m_ViewSlice->PlugVisualPipe("albaVMEProsthesis", "albaPipeSurfaceSlice");
@@ -421,11 +421,6 @@ void albaViewArbitrarySlice::OnEventGizmoTranslate(albaEventBase *alba_event)
 			vtkDEL(TransformReset);
 		}
 		break;
-
-	default:
-		{
-			albaEventMacro(*alba_event);
-		}
 	}
 }
 //----------------------------------------------------------------------------
@@ -444,11 +439,6 @@ void albaViewArbitrarySlice::OnEventGizmoRotate(albaEventBase *alba_event)
 			CameraUpdate();
 		}
 		break;
-
-	default:
-		{
-			albaEventMacro(*alba_event);
-		}
 	}
 }
 //----------------------------------------------------------------------------
@@ -563,15 +553,14 @@ void albaViewArbitrarySlice::SetSlices()
 }
 
 //----------------------------------------------------------------------------
-albaView *albaViewArbitrarySlice::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewArbitrarySlice::Copy(bool lightCopyEnabled)
 {
 	m_LightCopyEnabled = lightCopyEnabled;
 	albaViewArbitrarySlice *v = new albaViewArbitrarySlice(m_Label);
-	v->m_Listener = Listener;
 	v->m_Id = m_Id;
 	for (int i=0;i<m_PluggedChildViewList.size();i++)
 	{
-		v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy(this));
+		v->m_PluggedChildViewList.push_back(m_PluggedChildViewList[i]->Copy());
 	}
 	v->m_NumOfPluggedChildren = m_NumOfPluggedChildren;
 	v->Create();

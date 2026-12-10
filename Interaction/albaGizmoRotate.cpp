@@ -116,11 +116,6 @@ void albaGizmoRotate::OnEvent(albaEventBase *alba_event)
   {
     OnEventGizmoGui(alba_event); // process events from gui
   }
-  else
-  {
-    // forward to the listener
-    albaEventMacro(*alba_event);
-  }
 }
 
 //----------------------------------------------------------------------------
@@ -191,10 +186,6 @@ void albaGizmoRotate::OnEventGizmoComponents(albaEventBase *alba_event)
         albaEventMacro(*e);
       }
       break;
-      default:
-      {
-        albaEventMacro(*e);
-      }
     }
   }
 }
@@ -220,11 +211,6 @@ void albaGizmoRotate::OnEventGizmoGui(albaEventBase *alba_event)
     case (albaGizmoRotateGUI::ID_ROTATE_Z):
     {
       SendTransformMatrixFromGui(alba_event);     
-    }
-    break;
-    default:
-    {
-     albaEventMacro(*alba_event);
     }
     break;
   }

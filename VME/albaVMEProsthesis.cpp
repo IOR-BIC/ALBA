@@ -31,6 +31,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaVMESurface.h"
 
 #include "mmaMaterial.h"
+#include "vtkALBASmartPointer.h"
 #include "vtkAppendPolyData.h"
 #include "vtkLookupTable.h"
 #include "vtkPolyData.h"
@@ -68,6 +69,8 @@ albaVMEProsthesis::~albaVMEProsthesis()
 
 	if (m_TransformBehavior && GetBehavior() == m_TransformBehavior)
 		SetBehavior(NULL);
+	if (m_TransformBehavior)
+		m_TransformBehavior->SetListener(NULL);
 	albaDEL(m_TransformBehavior);
 }
 

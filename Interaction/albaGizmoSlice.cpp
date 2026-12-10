@@ -304,9 +304,9 @@ double albaGizmoSlice::GetBorderCube()
 {
 	double dims[3];
 
-	dims[0] = m_Bounds[3] - m_Bounds[0];
-	dims[1] = m_Bounds[4] - m_Bounds[1];
-	dims[2] = m_Bounds[5] - m_Bounds[3];
+	dims[0] = m_Bounds[1] - m_Bounds[0];
+	dims[1] = m_Bounds[3] - m_Bounds[2];
+	dims[2] = m_Bounds[5] - m_Bounds[4];
 
 	return sqrt(dims[0] * dims[0] + dims[1] * dims[1] + dims[2] * dims[2]) / 50.0;
 }
@@ -499,11 +499,6 @@ void albaGizmoSlice::OnEvent(albaEventBase *alba_event)
 
       }
       break;
-      default:
-				{
-					albaEventMacro(*e);
-				}
-      break; 
     }
 	}
 }

@@ -45,7 +45,7 @@ public:
 	albaOpTransform(const wxString &label = "Transform  \tCtrl+T");
   ~albaOpTransform();
 
-  albaTypeMacro(albaOpTransform, albaOp);
+  albaTypeMacro(albaOpTransform, albaOpTransformInterface);
 
 	virtual void OnEvent(albaEventBase *alba_event);
 
@@ -89,6 +89,10 @@ protected:
 	void OnEventTransformGizmo(albaEventBase *alba_event);
 
 	void UpdateReferenceSystem();
+
+	/** Return the absolute bounds of the relative reference system vme: for a landmark cloud the bounds of its points,
+	not of its spheres, which depend on the resolution */
+	void GetRelativeRefSysBounds(double bounds[6]);
 
 	void OnEventPoseTextEntries(albaEventBase *alba_event);
 

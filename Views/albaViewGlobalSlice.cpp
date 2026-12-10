@@ -182,11 +182,10 @@ albaViewGlobalSlice::~albaViewGlobalSlice()
 	vtkDEL(m_TextMapper);
 }
 //----------------------------------------------------------------------------
-albaView *albaViewGlobalSlice::Copy(albaObserver *Listener, bool lightCopyEnabled)
+albaView *albaViewGlobalSlice::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
   albaViewGlobalSlice *v = new albaViewGlobalSlice(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType);
-  v->m_Listener = Listener;
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->m_LightCopyEnabled = lightCopyEnabled;
@@ -204,12 +203,10 @@ void albaViewGlobalSlice::Create()
   
   m_Rwi = new albaRWI(albaGetFrame(), num_layers, m_ShowGrid, m_ShowAxes, m_StereoType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
-  m_Rwi->SetListener(this);
   m_Rwi->CameraSet(m_CameraPositionId);
   m_Win = m_Rwi->m_RwiBase;
 
   m_Sg  = new albaSceneGraph(this,m_Rwi->m_RenFront,m_Rwi->m_RenBack, m_Rwi->m_AlwaysVisibleRenderer);
-  m_Sg->SetListener(this);
   m_Rwi->m_Sg = m_Sg;
 
 	m_Text = "";
@@ -351,7 +348,6 @@ void albaViewGlobalSlice::VmeCreatePipe(albaVME *vme)
     albaPipe *pipe = (albaPipe*)obj;
     if (pipe)
     {
-      pipe->SetListener(this);
       if (pipe_name.Equals("albaPipeVolumeArbSlice"))
       {
 				int volNum = m_Volumes.size();

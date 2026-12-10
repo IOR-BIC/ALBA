@@ -22,10 +22,9 @@
 //----------------------------------------------------------------------------
 // forward declarations :
 //----------------------------------------------------------------------------
-class albaView;
 
 /** Base class of the tools of the segmentation operation.
-  The operation makes the tool work only on its view with OperateOnlyOn; SetRendererAndView gives the view for the picking.
+  The operation makes the tool work only on its view with OperateOnlyOn; the picking is done in the view of the render window.
   - left button down: VME_PICKED to the listener, with the picked position (GetPointer) and the modifier (GetArg: ALBA_CTRL_KEY, ALBA_ALT_KEY or 0)
   - drag after a left button down that picked something: VME_PICKING with the picked position
   - left button up: MOUSE_UP
@@ -53,8 +52,8 @@ protected:
   albaToolSegmentation();
   virtual ~albaToolSegmentation() {}
 
-  /** Send to the listener the event eventId with the picked position (GetPointer) and the modifier (GetArg); return true if a VME was picked */
-  bool SendPickingInformation(double pos[2], long modifier, int eventId);
+  /** Send to the listener the event eventId with the position picked in the view of the render window (GetPointer) and the modifier (GetArg); return true if a VME was picked */
+  bool SendPickingInformation(albaRWIBase *rwi, double pos[2], long modifier, int eventId);
 
   bool m_IsPicking;          ///< true while the left button, pressed on a VME, is down
   double m_PickPosition[3];  ///< the last picked position

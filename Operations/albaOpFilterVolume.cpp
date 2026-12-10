@@ -226,6 +226,9 @@ void albaOpFilterVolume::OnEvent(albaEventBase *alba_event)
       case wxCANCEL:
          OpStop(OP_RUN_CANCEL);        
       break;
+      default:
+        Superclass::OnEvent(alba_event);
+        break;
     }
   }
 }

@@ -32,11 +32,8 @@
 #include "albaAxes.h"
 #include "albaDataVector.h"
 #include "albaVMEGenericAbstract.h"
-#include "albaVMELandmark.h"
 #include "albaAbsMatrixPipe.h"
 #include "vtkALBAToLinearTransform.h"
-#include "albaVMEOutputPointSet.h"
-#include "albaVMEOutputLandmarkCloud.h"
 #include "albaVMELandmarkCloud.h"
 
 #include "vtkALBASmartPointer.h"
@@ -55,8 +52,6 @@
 #include "vtkTextureMapToSphere.h"
 #include "vtkALBAFixedCutter.h"
 #include "vtkPlane.h"
-#include "vtkALBAExtendedGlyph3D.h"
-#include "vtkSphereSource.h"
 #include "vtkLookupTable.h"
 
 #include <vector>
@@ -76,9 +71,6 @@ albaPipeSurfaceSlice::albaPipeSurfaceSlice()
   m_Cutter			= NULL;
   m_Plane			= NULL;
 
-  m_SphereSource = NULL;
-	m_Glyph = NULL;
-
 	m_PlaneTextureMapper = NULL;
 	m_CylinderTextureMapper = NULL;
 	m_SphereTextureMapper = NULL;
@@ -86,7 +78,6 @@ albaPipeSurfaceSlice::albaPipeSurfaceSlice()
 
   m_ScalarVisibility = 0;
   m_Border=1;
-	m_Pickable = true;
 
 	m_ShowSelection = false;
 
@@ -105,70 +96,20 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	m_OutlineActor = NULL;
 	m_Axes = NULL;
 
-	assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface) \
-		|| m_Vme->GetOutput()->IsALBAType(albaVMEOutputPointSet)\
-		|| m_Vme->GetOutput()->IsALBAType(albaVMEOutputLandmarkCloud));
-	vtkPolyData *data = NULL;
-	vtkAlgorithmOutput *port = NULL;
-	mmaMaterial *material = NULL;
+	assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface));
 
-	m_Vme->AddObserver(this);
+	albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
+	assert(surface_output);
+	surface_output->Update();
+	vtkPolyData *data = vtkPolyData::SafeDownCast(surface_output->GetVTKData());
+	vtkAlgorithmOutput *port = surface_output->GetVTKOutputPort();
 
+	mmaMaterial *material = (mmaMaterial *)m_Vme->GetAttribute("MaterialAttributes");
+	if(!material)
+		material = surface_output->GetMaterial();
 
-	if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface))
-	{
-		albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
-		assert(surface_output);
-		surface_output->Update();
-		data = vtkPolyData::SafeDownCast(surface_output->GetVTKData());
-		port = surface_output->GetVTKOutputPort();
-
-
-		material = (mmaMaterial *)m_Vme->GetAttribute("MaterialAttributes");
-		if(!material)
-			material = surface_output->GetMaterial();
-
-		vtkNEW(m_Table);
-		m_Table->DeepCopy(material->m_ColorLut);
-	}
-	else if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputPointSet))
-	{
-		albaVMELandmarkCloud *lmc = albaVMELandmarkCloud::SafeDownCast(m_Vme);
-		if (!lmc)
-		{
-			albaVMELandmark *lm = albaVMELandmark::SafeDownCast(m_Vme);
-			if (lm)
-				lmc = albaVMELandmarkCloud::SafeDownCast(lm->GetParent());
-		}
-
-		if (lmc)
-		{
-			albaVMEOutputPointSet *landmark_cloud_output = albaVMEOutputPointSet::SafeDownCast(m_Vme->GetOutput());
-			assert(landmark_cloud_output);
-			landmark_cloud_output->Update();
-
-
-			vtkNEW(m_SphereSource);
-			m_SphereSource->SetRadius(lmc->GetRadius());
-			m_SphereSource->SetThetaResolution(lmc->GetSphereResolution());
-			m_SphereSource->SetPhiResolution(lmc->GetSphereResolution());
-			m_SphereSource->Update();
-
-			vtkNEW(m_Glyph);
-			m_Glyph->SetSource(m_SphereSource->GetOutput());
-      m_Glyph->SetInputConnection(landmark_cloud_output->GetVTKOutputPort());
-			m_Glyph->OrientOff();
-			m_Glyph->ScalingOff();
-			m_Glyph->ScalarVisibilityOn();
-			m_Glyph->Update();
-
-			data = vtkPolyData::SafeDownCast(m_Glyph->GetOutput());
-			port = m_Glyph->GetOutputPort();
-
-			material = landmark_cloud_output->GetMaterial();
-		}
-	}
-
+	vtkNEW(m_Table);
+	m_Table->DeepCopy(material->m_ColorLut);
 
 	assert(data);
 	vtkDataArray *scalars = data->GetPointData()->GetScalars();
@@ -211,7 +152,9 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	{
     m_Mapper->SetInputConnection(m_Cutter->GetOutputPort());
 	}
-	if (m_Vme->GetOutput()->IsALBAType(albaVMEOutputPointSet)) m_ScalarVisibility = 0;
+	// the scalar of the landmark cloud is the visibility of the landmarks
+	if (m_Vme->IsALBAType(albaVMELandmarkCloud))
+		m_ScalarVisibility = 0;
 	m_Mapper->SetScalarVisibility(m_ScalarVisibility);
 	//m_Mapper->SetScalarRange(sr);
 
@@ -251,7 +194,7 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 	}
 	m_Actor->GetProperty()->SetLineWidth(1);
 
-	m_Actor->SetPickable(m_Pickable);
+	m_Actor->SetPickable(m_Vme->GetPickable());
 	m_AssemblyFront->AddPart(m_Actor);
 
 	// selection highlight
@@ -281,7 +224,6 @@ void albaPipeSurfaceSlice::Create(albaSceneNode *n/*, bool use_axes*/)
 //----------------------------------------------------------------------------
 albaPipeSurfaceSlice::~albaPipeSurfaceSlice()
 {
-  m_Vme->RemoveObserver(this);
   m_AssemblyFront->RemovePart(m_Actor);
   m_AssemblyFront->RemovePart(m_OutlineActor);
 
@@ -293,8 +235,6 @@ albaPipeSurfaceSlice::~albaPipeSurfaceSlice()
   vtkDEL(m_Plane);
   vtkDEL(m_Cutter);
   cppDEL(m_Axes);
-  vtkDEL(m_SphereSource);
-  vtkDEL(m_Glyph);
 	vtkDEL(m_PlaneTextureMapper);
 	vtkDEL(m_CylinderTextureMapper);
 	vtkDEL(m_SphereTextureMapper);
@@ -310,15 +250,10 @@ void albaPipeSurfaceSlice::Select(bool sel)
 }
 
 //----------------------------------------------------------------------------
-void albaPipeSurfaceSlice::SetActorPicking(int enable)
+void albaPipeSurfaceSlice::UpdatePickable()
 {
-	m_Pickable = enable;
-	if (m_Actor != NULL)
-	{
-		m_Actor->SetPickable(enable);
-		m_Actor->Modified();
-	}
-	GetViewManager()->CameraUpdate();
+	if (m_Actor)
+		m_Actor->SetPickable(m_Vme->GetPickable());
 }
 
 //----------------------------------------------------------------------------
@@ -343,18 +278,7 @@ albaGUI *albaPipeSurfaceSlice::CreateGui()
 //----------------------------------------------------------------------------
 void albaPipeSurfaceSlice::OnEvent(albaEventBase *alba_event)
 {
-	// the ids of the landmark cloud start from MINID as the ones of the gui: the sender tells them apart
-	if (alba_event->GetSender() == m_Vme)
-	{
-		if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_RADIUS_MODIFIED)
-			m_SphereSource->SetRadius(((albaVMELandmarkCloud *)m_Vme)->GetRadius());
-		else if (m_SphereSource && alba_event->GetId() == albaVMELandmarkCloud::ID_CLOUD_SPHERE_RES)
-		{
-			m_SphereSource->SetThetaResolution(((albaVMELandmarkCloud *)m_Vme)->GetSphereResolution());
-			m_SphereSource->SetPhiResolution(((albaVMELandmarkCloud *)m_Vme)->GetSphereResolution());
-		}
-	}
-	else switch (alba_event->GetId())
+	switch (alba_event->GetId())
 	{
 		case ID_BORDER_CHANGE:
 			m_Actor->GetProperty()->SetLineWidth(m_Border);
@@ -375,7 +299,7 @@ void albaPipeSurfaceSlice::OnEvent(albaEventBase *alba_event)
 			GetViewManager()->CameraUpdate();
 			break;
 		default:
-			albaEventMacro(*alba_event);
+			Superclass::OnEvent(alba_event);
 	}
 }
 

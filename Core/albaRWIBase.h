@@ -108,9 +108,12 @@ public:
 	/** 
   Enable the render window interactor. */
   void Enable();
-	/** 
-  Disable the render window interactor. */
+	/**
+  Disable the render window interactor: the buttons still pressed are released first. */
   void Disable();
+  /** Send the button up of each button still pressed, at the last position, so that the interaction started by them ends:
+  called at the loss of the mouse capture, when the render window is disabled and when it is destroyed. */
+  void ReleaseButtons();
 	/** 
   Redefined method to take the control on event loop. */
   void Start();
@@ -179,7 +182,7 @@ public:
   virtual void OnSize(wxSizeEvent &event);
 	/** Do nothing. */
 	virtual void OnIdle(wxIdleEvent& event);
-	/** Send the button up of each button still pressed, so that the interaction started by them ends. */
+	/** Release the buttons still pressed (see ReleaseButtons). */
 	virtual void OnMouseCaptureLost(wxMouseCaptureLostEvent& WXUNUSED(evt));
 
   /** Redefined to set the m_CustomInteractorStyle flag. */

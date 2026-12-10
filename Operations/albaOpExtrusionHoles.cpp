@@ -248,7 +248,7 @@ void albaOpExtrusionHoles::OnEvent(albaEventBase *alba_event)
 			m_Dialog->EndModal(wxID_CANCEL);
 			break;
 		default:
-			albaEventMacro(*e);
+			Superclass::OnEvent(alba_event);
 		}
 	}
 }
@@ -446,7 +446,6 @@ void albaOpExtrusionHoles::CreateOpDialog()
 	m_View->VmeSelect(m_Input, true);
 
 	m_Rwi = m_View->m_Rwi;
-	m_Rwi->SetListener(this);
 	m_Rwi->CameraSet(CAMERA_PERSPECTIVE);
 	m_Rwi->m_RenderWindow->SetDesiredUpdateRate(0.0001f);
 	m_Rwi->SetSize(0,0,500,500);
@@ -456,7 +455,6 @@ void albaOpExtrusionHoles::CreateOpDialog()
 
 	albaNEW(m_Picker);
 	m_Picker->SetListener(this);
-	m_Picker->SetRendererAndView(m_View->GetFrontRenderer(), m_View);
 	m_Picker->OperateOnlyOn(m_View->GetRWI());
 	GetPositionalEventRouter()->PushTool(m_Picker);
 

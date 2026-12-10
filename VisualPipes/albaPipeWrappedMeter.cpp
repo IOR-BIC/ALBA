@@ -91,7 +91,6 @@ void albaPipeWrappedMeter::Create(albaSceneNode *n/*, bool use_axes*/)
 
   assert(m_Vme->IsA("albaVMEWrappedMeter"));
   m_WrappedMeterVME = albaVMEWrappedMeter::SafeDownCast(m_Vme);
-  m_WrappedMeterVME->AddObserver(this);
   assert(m_WrappedMeterVME->GetWrappedMeterOutput());
   m_WrappedMeterVME->GetWrappedMeterOutput()->Update();
   vtkAlgorithmOutput *port = m_WrappedMeterVME->GetWrappedMeterOutput()->GetVTKOutputPort();
@@ -196,12 +195,12 @@ void albaPipeWrappedMeter::Create(albaSceneNode *n/*, bool use_axes*/)
 	if(m_use_axes) m_axes = new albaAxes(m_ren1,m_Vme);
 	if(m_use_axes) m_axes->SetVisibility(0);
 	*/
+	UpdatePickable();
 }
 //----------------------------------------------------------------------------
 albaPipeWrappedMeter::~albaPipeWrappedMeter()
 //----------------------------------------------------------------------------
 {
-  m_WrappedMeterVME->RemoveObserver(this);
 
   m_AssemblyFront->RemovePart(m_DataActor);
   m_AssemblyFront->RemovePart(m_SelectionActor);
@@ -287,14 +286,13 @@ void albaPipeWrappedMeter::OnEvent(albaEventBase *alba_event)
       case ID_DELTA_PERCENT:
         m_WrappedMeterVME->GetDataPipe()->Update();
       break;
-      default:
-        m_WrappedMeterVME->ForwardUpEvent(*e);
-      break;
     }
 		GetViewManager()->CameraUpdate();
   }
   else if (alba_event->GetSender() == m_WrappedMeterVME && alba_event->GetId() == VME_OUTPUT_DATA_UPDATE)
     UpdateProperty();
+  else
+    Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
 void albaPipeWrappedMeter::Select(bool sel)
@@ -371,4 +369,10 @@ void albaPipeWrappedMeter::UpdateProperty(bool fromTag)
   // Do not create the GUI here: every pipe of every view would build its own
   if (m_Gui)
     m_Gui->Update();
+}
+//----------------------------------------------------------------------------
+void albaPipeWrappedMeter::UpdatePickable()
+{
+	if (m_DataActor)
+		m_DataActor->SetPickable(m_Vme->GetPickable());
 }

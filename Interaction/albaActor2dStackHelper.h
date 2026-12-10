@@ -42,7 +42,6 @@ struct Color
 class ALBA_EXPORT albaActor2dStackHelper
 {
 public:
-	albaActor2dStackHelper();
 	albaActor2dStackHelper(vtkPolyDataAlgorithm *source, vtkRenderer *renderer);
 	virtual ~albaActor2dStackHelper();
 
@@ -64,8 +63,8 @@ public:
 	/** Sets actor visibility*/
 	void SetVisibility(bool show);
 
+	/** Returns the renderer the actor was added to */
 	vtkRenderer * GetRenderer() const { return m_Renderer; }
-	void SetRenderer(vtkRenderer * val) { m_Renderer = val; }
 
 protected:
 	vtkPolyDataAlgorithm*m_Source;
