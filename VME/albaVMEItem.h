@@ -268,12 +268,6 @@ protected:
   virtual int InternalStore(albaStorageElement *parent);
   virtual int InternalRestore(albaStorageElement *node);
 
-  /** Check that stored file is valid.*/
-  virtual int CheckFile(const char *filename) = 0;
-
-  /** Check that stored string is valid.*/
-  virtual int CheckFile(const char *input_string, int input_len) = 0;
-
   /**
     Restore data stored in this object. To be redefined by specialized classes.
     This method is automatically called by GetData(). 
@@ -320,7 +314,6 @@ protected:
   unsigned long m_InputMemorySize;  ///< size of memory storing data to be read
   const char *  m_OutputMemory;     ///< pointer to memory storing the data to be written
   unsigned long m_OutputMemorySize; ///< size of the block of memory where data has been stored
-  albaString     m_ChecksumMD5; ///< Store the MD5 checksum for the data associated to the item.
 };
 
 #endif

@@ -25,6 +25,7 @@
 #include "vtkInformation.h"
 #include "vtkInformationVector.h"
 #include "vtkLinearTransform.h"
+#include "vtkMatrix4x4.h"
 #include "vtkPlane.h"
 #include "vtkFloatArray.h"
 #include "vtkMath.h"
@@ -95,8 +96,11 @@ int vtkALBAMeshCutter::RequestData( vtkInformation *vtkNotUsed(request), vtkInfo
 	vtkMath::Normalize(normal);
 
 	// vtk3DLinearGridPlaneCutter winds the polygons opposite to the plane normal: cutting with the inverted normal
-	// gives polygons that agree with the plane normal, as two sided lighting needs
-	LocalPlane->SetNormal(-normal[0], -normal[1], -normal[2]);
+	// gives polygons that agree with the plane normal, as two sided lighting needs.
+	// A mirrored transform (negative determinant) reverses the winding on screen and VTK does not compensate it:
+	// then the polygons must be wound opposite to the normal in the input space, cutting with the plane normal
+	double sign = InputTransform && InputTransform->GetMatrix()->Determinant() < 0 ? 1 : -1;
+	LocalPlane->SetNormal(sign * normal[0], sign * normal[1], sign * normal[2]);
 	Plane = LocalPlane;
 
 	vtk3DLinearGridPlaneCutter::RequestData( NULL,  inputVector, outputVector);

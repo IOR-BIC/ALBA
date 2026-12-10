@@ -43,6 +43,7 @@
 #include "vtkCamera.h"
 #include "vtkRenderWindow.h"
 #include "vtkRenderer.h"
+#include "vtkSMPTools.h"
 #include "vtkRenderWindowInteractor.h"
 #include "vtkPointData.h"
 #include "vtkDataSetMapper.h"
@@ -109,6 +110,10 @@ void albaTest::setUp()
 	// Use a fixed seed to ensure deterministic behavior across test runs.
 	// Choose an explicit constant (change if a different sequence is desired).
 	srand(12345);
+
+	//Run VTK filters on a single thread for test repeatability: threads change the order of the output cells and of the floating point sums.
+	//Tests of multithreaded classes can enable it again in BeforeTest with vtkSMPTools::Initialize(0)
+	vtkSMPTools::Initialize(1);
 
 	//Run Test Specific Stuff
 	BeforeTest();

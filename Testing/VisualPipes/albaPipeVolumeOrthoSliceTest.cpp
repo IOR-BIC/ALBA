@@ -47,6 +47,7 @@
 #include <iostream>
 #include <fstream>
 #include "vtkImageData.h"
+#include "vtkSMPTools.h"
 
 enum PIPE_BOX_ACTORS
 {
@@ -65,12 +66,15 @@ void albaPipeVolumeOrthoSliceTest::TestFixture()
 void albaPipeVolumeOrthoSliceTest::BeforeTest()
 //----------------------------------------------------------------------------
 {
+	// vtkALBAVolumeOrthoSlicer runs with vtkSMPTools: test it multithreaded
+	vtkSMPTools::Initialize(0);
 	InitializeRenderWindow();
 }
 //----------------------------------------------------------------------------
 void albaPipeVolumeOrthoSliceTest::AfterTest()
 //----------------------------------------------------------------------------
 {
+	vtkSMPTools::Initialize(1);
 }
 
 enum ID_TEST

@@ -38,21 +38,24 @@
 #include "vtkExecutive.h"
 #include "vtkInformationVector.h"
 #include "vtkInformation.h"
-#include "vtkDemandDrivenPipeline.h"
+#include "vtkCompositeDataPipeline.h"
 
 //------------------------------------------------------------------------------
 vtkStandardNewMacro(vtkALBADataPipe)
 
-class vtkALBADemandDrivenPipeline : public vtkDemandDrivenPipeline
+// The default executive of the algorithms, giving access to the protected time of the last information request
+class vtkALBADataPipeExecutive : public vtkCompositeDataPipeline
 {
-	public:
-		vtkMTimeType GetInformationTime(){ return this->InformationTime.GetMTime();};
+public:
+	static vtkALBADataPipeExecutive *New();
+	vtkTypeMacro(vtkALBADataPipeExecutive, vtkCompositeDataPipeline);
+	vtkMTimeType GetInformationTime() { return this->InformationTime.GetMTime(); }
 };
+vtkStandardNewMacro(vtkALBADataPipeExecutive)
 
 //------------------------------------------------------------------------------
 vtkALBADataPipe::vtkALBADataPipe()
 {
-	SetNumberOfOutputPorts(2);
   m_DataPipe = NULL;
 }
 
@@ -104,14 +107,17 @@ vtkMTimeType vtkALBADataPipe::GetMTime()
 }
 
 //------------------------------------------------------------------------------
-unsigned long vtkALBADataPipe::GetInformationTime()
+vtkExecutive *vtkALBADataPipe::CreateDefaultExecutive()
 {
-	vtkDemandDrivenPipeline* ddp = vtkDemandDrivenPipeline::SafeDownCast(this->GetExecutive());
-	if (ddp)
-  {
-		return ((vtkALBADemandDrivenPipeline *)ddp)->GetInformationTime();
-  }
+	return vtkALBADataPipeExecutive::New();
+}
 
+//------------------------------------------------------------------------------
+vtkMTimeType vtkALBADataPipe::GetInformationTime()
+{
+	// 0 if the executive was replaced: the information is then always considered outdated
+	vtkALBADataPipeExecutive *executive = vtkALBADataPipeExecutive::SafeDownCast(this->GetExecutive());
+	return executive ? executive->GetInformationTime() : 0;
 }
 
 //------------------------------------------------------------------------------

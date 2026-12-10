@@ -12,7 +12,7 @@ IF(_compile_libraries)
 
 	#substitute "Release" with the actual build type and ";" with space
 	STRING (REGEX REPLACE ";" " "  MYCOMMAND "@GDCM_MAKECOMMAND@")
-	STRING (REGEX REPLACE "Release"  ${MY_BUILD_TYPE} CURRENT_MAKECOMMAND ${MYCOMMAND})
+	STRING (REGEX REPLACE "Release"  ${MY_BUILD_TYPE} CURRENT_MAKECOMMAND "${MYCOMMAND} --parallel")
 
 	#DBG_MESSAGE("build.cmake: MY_BUILD_PATH--> ${MY_BUILD_PATH}" ${DEBUG})
 	#DBG_MESSAGE("build.cmake: MY_BUILD_TYPE--> ${MY_BUILD_TYPE}" ${DEBUG})

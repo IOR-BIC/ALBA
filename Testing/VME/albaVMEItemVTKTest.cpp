@@ -43,6 +43,7 @@
 #include "vtkPolyData.h"
 #include "vtkDataSet.h"
 #include "vtkCubeSource.h"
+#include "vtkDataWriter.h"
 
 
 #define TEST_RESULT CPPUNIT_ASSERT(result);
@@ -169,9 +170,27 @@ void albaVMEItemVTKTest::TestGetDataFileExtension()
   albaVMEItemVTK *item;
   albaNEW(item);
 
-  result = (bool)strcmp(item->GetDataFileExtension(),".vtk");
+  // no data: legacy extension
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtk") == 0);
 
-  TEST_RESULT;
+  // the VTK XML extension of the data type
+  item->SetDataType("vtkPolyData");
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtp") == 0);
+  item->SetDataType("vtkImageData");
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vti") == 0);
+  item->SetDataType("vtkStructuredPoints");
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vti") == 0);
+  item->SetDataType("vtkUnstructuredGrid");
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtu") == 0);
+  item->SetDataType("vtkRectilinearGrid");
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtr") == 0);
+  item->SetDataType("vtkStructuredGrid");
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vts") == 0);
+
+  // legacy file format
+  albaVMEItemVTK::SetVTKFileVersion(vtkDataWriter::VTK_LEGACY_READER_VERSION_4_2);
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtk") == 0);
+  albaVMEItemVTK::SetVTKFileVersion(0);
 
   albaDEL(item);
 }
@@ -293,39 +312,57 @@ void albaVMEItemVTKTest::TestInternalStoreData()
 
   item->SetData(vtkDataSet::SafeDownCast(sphere->GetOutput()));
 
-  albaString filename = GET_TEST_DATA_DIR();
-  filename<<"/item.vtk";
-  result = item->StoreData(filename.GetCStr()) == ALBA_OK;
-
-  TEST_RESULT;
-
-  albaVMEItemVTK *itemRead;
-  albaNEW(itemRead);
-
-  itemRead->SetDataType("vtkPolyData");
-  itemRead->ReadData(filename);
-
-  vtkPolyData *itemReadData = vtkPolyData::SafeDownCast(itemRead->GetData());
-  vtkPolyData *itemData = vtkPolyData::SafeDownCast(item->GetData());
-
-  result = itemReadData->GetNumberOfPoints() == itemData->GetNumberOfPoints();
-  TEST_RESULT;
-
-  result = itemReadData->GetNumberOfCells() == itemData->GetNumberOfCells();
-  TEST_RESULT;
-
-  double b1[6],b2[6];
-  itemReadData->GetBounds(b1);
-  item->GetBounds(b2);
-
-  result=true;
-  for (int i=0;i<6;i++)
+  // legacy file, XML file and encrypted XML file
+  const char *names[3] = { "/item.vtk", "/item.vtp", "/item_crypted.vtp" };
+  for (int f = 0; f < 3; f++)
   {
-    result = (b1[i] == b2[i]) && result;
-  }
-  TEST_RESULT;
+    item->SetCrypting(f == 2);
+    albaVMEItemVTK::SetVTKFileVersion(f == 0 ? vtkDataWriter::VTK_LEGACY_READER_VERSION_4_2 : 0);
+    albaString filename = GET_TEST_DATA_DIR();
+    filename<<names[f];
+    result = item->StoreData(filename.GetCStr()) == ALBA_OK;
+    albaVMEItemVTK::SetVTKFileVersion(0);
 
-  albaDEL(itemRead);
+    TEST_RESULT;
+
+    // the XML file starts with the VTKFile element, the encrypted one does not
+    FILE *file = fopen(filename.GetCStr(), "rb");
+    CPPUNIT_ASSERT(file);
+    char header[9] = {0};
+    fread(header, 1, 8, file);
+    fclose(file);
+    CPPUNIT_ASSERT((strcmp(header, "<VTKFile") == 0) == (f == 1));
+
+    albaVMEItemVTK *itemRead;
+    albaNEW(itemRead);
+
+    itemRead->SetURL(filename);
+    itemRead->SetCrypting(f == 2);
+    itemRead->SetDataType("vtkPolyData");
+    itemRead->ReadData(filename);
+
+    vtkPolyData *itemReadData = vtkPolyData::SafeDownCast(itemRead->GetData());
+    vtkPolyData *itemData = vtkPolyData::SafeDownCast(item->GetData());
+
+    result = itemReadData->GetNumberOfPoints() == itemData->GetNumberOfPoints();
+    TEST_RESULT;
+
+    result = itemReadData->GetNumberOfCells() == itemData->GetNumberOfCells();
+    TEST_RESULT;
+
+    double b1[6],b2[6];
+    itemReadData->GetBounds(b1);
+    item->GetBounds(b2);
+
+    result=true;
+    for (int i=0;i<6;i++)
+    {
+      result = (b1[i] == b2[i]) && result;
+    }
+    TEST_RESULT;
+
+    albaDEL(itemRead);
+  }
   vtkDEL(sphere);
   albaDEL(item);
   albaDEL(vme);
@@ -355,7 +392,7 @@ void albaVMEItemVTKTest::TestStoreToArchive()
   filename<<"/ItemVTK/item.vtk";
 
   albaString filenameZip = GET_TEST_DATA_DIR();
-  filenameZip<<"/item.zvtk";
+  filenameZip<<"/item.zvtp";
   
   albaString workDir = ALBA_DATA_ROOT;
   workDir<<"/ItemVTK";
@@ -368,8 +405,9 @@ void albaVMEItemVTKTest::TestStoreToArchive()
   wxZipOutputStream zip(out);
 
   item->SetIOModeToMemory();
+  CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtp") == 0);
   item->StoreData(NULL);
-  item->SetURL("item.vtk");
+  item->SetURL("item.vtp");
   item->ReleaseOldFileOn();
   item->SetArchiveFileName(filenameZip);
 
@@ -389,7 +427,7 @@ void albaVMEItemVTKTest::TestStoreToArchive()
   albaVMEItemVTK *itemRead;
   albaNEW(itemRead);
 
-  itemRead->SetURL("item.vtk");
+  itemRead->SetURL("item.vtp");
   itemRead->SetDataType("vtkPolyData");
   itemRead->SetIOModeToMemory();
   itemRead->ReadData(filenameZip);
