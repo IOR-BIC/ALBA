@@ -1131,8 +1131,7 @@ int albaOpImporterScancoImageIO::ImportFile()
 {
 
 	m_PBHelper = new albaProgressBarHelper();
-
-
+	m_PBHelper->SetTextMode(m_TestMode);
 	m_PBHelper->InitProgressBar("Reading File...");
 
 	if (ReadImageInformation() == ALBA_ERROR)
@@ -1142,9 +1141,6 @@ int albaOpImporterScancoImageIO::ImportFile()
 	}
 
 	m_PBHelper->UpdateProgressBar(10);
-
-	albaVMEVolumeGray *volume;
-	albaNEW(volume);
 
 	vtkImageData *data;
 	vtkNEW(data);
@@ -1158,7 +1154,16 @@ int albaOpImporterScancoImageIO::ImportFile()
 	data->AllocateScalars(m_ScalarsType,1);
 	data->GetPointData()->GetScalars()->SetName("Scalars");
 
-	Read(data->GetPointData()->GetScalars()->GetVoidPointer(0));
+	if (Read(data->GetPointData()->GetScalars()->GetVoidPointer(0)) == ALBA_ERROR)
+	{
+		vtkDEL(data);
+		albaDEL(m_TagArray);
+		cppDEL(m_PBHelper);
+		return ALBA_ERROR;
+	}
+
+	albaVMEVolumeGray *volume;
+	albaNEW(volume);
 
 	wxString path, name, ext;
 	wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
@@ -1190,10 +1195,12 @@ template <typename TBufferType> void albaOpImporterScancoImageIO::RescaleToHU(TB
 }
 
 //----------------------------------------------------------------------------
-void albaOpImporterScancoImageIO::Read(void * buffer)
+int albaOpImporterScancoImageIO::Read(void * buffer)
 {
   std::ifstream infile;
 	infile.open(m_FileName.GetCStr(), std::ios::binary);
+	if (!infile.good())
+		return ALBA_ERROR;
 
 
   // seek to the data
@@ -1251,8 +1258,9 @@ void albaOpImporterScancoImageIO::Read(void * buffer)
   if (shortread != 0)
   {
 		infile.close();
-    albaErrorMessageMacro("File is truncated, " << shortread << " bytes are missing");
-		return;
+		delete[] input;
+		albaErrorMacro("File is truncated, " << shortread << " bytes are missing");
+		return ALBA_ERROR;
   }
 
   // Close the file
@@ -1354,12 +1362,11 @@ void albaOpImporterScancoImageIO::Read(void * buffer)
   delete[] input;
 
   // Convert the image to HU.
-  // Only SHORT images have been tested
+  // Only SHORT images have been tested.
+  // Only the uncompressed images are densities: the compressed ones are binary or segmented images and are not converted
+  size_t bufferSize = m_Dims[0] * m_Dims[1] * m_Dims[2];
 
-  // The size of the buffer will change depending on the data type
-  size_t bufferSize = outSize;
-
-  if (this->m_RescaleSlope != 1.0 || this->m_RescaleIntercept != 0.0)
+  if (this->m_Compression == 0 && (this->m_RescaleSlope != 1.0 || this->m_RescaleIntercept != 0.0))
   {
     switch (m_ScalarsType)
     {
@@ -1370,28 +1377,25 @@ void albaOpImporterScancoImageIO::Read(void * buffer)
         RescaleToHU(reinterpret_cast<unsigned char *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
         break;
       case VTK_SHORT:
-        bufferSize /= 2;
         RescaleToHU(reinterpret_cast<short *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
         break;
       case VTK_UNSIGNED_SHORT:
-        bufferSize /= 2;
         RescaleToHU(reinterpret_cast<unsigned short *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
         break;
       case VTK_INT:
-        bufferSize /= 4;
         RescaleToHU(reinterpret_cast<int *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
         break;
       case VTK_UNSIGNED_INT:
-        bufferSize /= 4;
         RescaleToHU( reinterpret_cast<unsigned int *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
         break;
       case VTK_FLOAT:
-        bufferSize /= 4;
         RescaleToHU(reinterpret_cast<float *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
         break;
       default:
         albaLogMessage("Unrecognized data type in file: %d", m_ScalarsType);
     }
   }
+
+  return ALBA_OK;
 }
 
