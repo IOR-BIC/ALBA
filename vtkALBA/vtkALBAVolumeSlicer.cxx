@@ -25,6 +25,7 @@
 #include "vtkMath.h"
 
 #include "assert.h"
+#include <limits>
 #include "albaGPU3DTextureProviderHelper.h"
 
 vtkStandardNewMacro(vtkALBAVolumeSlicer);
@@ -40,6 +41,7 @@ typedef unsigned int u_int;
 
 #define min(x0, x1) (((x0) < (x1)) ? (x0) : (x1))
 #define max(x0, x1) (((x0) > (x1)) ? (x0) : (x1))
+#define IS_INTEGER(X) std::numeric_limits<X>::is_integer
 
 //Defines the finest of sampling
 static const int SamplingTableSize = 64000;
@@ -905,13 +907,14 @@ void vtkALBAVolumeSlicer::CreateImage(const InputDataType *input, OutputDataType
 
   assert(this->NumComponents == outputObject->GetNumberOfScalarComponents());
 
-  //the first pixel of the texture, i.e., the pixel at [0,0], has coordinates PlaneOrigin
+  //the texture covers the area starting at PlaneOrigin, so the centre of the first pixel,
+  //i.e., the pixel at [0,0], has coordinates PlaneOrigin + (PlaneAxisX*dx + PlaneAxisY*dy)/2
   //the pixel [i+1,j] has coordinates equal to the coordinates of the pixel [i,j] + 
   //PlaneAxisX*dx; the pixel [i, j+1] has coordinates equal to the coordinates 
   //of the pixel [i,j] + PlaneAxisY*dy
   
   //if the scene is translated so the first voxel has coordinates [0.0, 0.0, 0.0]
-  //the first pixel has coordinates PlaneOrigin - DataOrigin
+  //the first pixel has coordinates PlaneOrigin - DataOrigin + (PlaneAxisX*dx + PlaneAxisY*dy)/2
   //as there is SamplingTableMultiplier samples per one mm, pixel coordinates to 
   //sample indices can be simply obtained using these variables:
   const float xaxis[3] = { 
@@ -925,9 +928,9 @@ void vtkALBAVolumeSlicer::CreateImage(const InputDataType *input, OutputDataType
     this->PlaneAxisY[2] * dy * this->SamplingTableMultiplier[2]};
 
   const float offset[3] = {
-    (this->PlaneOrigin[0] - this->DataOrigin[0]) * this->SamplingTableMultiplier[0],
-    (this->PlaneOrigin[1] - this->DataOrigin[1]) * this->SamplingTableMultiplier[1],
-    (this->PlaneOrigin[2] - this->DataOrigin[2]) * this->SamplingTableMultiplier[2]};
+    (this->PlaneOrigin[0] - this->DataOrigin[0]) * this->SamplingTableMultiplier[0] + (xaxis[0] + yaxis[0]) / 2,
+    (this->PlaneOrigin[1] - this->DataOrigin[1]) * this->SamplingTableMultiplier[1] + (xaxis[1] + yaxis[1]) / 2,
+    (this->PlaneOrigin[2] - this->DataOrigin[2]) * this->SamplingTableMultiplier[2] + (xaxis[2] + yaxis[2]) / 2};
       
   memset(output, 0, sizeof(OutputDataType) * xs * ys * numComp);
   OutputDataType* pixel = output;
@@ -988,7 +991,8 @@ void vtkALBAVolumeSlicer::CreateImage(const InputDataType *input, OutputDataType
           sample = input[index + comp];
         }
 
-        pixel[comp] = sample;
+        //integer outputs: rounding only to take the nearest integer value, as the conversion truncates
+        pixel[comp] = IS_INTEGER(OutputDataType) ? floor(sample + 0.5) : sample;
       }
     }	
   }

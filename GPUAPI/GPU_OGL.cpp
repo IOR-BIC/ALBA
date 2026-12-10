@@ -19,6 +19,7 @@
 
 #endif // _WIN32
 #include "GPU_OGL.h"
+#include "wglew.h"
 #include "albaDefines.h"
 #include "albaDecl.h"
 
@@ -151,9 +152,10 @@ void albaGPUOGL::ReleaseGPUOGL()
 albaGPUOGL::albaGPUOGL()
 {
 #ifdef _WIN32
-  m_vs_ps[0] = m_vs_ps[1] = NULL;
-  m_progObj = NULL;
-  m_pFBO = NULL;
+  m_vs_ps[0] = m_vs_ps[1] = 0;
+  m_progObj = 0;
+  m_FramebufferId = 0;
+  m_VertexArrayId = 0;
   m_bValidated = false;
   m_TextureId = 0;
 
@@ -171,16 +173,12 @@ albaGPUOGL::albaGPUOGL()
       //activate our rendering context
       albaGPUOGLContext context(this);
 
-      glo_bGPUOGLSupported = glewInit() == GLEW_OK;
-      if (glo_bGPUOGLSupported)
-      {
-        glo_bGPUOGLSupported = 
-          IsExtSupported("GL_ARB_vertex_shader") &&
-          IsExtSupported("GL_ARB_fragment_shader") &&
-          IsExtSupported("GL_ARB_shader_objects") &&
-          IsExtSupported("GL_ARB_shading_language_100") &&
-          IsExtSupported("GL_EXT_framebuffer_object");
-      }
+      //in a core profile context GLEW must load the entry points without looking for the legacy extension string
+      glewExperimental = GL_TRUE;
+      glo_bGPUOGLSupported = glewInit() == GLEW_OK && GLEW_VERSION_3_3;
+
+      //glewInit may leave an error from its legacy queries
+      while (glGetError() != GL_NO_ERROR);
     }
 
     glo_bGPUOGLInitialized = true;
@@ -189,6 +187,7 @@ albaGPUOGL::albaGPUOGL()
 
   m_TargetWidth = 256; m_TargetHeight = 256;
   m_TargetSizeCx = 1.0f; m_TargetSizeCy = 1.0f;
+  m_TargetComponents = 4;
 }
 
 albaGPUOGL::~albaGPUOGL()
@@ -200,15 +199,6 @@ albaGPUOGL::~albaGPUOGL()
 }
 
 #ifdef _WIN32
-//------------------------------------------------------------------------
-// Results true if the given OpenGL extension is supported
-bool albaGPUOGL::IsExtSupported(const char* extension)
-//------------------------------------------------------------------------
-{
-  albaGPUOGLContext context(this);
-  return glewGetExtension(extension) == GL_TRUE;
-}
-
 //------------------------------------------------------------------------
 //Creates OpenGL rendering context. 
 //Called from CreateShaders, returns false, if the context could not be created
@@ -224,8 +214,11 @@ bool albaGPUOGL::CreateRenderingContext(wxString* err)
   if (m_TextureId == 0)
     glGenTextures(1, &m_TextureId);
 
-  if (m_pFBO == NULL)
-    m_pFBO = new FramebufferObject();
+  if (m_FramebufferId == 0)
+    glGenFramebuffers(1, &m_FramebufferId);
+
+  if (m_VertexArrayId == 0)
+    glGenVertexArrays(1, &m_VertexArrayId);
 
   return true;
 }
@@ -241,13 +234,19 @@ void albaGPUOGL::DestroyRenderingContext()
 
     if (m_TextureId != 0)
       glDeleteTextures(1, &m_TextureId);
+    m_TextureId = 0;
 
-    if (m_pFBO != NULL)
+    if (m_FramebufferId != 0)
     {
-      //unbind every FBO and return rendering to original way
-      FramebufferObject::Disable();
-      delete m_pFBO;
-      m_pFBO = NULL;
+      glBindFramebuffer(GL_FRAMEBUFFER, 0);
+      glDeleteFramebuffers(1, &m_FramebufferId);
+      m_FramebufferId = 0;
+    }
+
+    if (m_VertexArrayId != 0)
+    {
+      glDeleteVertexArrays(1, &m_VertexArrayId);
+      m_VertexArrayId = 0;
     }
   }
 
@@ -271,62 +270,52 @@ bool albaGPUOGL::CreateShaders(const char* vs, const char* ps, wxString* err)
   if (!CreateRenderingContext(err))
     return false;  
 
-  albaGPUOGLContext myContext(this);  
+  albaGPUOGLContext myContext(this);
   DestroyShaders();  //if we have previously created shaders, remove them first
 
-  //vertex shader
-  if (vs != NULL)    
-  {
-    m_vs_ps[0] = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
-    glShaderSourceARB(m_vs_ps[0], 1, (const GLcharARB**)&vs, NULL);
-  }
+  //the default vertex shader draws one triangle covering the whole target, without vertex buffers
+  const char* fullTargetVS =
+    "#version 330 core\n"
+    "void main(void)\n"
+    "{\n"
+    "  vec2 pos = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);\n"
+    "  gl_Position = vec4(pos * 2.0 - 1.0, 0.0, 1.0);\n"
+    "}\n";
 
-  //fragment shader
-  if (ps != NULL)
-  {
-    m_vs_ps[1] = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
-    glShaderSourceARB(m_vs_ps[1], 1, (const GLcharARB**)&ps, NULL);
-  }
-    
+  const char* sources[2] = { vs != NULL ? vs : fullTargetVS, ps };
+  GLenum types[2] = { GL_VERTEX_SHADER, GL_FRAGMENT_SHADER };
+
   for (int i = 0; i < 2; i++)
   {
-    // Compile shader and check for any errors
-    if (m_vs_ps[i] == 0)
+    if (sources[i] == NULL)
       continue; //missing shader
 
+    // Compile shader and check for any errors
+    m_vs_ps[i] = glCreateShader(types[i]);
+    glShaderSource(m_vs_ps[i], 1, &sources[i], NULL);
+    glCompileShader(m_vs_ps[i]);
+
     GLint success;
-    glCompileShaderARB(m_vs_ps[i]);
-    glGetObjectParameterivARB(m_vs_ps[i], GL_OBJECT_COMPILE_STATUS_ARB, &success);
+    glGetShaderiv(m_vs_ps[i], GL_COMPILE_STATUS, &success);
     if (!success)
     {
-      if (err != NULL)
-      {  
-				err->Alloc(MAX_PATH + 1);
-        glGetInfoLogARB(m_vs_ps[i], MAX_PATH, NULL, err->char_str());
-      }
-
+      GetInfoLogText(m_vs_ps[i], false, err);
       return false;
     }
   }
 
   // Create program object, attach both shaders, then link
-  m_progObj = glCreateProgramObjectARB();  
-  if (m_vs_ps[0] != 0)
-    glAttachObjectARB(m_progObj, m_vs_ps[0]);
-  if (m_vs_ps[1] != 0)
-    glAttachObjectARB(m_progObj, m_vs_ps[1]);
- 
+  m_progObj = glCreateProgram();
+  for (int i = 0; i < 2; i++)
+    if (m_vs_ps[i] != 0)
+      glAttachShader(m_progObj, m_vs_ps[i]);
+
   GLint success;
-  glLinkProgramARB(m_progObj);
-  glGetObjectParameterivARB(m_progObj, GL_OBJECT_LINK_STATUS_ARB, &success);
+  glLinkProgram(m_progObj);
+  glGetProgramiv(m_progObj, GL_LINK_STATUS, &success);
   if (!success)
   {
-    if (err != NULL)
-    {        
-			err->Alloc(MAX_PATH + 1);
-      glGetInfoLogARB(m_progObj, MAX_PATH, NULL, err->char_str());
-    }
-
+    GetInfoLogText(m_progObj, true, err);
     return false;
   }
 
@@ -346,16 +335,16 @@ void albaGPUOGL::DestroyShaders()
 
   for (int i = 0; i < 2; i++)
   {
-    if (m_vs_ps[i] != 0) 
+    if (m_vs_ps[i] != 0)
     {
-      glDeleteObjectARB(m_vs_ps[i]);
+      glDeleteShader(m_vs_ps[i]);
       m_vs_ps[i] = 0;
     }
   }
 
   if (m_progObj != 0)
   {
-    glDeleteObjectARB(m_progObj);
+    glDeleteProgram(m_progObj);
     m_progObj = 0;
   }
 #endif // _WIN32
@@ -374,58 +363,46 @@ bool albaGPUOGL::BeginExecute(wxString* err)
   //activate our rendering context
   albaGPUOGLContext myContext(this);  
   
-  //load shader into hardware pipeline    
-  glUseProgramObjectARB(m_progObj);
-
-  if (!m_bValidated)
-  {
-    m_bValidated = true;
-    GLint success;
-		
-    glValidateProgramARB(m_progObj);
-    glGetObjectParameterivARB(m_progObj, GL_OBJECT_VALIDATE_STATUS_ARB, &success);
-    if (!success)
-    {
-      if (err != NULL)
-      { 
-				err->Alloc(MAX_PATH + 1);
-        glGetInfoLogARB(m_progObj, MAX_PATH, NULL, err->char_str());
-      }
-
-      EndExecute();
-      return false;
-    }
-  }
-
-  //resize window to fit the requested target
-  RECT rc, rw;
-  GetClientRect(m_hRWnd, &rc);
-  GetWindowRect(m_hRWnd, &rw);
-  rw.right = m_TargetWidth + rw.right - rc.right;
-  rw.bottom = m_TargetHeight + rw.bottom - rc.bottom;
-  MoveWindow(m_hRWnd, 0, 0, rw.right, rw.bottom, false);
+  //load shader into hardware pipeline
+  glUseProgram(m_progObj);
 
   //bind the texture into which we will render
   glBindTexture(GL_TEXTURE_2D, m_TextureId);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);      
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  if (m_TargetComponents == 1)
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32F, m_TargetWidth, m_TargetHeight, 0, GL_RED, GL_FLOAT, 0);
+  else
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, m_TargetWidth, m_TargetHeight, 0, GL_RGBA, GL_FLOAT, 0);
 
-  //BES: some problems may arise according to Baoquan because of internal format (GL_RGBA8) used in combination with GL_FLOAT
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F_ARB, m_TargetWidth, m_TargetHeight, 0, GL_RGBA, GL_FLOAT, 0);
+  // Attach texture to framebuffer color buffer and draw into it
+  glBindFramebuffer(GL_FRAMEBUFFER, m_FramebufferId);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_TextureId, 0);
+  glDrawBuffer(GL_COLOR_ATTACHMENT0);
 
-  if (glGetError() != GL_NO_ERROR)
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_TargetWidth, m_TargetHeight, 0, GL_RGBA, GL_FLOAT, 0);
-  m_pFBO->Bind(); // Bind framebuffer object.
+  if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+  {
+    if (err != NULL)
+      *err = "The GPU cannot render into the target texture";
+    return false;
+  }
 
-  // Attach texture to framebuffer color buffer
-  m_pFBO->AttachTexture(GL_TEXTURE_2D, m_TextureId, GL_COLOR_ATTACHMENT0_EXT);
+  //the program is validated the first time it runs
+  if (!m_bValidated)
+  {
+    m_bValidated = true;
+    GLint success;
 
-  // Validate the FBO after attaching textures and render buffers
-  m_pFBO->IsValid();
-
-  glDrawBuffer(GL_COLOR_ATTACHMENT0_EXT);			 // Draw into the first texture  
+    glValidateProgram(m_progObj);
+    glGetProgramiv(m_progObj, GL_VALIDATE_STATUS, &success);
+    if (!success)
+    {
+      GetInfoLogText(m_progObj, true, err);
+      return false;
+    }
+  }
 
 
   m_nGPUGLContextRef++;   //remain in the context so the user commands goes to our rendering context  
@@ -453,9 +430,9 @@ void albaGPUOGL::SetParameter(const char* paramname, float fvalue)
 #ifdef _WIN32
   albaGPUOGLContext myContext(this);
 
-  GLint iPos = glGetUniformLocationARB(m_progObj, paramname);
+  GLint iPos = glGetUniformLocation(m_progObj, paramname);
   if (iPos >= 0)
-    glUniform1fARB(iPos, (GLfloat)fvalue);
+    glUniform1f(iPos, (GLfloat)fvalue);
 #endif
 }
 
@@ -468,9 +445,9 @@ void albaGPUOGL::SetParameter(const char* paramname, int ivalue)
 #ifdef _WIN32
   albaGPUOGLContext myContext(this);
 
-  GLint iPos = glGetUniformLocationARB(m_progObj, paramname);
+  GLint iPos = glGetUniformLocation(m_progObj, paramname);
   if (iPos >= 0)
-    glUniform1iARB(iPos, (GLint)ivalue);
+    glUniform1i(iPos, (GLint)ivalue);
 #endif
 }
 
@@ -483,9 +460,9 @@ void albaGPUOGL::SetParameter(const char* paramname, float fvector[3])
 #ifdef _WIN32
   albaGPUOGLContext myContext(this);
 
-  GLint iPos = glGetUniformLocationARB(m_progObj, paramname);
+  GLint iPos = glGetUniformLocation(m_progObj, paramname);
   if (iPos >= 0)
-    glUniform3fARB(iPos, (GLfloat)fvector[0], (GLfloat)fvector[1], (GLfloat)fvector[2]);
+    glUniform3f(iPos, (GLfloat)fvector[0], (GLfloat)fvector[1], (GLfloat)fvector[2]);
 #endif
 }
 
@@ -498,9 +475,9 @@ void albaGPUOGL::SetParameter(const char* paramname, int ivector[3])
 #ifdef _WIN32
   albaGPUOGLContext myContext(this);
 
-  GLint iPos = glGetUniformLocationARB(m_progObj, paramname);
+  GLint iPos = glGetUniformLocation(m_progObj, paramname);
   if (iPos >= 0)
-    glUniform3iARB(iPos, (GLint)ivector[0], (GLint)ivector[1], (GLint)ivector[2]);
+    glUniform3i(iPos, (GLint)ivector[0], (GLint)ivector[1], (GLint)ivector[2]);
 #endif
 }
 
@@ -512,14 +489,6 @@ void albaGPUOGL::SetParameter(const char* paramname, int ivector[3])
 {  
 #ifdef _WIN32  
   glViewport(0, 0, m_TargetWidth, m_TargetHeight);
-
-  glMatrixMode(GL_PROJECTION);  
-  glLoadIdentity();
-
-  glOrtho(-1, 1, -1, 1, -1, 1);
-
-  glMatrixMode(GL_MODELVIEW);  
-  glLoadIdentity();
 #endif
 }
 
@@ -533,15 +502,10 @@ void albaGPUOGL::SetParameter(const char* paramname, int ivector[3])
   glClearColor(0, 0, 0, 0);
   glClear(GL_COLOR_BUFFER_BIT);  
 
-  //set color to white
-  glColor3f(1.0f, 1.0f, 1.0f);
-  glBegin(GL_QUADS);
-    //CW oriented    
-    glTexCoord2f(0, 0); glVertex3f(-1, -1, -0.5f);
-    glTexCoord2f(1, 0); glVertex3f( 1, -1, -0.5f);
-    glTexCoord2f(1, 1); glVertex3f( 1,  1, -0.5f);
-    glTexCoord2f(0, 1); glVertex3f(-1,  1, -0.5f);  
-  glEnd();  
+  //the vertex shader computes the triangle covering the target from gl_VertexID
+  glBindVertexArray(m_VertexArrayId);
+  glDrawArrays(GL_TRIANGLES, 0, 3);
+  glBindVertexArray(0);
 #endif
 }
 
@@ -588,13 +552,12 @@ void albaGPUOGL::GetResult(void* pBuffer, GLenum data_type, bool bGetVector)
   //switch to our context
   albaGPUOGLContext context(this);
 
-  glPushAttrib(GL_ALL_ATTRIB_BITS);  
   glPixelStorei(GL_PACK_ALIGNMENT, 1);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
   //we will read from the texture
   glBindTexture(GL_TEXTURE_2D, m_TextureId);
   glGetTexImage(GL_TEXTURE_2D, 0, 
-     (bGetVector ? GL_RGB : GL_ALPHA), data_type, pBuffer);
+     (bGetVector ? GL_RGB : GL_RED), data_type, pBuffer);
 
 #ifdef _DEBUG
   GLenum err = glGetError();
@@ -608,8 +571,7 @@ void albaGPUOGL::GetResult(void* pBuffer, GLenum data_type, bool bGetVector)
 
   //restore pixel storei to original one
   glPixelStorei(GL_PACK_ALIGNMENT, 4);   
-  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);  
-  glPopAttrib();
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 }
 
 #define RW_CLASSNAME "albaGPUOGL_RW"
@@ -693,15 +655,48 @@ bool albaGPUOGL::CreateRenderingWindow(wxString* err)
 
   if (m_hRWndGL == NULL)
   {
-    //create new OpenGL rendering context    
-    if (NULL == (m_hRWndGL = wglCreateContext(m_hRWndHDC)))
+    //create new OpenGL rendering context
+    if (NULL == (m_hRWndGL = CreateVersionedContext(m_hRWndHDC)))
     {
       GetLastErrorText(err);
       return false;
-    }    
+    }
   }
 
   return true;
+}
+
+//------------------------------------------------------------------------
+//Creates an OpenGL 4.3 core context, or a 3.3 one if 4.3 is not available, on the given device context
+//Returns NULL, if the driver cannot create any of them
+HGLRC albaGPUOGL::CreateVersionedContext(HDC hdc)
+//------------------------------------------------------------------------
+{
+  //wglCreateContextAttribsARB can be retrieved only with a current context: a temporary legacy one
+  HGLRC tempContext = wglCreateContext(hdc);
+  if (tempContext == NULL)
+    return NULL;
+
+  HDC prevDC = wglGetCurrentDC();
+  HGLRC prevGL = wglGetCurrentContext();
+  wglMakeCurrent(hdc, tempContext);
+
+  PFNWGLCREATECONTEXTATTRIBSARBPROC createContextAttribs = (PFNWGLCREATECONTEXTATTRIBSARBPROC)wglGetProcAddress("wglCreateContextAttribsARB");
+
+  HGLRC context = NULL;
+  if (createContextAttribs != NULL)
+  {
+    int versions[2][2] = { { 4, 3 }, { 3, 3 } };
+    for (int i = 0; i < 2 && context == NULL; i++)
+    {
+      int attribs[] = { WGL_CONTEXT_MAJOR_VERSION_ARB, versions[i][0], WGL_CONTEXT_MINOR_VERSION_ARB, versions[i][1], WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_CORE_PROFILE_BIT_ARB, 0 };
+      context = createContextAttribs(hdc, NULL, attribs);
+    }
+  }
+
+  wglMakeCurrent(prevDC, prevGL);
+  wglDeleteContext(tempContext);
+  return context;
 }
 
 //------------------------------------------------------------------------
@@ -764,6 +759,23 @@ void albaGPUOGL::GetLastErrorText(wxString* err)
     err->Printf("%s", lpMsgBuf);
     LocalFree(lpMsgBuf);
   }
+}
+
+//------------------------------------------------------------------------
+//Copies the info log of the given shader or program into err
+void albaGPUOGL::GetInfoLogText(GLuint object, bool isProgram, wxString* err)
+//------------------------------------------------------------------------
+{
+  if (err == NULL)
+    return;
+
+  char log[1024] = "";
+  if (isProgram)
+    glGetProgramInfoLog(object, sizeof(log), NULL, log);
+  else
+    glGetShaderInfoLog(object, sizeof(log), NULL, log);
+
+  *err = log;
 }
 
 //------------------------------------------------------------------------

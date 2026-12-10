@@ -36,11 +36,13 @@ PURPOSE.  See the above copyright notice for more information.
 
 struct TextureList
 {
-	int m_TexetureID;
+	int m_TextureId;
 	vtkImageData *m_Volume;
+	vtkMTimeType m_UploadTime;     //<MTime of the volume when its voxels were uploaded
 	albaGPUOGL* m_pGPUProvider;    //<GPU provider for GPU computation
-	float m_DataDims[3]; //<area covered by input data (in mm)
-	int m_ReferenceCount;
+	float m_Spacing[3];            //<voxel spacing of the volume (in mm)
+	float m_Dimensions[3];         //<number of voxels of the volume along each axis
+	int m_ReferenceCount;          //<number of helpers using this texture
 };
 
 //Global vector with all current registered 3d texture 
@@ -63,66 +65,91 @@ albaGPU3DTextureProviderHelper::~albaGPU3DTextureProviderHelper()
 //----------------------------------------------------------------------------
 int albaGPU3DTextureProviderHelper::InitializeTexture(vtkImageData *volume)
 {
-
-	
 	int pos = GetTextureIndex(volume);
+
+	//Release the texture of the previous volume, unless it is the texture of this volume
+	if (pos == -1 || glo_Textures[pos].m_TextureId != m_TextureId)
+	{
+		UnregisterTexture();
+		pos = GetTextureIndex(volume);
+
+		if (pos != -1)
+		{
+			//texture already exists: share it
+			glo_Textures[pos].m_ReferenceCount++;
+			m_TextureId = glo_Textures[pos].m_TextureId;
+		}
+	}
+
 	if (pos != -1)
 	{
-		//texture already exists just increment the reference count and get current texture id and GPUprovider
-		glo_Textures[pos].m_ReferenceCount++;
-		m_TextureId = glo_Textures[pos].m_TexetureID;
-		return true;
+		//the voxels on the GPU are still valid
+		if (glo_Textures[pos].m_UploadTime >= volume->GetMTime())
+			return true;
+
+		//the volume has changed since the upload: all the helpers sharing the texture get the new voxels
+		if (UploadVolume(glo_Textures[pos]))
+			return true;
+
+		UnregisterTexture();
+		return false;
 	}
 
 	//Creating a new Texture in the GPU MEM
-	//GPU processing is allowed by the caller, we have compatible input and output
-	//thus we need to check, if we can process 
-
 	TextureList tItem;
-	tItem.m_ReferenceCount = 0;
+	tItem.m_TextureId = 0;
 	tItem.m_Volume = volume;
+	tItem.m_ReferenceCount = 1;
+	tItem.m_pGPUProvider = CreateGPUProvider();
 
-	//Creating a new provider and store it to the new Texture Item
-	albaGPUOGL *gpuProvider;
-	tItem.m_pGPUProvider = gpuProvider = CreateGPUProvider();
-
-	if (gpuProvider == NULL)
+	if (tItem.m_pGPUProvider == NULL)
 		return false;  //Cannot Create the GPU Provider
 
-	//GPU checks
+	if (!UploadVolume(tItem))
+	{
+		albaGPUOGL::ReleaseGPUOGL();
+		return false;
+	}
+
+	m_TextureId = tItem.m_TextureId;
+	glo_Textures.push_back(tItem);
+
+	return true;
+}
+
+//----------------------------------------------------------------------------
+bool albaGPU3DTextureProviderHelper::UploadVolume(TextureList &item)
+{
+	vtkImageData *volume = item.m_Volume;
 	int inDType = volume->GetScalarType();
 	unsigned int inGLDtype = GetGLDataType(inDType);
-
 	int nComps = volume->GetNumberOfScalarComponents();
-	
-	//Check data types
-	if (!(nComps == 1 || nComps == 3))
+
+	if (inGLDtype == (unsigned int)-1 || !(nComps == 1 || nComps == 3))
 		return false;
-	
+
 	int *dims = volume->GetDimensions();
 	double *spacing = volume->GetSpacing();
 
-	//Storing Data Dimension to the Texture Item
-	for (int i = 0; i < 3; i++)
-		tItem.m_DataDims[i] = spacing[i]*(dims[i]-1);
+	item.m_pGPUProvider->EnableRenderingContext();
 
-	//we need to create texture
-	gpuProvider->EnableRenderingContext();
-
-	GLint  maxDimGL;
+	GLint maxDimGL;
 	glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &maxDimGL);
 	if (maxDimGL < max(dims[0], max(dims[1], dims[2])))
-		return false; //unfortunately, 3D textures of this size are not supported
+	{
+		//unfortunately, 3D textures of this size are not supported
+		item.m_pGPUProvider->DisableRenderingContext();
+		return false;
+	}
 
-	//Unregister current texture if exist 
-	UnregisterTexture();
+	//discard errors left by previous calls, so that the check below concerns only the upload
+	while (glGetError() != GL_NO_ERROR);
 
+	bool newTexture = item.m_TextureId == 0;
+	if (newTexture)
+		glGenTextures(1, (GLuint*)&item.m_TextureId);
 
-	//Create a new texture and store tID to the new Item
-	glGenTextures(1, (GLuint*)&m_TextureId);
-	tItem.m_TexetureID = m_TextureId;
-
-	glBindTexture(GL_TEXTURE_3D, m_TextureId);
+	glBindTexture(GL_TEXTURE_3D, item.m_TextureId);
 
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -139,31 +166,41 @@ int albaGPU3DTextureProviderHelper::InitializeTexture(vtkImageData *volume)
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
 	glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
 
+	//normalized formats keep the size of the input type: the shader reads value / max of the type, as the readback expects
 	GLint iformat;
-	if (inDType == VTK_CHAR || inDType == VTK_UNSIGNED_CHAR)
-		iformat = GL_ALPHA;
+	if (inDType == VTK_CHAR)
+		iformat = nComps == 1 ? GL_R8_SNORM : GL_RGB8_SNORM;
+	else if (inDType == VTK_UNSIGNED_CHAR)
+		iformat = nComps == 1 ? GL_R8 : GL_RGB8;
+	else if (inDType == VTK_SHORT)
+		iformat = nComps == 1 ? GL_R16_SNORM : GL_RGB16_SNORM;
 	else if (inDType == VTK_UNSIGNED_SHORT)
-		iformat = GL_ALPHA16;
+		iformat = nComps == 1 ? GL_R16 : GL_RGB16;
 	else
-		iformat = GL_ALPHA32F_ARB;
+		iformat = nComps == 1 ? GL_R32F : GL_RGB32F;
 
-	glTexImage3D(GL_TEXTURE_3D, 0, iformat, dims[0],dims[1], dims[2], 0,
-		(nComps == 1 ? GL_ALPHA : GL_RGB), inGLDtype,
-		volume->GetPointData()->GetScalars()->GetVoidPointer(0));
+	glTexImage3D(GL_TEXTURE_3D, 0, iformat, dims[0], dims[1], dims[2], 0, (nComps == 1 ? GL_RED : GL_RGB), inGLDtype, volume->GetPointData()->GetScalars()->GetVoidPointer(0));
 
-
-	if (glGetError() != GL_NO_ERROR)
+	//a shared texture that fails the update is deleted by its last user, see UnregisterTexture
+	bool uploaded = glGetError() == GL_NO_ERROR;
+	if (!uploaded && newTexture)
 	{
-		glDeleteTextures(1, (GLuint*)&m_TextureId);
-		m_TextureId = 0;
-		return false;
+		glDeleteTextures(1, (GLuint*)&item.m_TextureId);
+		item.m_TextureId = 0;
 	}
 
-	gpuProvider->DisableRenderingContext();
+	item.m_pGPUProvider->DisableRenderingContext();
 
-	//Adding new item in the Texture List
-	glo_Textures.push_back(tItem);
+	if (!uploaded)
+		return false;
 
+	for (int i = 0; i < 3; i++)
+	{
+		item.m_Spacing[i] = spacing[i];
+		item.m_Dimensions[i] = dims[i];
+	}
+
+	item.m_UploadTime = volume->GetMTime();
 	return true;
 }
 
@@ -188,7 +225,7 @@ int albaGPU3DTextureProviderHelper::GetTextureIndex(int textureId)
 	std::vector<TextureList>::size_type textSize = glo_Textures.size();
 	for (int i = 0; i < textSize; i++)
 	{
-		if (glo_Textures[i].m_TexetureID == textureId)
+		if (glo_Textures[i].m_TextureId == textureId)
 			return i;
 	}
 	return -1;
@@ -201,7 +238,7 @@ int albaGPU3DTextureProviderHelper::GetTextureId(vtkImageData *volume)
 	if (pos == -1)
 		return -1;
 	else 
-		return glo_Textures[pos].m_TexetureID;
+		return glo_Textures[pos].m_TextureId;
 }
 
 //----------------------------------------------------------------------------
@@ -276,23 +313,22 @@ albaGPUOGL *albaGPU3DTextureProviderHelper::CreateGPUProvider()
 
 	//create shader
 	const char* ps =
+		"#version 330 core\n"
 		"uniform sampler3D voxels;   //input voxels data\n"
-		"uniform vec3 dimension;     //area covered by data\n"
+		"uniform vec3 spacing;       //voxel spacing (in mm)\n"
+		"uniform vec3 dims;          //number of voxels along each axis\n"
 		"uniform vec3 pl_ofs;        //output texture origin\n"
 		"uniform vec3 pl_x;          //output texture x-coord\n"
 		"uniform vec3 pl_y;          //output texture y-coord\n"
+		"out vec4 fragColor;\n"
 		"\n"
 		"void main(void) \n"
 		"{\n"
-		"  //compute the coordinates of current sample in the space\n"
+		"  //the slice polygon shows texel [i,j] centred at pl_ofs + (i + 0.5)*pl_x + (j + 0.5)*pl_y: gl_FragCoord is that centre\n"
 		"  vec3 pos_in_space = pl_ofs + gl_FragCoord.x*pl_x + gl_FragCoord.y*pl_y;\n"
 		"\n"
-		"  //convert them into texture coordinates\n"
-		"  vec3 tcoord = vec3(pos_in_space.x / dimension.x,\n"
-		"    pos_in_space.y / dimension.y, \n"
-		"    pos_in_space.z / dimension.z);\n"
-		"\n"
-		"  gl_FragColor = texture3D(voxels, tcoord);  \n"
+		"  //voxel k has its centre at the texture coordinate (k + 0.5) / dims\n"
+		"  fragColor = texture(voxels, (pos_in_space / spacing + 0.5) / dims);\n"
 		"}\n";
 
 
@@ -341,7 +377,7 @@ void albaGPU3DTextureProviderHelper::CreateImage(OutputDataType* output, vtkImag
 
 	//set the size of texture
 	albaGPUOGL* gpuProvider = glo_Textures[pos].m_pGPUProvider;
-	gpuProvider->SetTarget(xs, ys, xs*dx, ys*dy);
+	gpuProvider->SetTarget(xs, ys, xs*dx, ys*dy, numComp);
 
 
 	wxString szErr;
@@ -356,7 +392,8 @@ void albaGPU3DTextureProviderHelper::CreateImage(OutputDataType* output, vtkImag
 		gpuProvider->SetParameter("pl_x", xaxis);
 		gpuProvider->SetParameter("pl_y", yaxis);
 		gpuProvider->SetParameter("pl_ofs", offset);
-		gpuProvider->SetParameter("dimension", glo_Textures[pos].m_DataDims);
+		gpuProvider->SetParameter("spacing", glo_Textures[pos].m_Spacing);
+		gpuProvider->SetParameter("dims", glo_Textures[pos].m_Dimensions);
 
 		//bind our texture is in the first texture unit
 		glActiveTexture(GL_TEXTURE0);

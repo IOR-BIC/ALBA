@@ -34,17 +34,6 @@
 #ifdef _WIN32
 	#define GLEW_STATIC
 	#include "glew.h"    //must be included before gl.h and glu.h
-	
-//	#pragma message("Information: application must be linked with the static GLEW library")
-#ifdef _DEBUG
-//	#pragma message("Automatic linking with GLEW library: glew32sd.lib")	
-//	#pragma comment( lib, "glew32sd.lib" ) 
-#else
-//	#pragma message("Automatic linking with GLEW library: glew32s.lib")	
-//	#pragma comment( lib, "glew32s.lib" ) 
-#endif
-
-	#include "framebufferObject.h"	
 #else
 	#pragma message ("GPU_OGL is supported for WIN32 platform only");
 #endif
@@ -86,14 +75,13 @@ protected:
   HGLRC m_hPrevRWndGL;  //<previous OpenGL rendering device context associated with the current thread
   bool m_bUnregWndClass;//<true, if this object has registered window class
 
-  GLhandleARB m_vs_ps[2];       //<vertex and fragment (pixel) shader
-  GLhandleARB m_progObj;        //<program object with associated shaders  
+  GLuint m_vs_ps[2];            //<vertex and fragment (pixel) shader
+  GLuint m_progObj;             //<program object with associated shaders
   bool m_bValidated;            //<true if the current program was already validated
 
-  FramebufferObject* m_pFBO;      //<Frame buffer object for rendering, see www.gpgpu.org
+  GLuint m_FramebufferId;       //<Frame buffer object for rendering into m_TextureId
+  GLuint m_VertexArrayId;       //<Empty vertex array: the vertex shader computes the vertices from gl_VertexID
   unsigned int m_TextureId;     //<Texture into which we will render
-  GLenum m_OriginalDrawbuf;     //<Identifier of original drawing buffer
-
 
 #endif
 
@@ -101,7 +89,8 @@ protected:
   int m_TargetHeight;           //<the height of output texture in pixels 
   float m_TargetSizeCx;         //<the width of output texture in mm (computation domain)
   float m_TargetSizeCy;         //<the height of output texture in mm (computation domain)
-  
+  int m_TargetComponents;       //<1 for a scalar target (GL_R32F), otherwise a vector one (GL_RGBA32F)
+
 public:
 
 	static albaGPUOGL * BindGPUOGL();
@@ -116,9 +105,10 @@ public:
     return glo_bGPUOGLSupported;
   }
 
-  /** Initializes simple vertex and fragment shader 
-  if a shader is not specified, the parameter vs or ps must be NULL
-  returns false, if an error occurs and the description of the error in err parameter */  
+  /** Initializes simple vertex and fragment shader (GLSL 3.30 core)
+  if a shader is not specified, the parameter vs or ps must be NULL; without vs, a vertex shader drawing
+  a triangle that covers the whole target is used
+  returns false, if an error occurs and the description of the error in err parameter */
   bool CreateShaders(const char* vs, const char* ps, wxString* err = NULL);
   
   /** Releases OpenGL resources allocated for shaders by CreateShaders */
@@ -149,11 +139,13 @@ public:
 
   /** Set target texture size, i.e., sets computation domain
   width x height is number of pixels of texture, whilst ws x hs
-  defines the domain covered by this texture (i.e., geometry)
+  defines the domain covered by this texture (i.e., geometry); components is 1 for a scalar
+  target (one float per pixel), otherwise the target has four floats per pixel
   Must be called in prior to ExecuteProgram or BeginExecute*/
-  inline void SetTarget(int width, int height, float ws, float hs) {
+  inline void SetTarget(int width, int height, float ws, float hs, int components = 4) {
     m_TargetWidth = width; m_TargetHeight = height;
     m_TargetSizeCx = ws; m_TargetSizeCy = hs;
+    m_TargetComponents = components;
   }
 
   /** Initializes computation
@@ -273,8 +265,6 @@ public:
 
 protected:
 #ifdef _WIN32
-  /** Results true if the given OpenGL extension is supported */
-  bool IsExtSupported(const char* extension);  
 
   /** Creates OpenGL rendering context. 
   Called from CreateShaders, returns false, if the context could not be created */
@@ -287,11 +277,18 @@ protected:
   Returns false, if the OpenGL rendering window could not be created. */
   bool CreateRenderingWindow(wxString* err = NULL);
 
+  /** Creates an OpenGL 4.3 core context, or a 3.3 one if 4.3 is not available, on the given device context.
+  Returns NULL, if the driver cannot create any of them. */
+  HGLRC CreateVersionedContext(HDC hdc);
+
   /** Destroys the rendering window */
   void DestroyRenderingWindow();
 
   /** Formats Windows LastError into err */
   void GetLastErrorText(wxString* err);
+
+  /** Copies the info log of the given shader or program into err */
+  void GetInfoLogText(GLuint object, bool isProgram, wxString* err);
 #endif // _WIN32
 };
 
