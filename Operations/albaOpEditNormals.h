@@ -23,6 +23,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class vtkPolyData;
+class vtkDataSetAttributes;
 class albaEvent;
 
 //----------------------------------------------------------------------------
@@ -79,5 +80,8 @@ protected:
 
 	/** Clear all the surface applied filtering. */
 	void OnClear();
+
+	/** Remove the normals array of the point or cell attributes. */
+	static void RemoveNormals(vtkDataSetAttributes *attributes);
 };
 #endif

@@ -189,6 +189,17 @@ void albaOpEditNormals::OnEvent(albaEventBase *alba_event)
 	}
 }
 //----------------------------------------------------------------------------
+void albaOpEditNormals::RemoveNormals(vtkDataSetAttributes *attributes)
+{
+	vtkDataArray *normals = attributes->GetNormals();
+	for (int i = 0; normals && i < attributes->GetNumberOfArrays(); i++)
+		if (attributes->GetAbstractArray(i) == normals)
+		{
+			attributes->RemoveArray(i);
+			break;
+		}
+}
+//----------------------------------------------------------------------------
 void albaOpEditNormals::OnGenerateNormals()
 //----------------------------------------------------------------------------
 {
@@ -201,6 +212,10 @@ void albaOpEditNormals::OnGenerateNormals()
 		m_Gui->Enable(ID_NORMALS,false);
 		m_Gui->Update();
 	}
+
+	// vtkPolyDataNormals reuses the normals of the input, so flipping would reverse the cells and keep the old normals: remove them to compute new ones
+	RemoveNormals(m_ResultPolydata->GetPointData());
+	RemoveNormals(m_ResultPolydata->GetCellData());
 
 	vtkALBASmartPointer<vtkPolyDataNormals> normalFilter;
 	normalFilter->SetInputData(m_ResultPolydata);

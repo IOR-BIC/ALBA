@@ -86,29 +86,20 @@ void albaOpEditNormalsTest::Test()
 
 	vtkFloatArray *pointNormals2=vtkFloatArray::SafeDownCast(resultPolydata2->GetPointData()->GetNormals());
 
-	bool normalBetweenEpsilon=true;
-	float *v1,*v2;
-  for(int i=0; i< pointNormals1->GetSize(); i++)
+	CPPUNIT_ASSERT(pointNormals2 && pointNormals2->GetNumberOfTuples() == pointNormals1->GetNumberOfTuples());
+
+	// the flipped normals are opposite to the generated ones
+	bool normalsOpposite = true;
+	for (vtkIdType i = 0; i < pointNormals1->GetNumberOfTuples() && normalsOpposite; i++)
 	{
-		v1=pointNormals1->GetPointer(i);
-		v2=pointNormals2->GetPointer(i);
-		float norm1[3],norm2[3];
-		norm1[0] = v1[0];
-		norm1[1] = v1[1];
-		norm1[2] = v1[2];
-		norm2[0] = v2[0];
-		norm2[1] = v2[1];
-		norm2[2] = v2[2];
+		double norm1[3], norm2[3];
+		pointNormals1->GetTuple(i, norm1);
+		pointNormals2->GetTuple(i, norm2);
 		vtkMath::Normalize(norm1);
 		vtkMath::Normalize(norm2);
-		double result = vtkMath::Dot(norm1,norm2);
-		if( !(result+EPSILON >= -1 || result-EPSILON <= -1) )
-		{
-			normalBetweenEpsilon=false;
-			break;
-		}
+		normalsOpposite = vtkMath::Dot(norm1, norm2) <= -1 + EPSILON;
 	}
-	CPPUNIT_ASSERT( normalBetweenEpsilon);
+	CPPUNIT_ASSERT(normalsOpposite);
 
 	albaDEL(editNormals1);
 	albaDEL(editNormals2);
