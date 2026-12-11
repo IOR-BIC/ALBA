@@ -68,7 +68,7 @@ class vtkALBAProjectVolumeTest : public albaTest
 		void TestExecutionProjectionMaxY();
 		/** Test for projection max and validate the result */
 		void TestExecutionProjectionMaxZ();
-		/** Create a new StructuredPoints for Testing*/
+		/** Create a new vtkImageData for Testing*/
 		vtkImageData *CreateNewSPWithScalars();
 };
 

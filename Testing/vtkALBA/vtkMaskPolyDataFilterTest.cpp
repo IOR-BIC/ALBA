@@ -33,7 +33,7 @@
 #include "vtkFloatArray.h"
 
 //-----------------------------------------------------------
-void vtkMaskPolyDataFilterTest::TestStructuredPoints() 
+void vtkMaskPolyDataFilterTest::TestImageData() 
 //-----------------------------------------------------------
 {
   vtkImageData *volume;

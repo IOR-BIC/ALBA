@@ -28,14 +28,14 @@
 
 #include "albaOpExtractIsosurface.h"
 #include "vtkRectilinearGridReader.h"
-#include "vtkStructuredPointsReader.h"
+#include "vtkDataSetReader.h"
 #include "albaVMESurface.h"
 #include "vtkDataSet.h"
 #include "albaString.h"
 #include "albaVMEVolumeGray.h"
 #include "albaVMEGenericAbstract.h"
 #include "vtkALBASmartPointer.h"
-#include "vtkStructuredPoints.h"
+#include "vtkImageData.h"
 #include "vtkRectilinearGrid.h"
 
 #define TEST_RESULT CPPUNIT_ASSERT(result);
@@ -136,11 +136,11 @@ void albaOpExtractIsosurfaceTest::TestExtractSP()
 {
   albaString filename=ALBA_DATA_ROOT;
   filename<<"/VTK_Volumes/CropTestVolumeSP.vtk";
-  vtkStructuredPointsReader *preader = vtkStructuredPointsReader::New();
+  vtkDataSetReader *preader = vtkDataSetReader::New();
   preader->SetFileName(filename);
   preader->Update();
 
-  vtkImageData *data = preader->GetOutput();
+  vtkImageData *data = vtkImageData::SafeDownCast(preader->GetOutput());
 
   albaSmartPointer<albaVMEVolumeGray> Input;
   Input->SetDataByDetaching(data,0);
@@ -214,7 +214,7 @@ void albaOpExtractIsosurfaceTest::TestExtractConnectivity()
 {
 	albaString filename = ALBA_DATA_ROOT;
 	filename << "/VTK_Volumes/CropTestVolumeSP.vtk";
-	vtkStructuredPointsReader *preader = vtkStructuredPointsReader::New();
+	vtkDataSetReader *preader = vtkDataSetReader::New();
 	preader->SetFileName(filename);
 	preader->Update();
 

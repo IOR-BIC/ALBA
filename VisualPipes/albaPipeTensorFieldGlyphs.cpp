@@ -1093,7 +1093,7 @@ void albaPipeTensorFieldGlyphs::DoFilter(int mode ,double *rangeValue,double *ra
 			}
 
 
-		}else if (orgData->IsA("vtkImageData") || orgData->IsA("vtkStructuredPoints"))
+		}else if (orgData->IsA("vtkImageData"))
 		{
 			vtkImageData *orgDataS =vtkImageData::SafeDownCast(m_Vme->GetOutput()->GetVTKData()) ;
 			orgDataS->GetOrigin(origin) ;

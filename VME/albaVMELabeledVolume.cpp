@@ -738,7 +738,7 @@ void albaVMELabeledVolume::CreateSlicePipeline()
     m_SP->SetOrigin( m_Bounds[0], m_Bounds[2], m_Slice );
     m_SP->Modified();
 
-    // Create a probe filter with the volume as source and a structuredPoints as input
+    // Create a probe filter with the volume as source and an image data as input
     m_ProbeFilter->SetSourceData( sp );
     m_ProbeFilter->SetInputData( m_SP );
   }
@@ -758,7 +758,7 @@ void albaVMELabeledVolume::CreateSlicePipeline()
     m_SP->SetOrigin( m_Bounds[0], m_Bounds[2], m_Slice );
     m_SP->Modified();
 
-    // Create a probe filter with the volume as source and a structuredPoints as input
+    // Create a probe filter with the volume as source and an image data as input
     m_ProbeFilter->SetSourceData( rg );
     m_ProbeFilter->SetInputData( m_SP );
   }

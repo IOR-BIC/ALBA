@@ -346,7 +346,7 @@ int vtkMaskPolyDataFilter::TriplePassAlgorithm(vtkDataSet *input, vtkDataSet *ou
 
 	if (vtkRectilinearGrid::SafeDownCast(input))
 		vtkRectilinearGrid::SafeDownCast(input)->GetDimensions(dims);
-	else if (vtkImageData::SafeDownCast(input)) // also vtkStructuredPoints, volumes read from VTK XML files are vtkImageData
+	else if (vtkImageData::SafeDownCast(input))
 		vtkImageData::SafeDownCast(input)->GetDimensions(dims);
 
 	for (i = 0; i < numPts && !abortExecute; i++)

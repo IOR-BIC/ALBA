@@ -65,7 +65,6 @@ albaOp(label)
 	m_Binary        = 1;
 	m_ABSMatrixFlag = 0;
 
-	m_ForceUnsignedShortScalarOutputForStructuredPoints = false;
 }
 //----------------------------------------------------------------------------
 albaOpExporterDicFile::~albaOpExporterDicFile()

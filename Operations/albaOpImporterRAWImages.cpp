@@ -48,8 +48,8 @@
 #include "vtkTexture.h" 
 #include "vtkPolyDataMapper.h"
 #include "vtkPlaneSource.h"
-#include "vtkStructuredPoints.h"
-#include "vtkImageToStructuredPoints.h"
+#include "vtkImageData.h"
+#include "vtkImageTranslateExtent.h"
 #include "vtkWindowLevelLookupTable.h"
 #include "vtkOutlineFilter.h"
 #include "vtkProperty.h"
@@ -746,7 +746,9 @@ bool albaOpImporterRAWImages::Import()
   wxString path, name, ext;
 	wxFileName::SplitPath(slice_name, &path, &name, &ext);
 
-  vtkALBASmartPointer<vtkImageToStructuredPoints> convert;
+  // move the extent of the cropped images to zero, keeping their position
+  vtkALBASmartPointer<vtkImageTranslateExtent> convert;
+  convert->SetTranslation(-r->GetOutput()->GetExtent()[0], -r->GetOutput()->GetExtent()[2], -r->GetOutput()->GetExtent()[4]);
 
   vtkDoubleArray* ZDoubleArray = NULL;
   if (m_Rect)

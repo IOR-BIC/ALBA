@@ -110,7 +110,7 @@ void albaOpVolumeUnion::OpRun()
 
 	if ( !(m_FirstVMEVolume->GetOutput()->GetVTKData()->IsA("vtkRectilinearGrid")) && !(m_FirstVMEVolume->GetOutput()->GetVTKData()->IsA("vtkImageData")) )
 	{
-		wxMessageBox("The input VME has not a VTK RectilinearGrid or StructuredPoints data!");
+		wxMessageBox("The input VME has not a VTK RectilinearGrid or ImageData data!");
 		OpStop(OP_RUN_CANCEL);
 	}
 
@@ -506,7 +506,7 @@ void albaOpVolumeUnion::OnEvent(albaEventBase *alba_event)
 					if(selOK) {
 						if ( !(m_SecondVMEVolume->GetOutput()->GetVTKData()->IsA("vtkRectilinearGrid")) && !(m_SecondVMEVolume->GetOutput()->GetVTKData()->IsA("vtkImageData")) )
 						{
-							wxMessageBox("The second input VME has not a VTK RectilinearGrid or StructuredPoints data!");
+							wxMessageBox("The second input VME has not a VTK RectilinearGrid or ImageData data!");
 							OpStop(OP_RUN_CANCEL);
 						}
 					    if(m_Input == m_SecondVMEVolume)

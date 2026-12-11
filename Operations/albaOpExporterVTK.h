@@ -76,6 +76,6 @@ protected:
 	int				m_Binary;
 	int				m_ABSMatrixFlag;
 	int       m_LegacyMode;
-  int       m_ForceUnsignedShortScalarOutputForStructuredPoints;
+  int       m_ForceUnsignedShortScalarOutputForImageData;
 };
 #endif

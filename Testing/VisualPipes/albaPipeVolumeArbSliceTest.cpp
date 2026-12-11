@@ -38,7 +38,7 @@
 #include "vtkALBAAssembly.h"
 #include "vtkMapper.h"
 #include "vtkPointData.h"
-#include "vtkStructuredPointsReader.h"
+#include "vtkDataSetReader.h"
 #include "vtkCamera.h"
 #include "vtkLookupTable.h"
 #include "vtkALBASmartPointer.h"
@@ -99,7 +99,7 @@ void albaPipeVolumeArbSliceTest::TestPipeExecution()
 //----------------------------------------------------------------------------
 {
   ////// Create VME (import vtkData) ////////////////////
-  vtkStructuredPointsReader *importer;
+  vtkDataSetReader *importer;
   vtkNEW(importer);
   albaString filename1=ALBA_DATA_ROOT;
   filename1<<"/Test_PipeVolumeSlice/VolumeSP.vtk";
@@ -206,7 +206,7 @@ void albaPipeVolumeArbSliceTest::TestPipeExecution_SetSliceOpacity()
 //----------------------------------------------------------------------------
 {
   ////// Create VME (import vtkData) ////////////////////
-  vtkStructuredPointsReader *importer;
+  vtkDataSetReader *importer;
   vtkNEW(importer);
   albaString filename1=ALBA_DATA_ROOT;
   filename1<<"/Test_PipeVolumeSlice/VolumeSP.vtk";
@@ -321,7 +321,7 @@ void albaPipeVolumeArbSliceTest::TestPipeExecution_SetLutRange()
 //----------------------------------------------------------------------------
 {
   ////// Create VME (import vtkData) ////////////////////
-  vtkStructuredPointsReader *importer;
+  vtkDataSetReader *importer;
   vtkNEW(importer);
   albaString filename1=ALBA_DATA_ROOT;
   filename1<<"/Test_PipeVolumeSlice/VolumeSP.vtk";
@@ -435,7 +435,7 @@ void albaPipeVolumeArbSliceTest::TestPipeExecution_SetLutRange()
 void albaPipeVolumeArbSliceTest::TestPipeExecution_SetColorLookupTable()
 {
   ////// Create VME (import vtkData) ////////////////////
-  vtkStructuredPointsReader *importer;
+  vtkDataSetReader *importer;
   vtkNEW(importer);
   albaString filename1=ALBA_DATA_ROOT;
   filename1<<"/Test_PipeVolumeSlice/VolumeSP.vtk";
@@ -548,7 +548,7 @@ void albaPipeVolumeArbSliceTest::TestPipeExecution_TicksOnOff()
 //----------------------------------------------------------------------------
 {
   ////// Create VME (import vtkData) ////////////////////
-  vtkStructuredPointsReader *importer;
+  vtkDataSetReader *importer;
   vtkNEW(importer);
   albaString filename1=ALBA_DATA_ROOT;
   filename1<<"/Test_PipeVolumeSlice/VolumeSP.vtk";
@@ -644,7 +644,7 @@ void albaPipeVolumeArbSliceTest::TestPipeExecution_Arbitrary()
 //----------------------------------------------------------------------------
 {
 	////// Create VME (import vtkData) ////////////////////
-	vtkStructuredPointsReader *importer;
+	vtkDataSetReader *importer;
 	vtkNEW(importer);
 	albaString filename1 = ALBA_DATA_ROOT;
 	filename1 << "/Test_PipeVolumeSlice/VolumeSP.vtk";

@@ -59,7 +59,7 @@ albaOpExporterVTK::albaOpExporterVTK(const wxString &label) : albaOp(label)
 	m_ABSMatrixFlag = 0;
 	m_LegacyMode = 0;
 
-	m_ForceUnsignedShortScalarOutputForStructuredPoints = false;
+	m_ForceUnsignedShortScalarOutputForImageData = false;
 }
 //----------------------------------------------------------------------------
 albaOpExporterVTK::~albaOpExporterVTK()
@@ -84,7 +84,7 @@ enum VTK_EXPORTER_ID
   ID_VTK_BINARY_FILE = MINID,
 	ID_ABS_MATRIX,
 	ID_LEGACY_MODE,
-  ID_FORCE_UNSIGNED_SHORT_SCALARS_OUTPUT_FOR_STRUCTURED_POINTS,
+  ID_FORCE_UNSIGNED_SHORT_SCALARS_OUTPUT_FOR_IMAGE_DATA,
 };
 //----------------------------------------------------------------------------
 void albaOpExporterVTK::OpRun()
@@ -112,7 +112,7 @@ void albaOpExporterVTK::OpRun()
 	if (inputData->IsA("vtkImageData"))
 	{
 		m_Gui->Divider(2);
-		m_Gui->Bool(ID_FORCE_UNSIGNED_SHORT_SCALARS_OUTPUT_FOR_STRUCTURED_POINTS, "Force unsigned short scalar output", &m_ForceUnsignedShortScalarOutputForStructuredPoints, 1);
+		m_Gui->Bool(ID_FORCE_UNSIGNED_SHORT_SCALARS_OUTPUT_FOR_IMAGE_DATA, "Force unsigned short scalar output", &m_ForceUnsignedShortScalarOutputForImageData, 1);
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -202,7 +202,7 @@ void albaOpExporterVTK::SaveVTKData()
 
   vtkALBASmartPointer<vtkImageCast> imageCast;
   
-  if (m_ForceUnsignedShortScalarOutputForStructuredPoints)
+  if (m_ForceUnsignedShortScalarOutputForImageData)
   {    
     imageCast->SetInputData(vtkImageData::SafeDownCast(inputData));
     imageCast->SetOutputScalarTypeToUnsignedShort();

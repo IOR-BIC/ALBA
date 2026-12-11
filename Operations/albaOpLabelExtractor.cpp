@@ -50,7 +50,6 @@
 #include "vtkRectilinearGrid.h"
 #include "vtkALBASmartPointer.h"
 #include "vtkPointData.h"
-#include "vtkImageToStructuredPoints.h"
 
 #include <list>
 #define OUTRANGE_SCALAR -1000
@@ -370,7 +369,7 @@ void albaOpLabelExtractor::ExtractLabel()
   }
 
   vtkALBASmartPointer<vtkImageData> vol;
-  vtkALBASmartPointer<vtkImageToStructuredPoints> imageToSp;
+  vtkImageData *labelImage;
 
   //setting the ImageData for RectilinearGrid
   if (m_Ds->IsA("vtkRectilinearGrid"))
@@ -534,18 +533,15 @@ void albaOpLabelExtractor::ExtractLabel()
     smoothAfter->SetStandardDeviation(m_StdDevAfter[0],m_StdDevAfter[1],m_StdDevAfter[2]);
     smoothAfter->SetDimensionality(3);
     smoothAfter->Update();
-		imageToSp->SetInputConnection(smoothAfter->GetOutputPort());
+		labelImage = smoothAfter->GetOutput();
   }
   else
   {
-		imageToSp->SetInputConnection(it->GetOutputPort());
+		labelImage = it->GetOutput();
   }
 
-  
-  imageToSp->Update();
- 
   vtkALBASmartPointer<vtkFlyingEdges3D> contourMapper;
-  contourMapper->SetInputData((vtkDataSet *)imageToSp->GetOutput());
+  contourMapper->SetInputData(labelImage);
   contourMapper->SetNumberOfContours(1);
 	contourMapper->SetValue(0,m_ValLabel);
 
