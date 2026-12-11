@@ -52,6 +52,19 @@ This file is an adaption to ALBA/VTK of https://github.com/InsightSoftwareConsor
 #include "vtkDataArray.h"
 #include "albaTagArray.h"
 #include "albaVMEVolumeGray.h"
+#include "albaGUI.h"
+#include "albaGUIWizardPageNew.h"
+#include "albaGUILutPreset.h"
+#include "albaToolDICOMImporter.h"
+#include "albaPositionalEventRouter.h"
+#include "albaViewVTK.h"
+#include "albaRWI.h"
+#include "vtkLookupTable.h"
+#include "vtkPlaneSource.h"
+#include "vtkPolyDataMapper.h"
+#include "vtkTexture.h"
+#include "vtkActor.h"
+#include "vtkRenderer.h"
 #include "wx\filename.h"
 
 #define DIM_NUM 3
@@ -72,11 +85,32 @@ albaOpImporterScancoImageIO::albaOpImporterScancoImageIO(const wxString &label)
 	m_TagArray = NULL;
   m_Origin[0] = m_Origin[1] = m_Origin[2] = 0;
 	SetWildc("Scanco ISQ (*.isq)|*.isq|Scanco AIM (*.aim)|*.aim");
+
+	m_CropEnabled = false;
+	for (int i = 0; i < 6; i++)
+		m_CropExtent[i] = m_SliceBounds[i] = 0;
+	m_ZCropBounds[0] = m_ZCropBounds[1] = 0;
+	m_CurrentSlice = 0;
+	m_SliceRange[0] = m_SliceRange[1] = m_SliceSubRange[0] = m_SliceSubRange[1] = 0;
+
+	m_Wizard = NULL;
+	m_CropPage = NULL;
+	m_CropGui = NULL;
+	m_CropTool = NULL;
+	m_OldSelectedView = NULL;
+
+	m_SliceImage = NULL;
+	m_SliceLookupTable = NULL;
+	m_SlicePlane = NULL;
+	m_SliceMapper = NULL;
+	m_SliceTexture = NULL;
+	m_SliceActor = NULL;
 }
 
 //----------------------------------------------------------------------------
 albaOpImporterScancoImageIO::~albaOpImporterScancoImageIO()
 {
+	DeleteCropWizard();
   delete[] this->m_RawHeader;
 }
 
@@ -237,18 +271,269 @@ void albaOpImporterScancoImageIO::OpRun()
 	int result = OP_RUN_CANCEL;
 	if (!m_FileName.IsEmpty())
 	{
-		if (ImportFile() == ALBA_OK)
-		{
-			result = OP_RUN_OK;
-		}
-		else
+		if (ReadImageInformation() == ALBA_ERROR)
 		{
 			if (!this->m_TestMode)
 				albaMessage(_("Unsupported file format"), _("I/O Error"), wxICON_ERROR);
 		}
+		else
+		{
+			// only the uncompressed files can be read one slice at a time
+			int wizardResult = OP_RUN_OK;
+			if (m_Compression == 0 && !m_TestMode)
+				wizardResult = RunCropWizard();
+
+			if (wizardResult == OP_RUN_OK)
+			{
+				if (BuildVolume() == ALBA_OK)
+					result = OP_RUN_OK;
+				else if (!this->m_TestMode)
+					albaMessage(_("Unable to read the file"), _("I/O Error"), wxICON_ERROR);
+			}
+		}
 	}
 
 	OpStop(result);
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::SetCropExtent(int extent[6])
+{
+	for (int i = 0; i < 6; i++)
+		m_CropExtent[i] = extent[i];
+	m_CropEnabled = true;
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::OnEvent(albaEventBase *alba_event)
+{
+	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
+	{
+		switch (e->GetId())
+		{
+			case ID_SCAN_SLICE:
+				ShowSlice(m_CurrentSlice);
+				break;
+			case ID_RANGE_MODIFIED:
+				OnZCropModified();
+				break;
+			case albaGUIWizard::ALBA_WIZARD_CHANGED_PAGE:
+				CameraReset();
+				break;
+			case albaGUIWizard::ALBA_WIZARD_CHANGE_PAGE:
+				break;
+			default:
+				Superclass::OnEvent(alba_event);
+		}
+	}
+}
+
+//----------------------------------------------------------------------------
+int albaOpImporterScancoImageIO::RunCropWizard()
+{
+	m_Wizard = new albaGUIWizard(_("SCANCO Importer"));
+	m_Wizard->SetListener(this);
+
+	CreateSlicePipeline();
+
+	m_CropPage = new albaGUIWizardPageNew(m_Wizard, albaWIZARDUSEGUI | albaWIZARDUSERWI, true);
+	m_CropPage->SetListener(this);
+
+	// the middle slice usually shows the sample better than the first one
+	m_CurrentSlice = m_Dims[2] / 2;
+	m_ZCropBounds[0] = 0;
+	m_ZCropBounds[1] = m_Dims[2] - 1;
+
+	m_CropGui = new albaGUI(this);
+	m_CropGui->Slider(ID_SCAN_SLICE, _("Slice #"), &m_CurrentSlice, 0, m_Dims[2] - 1, "", true);
+	m_CropGui->Enable(ID_SCAN_SLICE, m_Dims[2] > 1);
+	m_CropGui->FitGui();
+	m_CropPage->AddGuiLowerLeft(m_CropGui);
+
+	// the view of the page is selected while it is shown: the mouse and the interaction work on it
+	m_OldSelectedView = GetViewManager()->GetSelectedView();
+	if (m_Input)
+		m_CropPage->GetView()->VmeSelect(m_Input, true); // the view GUI, built by the side bar, needs the selected VME
+	m_CropPage->GetRWI()->m_RenFront->AddActor(m_SliceActor);
+
+	albaNEW(m_CropTool);
+	m_CropTool->SetListener(this);
+	m_CropTool->SetRenderer(m_CropPage->GetView()->GetFrontRenderer());
+	m_CropTool->OperateOnlyOn(m_CropPage->GetView()->GetRWI());
+
+	m_Wizard->SetFirstPage(m_CropPage);
+	m_CropPage->SetZCropBounds(m_ZCropBounds[0], m_ZCropBounds[1]);
+
+	ShowSlice(m_CurrentSlice);
+
+	// the plane shows the slice from the origin, as the rectangle of the crop tool
+	m_SlicePlane->SetOrigin(0, 0, 0);
+	m_SlicePlane->SetPoint1(m_SliceBounds[1] - m_SliceBounds[0], 0, 0);
+	m_SlicePlane->SetPoint2(0, m_SliceBounds[3] - m_SliceBounds[2], 0);
+	m_CropTool->SetSliceBounds(m_SliceBounds);
+
+	GetPositionalEventRouter()->PushTool(m_CropTool);
+	GetLogicManager()->SelectView(m_CropPage->GetView());
+
+	// the first render happens before the wizard has its final size: render again once it is shown
+	m_Wizard->CallAfter([this]() { CameraReset(); });
+
+	int result = OP_RUN_CANCEL;
+	if (m_Wizard->Run())
+	{
+		CalculateCropExtent();
+		result = OP_RUN_OK;
+	}
+
+	DeleteCropWizard();
+
+	return result;
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::CreateSlicePipeline()
+{
+	vtkNEW(m_SliceImage);
+	vtkNEW(m_SliceLookupTable);
+	vtkNEW(m_SliceTexture);
+	vtkNEW(m_SlicePlane);
+	vtkNEW(m_SliceMapper);
+	vtkNEW(m_SliceActor);
+
+	// the slice has the size and the spacing of the file, its origin is 0 as the rectangle of the crop tool
+	m_SliceImage->SetDimensions(m_Dims[0], m_Dims[1], 1);
+	m_SliceImage->SetSpacing(m_Spacing[0], m_Spacing[1], 1);
+	m_SliceImage->SetOrigin(0, 0, 0);
+	m_SliceImage->AllocateScalars(m_ScalarsType, 1);
+	m_SliceImage->GetBounds(m_SliceBounds);
+
+	lutPreset(4, m_SliceLookupTable);
+
+	m_SliceTexture->InterpolateOn();
+	m_SliceTexture->SetInputData(m_SliceImage);
+	m_SliceTexture->SetLookupTable(m_SliceLookupTable);
+	m_SliceMapper->SetInputConnection(m_SlicePlane->GetOutputPort());
+	m_SliceActor->SetMapper(m_SliceMapper);
+	m_SliceActor->SetTexture(m_SliceTexture);
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::DeleteCropWizard()
+{
+	if (m_CropTool)
+		GetPositionalEventRouter()->PopTool(m_CropTool);
+
+	// the previous view is selected again before the view of the page is deleted
+	if (m_CropPage)
+	{
+		GetLogicManager()->SelectView(m_OldSelectedView);
+		m_CropPage->GetRWI()->m_RenFront->RemoveActor(m_SliceActor);
+	}
+
+	albaDEL(m_CropTool);
+	cppDEL(m_CropGui);
+	cppDEL(m_CropPage);
+	cppDEL(m_Wizard);
+
+	vtkDEL(m_SliceImage);
+	vtkDEL(m_SliceLookupTable);
+	vtkDEL(m_SliceTexture);
+	vtkDEL(m_SlicePlane);
+	vtkDEL(m_SliceMapper);
+	vtkDEL(m_SliceActor);
+}
+
+//----------------------------------------------------------------------------
+int albaOpImporterScancoImageIO::ReadSlice(int slice)
+{
+	vtkDataArray *scalars = m_SliceImage->GetPointData()->GetScalars();
+	int extent[6] = { 0, (int)m_Dims[0] - 1, 0, (int)m_Dims[1] - 1, slice, slice };
+	int result = ReadUncompressed(scalars->GetVoidPointer(0), extent);
+
+	// a slice that cannot be read is shown empty
+	if (result == ALBA_ERROR)
+		scalars->Fill(0);
+	scalars->Modified();
+	m_SliceImage->Modified();
+
+	return result;
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::ShowSlice(int slice)
+{
+	ReadSlice(slice);
+
+	// the windowing chosen by the user is kept, the range grows with the slices shown
+	double sliceRange[2];
+	m_SliceImage->GetScalarRange(sliceRange);
+	if (m_SliceRange[0] == m_SliceRange[1])
+	{
+		m_SliceRange[0] = m_SliceSubRange[0] = sliceRange[0];
+		m_SliceRange[1] = m_SliceSubRange[1] = sliceRange[1];
+	}
+	else
+	{
+		m_CropPage->GetWindowing(m_SliceRange, m_SliceSubRange);
+		m_SliceRange[0] = MIN(m_SliceRange[0], sliceRange[0]);
+		m_SliceRange[1] = MAX(m_SliceRange[1], sliceRange[1]);
+	}
+
+	m_SliceLookupTable->SetTableRange(m_SliceSubRange);
+	m_SliceLookupTable->Build();
+	m_SliceTexture->Modified();
+
+	m_CropPage->UpdateWindowing(m_SliceRange, m_SliceSubRange);
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::OnZCropModified()
+{
+	double zBounds[2];
+	m_CropPage->GetZCropBounds(zBounds);
+	m_ZCropBounds[0] = round(zBounds[0]);
+	m_ZCropBounds[1] = round(zBounds[1]);
+
+	if (m_CurrentSlice < m_ZCropBounds[0] || m_CurrentSlice > m_ZCropBounds[1])
+	{
+		m_CurrentSlice = m_CurrentSlice < m_ZCropBounds[0] ? m_ZCropBounds[0] : m_ZCropBounds[1];
+		m_CropGui->Update();
+		ShowSlice(m_CurrentSlice);
+	}
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::CameraReset()
+{
+	if (m_CropPage)
+	{
+		m_CropPage->UpdateWindowing(m_SliceRange, m_SliceSubRange);
+		m_CropPage->GetRWI()->CameraReset();
+	}
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::CalculateCropExtent()
+{
+	double cropBounds[6];
+	m_CropTool->GetPlaneBounds(cropBounds);
+
+	// the rectangle is aligned to the voxels and kept inside the slice
+	for (int i = 0; i < 2; i++)
+	{
+		int maxId = m_Dims[i] - 1;
+		int minExt = round(cropBounds[2 * i] / m_Spacing[i]);
+		int maxExt = round(cropBounds[2 * i + 1] / m_Spacing[i]);
+		m_CropExtent[2 * i] = MAX(0, MIN(minExt, maxId));
+		m_CropExtent[2 * i + 1] = MAX(m_CropExtent[2 * i], MIN(maxExt, maxId));
+	}
+	m_CropExtent[4] = m_ZCropBounds[0];
+	m_CropExtent[5] = MAX(m_ZCropBounds[0], m_ZCropBounds[1]);
+
+	m_CropEnabled = false;
+	for (int i = 0; i < 3; i++)
+		if (m_CropExtent[2 * i] != 0 || m_CropExtent[2 * i + 1] != m_Dims[i] - 1)
+			m_CropEnabled = true;
 }
 
 //----------------------------------------------------------------------------
@@ -786,7 +1071,7 @@ int albaOpImporterScancoImageIO::ReadAIMHeader(std::ifstream * file, unsigned lo
       m_ScalarsType=VTK_CHAR;
       break;
     default:
-      albaErrorMacro("Unrecognized data type in AIM file: %d", dataType);
+      albaErrorMacro("Unrecognized data type in AIM file: " << dataType);
   }
 
   for (unsigned int i = 0; i < DIM_NUM; ++i)
@@ -794,7 +1079,7 @@ int albaOpImporterScancoImageIO::ReadAIMHeader(std::ifstream * file, unsigned lo
     m_Dims[i]=structValues[3 + i];
     m_Spacing[i]= elementSize[i];
     // the origin will reflect the cropping of the data
-    m_Origin[i], elementSize[i] * structValues[i];
+    m_Origin[i] = elementSize[i] * structValues[i];
   }
 
   // decode the processing log
@@ -1129,32 +1414,44 @@ size_t albaOpImporterScancoImageIO::GetScalarSize()
 //----------------------------------------------------------------------------
 int albaOpImporterScancoImageIO::ImportFile()
 {
+	if (ReadImageInformation() == ALBA_ERROR)
+		return ALBA_ERROR;
 
+	return BuildVolume();
+}
+
+//----------------------------------------------------------------------------
+int albaOpImporterScancoImageIO::BuildVolume()
+{
 	m_PBHelper = new albaProgressBarHelper();
 	m_PBHelper->SetTextMode(m_TestMode);
 	m_PBHelper->InitProgressBar("Reading File...");
-
-	if (ReadImageInformation() == ALBA_ERROR)
-	{
-		cppDEL(m_PBHelper);
-		return ALBA_ERROR;
-	}
-
 	m_PBHelper->UpdateProgressBar(10);
 
 	vtkImageData *data;
 	vtkNEW(data);
 
-	vtkDataArray *scalars;
+	// only the uncompressed files are cropped: the compressed ones are read as a whole
+	bool crop = m_CropEnabled && m_Compression == 0;
+	int extent[6] = { 0, (int)m_Dims[0] - 1, 0, (int)m_Dims[1] - 1, 0, (int)m_Dims[2] - 1 };
+	if (crop)
+		for (int i = 0; i < 6; i++)
+			extent[i] = m_CropExtent[i];
 
-	data->SetDimensions(m_Dims[0],m_Dims[1],m_Dims[2]);
-	data->SetOrigin(m_Origin);
+	double origin[3];
+	for (int i = 0; i < 3; i++)
+		origin[i] = m_Origin[i] + extent[2 * i] * m_Spacing[i];
+
+	data->SetDimensions(extent[1] - extent[0] + 1, extent[3] - extent[2] + 1, extent[5] - extent[4] + 1);
+	data->SetOrigin(origin);
 	data->SetSpacing(m_Spacing);
 
 	data->AllocateScalars(m_ScalarsType,1);
 	data->GetPointData()->GetScalars()->SetName("Scalars");
 
-	if (Read(data->GetPointData()->GetScalars()->GetVoidPointer(0)) == ALBA_ERROR)
+	void *buffer = data->GetPointData()->GetScalars()->GetVoidPointer(0);
+	int readResult = (m_Compression == 0) ? ReadUncompressed(buffer, extent) : Read(buffer);
+	if (readResult == ALBA_ERROR)
 	{
 		vtkDEL(data);
 		albaDEL(m_TagArray);
@@ -1184,14 +1481,108 @@ int albaOpImporterScancoImageIO::ImportFile()
 //----------------------------------------------------------------------------
 template <typename TBufferType> void albaOpImporterScancoImageIO::RescaleToHU(TBufferType * buffer, size_t size, double slope, double intercept)
 {
-	m_PBHelper->SetBarText("Rescale scalars...");
   for (size_t i = 0; i < size; i++)
   {
-		m_PBHelper->UpdateProgressBar(60 + (40 * i / size));
     float bufferValue = static_cast<float>(buffer[i]);
     bufferValue = bufferValue * slope + intercept;
     buffer[i] = static_cast<TBufferType>(bufferValue);
   }
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIO::RescaleBuffer(void *buffer, size_t size)
+{
+  // Convert the image to HU.
+  // Only SHORT images have been tested.
+  // Only the uncompressed images are densities: the compressed ones are binary or segmented images and are not converted
+  if (this->m_RescaleSlope == 1.0 && this->m_RescaleIntercept == 0.0)
+    return;
+
+  switch (m_ScalarsType)
+  {
+    case VTK_CHAR:
+      RescaleToHU(reinterpret_cast<char *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
+      break;
+    case VTK_UNSIGNED_CHAR:
+      RescaleToHU(reinterpret_cast<unsigned char *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
+      break;
+    case VTK_SHORT:
+      RescaleToHU(reinterpret_cast<short *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
+      break;
+    case VTK_UNSIGNED_SHORT:
+      RescaleToHU(reinterpret_cast<unsigned short *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
+      break;
+    case VTK_INT:
+      RescaleToHU(reinterpret_cast<int *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
+      break;
+    case VTK_UNSIGNED_INT:
+      RescaleToHU(reinterpret_cast<unsigned int *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
+      break;
+    case VTK_FLOAT:
+      RescaleToHU(reinterpret_cast<float *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
+      break;
+    default:
+      albaLogMessage("Unrecognized data type in file: %d", m_ScalarsType);
+  }
+}
+
+//----------------------------------------------------------------------------
+int albaOpImporterScancoImageIO::ReadUncompressed(void *buffer, int extent[6])
+{
+	std::ifstream infile;
+	infile.open(m_FileName.GetCStr(), std::ios::binary);
+	if (!infile.good())
+		return ALBA_ERROR;
+
+	// the voxels are stored x first, then y, then z: each slice of the extent is a block of rows, read with one jump in the file
+	size_t scalarSize = GetScalarSize();
+	size_t rowSize = m_Dims[0] * scalarSize;
+	size_t sliceSize = rowSize * m_Dims[1];
+	size_t outRowSize = (extent[1] - extent[0] + 1) * scalarSize;
+	size_t numRows = extent[3] - extent[2] + 1;
+	size_t blockSize = rowSize * numRows;
+	size_t outSliceVoxels = (extent[1] - extent[0] + 1) * numRows;
+	int numSlices = extent[5] - extent[4] + 1;
+
+	// with whole rows the block is read directly in the output
+	bool wholeRows = (extent[0] == 0 && extent[1] == m_Dims[0] - 1);
+	char *block = wholeRows ? NULL : new char[blockSize];
+	char *outPtr = reinterpret_cast<char *>(buffer);
+
+	if (m_PBHelper)
+		m_PBHelper->SetBarText("Reading slices...");
+
+	for (int z = extent[4]; z <= extent[5]; z++)
+	{
+		std::streamoff offset = (std::streamoff)m_HeaderSize + (std::streamoff)z * sliceSize + (std::streamoff)extent[2] * rowSize;
+		infile.seekg(offset);
+		char *dest = wholeRows ? outPtr : block;
+		infile.read(dest, blockSize);
+
+		size_t shortread = blockSize - infile.gcount();
+		if (shortread != 0)
+		{
+			infile.close();
+			delete[] block;
+			albaErrorMacro("File is truncated at slice " << z << ", " << shortread << " bytes are missing");
+			return ALBA_ERROR;
+		}
+
+		if (!wholeRows)
+			for (size_t r = 0; r < numRows; r++)
+				memcpy(outPtr + r * outRowSize, block + r * rowSize + extent[0] * scalarSize, outRowSize);
+
+		RescaleBuffer(outPtr, outSliceVoxels);
+		outPtr += outSliceVoxels * scalarSize;
+
+		if (m_PBHelper)
+			m_PBHelper->UpdateProgressBar(10 + 90 * (z - extent[4] + 1) / numSlices);
+	}
+
+	infile.close();
+	delete[] block;
+
+	return ALBA_OK;
 }
 
 //----------------------------------------------------------------------------
@@ -1221,12 +1612,7 @@ int albaOpImporterScancoImageIO::Read(void * buffer)
   char * input = nullptr;
   size_t size = 0;
 
-  if (this->m_Compression == 0)
-  {
-    infile.read(reinterpret_cast<char *>(buffer), outSize);
-    size = outSize;
-  }
-  else if (this->m_Compression == 0x00b1)
+  if (this->m_Compression == 0x00b1)
   {
     // Compute the size of the binary packed data
     size_t xinc = (m_Dims[0] + 1) / 2;
@@ -1361,41 +1747,7 @@ int albaOpImporterScancoImageIO::Read(void * buffer)
 
   delete[] input;
 
-  // Convert the image to HU.
-  // Only SHORT images have been tested.
-  // Only the uncompressed images are densities: the compressed ones are binary or segmented images and are not converted
-  size_t bufferSize = m_Dims[0] * m_Dims[1] * m_Dims[2];
-
-  if (this->m_Compression == 0 && (this->m_RescaleSlope != 1.0 || this->m_RescaleIntercept != 0.0))
-  {
-    switch (m_ScalarsType)
-    {
-      case VTK_CHAR:
-        RescaleToHU(reinterpret_cast<char *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
-        break;
-      case VTK_UNSIGNED_CHAR:
-        RescaleToHU(reinterpret_cast<unsigned char *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
-        break;
-      case VTK_SHORT:
-        RescaleToHU(reinterpret_cast<short *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
-        break;
-      case VTK_UNSIGNED_SHORT:
-        RescaleToHU(reinterpret_cast<unsigned short *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
-        break;
-      case VTK_INT:
-        RescaleToHU(reinterpret_cast<int *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
-        break;
-      case VTK_UNSIGNED_INT:
-        RescaleToHU( reinterpret_cast<unsigned int *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
-        break;
-      case VTK_FLOAT:
-        RescaleToHU(reinterpret_cast<float *>(buffer), bufferSize, this->m_RescaleSlope, this->m_RescaleIntercept);
-        break;
-      default:
-        albaLogMessage("Unrecognized data type in file: %d", m_ScalarsType);
-    }
-  }
-
+  // no HU rescaling here: the compressed files are binary or segmented images, not densities
   return ALBA_OK;
 }
 
