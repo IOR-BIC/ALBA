@@ -20,7 +20,7 @@
 #define _WINSOCKAPI_ 
 
 #include "albaConfigure.h"
-#include "vtkALBAStructuredPointsAlgorithm.h"
+#include "vtkALBAImageDataAlgorithm.h"
 
 class vtkImageData;
 class vtkImageData;
@@ -36,13 +36,13 @@ if a blood voxel is in bone boundary the corresponding scalar output contains th
 the effect of this filter is like a bone sanding.
 */
 //---------------------------------------------------------------------------
-class ALBA_EXPORT vtkALBARayCastCleaner : public vtkALBAStructuredPointsAlgorithm
+class ALBA_EXPORT vtkALBARayCastCleaner : public vtkALBAImageDataAlgorithm
 //---------------------------------------------------------------------------
 {
 public:
   
   /** Add collect revision method */
-  vtkTypeMacro(vtkALBARayCastCleaner,vtkALBAStructuredPointsAlgorithm);
+  vtkTypeMacro(vtkALBARayCastCleaner,vtkALBAImageDataAlgorithm);
 
   /** Dynamic constructor */
   static vtkALBARayCastCleaner *New();

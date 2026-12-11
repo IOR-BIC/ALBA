@@ -42,8 +42,6 @@
 #include "vtkStructuredGrid.h"
 #include "vtkStructuredGridReader.h"
 #include "vtkImageData.h"
-#include "vtkStructuredPoints.h"
-#include "vtkStructuredPointsReader.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkUnstructuredGridReader.h"
 #include "vtkDataSetReader.h"
@@ -290,12 +288,14 @@ const char * albaVMEItemVTK::GetDataFileExtension()
     return "vtk";
 
   // the data type, not the data, so the extension does not change when the data is loaded
-  switch (vtkDataObjectTypes::GetTypeIdFromClassName(m_DataType.GetCStr()))
+  int typeId = vtkDataObjectTypes::GetTypeIdFromClassName(m_DataType.GetCStr());
+
+  // image data and its subclasses, also the ones of old files
+  if (vtkDataObjectTypes::TypeIdIsA(typeId, VTK_IMAGE_DATA))
+    return "vti";
+
+  switch (typeId)
   {
-    case VTK_IMAGE_DATA:
-    case VTK_STRUCTURED_POINTS:
-    case VTK_UNIFORM_GRID:
-      return "vti";
     case VTK_POLY_DATA:
       return "vtp";
     case VTK_UNSTRUCTURED_GRID:
@@ -424,12 +424,6 @@ int albaVMEItemVTK::ReadData(albaString &filename, int resolvedURL)
       UpdateReader(reader, filename);
       data = ((vtkPolyDataReader *)reader)->GetOutput();
     }
-    else if (datatype == "vtkImageData" || datatype == "vtkStructuredPoint")
-    {
-      reader = vtkStructuredPointsReader::New();
-      UpdateReader(reader, filename);
-      data = ((vtkStructuredPointsReader *)reader)->GetOutput();
-    }
     else if (datatype == "vtkStructuredGrid")
     {
       reader = vtkStructuredGridReader::New();
@@ -450,8 +444,7 @@ int albaVMEItemVTK::ReadData(albaString &filename, int resolvedURL)
     }
     else
     {
-      // using generic vtkDataSet reader...
-      albaWarningMacro("Unknown data type, using generic VTK dataset reader");
+      // generic vtkDataSet reader, also used for the legacy image data
       reader = vtkDataSetReader::New();
       UpdateReader(reader, filename);
       data = ((vtkDataSetReader *)reader)->GetOutput();
@@ -474,6 +467,14 @@ int albaVMEItemVTK::ReadData(albaString &filename, int resolvedURL)
     }
     else
     {
+      // the legacy reader returns image data as a subclass of vtkImageData: copy it into a vtkImageData
+      vtkALBASmartPointer<vtkImageData> image;
+      if (data->IsA("vtkImageData") && strcmp(data->GetClassName(), "vtkImageData") != 0)
+      {
+        image->ShallowCopy(data);
+        data = image;
+      }
+
       //BES: 23.5.2008 - detach data from its reader, so we can destroy the reader
       SetData(data);
       m_IsLoadingData = false;

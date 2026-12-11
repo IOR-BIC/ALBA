@@ -42,7 +42,7 @@
 #include "vtkALBARegionGrowingLocalGlobalThreshold.h"
 #include "vtkImageData.h"
 #include "vtkPointData.h"
-#include "vtkImageToStructuredPoints.h"
+#include "vtkImageTranslateExtent.h"
 #include "vtkPolyDataConnectivityFilter.h"
 #include "vtkImageMedian3D.h"
 #include "vtkImageAccumulate.h"
@@ -171,8 +171,10 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OpRun()
     albaString name = m_Input->GetName();
     name<<" - Applied Median Filter";
     volMediano->SetName(name);
-    vtkALBASmartPointer<vtkImageToStructuredPoints> f;
+    // move the extent to zero, keeping the image position
+    vtkALBASmartPointer<vtkImageTranslateExtent> f;
     f->SetInputConnection(median->GetOutputPort());
+    f->SetTranslation(-median->GetOutput()->GetExtent()[0], -median->GetOutput()->GetExtent()[2], -median->GetOutput()->GetExtent()[4]);
     f->Update();
     volMediano->SetData(f->GetOutput(),m_VolumeInput->GetTimeStamp());
     volMediano->ReparentTo(m_VolumeInput);
@@ -534,9 +536,10 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
       {
         RegionGrowing();
 
-        //Convert the output of the region growing into structured points
-        vtkALBASmartPointer<vtkImageToStructuredPoints> filter;
+        //Move the extent of the region growing output to zero, keeping its position
+        vtkALBASmartPointer<vtkImageTranslateExtent> filter;
         filter->SetInputData(m_SegmentedImage);
+        filter->SetTranslation(-m_SegmentedImage->GetExtent()[0], -m_SegmentedImage->GetExtent()[2], -m_SegmentedImage->GetExtent()[4]);
         filter->Update();
 
         //Generate the vme output of the region growing
@@ -560,9 +563,10 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
       {
         MorphologicalMathematics();
 
-        //Convert the output of the region growing into structured points
-        vtkALBASmartPointer<vtkImageToStructuredPoints> filter;
+        //Move the extent of the morphological closing output to zero, keeping its position
+        vtkALBASmartPointer<vtkImageTranslateExtent> filter;
         filter->SetInputData(m_MorphoImage);
+        filter->SetTranslation(-m_MorphoImage->GetExtent()[0], -m_MorphoImage->GetExtent()[2], -m_MorphoImage->GetExtent()[4]);
         filter->Update();
 
         //Generate the vme output of the morphological closing

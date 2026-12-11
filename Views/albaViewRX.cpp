@@ -43,8 +43,8 @@ const bool DEBUG_MODE = false;
 
 #include "albaPipeVolumeProjected.h"
 #include "vtkRectilinearGrid.h"
-#include "vtkStructuredPoints.h"
 #include "vtkDataSet.h"
+#include "vtkImageData.h"
 #include "vtkCellPicker.h"
 #include "vtkCamera.h"
 

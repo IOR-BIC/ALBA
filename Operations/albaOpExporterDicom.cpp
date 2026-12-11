@@ -115,7 +115,6 @@ void albaOpExporterDicom::OpRun()
   vtkDataSet *inputData = m_Input->GetOutput()->GetVTKData();
   assert(inputData);
 
-  bool isStructuredPoints = inputData->IsA("vtkImageData");
 
 	wxString lastDicomDir = GetSetting()->GetLastDicomDir();
 

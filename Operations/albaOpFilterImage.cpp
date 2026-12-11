@@ -28,7 +28,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "vtkImageData.h"
 #include "vtkImageCast.h"
 #include "vtkPointData.h"
-#include "vtkImageToStructuredPoints.h"
+#include "vtkImageTranslateExtent.h"
 #include "vtkDataArray.h"
 #include "vtkSmartPointer.h"
 
@@ -284,11 +284,13 @@ void albaOpFilterImage::RunFilter(FilterTypes filterType)
 		break;
 	}
 
-	vtkALBASmartPointer<vtkImageToStructuredPoints> imTosp;
-	imTosp->SetInputData(outImg);
-	imTosp->Update();
+	// move the extent to zero, keeping the image position
+	vtkALBASmartPointer<vtkImageTranslateExtent> zeroExtent;
+	zeroExtent->SetInputData(outImg);
+	zeroExtent->SetTranslation(-outImg->GetExtent()[0], -outImg->GetExtent()[2], -outImg->GetExtent()[4]);
+	zeroExtent->Update();
 
-	m_ImgOut->SetData((vtkImageData *)imTosp->GetOutput(), m_Input->GetTimeStamp());
+	m_ImgOut->SetData(zeroExtent->GetOutput(), m_Input->GetTimeStamp());
 
 	GetLogicManager()->VmeShow(m_ImgOut, false);
 	GetLogicManager()->VmeShow(m_ImgOut, true);
