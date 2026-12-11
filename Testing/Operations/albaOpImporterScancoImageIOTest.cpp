@@ -72,7 +72,7 @@ void albaOpImporterScancoImageIOTest::WriteISQ(const char *fileName, int muScali
 }
 
 //----------------------------------------------------------------------------
-int albaOpImporterScancoImageIOTest::Import(const char *fileName, vtkImageData *&data)
+int albaOpImporterScancoImageIOTest::Import(const char *fileName, vtkImageData *&data, int *cropExtent)
 {
 	albaVMEGroup *group;
 	albaNEW(group);
@@ -81,6 +81,8 @@ int albaOpImporterScancoImageIOTest::Import(const char *fileName, vtkImageData *
 	importer->TestModeOn();
 	importer->SetInput(group);
 	importer->SetFileName(fileName);
+	if (cropExtent)
+		importer->SetCropExtent(cropExtent);
 	int result = importer->ImportFile();
 
 	data = NULL;
@@ -154,4 +156,62 @@ void albaOpImporterScancoImageIOTest::TestImportTruncatedISQ()
 	vtkImageData *data;
 	CPPUNIT_ASSERT(Import(fileName, data) == ALBA_ERROR);
 	CPPUNIT_ASSERT(data == NULL);
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIOTest::TestImportCroppedISQ()
+{
+	albaString fileName = GET_TEST_DATA_DIR();
+	fileName << "\\cropped.isq";
+	WriteISQ(fileName, 1, NUM_VALUES);
+
+	// x 1-2, y 1-2, z 1 of the 4x3x2 volume
+	int extent[6] = { 1, 2, 1, 2, 1, 1 };
+	vtkImageData *data;
+	CPPUNIT_ASSERT(Import(fileName, data, extent) == ALBA_OK);
+	CPPUNIT_ASSERT(data);
+
+	int dims[3];
+	double origin[3];
+	data->GetDimensions(dims);
+	data->GetOrigin(origin);
+	CPPUNIT_ASSERT(dims[0] == 2 && dims[1] == 2 && dims[2] == 1);
+	// spacing 1, 2, 5 mm
+	CPPUNIT_ASSERT(origin[0] == 1 && origin[1] == 2 && origin[2] == 5);
+
+	// the value of the voxel x,y,z of the file is (z*12 + y*4 + x) * 10
+	vtkDataArray *scalars = data->GetPointData()->GetScalars();
+	int expected[4] = { 170, 180, 210, 220 };
+	for (int i = 0; i < 4; i++)
+		CPPUNIT_ASSERT(scalars->GetTuple1(i) == expected[i]);
+
+	data->Delete();
+}
+
+//----------------------------------------------------------------------------
+void albaOpImporterScancoImageIOTest::TestImportCroppedISQWholeRows()
+{
+	albaString fileName = GET_TEST_DATA_DIR();
+	fileName << "\\croppedRows.isq";
+	int muScaling = 4096;
+	WriteISQ(fileName, muScaling, NUM_VALUES);
+
+	// whole rows, y 1-2, both slices
+	int extent[6] = { 0, 3, 1, 2, 0, 1 };
+	vtkImageData *data;
+	CPPUNIT_ASSERT(Import(fileName, data, extent) == ALBA_OK);
+	CPPUNIT_ASSERT(data);
+
+	int dims[3];
+	data->GetDimensions(dims);
+	CPPUNIT_ASSERT(dims[0] == 4 && dims[1] == 2 && dims[2] == 2);
+
+	double slope = 1000.0 / (0.70329999923706055 * muScaling);
+	vtkDataArray *scalars = data->GetPointData()->GetScalars();
+	for (int z = 0, id = 0; z < 2; z++)
+		for (int y = 1; y < 3; y++)
+			for (int x = 0; x < 4; x++, id++)
+				CPPUNIT_ASSERT(scalars->GetTuple1(id) == (short)(float)((z * 12 + y * 4 + x) * 10 * slope - 1000));
+
+	data->Delete();
 }
