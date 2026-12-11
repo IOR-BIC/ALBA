@@ -161,7 +161,7 @@ void albaViewArbitraryOrthoSlice::PackageView()
 //----------------------------------------------------------------------------
 void albaViewArbitraryOrthoSlice::CreateAndPlugSliceView(int v)
 {
-	m_ViewSlice[v] = new albaViewSlice("", CAMERA_OS_X + v, true, false, 0, false, m_AxesType);
+	m_ViewSlice[v] = new albaViewSlice("", CAMERA_OS_X + v, true, false, 0, false, true, m_AxesType);
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEVolumeGray", "albaPipeVolumeArbSlice", MUTEX);
 
 	m_ViewSlice[v]->PlugVisualPipe("albaVMEImage", "albaPipeBox", NON_VISIBLE);
