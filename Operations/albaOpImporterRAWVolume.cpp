@@ -43,7 +43,7 @@
 #include "vtkPolyDataMapper.h"
 #include "vtkWindowLevelLookupTable.h"
 #include "vtkPlaneSource.h"
-#include "vtkImageToStructuredPoints.h"
+#include "vtkImageTranslateExtent.h"
 #include "vtkDataArray.h"
 #include "vtkPointData.h"
 #include "vtkRectilinearGrid.h"
@@ -473,15 +473,17 @@ bool albaOpImporterRAWVolume::Import()
 //  reader->SetDataOrigin(0.0,0.0,m_SliceVOI[0]*m_DataSpacing[2]);
 	reader->Update();
 
-  vtkALBASmartPointer<vtkImageToStructuredPoints> image_to_sp;
-  image_to_sp->SetInputConnection(reader->GetOutputPort());
-  image_to_sp->Update();
+  // move the extent of the slices of interest to zero, keeping their position
+  vtkALBASmartPointer<vtkImageTranslateExtent> zeroExtent;
+  zeroExtent->SetInputConnection(reader->GetOutputPort());
+  zeroExtent->SetTranslation(-reader->GetOutput()->GetExtent()[0], -reader->GetOutput()->GetExtent()[2], -reader->GetOutput()->GetExtent()[4]);
+  zeroExtent->Update();
 
 	if(m_BuildRectilinearGrid)
 	{
 		// conversion from vtkImageData to vtkRectilinearGrid
 
-		vtkALBASmartPointer<vtkImageData> structured_data = (vtkImageData *)image_to_sp->GetOutput();
+		vtkALBASmartPointer<vtkImageData> structured_data = (vtkImageData *)zeroExtent->GetOutput();
 		vtkALBASmartPointer<vtkPointData> data = structured_data->GetPointData();
 		vtkALBASmartPointer<vtkDataArray> scalars = data->GetScalars();
 
@@ -557,11 +559,11 @@ bool albaOpImporterRAWVolume::Import()
 	{
 		albaNEW(m_VolumeGray);
 		albaNEW(m_VolumeRGB);
-		if (m_VolumeGray->SetDataByDetaching((vtkDataSet *)image_to_sp->GetOutput(),0) == ALBA_OK)
+		if (m_VolumeGray->SetDataByDetaching((vtkDataSet *)zeroExtent->GetOutput(),0) == ALBA_OK)
 		{
 			m_Output = m_VolumeGray;
 		}
-		else if (m_VolumeRGB->SetDataByDetaching((vtkDataSet *)image_to_sp->GetOutput(),0) == ALBA_OK)
+		else if (m_VolumeRGB->SetDataByDetaching((vtkDataSet *)zeroExtent->GetOutput(),0) == ALBA_OK)
 		{
 			m_Output = m_VolumeRGB;
 		}

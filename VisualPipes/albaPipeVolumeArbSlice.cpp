@@ -315,7 +315,7 @@ void albaPipeVolumeArbSlice::CreateSlice()
 
   vtkDataSet *vtk_data = m_Vme->GetOutput()->GetVTKData();
 	vtkAlgorithmOutput *port = m_Vme->GetOutput()->GetVTKOutputPort();
-  if(vtk_data->IsA("vtkImageData") || vtk_data->IsA("vtkStructuredPoints"))
+  if(vtk_data->IsA("vtkImageData"))
   {
     ((vtkImageData *)vtk_data)->GetSpacing(xspc,yspc,zspc);
   }

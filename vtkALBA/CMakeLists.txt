@@ -90,7 +90,7 @@ SET(vtkALBA_SRCS
   vtkALBACircleSource.cxx								vtkALBACircleSource.h
   vtkALBATIFFReader.cxx									vtkALBATIFFReader.h
 
-  vtkALBAStructuredPointsAlgorithm.cxx vtkALBAStructuredPointsAlgorithm.h
+  vtkALBAImageDataAlgorithm.cxx vtkALBAImageDataAlgorithm.h
   vtkALBAEllipseSource.cxx								vtkALBAEllipseSource.h
   vtkALBAPointCloudCutter.cxx								vtkALBAPointCloudCutter.h
   

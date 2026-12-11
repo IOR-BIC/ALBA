@@ -41,7 +41,7 @@
 #include "vtkPoints.h"
 #include "vtkSphereSource.h"
 #include "vtkALBASmartPointer.h"
-#include "vtkImageToStructuredPoints.h"
+#include "vtkImageTranslateExtent.h"
 #include "vtkRectilinearGrid.h"
 #include "vtkALBAVolumeToClosedSmoothSurface.h"
 #include "vtkImageConnectivityFilter.h"
@@ -302,11 +302,13 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
   albaNEW(m_VolumeOut);
   m_VolumeOut->SetName("Connected Threshold");
 
-  vtkALBASmartPointer<vtkImageToStructuredPoints> imageToStructuredPoints;
-  imageToStructuredPoints->SetInputData(image);
-  imageToStructuredPoints->Update();
+  // move the extent to zero, keeping the image position
+  vtkALBASmartPointer<vtkImageTranslateExtent> zeroExtent;
+  zeroExtent->SetInputData(image);
+  zeroExtent->SetTranslation(-image->GetExtent()[0], -image->GetExtent()[2], -image->GetExtent()[4]);
+  zeroExtent->Update();
 
-  m_VolumeOut->SetData(imageToStructuredPoints->GetOutput(), m_ResampleInput->GetTimeStamp());
+  m_VolumeOut->SetData(zeroExtent->GetOutput(), m_ResampleInput->GetTimeStamp());
 
   albaTagItem tagNature;
   tagNature.SetName("VME_NATURE");

@@ -178,7 +178,7 @@ void albaVMEItemVTKTest::TestGetDataFileExtension()
   CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtp") == 0);
   item->SetDataType("vtkImageData");
   CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vti") == 0);
-  item->SetDataType("vtkStructuredPoints");
+  item->SetDataType("vtkUniformGrid");
   CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vti") == 0);
   item->SetDataType("vtkUnstructuredGrid");
   CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtu") == 0);

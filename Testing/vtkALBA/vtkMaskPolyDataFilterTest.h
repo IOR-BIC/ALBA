@@ -22,12 +22,12 @@
 class vtkMaskPolyDataFilterTest : public albaTest
 {
   CPPUNIT_TEST_SUITE( vtkMaskPolyDataFilterTest );
-  CPPUNIT_TEST( TestStructuredPoints );
+  CPPUNIT_TEST( TestImageData );
 	CPPUNIT_TEST( TestRectilinearGrid );
   CPPUNIT_TEST_SUITE_END();
 
   protected:
-		void TestStructuredPoints();
+		void TestImageData();
     void TestRectilinearGrid();
 };
 

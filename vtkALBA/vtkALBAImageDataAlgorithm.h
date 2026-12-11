@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: vtkALBAStructuredPointsAlgorithm
+ Module: vtkALBAImageDataAlgorithm
  Authors: Gianluigi Crimi
  
  Copyright (c) IOR-LTM
@@ -14,23 +14,23 @@
 
 =========================================================================*/
 
-#ifndef __vtkALBAStructuredPointsAlgorithm_h
-#define __vtkALBAStructuredPointsAlgorithm_h
+#ifndef __vtkALBAImageDataAlgorithm_h
+#define __vtkALBAImageDataAlgorithm_h
 
 #include "albaConfigure.h"
 #include "vtkDataSetAlgorithm.h"
 /**
-class name: vtkALBAStructuredPointsAlgorithm
- vtkALBAStructuredPointsAlgorithm is a filter whose subclasses take as
- input rectilinear grid datasets and generate polygonal data on output.
+class name: vtkALBAImageDataAlgorithm
+ vtkALBAImageDataAlgorithm is a filter whose subclasses take as
+ input image data and generate image data on output.
 */
-class ALBA_EXPORT vtkALBAStructuredPointsAlgorithm : public vtkDataSetAlgorithm
+class ALBA_EXPORT vtkALBAImageDataAlgorithm : public vtkDataSetAlgorithm
 {
 public:
   /** create an instance of the object */
-  static vtkALBAStructuredPointsAlgorithm *New();
+  static vtkALBAImageDataAlgorithm *New();
   /** RTTI Macro */
-  vtkTypeMacro(vtkALBAStructuredPointsAlgorithm,vtkDataSetAlgorithm);
+  vtkTypeMacro(vtkALBAImageDataAlgorithm,vtkDataSetAlgorithm);
 
 
 protected:

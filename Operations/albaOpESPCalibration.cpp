@@ -41,7 +41,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "vtkImageData.h"
 #include "albaTagArray.h"
 #include "albaGUIBusyInfo.h"
-#include "vtkStructuredPoints.h"
 #include "vtkPointData.h"
 #include "vtkDataArray.h"
 

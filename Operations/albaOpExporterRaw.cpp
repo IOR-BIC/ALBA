@@ -248,11 +248,11 @@ void albaOpExporterRAW::SaveVolume()
 		if (m_SingleFile)
 		{
 					
-			vtkImageData *StructuredPoints;
-			vtkNEW(StructuredPoints);
+			vtkImageData *outputImage;
+			vtkNEW(outputImage);
 
-			StructuredPoints->SetOrigin(xmin, ymin, zmin);
-			StructuredPoints->SetDimensions(xdim, ydim, zdim);
+			outputImage->SetOrigin(xmin, ymin, zmin);
+			outputImage->SetDimensions(xdim, ydim, zdim);
 
 			double spacing_x = (xmax-xmin)/xdim;
 			double spacing_y = (ymax-ymin)/ydim;
@@ -260,12 +260,12 @@ void albaOpExporterRAW::SaveVolume()
 			//float spacing_z = (zmax-zmin)/zdim;					
 			double spacing_z = 1;
 
-			StructuredPoints->SetSpacing(spacing_x, spacing_y, spacing_z);
-			StructuredPoints->AllocateScalars(VTK_SHORT,1);
+			outputImage->SetSpacing(spacing_x, spacing_y, spacing_z);
+			outputImage->AllocateScalars(VTK_SHORT,1);
 
 			vtkImageWriter *exporter = vtkImageWriter::New();
 				
-			exporter->SetInputData(StructuredPoints);
+			exporter->SetInputData(outputImage);
 
 			vtkRectilinearGrid *RectilinearGrid = (vtkRectilinearGrid *)(volume->GetOutput()->GetVTKData());
 			vtkDoubleArray *z_coords = ((vtkDoubleArray *)RectilinearGrid->GetZCoordinates());
@@ -316,11 +316,11 @@ void albaOpExporterRAW::SaveVolume()
 			for (int k = 0; k < vol_size; k++) 
 				short_scalars->SetValue(k, double_scalars->GetValue(k));
 					
-			StructuredPoints->GetPointData()->SetScalars(short_scalars);		
+			outputImage->GetPointData()->SetScalars(short_scalars);		
 			exporter->Modified();								
 						
 			int a[3];
-			StructuredPoints->GetDimensions(a);
+			outputImage->GetDimensions(a);
 
 			wxString filename = albaString::Format("%s%s_%dx%dx%d.raw",path.ToAscii(),name.ToAscii(),xdim,ydim,zdim);							
 			exporter->SetFileName(filename);
@@ -328,7 +328,7 @@ void albaOpExporterRAW::SaveVolume()
 
 			exporter->Write();
 
-			vtkDEL(StructuredPoints);
+			vtkDEL(outputImage);
 			short_scalars->Delete();
 			double_scalars->Delete();
 			vtkDEL(exporter);
@@ -339,20 +339,20 @@ void albaOpExporterRAW::SaveVolume()
 		{
 			int slice_size = xdim*ydim;
 
-			vtkImageData *StructuredPoints;
-			vtkNEW(StructuredPoints);
-			StructuredPoints->SetOrigin(xmin, ymin, 0);
-			StructuredPoints->SetDimensions(xdim, ydim, 1);
+			vtkImageData *outputImage;
+			vtkNEW(outputImage);
+			outputImage->SetOrigin(xmin, ymin, 0);
+			outputImage->SetDimensions(xdim, ydim, 1);
 				
 			//setting the spacing
 			double spacing_x = (xmax-xmin)/xdim;
 			double spacing_y = (ymax-ymin)/ydim;
 								
-			StructuredPoints->SetSpacing(spacing_x, spacing_y, 0);
-			StructuredPoints->AllocateScalars(VTK_SHORT,1);
+			outputImage->SetSpacing(spacing_x, spacing_y, 0);
+			outputImage->AllocateScalars(VTK_SHORT,1);
 
 			vtkImageWriter *exporter = vtkImageWriter::New();
-			exporter->SetInputData(StructuredPoints);
+			exporter->SetInputData(outputImage);
 
 			vtkRectilinearGrid *RectilinearGrid = (vtkRectilinearGrid *)(volume->GetOutput()->GetVTKData());
 			vtkDoubleArray *z_coords = ((vtkDoubleArray *)RectilinearGrid->GetZCoordinates());
@@ -415,7 +415,7 @@ void albaOpExporterRAW::SaveVolume()
 					//short_scalars->SetValue(k, double_scalars->GetValue( slice_size - k - 1 ));
 					short_scalars->SetValue(k, double_scalars->GetValue( k ));
 						
-				StructuredPoints->GetPointData()->SetScalars(short_scalars);
+				outputImage->GetPointData()->SetScalars(short_scalars);
 								
 				exporter->Modified();								
 								
@@ -465,7 +465,7 @@ void albaOpExporterRAW::SaveVolume()
 				}
 			}
 			vtkDEL(exporter);
-			vtkDEL(StructuredPoints);
+			vtkDEL(outputImage);
 			return;			
 		}
 	}
