@@ -71,12 +71,22 @@ This file is an adaption to ALBA/VTK of https://github.com/InsightSoftwareConsor
 
 #include <fstream>
 #include "albaOpImporterFile.h"
+#include "albaGUIWizard.h"
 #include "vtkSystemIncludes.h"
- 
+
 //----------------------------------------------------------------------------
 // forward declarations
 class albaTagArray;
 class albaProgressBarHelper;
+class albaGUIWizardPageNew;
+class albaToolDICOMImporter;
+class albaView;
+class vtkImageData;
+class vtkLookupTable;
+class vtkPlaneSource;
+class vtkPolyDataMapper;
+class vtkTexture;
+class vtkActor;
 
 
 //----------------------------------------------------------------------------
@@ -96,8 +106,14 @@ public:
 	
 	albaOp* Copy();
 
-	/** Runs Operation. */
+	/** Runs Operation: for the uncompressed files a wizard page lets the user crop the volume before reading it. */
 	void OpRun();
+
+	/** Handles the events of the crop wizard. */
+	void OnEvent(albaEventBase *alba_event);
+
+	/** Sets the extent [x0,x1,y0,y1,z0,z1], in voxels, of the volume read by ImportFile: only the uncompressed files are cropped. */
+	void SetCropExtent(int extent[6]);
 
 	
 	/** The different types of ImageIO's can support data of varying
@@ -117,7 +133,8 @@ public:
 	/** Set the spacing and dimension information for the set filename. */
 	int ReadImageInformation();
 
-	/** Reads the data from disk into the memory buffer provided, returns ALBA_ERROR if the file cannot be read or is truncated. */
+	/** Reads the data of a compressed file from disk into the memory buffer provided, returns ALBA_ERROR if the file cannot be read or is truncated.
+	The uncompressed files are read by ReadUncompressed. */
 	int Read(void * buffer);
 
 	/*-------- This part of the interfaces deals with writing data. ----- */
@@ -202,7 +219,45 @@ public:
 
 protected:
 
+	enum SCANCO_IMPORTER_GUI_ID
+	{
+		ID_SCAN_SLICE = albaGUIWizard::ID_LAST,
+	};
+
+	/** Builds the volume from the file whose header has already been read. */
+	int BuildVolume();
+
+	/** Reads the voxels of the extent from an uncompressed file, one slice at a time, and converts them to HU. */
+	int ReadUncompressed(void *buffer, int extent[6]);
+
+	/** Converts the values of an uncompressed buffer to HU, if the header has a rescale. */
+	void RescaleBuffer(void *buffer, size_t size);
+
 	template <typename TBufferType> void RescaleToHU(TBufferType * buffer, size_t size, double slope, double intercept);
+
+	/** Shows the crop wizard page, returns OP_RUN_OK or OP_RUN_CANCEL. */
+	int RunCropWizard();
+
+	/** Creates the pipeline showing one slice in the crop page. */
+	void CreateSlicePipeline();
+
+	/** Deletes the crop page and the slice pipeline. */
+	void DeleteCropWizard();
+
+	/** Reads the whole slice in m_SliceImage, seeking to its position in the file: a slice that cannot be read is left empty. */
+	int ReadSlice(int slice);
+
+	/** Reads the slice and shows it, keeping the windowing chosen by the user. */
+	void ShowSlice(int slice);
+
+	/** Moves the current slice inside the Z crop range. */
+	void OnZCropModified();
+
+	/** Resets the camera of the crop page. */
+	void CameraReset();
+
+	/** Computes the crop extent from the rectangle and the Z crop range chosen by the user. */
+	void CalculateCropExtent();
 
 	/** Check the file header to see what type of file it is.
 	 *
@@ -293,6 +348,28 @@ protected:
 	
 	albaTagArray *m_TagArray;
 	albaProgressBarHelper *m_PBHelper;
+
+	// Crop
+	bool m_CropEnabled;
+	int m_CropExtent[6];
+	int m_ZCropBounds[2];
+	int m_CurrentSlice;
+	double m_SliceRange[2];
+	double m_SliceSubRange[2];
+	double m_SliceBounds[6];
+
+	albaGUIWizard *m_Wizard;
+	albaGUIWizardPageNew *m_CropPage;
+	albaGUI *m_CropGui;
+	albaToolDICOMImporter *m_CropTool;
+	albaView *m_OldSelectedView; ///< view selected before the wizard
+
+	vtkImageData *m_SliceImage;
+	vtkLookupTable *m_SliceLookupTable;
+	vtkPlaneSource *m_SlicePlane;
+	vtkPolyDataMapper *m_SliceMapper;
+	vtkTexture *m_SliceTexture;
+	vtkActor *m_SliceActor;
 };
 
 #endif // albaOpImporterScancoImageIO
