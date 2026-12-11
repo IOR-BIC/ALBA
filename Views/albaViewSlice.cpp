@@ -72,8 +72,8 @@ albaCxxTypeMacro(albaViewSlice);
 const int LAST_SLICE_ORIGIN_VALUE_NOT_INITIALIZED = 0;
 
 //----------------------------------------------------------------------------
-albaViewSlice::albaViewSlice(wxString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */)
-:albaViewVTK(label,camera_position,show_axes,show_grid, stereo)
+albaViewSlice::albaViewSlice(wxString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */, int axesType /* = albaAxes::TRIAD */)
+:albaViewVTK(label,camera_position,show_axes,show_grid, stereo, false, axesType)
 {
   m_CurrentVolume = NULL;
   m_Border        = NULL;
@@ -109,7 +109,7 @@ albaViewSlice::~albaViewSlice()
 albaView *albaViewSlice::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
-  albaViewSlice *v = new albaViewSlice(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType,m_ShowVolumeTICKs,m_TextureInterpolate);
+  albaViewSlice *v = new albaViewSlice(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType,m_ShowVolumeTICKs,m_TextureInterpolate, m_AxesType);
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->m_LightCopyEnabled = lightCopyEnabled;
@@ -124,7 +124,7 @@ void albaViewSlice::Create()
 
   RWI_LAYERS num_layers = m_CameraPositionId != CAMERA_OS_P ? TWO_LAYER : ONE_LAYER;
   
-  m_Rwi = new albaRWI(albaGetFrame(), num_layers, m_ShowGrid, m_ShowAxes, m_StereoType);
+  m_Rwi = new albaRWI(albaGetFrame(), num_layers, m_ShowGrid, m_ShowAxes, m_StereoType, false, m_AxesType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
   m_Rwi->CameraSet(m_CameraPositionId);
   m_Win = m_Rwi->m_RwiBase;
