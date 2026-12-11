@@ -44,14 +44,12 @@
 BEGIN_EVENT_TABLE(albaGUIMainFrame, wxFrame)
     EVT_CLOSE(albaGUIMainFrame::OnCloseWindow)
     EVT_DROP_FILES(albaGUIMainFrame::OnDropFile)
-	EVT_MENU_RANGE(WIZARD_START,WIZARD_END,albaGUIMainFrame::OnMenuWizard)
+	  EVT_MENU_RANGE(WIZARD_START,WIZARD_END,albaGUIMainFrame::OnMenuWizard)
     EVT_MENU_RANGE(MENU_START,MENU_END,albaGUIMainFrame::OnMenu)
 		EVT_MENU_RANGE(OP_START,OP_END,albaGUIMainFrame::OnMenuOp)
     EVT_MENU_RANGE(VIEW_START,VIEW_END,albaGUIMainFrame::OnMenuView)
 		EVT_MENU_RANGE(wxID_FILE1, wxID_FILE9, albaGUIMainFrame::OnMenu)
-    EVT_SIZE(albaGUIMainFrame::OnSize) //SIL. 23-may-2006 : 
-
-    EVT_IDLE(albaGUIMainFrame::OnIdle) 
+    EVT_SIZE(albaGUIMainFrame::OnSize)
 END_EVENT_TABLE()
 
 
@@ -253,30 +251,6 @@ size_t GetFreeMemorySize(size_t* pLargest)
 }
 #endif
 
-//----------------------------------------------------------------------------
-void albaGUIMainFrame::OnIdle(wxIdleEvent& event)
-//----------------------------------------------------------------------------
-{ 
-#ifdef __WIN32__
-  MEMORYSTATUS ms;
-  GlobalMemoryStatus( &ms );
-  wxString s;
-  int current_free_memory = ms.dwAvailPhys/1000000;
-  s << "free mem " << current_free_memory << " mb";   
-  SetStatusText(s,5);
-  if (current_free_memory < m_MemoryLimitAlert && !m_UserAlerted)
-  {
-    m_UserAlerted = true;
-    int answere = wxMessageBox(_("Program is running with few free memory!! \nFree memory used by UnDo stack?."), _("Warning"), wxYES_NO);
-    if (answere == wxYES)
-    {
-      // Clear UnDo stack to gain memory.
-      if (GetOpManager())
-        GetOpManager()->ClearUndoStack();
-    }
-  }
-#endif
-}
 //----------------------------------------------------------------------------
 void albaGUIMainFrame::FreeMemorySizeOnIdle(wxIdleEvent& event)
 //----------------------------------------------------------------------------

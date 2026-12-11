@@ -130,9 +130,6 @@ protected:
 	/** Call LayoutWindow method. */
   void OnLayout(wxCommandEvent& event);
 
-	/** Update the memory status on the status bas. */
-  void OnIdle(wxIdleEvent& event);
-
   /** Update the memory status on the status bas , with information that needs to walk the heap (bad performances)*/
   void FreeMemorySizeOnIdle(wxIdleEvent& event);
 
