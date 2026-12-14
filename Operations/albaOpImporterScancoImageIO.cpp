@@ -105,6 +105,7 @@ albaOpImporterScancoImageIO::albaOpImporterScancoImageIO(const wxString &label)
 	m_SliceMapper = NULL;
 	m_SliceTexture = NULL;
 	m_SliceActor = NULL;
+  m_PBHelper = NULL;
 }
 
 //----------------------------------------------------------------------------
@@ -373,8 +374,7 @@ int albaOpImporterScancoImageIO::RunCropWizard()
 	m_CropTool->SetSliceBounds(m_SliceBounds);
 
 	GetPositionalEventRouter()->PushTool(m_CropTool);
-	GetLogicManager()->SelectView(m_CropPage->GetView());
-
+	
 	// the first render happens before the wizard has its final size: render again once it is shown
 	m_Wizard->CallAfter([this]() { CameraReset(); });
 
@@ -1549,6 +1549,7 @@ int albaOpImporterScancoImageIO::ReadUncompressed(void *buffer, int extent[6])
 	char *block = wholeRows ? NULL : new char[blockSize];
 	char *outPtr = reinterpret_cast<char *>(buffer);
 
+  //Progress bar helper is null the crop phase
 	if (m_PBHelper)
 		m_PBHelper->SetBarText("Reading slices...");
 
