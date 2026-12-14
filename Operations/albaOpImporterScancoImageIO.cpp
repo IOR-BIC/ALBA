@@ -374,8 +374,7 @@ int albaOpImporterScancoImageIO::RunCropWizard()
 	m_CropTool->SetSliceBounds(m_SliceBounds);
 
 	GetPositionalEventRouter()->PushTool(m_CropTool);
-	GetLogicManager()->SelectView(m_CropPage->GetView());
-
+	
 	// the first render happens before the wizard has its final size: render again once it is shown
 	m_Wizard->CallAfter([this]() { CameraReset(); });
 
