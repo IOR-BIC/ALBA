@@ -21,6 +21,20 @@
 
 #include <vector>
 
+/*
+  albaGui and wxWidgets
+  ---------------------
+  albaGui is the only ALBA library that uses wxWidgets: a replacement of wxWidgets with another
+  library must touch only albaGui. For this reason albaGui contains, besides the GUI classes,
+  also classes and functions that are not graphical but are implemented with wxWidgets
+  (e.g. albaZipArchive, the message handler and the application name installed in albaGUIDecl.cpp).
+  Rules:
+  - the other libraries use wxWidgets only through albaGui;
+  - a wx functionality needed elsewhere is wrapped in an albaGui class or function implemented
+    with wx, whose header exposes no wx type (alba types, opaque pointers, forward declarations);
+  - the functions that do not need wx stay in albaDecl.h.
+*/
+
 /** Global functions that use the GUI library; the ones that do not need it are in albaDecl.h */
 
 /**

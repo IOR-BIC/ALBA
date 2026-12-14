@@ -45,7 +45,6 @@ mmuIdFactory.cpp		mmuIdFactory.h
 albaUtility.h
 vtkALBASmartPointer.h
 vtkALBAToLinearTransform.h
-albaZipUtility.cpp		albaZipUtility.h
 albaQuaternion.cpp	    albaQuaternion.h
 albaDynamicMatrix.cpp	albaDynamicMatrix.h
 )

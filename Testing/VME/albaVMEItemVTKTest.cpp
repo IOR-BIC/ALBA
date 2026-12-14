@@ -26,12 +26,7 @@
 #include <cppunit/config/SourcePrefix.h>
 #include "albaVMEItemVTKTest.h"
 
-#include <wx/zipstrm.h>
-#include <wx/zstream.h>
-#include <wx/sstream.h>
-#include <wx/wfstream.h>
-#include <wx/fs_zip.h>
-
+#include "albaZipArchive.h"
 #include "albaVMEItemVTK.h"
 #include "albaString.h"
 #include "albaVMEStorage.h"
@@ -401,8 +396,8 @@ void albaVMEItemVTKTest::TestStoreToArchive()
   albaString tmp_archive;
   storage->GetTmpFile(tmp_archive);
 
-  wxFileOutputStream out(tmp_archive.GetCStr());
-  wxZipOutputStream zip(out);
+  albaZipArchive zip;
+  CPPUNIT_ASSERT(zip.Create(tmp_archive));
 
   item->SetIOModeToMemory();
   CPPUNIT_ASSERT(strcmp(item->GetDataFileExtension(), "vtp") == 0);
@@ -413,7 +408,7 @@ void albaVMEItemVTKTest::TestStoreToArchive()
 
   result = item->StoreToArchive(zip);
 
-  if (!zip.Close() || !out.Close())
+  if (!zip.Close())
   {
     result = false;
   }

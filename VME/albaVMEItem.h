@@ -18,12 +18,6 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/zipstrm.h>
-#include <wx/zstream.h>
-#include <wx/sstream.h>
-#include <wx/wfstream.h>
-#include <wx/fs_zip.h>
-
 #include "albaReferenceCounted.h"
 #include "albaTimeStamped.h"
 #include "albaEventSender.h"
@@ -38,6 +32,7 @@
 // forward declarations :
 //----------------------------------------------------------------------------
 class albaVME;
+class albaZipArchive;
 class albaOBB;
 class albaStorageElement;
 class albaTagArray;
@@ -241,7 +236,7 @@ public:
   const char *GetArchiveFileName() {return m_ArchiveFileName.GetCStr();};
 
   /** Serialize the data into the compressed archive.*/
-  virtual bool StoreToArchive(wxZipOutputStream &zip) = 0;
+  virtual bool StoreToArchive(albaZipArchive &zip) = 0;
 
   /** Set temp file name for the item.*/
   void SetTempFileName(albaString &tmp) {m_TmpFileName = tmp;};

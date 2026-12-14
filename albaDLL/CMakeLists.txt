@@ -65,7 +65,6 @@ SET(BASE_SRCS
 ../Base/albaUtility.h
 ../Base/vtkALBASmartPointer.h
 ../Base/vtkALBAToLinearTransform.h
-../Base/albaZipUtility.cpp		../Base/albaZipUtility.h
 )
 
 IF (ALBA_USE_VTK)
@@ -202,6 +201,7 @@ SET(GUI_SRCS
   ../Gui/albaGUIApplicationSettings.cpp  	../Gui/albaGUIApplicationSettings.h
   ../Gui/albaGUIButton.cpp  				../Gui/albaGUIButton.h
   ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
+  ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaGUICheckListBox.cpp  			../Gui/albaGUICheckListBox.h
   ../Gui/albaGUIVMETree.cpp  				../Gui/albaGUIVMETree.h
   ../Gui/albaGUIColorSwatch.cpp  			../Gui/albaGUIColorSwatch.h

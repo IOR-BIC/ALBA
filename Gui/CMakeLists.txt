@@ -23,6 +23,7 @@ SET(PROJECT_SRCS
   albaGUIApplicationSettings.cpp  	albaGUIApplicationSettings.h
   albaGUIButton.cpp  				albaGUIButton.h
   albaGUIDecl.cpp  					albaGUIDecl.h
+  albaZipArchive.cpp  					albaZipArchive.h
   albaGUICheckListBox.cpp  			albaGUICheckListBox.h
   albaGUIVMETree.cpp  				albaGUIVMETree.h
   albaGUIColorSwatch.cpp  			albaGUIColorSwatch.h

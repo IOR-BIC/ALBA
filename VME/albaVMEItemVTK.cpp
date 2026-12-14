@@ -25,6 +25,7 @@
 
 
 #include "albaVMEItemVTK.h"
+#include "albaZipArchive.h"
 
 #include "albaVMEStorage.h"
 #include "albaIndent.h"
@@ -796,13 +797,10 @@ void albaVMEItemVTK::GetOutputMemory(const char *&out_str, int &size)
   size = m_OutputMemorySize;
 }
 //-------------------------------------------------------------------------
-bool albaVMEItemVTK::StoreToArchive(wxZipOutputStream &zip)
+bool albaVMEItemVTK::StoreToArchive(albaZipArchive &zip)
 //-------------------------------------------------------------------------
 {
-  if (!zip.PutNextEntry(m_URL.GetCStr(), wxDateTime::Now(), m_OutputMemorySize) || !zip.Write(m_OutputMemory, m_OutputMemorySize))
-    return false;
-  bool write_res = zip.LastWrite() == m_OutputMemorySize;
-  return write_res;
+  return zip.AddEntry(m_URL, m_OutputMemory, m_OutputMemorySize);
 }
 
 //----------------------------------------------------------------------------
