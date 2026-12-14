@@ -25,6 +25,7 @@
 
 #include "albaGUIListCtrlBitmap.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 //----------------------------------------------------------------------------
 // EVENT_TABLE

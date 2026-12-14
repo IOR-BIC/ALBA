@@ -23,6 +23,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaLogicWithManagers.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIButton.h"
 #include "albaGUIHyperLink.h"
 #include "albaGUILab.h"
@@ -155,7 +156,7 @@ void albaGUIDialogProsthesisSelection::CreateDialog()
 			m_ProducerImageFullName = DBDir + m_CurrentProducer->GetImgFileName();
 		}
 
-		wxString imagesPath = albaGetConfigDirectory().ToAscii();
+		wxString imagesPath = albaGetConfigDirectory().GetCStr();
 		wxString imgPath = imagesPath + "/Wizard/Producer.bmp"; // Default
 
 		if (wxFileExists(m_ProducerImageFullName))

@@ -28,6 +28,7 @@
 class vtkProperty;
 class vtkLookupTable;
 class vtkImageData;
+class wxBitmap;
 
 //----------------------------------------------------------------------------
 // mmaMaterial:

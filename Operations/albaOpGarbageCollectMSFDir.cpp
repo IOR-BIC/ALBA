@@ -25,6 +25,7 @@
 
 #include "albaOpGarbageCollectMSFDir.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 

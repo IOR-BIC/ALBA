@@ -25,6 +25,7 @@
 #include "albaAnimate.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaGUIValidator.h"
 #include "albaGUIButton.h"

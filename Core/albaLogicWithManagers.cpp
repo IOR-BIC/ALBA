@@ -23,6 +23,7 @@
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaLogicWithManagers.h"
 #include <wx/config.h>
@@ -259,7 +260,7 @@ void albaLogicWithManagers::Init(int argc, char **argv)
 	m_AboutDialog->SetWebSite("https://github.com/IOR-BIC/ALBA");
 	m_AboutDialog->SetCitationPaper(m_CitationPaper.GetCStr());
 
-	wxString imagePath = albaGetConfigDirectory().ToAscii();
+	wxString imagePath = albaGetConfigDirectory().GetCStr();
 	imagePath += "\\" + m_AboutImage;
 	m_AboutDialog->SetImagePath(imagePath);
 }
@@ -376,7 +377,7 @@ void albaLogicWithManagers::PlugProsthesisDBManager(albaString passPhrase /*= ""
 
 	m_ProsthesisDBManager->LoadDB();
 
-	wxString imagesPath = albaGetConfigDirectory().ToAscii();
+	wxString imagesPath = albaGetConfigDirectory().GetCStr();
 }
 
 // Plug
@@ -1616,9 +1617,9 @@ void albaLogicWithManagers::CreateToolbar()
 	m_ToolBar->SetMargins(0, 0);
 	m_ToolBar->SetToolSeparation(2);
 	m_ToolBar->SetToolBitmapSize(wxSize(20, 20));
-	m_ToolBar->AddTool(MENU_FILE_NEW, "New " + m_Extension + " storage file", albaPictureFactory::GetPictureFactory()->GetBmp("FILE_NEW"));
-	m_ToolBar->AddTool(MENU_FILE_OPEN, _("Open " + m_Extension + " storage file"), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_OPEN"));
-	m_ToolBar->AddTool(MENU_FILE_SAVE, _("Save current " + m_Extension + " storage file"), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_SAVE"));
+	m_ToolBar->AddTool(MENU_FILE_NEW, ("New " + m_Extension + " storage file").GetCStr(), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_NEW"));
+	m_ToolBar->AddTool(MENU_FILE_OPEN, _(("Open " + m_Extension + " storage file").GetCStr()), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_OPEN"));
+	m_ToolBar->AddTool(MENU_FILE_SAVE, _(("Save current " + m_Extension + " storage file").GetCStr()), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_SAVE"));
 	m_ToolBar->AddSeparator();
 
 	m_ToolBar->AddTool(MENU_FILE_PRINT, _("Print the selected view"), albaPictureFactory::GetPictureFactory()->GetBmp("PRINT"));
@@ -1842,7 +1843,7 @@ void albaLogicWithManagers::ShowWebSite(wxString url)
 	//and open this file
 	if (url.Contains("#"))
 	{
-		wxString tmpHtmlFileName = albaGetAppDataDirectory().ToAscii();
+		wxString tmpHtmlFileName = albaGetAppDataDirectory().GetCStr();
 		tmpHtmlFileName += "/loadPage.html";
 
 		FILE *tmpHtmlFile = fopen(tmpHtmlFileName.ToAscii(), "w");
@@ -1940,7 +1941,7 @@ void albaLogicWithManagers::StoreLayout()
 		root->Initialize();
 		xmlStorage->SetDocument(root);
 
-		wxString layout_file = albaGetAppDataDirectory().ToAscii();
+		wxString layout_file = albaGetAppDataDirectory().GetCStr();
 		layout_file << "\\layout.mly";
 
 		wxFrame *frame = (wxFrame *)albaGetFrame();
@@ -1983,7 +1984,7 @@ void albaLogicWithManagers::RestoreLayout()
 	root->Initialize();
 	xmlStorage->SetDocument(root);
 
-	wxString layout_file  = albaGetAppDataDirectory().ToAscii();
+	wxString layout_file  = albaGetAppDataDirectory().GetCStr();
 	layout_file << "\\layout.mly";
 	xmlStorage->SetURL(layout_file);
 	if(wxFileExists(layout_file) && xmlStorage->Restore()==ALBA_OK)

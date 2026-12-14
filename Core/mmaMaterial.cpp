@@ -30,6 +30,7 @@
 
 #include "mmaMaterial.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUILutPreset.h"
 

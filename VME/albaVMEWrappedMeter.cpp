@@ -2076,7 +2076,7 @@ void albaVMEWrappedMeter::SaveInFile()
 //-------------------------------------------------------------------------
 {
 	/*albaString initialFileName;
-	initialFileName = albaGetDocumentsDirectory().ToAscii();
+	initialFileName = albaGetDocumentsDirectory().GetCStr();
 	initialFileName.Append("\\WrapperMeter.txt");
 
 	albaString wildc = "configuration file (*.txt)|*.txt";

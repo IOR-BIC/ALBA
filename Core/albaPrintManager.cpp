@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 //#include "albaPrintout.h"
 #include "albaView.h"
 

@@ -1020,7 +1020,7 @@ bool albaTool2DMeasureTemplate::Save(albaVME *input, wxString tag)
 wxString albaTool2DMeasureTemplate::GetConfigDirectory()
 {
 	//getting the Config directory
-	wxString config_dir = albaGetApplicationDirectory().ToAscii();
+	wxString config_dir = albaGetApplicationDirectory().GetCStr();
 
 #ifdef _DEBUG
 	config_dir = ALBA_SOURCE_DIR;

@@ -133,7 +133,7 @@ void albaHTMLTemplateParserBlock::AddImageVar(wxString name, albaView *view, wxS
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory();
+	wxString logPath = albaGetAppDataDirectory().GetCStr();
 	wxString imagePath = logPath + "\\imm.png";
 
 	view->CameraUpdate();
@@ -171,7 +171,7 @@ void albaHTMLTemplateParserBlock::AddImageVar(wxString name, vtkImageData *image
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory().ToAscii();
+	wxString logPath = albaGetAppDataDirectory().GetCStr();
 	wxString imagePath = logPath + "\\imm.jpg";
 
 	vtkJPEGWriter *imageJPEGWriter;
@@ -222,7 +222,7 @@ void albaHTMLTemplateParserBlock::PushImageVar(wxString name, albaView *view, wx
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory().ToAscii();
+	wxString logPath = albaGetAppDataDirectory().GetCStr();
 	wxString imagePath = logPath + "\\imm.jpg";
 
 	view->CameraUpdate();
@@ -240,7 +240,7 @@ void albaHTMLTemplateParserBlock::PushImageVar(wxString name, vtkImageData *imag
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory().ToAscii();
+	wxString logPath = albaGetAppDataDirectory().GetCStr();
 	wxString imagePath = logPath + "\\imm.jpg";
 
 	vtkJPEGWriter *imageJPEGWriter;

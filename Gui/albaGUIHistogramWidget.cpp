@@ -25,6 +25,7 @@
 
 #include "albaGUIHistogramWidget.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaRWI.h"
 #include "albaGUI.h"
 #include "albaVME.h"

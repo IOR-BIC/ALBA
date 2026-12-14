@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -308,7 +309,7 @@ void albaOpImporterMSF::RemoveTempDirectory()
   if (m_TmpDir != "")
   {
     wxString working_dir;
-    working_dir = albaGetAppDataDirectory().ToAscii();
+    working_dir = albaGetAppDataDirectory().GetCStr();
     wxSetWorkingDirectory(working_dir);
     //remove tmp directory due to zip extraction or compression
     if(::wxDirExists(m_TmpDir.GetCStr()))

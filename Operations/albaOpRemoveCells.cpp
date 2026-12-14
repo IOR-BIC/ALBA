@@ -27,6 +27,7 @@
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaGUIDialog.h"

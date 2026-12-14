@@ -28,6 +28,7 @@
 #include <wx/filename.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaVMELandmark.h"
 
 #include <fstream>

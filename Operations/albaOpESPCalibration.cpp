@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaOpESPCalibration.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaGUI.h"
 #include "albaHTMLTemplateParser.h"

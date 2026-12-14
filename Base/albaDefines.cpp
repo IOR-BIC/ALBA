@@ -15,9 +15,7 @@
 =========================================================================*/
 #include "albaDefines.h"
 #include "albaMutexLock.h"
-#include "albaGUIBusyInfo.h"
 
-#include "wx/string.h"
 #include "albaIncludeWIN32.h"
 
 #include <stdio.h>
@@ -36,73 +34,60 @@ static albaMutexLock albaLogMutex;
 static char albaLogBuffer[BUFFER_DIMENSION];
 
 //------------------------------------------------------------------------------
+// Default message handler, used when the GUI library has not installed its own
+static void albaConsoleMessageHandler(albaMessageType type, const char *message)
+{
+  switch (type)
+  {
+    case ALBA_MSG_LOG:         cout << message << endl; break;
+    case ALBA_MSG_INFORMATION: cerr << message; break;
+    case ALBA_MSG_WARNING:     cerr << "Warning: " << message; break;
+    case ALBA_MSG_ERROR:       cerr << "Error:" << message; break;
+  }
+}
+
+static albaMessageHandler albaCurrentMessageHandler = albaConsoleMessageHandler;
+
+//------------------------------------------------------------------------------
+void albaSetMessageHandler(albaMessageHandler handler)
+{
+  albaCurrentMessageHandler = handler ? handler : albaConsoleMessageHandler;
+}
+
+//------------------------------------------------------------------------------
+// Formats the message and passes it to the message handler. The message is
+// copied so that the handler runs without holding the log mutex.
+#define ALBA_SEND_MESSAGE(type) \
+  albaLogMutex.Lock(); \
+  ALBA_PRINT_MACRO(format,albaLogBuffer,sizeof(albaLogBuffer)); \
+  std::string message = albaLogBuffer; \
+  albaLogMutex.Unlock(); \
+  albaCurrentMessageHandler(type, message.c_str());
+
+//------------------------------------------------------------------------------
 void albaLogMessage(const char *format, ...)
 {
-  albaLogMutex.Lock();
-
-	ALBA_PRINT_MACRO(format,albaLogBuffer,sizeof(albaLogBuffer));
-	
-	wxString logStr = albaLogBuffer;
-	
-	//The print macro removes the double %% so we need to reintroduce them before call wxLogMessage
-	logStr.Replace("%", "%%");
-	logStr << "\n";
-  wxLogMessage(logStr);
-  
-  albaLogMutex.Unlock();
+  ALBA_SEND_MESSAGE(ALBA_MSG_LOG);
 }
 //------------------------------------------------------------------------------
 // open a warning dialog and write a message
 void albaWarningMessage(const char *format, ...)
 {
-	albaGUIBusyInfo::HideAll();
-  albaLogMutex.Lock();
-  ALBA_PRINT_MACRO(format,albaLogBuffer,sizeof(albaLogBuffer));
-
-#ifdef ALBA_USE_WX
-  wxMessageBox(albaLogBuffer,"Warning Message",wxOK|wxICON_WARNING);
-#else
-  cerr << "Warning: " << albaLogBuffer;    
-#endif
-  
-  albaLogMutex.Unlock();
-	albaGUIBusyInfo::ShowAll();
+  ALBA_SEND_MESSAGE(ALBA_MSG_WARNING);
 }
 
 //------------------------------------------------------------------------------
 // open an error dialog and write a message
 void albaErrorMessage(const char *format, ...)
 {
-	albaGUIBusyInfo::HideAll();
-  albaLogMutex.Lock();
-  ALBA_PRINT_MACRO(format,albaLogBuffer,sizeof(albaLogBuffer));
-
-#ifdef ALBA_USE_WX
-  wxMessageBox(albaLogBuffer,"Error Message",wxOK|wxICON_ERROR);
-#else
-  cerr << "Error:" << albaLogBuffer;
-#endif
-  
-  albaLogMutex.Unlock();
-	albaGUIBusyInfo::ShowAll();
+  ALBA_SEND_MESSAGE(ALBA_MSG_ERROR);
 }
 
 //------------------------------------------------------------------------------
 // open a message dialog and write a message
 void albaMessage(const char *format, ...)
 {
-	albaGUIBusyInfo::HideAll();
-  albaLogMutex.Lock();
-  ALBA_PRINT_MACRO(format,albaLogBuffer,sizeof(albaLogBuffer));
-
-#ifdef ALBA_USE_WX
-  wxMessageBox(albaLogBuffer,"Information",wxOK|wxICON_INFORMATION);
-#else
-  cerr << albaLogBuffer;
-#endif
-  
-  albaLogMutex.Unlock();
-	albaGUIBusyInfo::ShowAll();
+  ALBA_SEND_MESSAGE(ALBA_MSG_INFORMATION);
 }
 
 

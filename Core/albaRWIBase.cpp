@@ -26,6 +26,7 @@
 
 #include "albaRWIBase.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include <wx/event.h>
 #include <wx/utils.h>

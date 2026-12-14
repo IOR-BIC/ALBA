@@ -26,6 +26,7 @@
 #include "albaOpExporterDicFile.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "vtkALBASmartPointer.h"
 #include "albaVMELandmarkCloud.h"

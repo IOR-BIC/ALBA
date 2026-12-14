@@ -31,6 +31,7 @@
 #include <wx/imaglist.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaGUIAboutDialog.h"
 #include "albaGUITree.h"

@@ -20,6 +20,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "vtkALBAAssembly.h"
 #include "vtkALBASmartPointer.h"

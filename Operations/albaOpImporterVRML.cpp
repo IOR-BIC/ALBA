@@ -25,6 +25,7 @@
 #include "albaOpImporterVRML.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIDialog.h"
 
 #include "mmaMaterial.h"

@@ -27,6 +27,7 @@
 #include "albaGUILutSlider.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 
 #define BUTT_H 20

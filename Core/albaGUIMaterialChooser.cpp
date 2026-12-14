@@ -35,6 +35,7 @@
 #include <fstream>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "mmaMaterial.h"
 #include "albaRWIBase.h"
 #include "albaGUIButton.h"

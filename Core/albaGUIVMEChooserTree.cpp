@@ -26,6 +26,7 @@
 
 #include "albaGUIVMEChooserTree.h" 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIDialog.h"
 #include "albaPics.h" 
 #include "albaEvent.h"

@@ -201,6 +201,7 @@ SET(GUI_SRCS
   ../Gui/albaWXLog.cpp  					../Gui/albaWXLog.h
   ../Gui/albaGUIApplicationSettings.cpp  	../Gui/albaGUIApplicationSettings.h
   ../Gui/albaGUIButton.cpp  				../Gui/albaGUIButton.h
+  ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
   ../Gui/albaGUICheckListBox.cpp  			../Gui/albaGUICheckListBox.h
   ../Gui/albaGUIVMETree.cpp  				../Gui/albaGUIVMETree.h
   ../Gui/albaGUIColorSwatch.cpp  			../Gui/albaGUIColorSwatch.h

@@ -25,6 +25,7 @@
 #include "albaOpExporterSTL.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaVME.h"

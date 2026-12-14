@@ -27,6 +27,7 @@
 #include "albaGUIDialog.h"
 #include "albaGUIBusyInfo.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 //----------------------------------------------------------------------------
 // Event Table:

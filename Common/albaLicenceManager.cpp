@@ -10,6 +10,7 @@ Copyright (c) 2001/2005
 CINECA - Interuniversity Consortium (www.cineca.it)
 =========================================================================*/
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaCrypt.h"
 #include "albaDefines.h"

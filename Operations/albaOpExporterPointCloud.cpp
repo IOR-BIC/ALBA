@@ -21,6 +21,7 @@
 #include "albaOpExporterPointCloud.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIBusyInfo.h"
 #include "albaVMEPointCloud.h"
 

@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaString.h"
+#include "albaDecl.h"
 #include "albaMatrix.h"
 
 #include <stdio.h>
@@ -203,6 +204,40 @@ albaString& albaString::operator+=(const char *s)
   Append(s);
   return *this;
 }
+
+//----------------------------------------------------------------------------
+albaString operator+(const albaString &s1, const albaString &s2)
+{
+  albaString result(s1);
+  result += s2.GetCStr();
+  return result;
+}
+//----------------------------------------------------------------------------
+albaString operator+(const albaString &s1, const char *s2)
+{
+  albaString result(s1);
+  result += s2;
+  return result;
+}
+//----------------------------------------------------------------------------
+albaString operator+(const char *s1, const albaString &s2)
+{
+  albaString result(s1);
+  result += s2.GetCStr();
+  return result;
+}
+#ifdef ALBA_USE_WX
+//----------------------------------------------------------------------------
+wxString operator+(const albaString &s1, const wxString &s2)
+{
+  return wxString(s1.GetCStr()) + s2;
+}
+//----------------------------------------------------------------------------
+wxString operator+(const wxString &s1, const albaString &s2)
+{
+  return s1 + s2.GetCStr();
+}
+#endif
 
 //----------------------------------------------------------------------------
 const char * albaString::GetCStr() const
@@ -719,7 +754,7 @@ const char *albaString::BaseName(const char *filename)
 void albaString::ExtractPathName()
 //----------------------------------------------------------------------------
 {
-  *this = wxPathOnly(GetCStr());
+  *this = albaPathOnly(GetCStr());
 }
 
 //----------------------------------------------------------------------------

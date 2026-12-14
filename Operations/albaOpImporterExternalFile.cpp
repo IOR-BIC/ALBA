@@ -26,6 +26,7 @@
 #include "albaOpImporterExternalFile.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaVMEExternalData.h"
 #include "wx/filename.h"

@@ -31,6 +31,7 @@
 #include <wx/dialog.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaTagArray.h"
 
@@ -92,7 +93,7 @@ void albaGUIDictionaryWidget::LoadDictionary()
 //----------------------------------------------------------------------------
 {
   wxString wild_dict	= "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
-  wxString m_dict		  = albaGetApplicationDirectory().ToAscii();
+  wxString m_dict		  = albaGetApplicationDirectory().GetCStr();
   m_dict = m_dict + "\\Config\\Dictionary\\";
 	wxString file       = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File",m_List).ToAscii();
 	if(file != "") LoadDictionary(file);

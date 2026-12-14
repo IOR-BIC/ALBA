@@ -27,6 +27,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "wx\statline.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaGUIDialog.h"

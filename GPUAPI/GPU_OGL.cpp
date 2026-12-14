@@ -22,6 +22,7 @@
 #include "wglew.h"
 #include "albaDefines.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 /*static*/bool albaGPUOGL::glo_bGPUOGLSupported = false;
 /*static*/bool albaGPUOGL::glo_bGPUOGLInitialized = false;

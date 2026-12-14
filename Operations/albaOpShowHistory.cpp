@@ -22,6 +22,7 @@
 
 #include "albaOpShowHistory.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaAttributeTraceability.h"
 #include "albaVMEIterator.h"
 #include "albaGUIDialog.h"

@@ -26,6 +26,7 @@
 
 #include "albaGUIListCtrl.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaString.h"
 #include "albaPics.h"
 //----------------------------------------------------------------------------

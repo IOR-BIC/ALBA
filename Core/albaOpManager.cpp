@@ -27,6 +27,7 @@
 #include "albaOpManager.h"
 #include <wx/tokenzr.h>
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaOp.h"
 #include "albaUser.h"
 #include "albaGUI.h"

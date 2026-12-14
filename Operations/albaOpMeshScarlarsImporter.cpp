@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaOpMeshScarlarsImporter.h"
 
 #include "albaVMEMesh.h"

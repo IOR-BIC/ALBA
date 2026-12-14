@@ -28,6 +28,7 @@
 #include "wx/utils.h"
 #include <wx/laywin.h>
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaSceneNode.h"
 #include "albaSceneGraph.h"

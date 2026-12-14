@@ -30,6 +30,7 @@
 #include <fstream>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaGUIRangeSlider.h"
 #include "albaGUIButton.h"

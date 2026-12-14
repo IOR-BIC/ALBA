@@ -22,6 +22,7 @@
 #include "wx/grid.h"
 #include "wx/listctrl.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIPanel.h"
 #include "albaEvent.h"
 #include "albaObserver.h"

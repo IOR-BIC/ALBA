@@ -26,6 +26,7 @@
 #include "albaObjectFactory.h"
 
 #include <vector>
+#include <string>
 #include <assert.h>
 #include "stdio.h"
 
@@ -245,11 +246,12 @@ bool albaXMLElement::GetAttribute(const char *name, albaString &value)
 	value=albaXMLString(xml_value);
 
 	// Convert old MAF format 
-	wxString val = value;
-	if (val.SubString(0, 2) == "maf")
+	std::string val = value.GetCStr();
+	if (val.compare(0, 3, "maf") == 0)
 	{
-		val.Replace("maf", "alba");
-		value = val;
+		for (size_t pos = 0; (pos = val.find("maf", pos)) != std::string::npos; pos += 4)
+			val.replace(pos, 3, "alba");
+		value = val.c_str();
 	}
 
   return true;

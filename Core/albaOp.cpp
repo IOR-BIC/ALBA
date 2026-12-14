@@ -23,6 +23,7 @@
 #include "albaOp.h"
 #include "albaAbsOpManager.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaSmartPointer.h"
 #include "albaGUI.h"
 #include "albaGUIHolder.h"

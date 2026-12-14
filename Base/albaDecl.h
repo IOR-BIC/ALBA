@@ -20,7 +20,6 @@ PURPOSE.  See the above copyright notice for more information.
 // because force most of the ALBA to be rebuilt
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 #include "albaDefines.h"
-#include <wx/bitmap.h>
 
 #include "albaString.h"
 
@@ -55,12 +54,6 @@ Whether you are involved in medical research, diagnostic imaging, or clinical ap
 Explore the capabilities of ALBA today to enhance your biomedical applications effectively.
 
 */
-
-//----------------------------------------------------------------------------
-// forward declarations :
-//----------------------------------------------------------------------------
-class wxColour;
-class wxWindow;
 
 //----------------------------------------------------------------------------
 // constant
@@ -259,73 +252,54 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 // global functions
 //----------------------------------------------------------------------------
 
-/**
-return the application frame window.
-to be used as parent of panels to be shown later. */
-ALBA_EXPORT extern wxWindow* albaGetFrame();
+// The functions that use the GUI library (frame, yield, file dialogs, colors, bitmaps,
+// last user folder) are declared in albaGUIDecl.h
 
-/** global function to retrieve the vme base type. */
-//albaVmeBaseTypes albaGetBaseType(albaVME* vme); //(to be removed Marco)
+/** Type of a function that returns the application name, used by albaGetAppDataDirectory. */
+typedef albaString (*albaAppNameProvider)();
 
-/** to be used by albaGUIFrame and derived class only */
-ALBA_EXPORT void albaSetFrame(wxWindow* frame);
-
-/** process pending events. be careful not to call it recursively */
-ALBA_EXPORT void albaYield();
-
-/** process pending events. be careful not to call it recursively */
-ALBA_EXPORT void albaEnableYielding(bool enable = true);
-
-/** show the Dir Selection Dialog Box */
-ALBA_EXPORT wxString  albaGetDirName(const char * initial, const char * title = "Select Directory", wxWindow *parent = NULL);
-
-/** show the File Open Dialog Box */
-ALBA_EXPORT wxString  albaGetOpenFile(const char * initial, const char * wildcard, const char * title = "Open File", wxWindow *parent = NULL);
-
-/** show the File Open Dialog Box for multiple file selection */
-ALBA_EXPORT void albaGetOpenMultiFiles(const char * path, const char * wildcard, std::vector<wxString> &files, const char * title = "Open Files", wxWindow *parent = NULL);
-
-/** show the File Save Dialog Box */
-ALBA_EXPORT wxString  albaGetSaveFile(const char * initial, const char * wildcard, const char * title = "Save File", wxWindow *parent = NULL, bool warnOverWrite = true);
-
-/** Resets the Random Color Selection used for test repeatability */
-ALBA_EXPORT void albaResetRandomColor();
-
-/** return a random wxColour from a palette of 16 */
-ALBA_EXPORT wxColour  albaRandomColor();
-
-/** Used to generate gray scale bitmap given a colored one.*/
-ALBA_EXPORT wxBitmap albaWhiteFade(wxBitmap bmp, double level = 0.5);
-
-/** Used to generate red scale bitmap to represent a VME with data not present.*/
-ALBA_EXPORT wxBitmap albaBlueScale(wxBitmap bmp);
+/** Set the function that returns the application name (installed by the GUI library).
+Without it the name of the executable is used. */
+ALBA_EXPORT void albaSetAppNameProvider(albaAppNameProvider provider);
 
 /** return the application start-up directory */
-ALBA_EXPORT wxString  albaGetApplicationDirectory();
+ALBA_EXPORT albaString albaGetApplicationDirectory();
 
 /** return the WorkingData directory */
-ALBA_EXPORT wxString  albaGetAppDataDirectory();
+ALBA_EXPORT albaString albaGetAppDataDirectory();
 
 /** return the Documents directory */
-ALBA_EXPORT wxString albaGetDocumentsDirectory();
+ALBA_EXPORT albaString albaGetDocumentsDirectory();
 
-/** return the Last User directory */
-ALBA_EXPORT wxString albaGetLastUserFolder();
-
-/** Open the file whit the system default application*/
-ALBA_EXPORT void albaOpenWithDefaultApp(const char *filename);
-
-/** return the Last User directory */
-ALBA_EXPORT void albaSetAppDebugDir(wxString ddir);
+/** Set the application directory to use instead of the executable one (debug) */
+ALBA_EXPORT void albaSetAppDebugDir(const char *ddir);
 
 /** return the config directory */
-ALBA_EXPORT wxString albaGetConfigDirectory();
-
-/** Set the Last User directory */
-ALBA_EXPORT void albaSetLastUserFolder(albaString folder);
+ALBA_EXPORT albaString albaGetConfigDirectory();
 
 /** translate an event-id into a readable string */
-ALBA_EXPORT wxString  albaIdString(int id);
+ALBA_EXPORT albaString albaIdString(int id);
+
+/** Return true if the file exists (false for a directory) */
+ALBA_EXPORT bool albaFileExists(const char *filename);
+
+/** Return true if the directory exists */
+ALBA_EXPORT bool albaDirExists(const char *dir);
+
+/** Create a directory (not its parents); return true on success */
+ALBA_EXPORT bool albaMkdir(const char *dir);
+
+/** Remove an empty directory; return true on success */
+ALBA_EXPORT bool albaRmdir(const char *dir);
+
+/** Remove a file; return true on success */
+ALBA_EXPORT bool albaRemoveFile(const char *filename);
+
+/** Rename or move a file, overwriting the destination; return true on success */
+ALBA_EXPORT bool albaRenameFile(const char *oldName, const char *newName);
+
+/** Return the path of a file name without the last separator ("" if there is none) */
+ALBA_EXPORT albaString albaPathOnly(const char *filename);
 
 ALBA_EXPORT float RoundValue(float f_in, int decimal_digits = 2);
 ALBA_EXPORT double RoundValue(double d_in, int decimal_digits = 2);
@@ -334,9 +308,6 @@ ALBA_EXPORT double RoundValue(double d_in, int decimal_digits = 2);
 ALBA_EXPORT void albaFormatDataSize(long long size, albaString& szOut);
 
 ALBA_EXPORT int* GetALBAExpertMode();
-
-/** Tries to open the files and ask the user for try again*/
-ALBA_EXPORT FILE *albaTryOpenFile(const char *filename, const char *mode);
 
 
 #endif

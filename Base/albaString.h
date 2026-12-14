@@ -283,6 +283,16 @@ protected:
   albaID m_Size;
 };
 
+/** Concatenation */
+ALBA_EXPORT albaString operator+(const albaString &s1, const albaString &s2);
+ALBA_EXPORT albaString operator+(const albaString &s1, const char *s2);
+ALBA_EXPORT albaString operator+(const char *s1, const albaString &s2);
+#ifdef ALBA_USE_WX
+/** Concatenation with wxString, as before the operators above (to be removed with the other wxString conversions) */
+ALBA_EXPORT wxString operator+(const albaString &s1, const wxString &s2);
+ALBA_EXPORT wxString operator+(const wxString &s1, const albaString &s2);
+#endif
+
 /**
      Class Name : albaCString.
      this string class is thought to simply wrap a c-string: no memory copy.

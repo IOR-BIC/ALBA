@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaPositionalEventRouter.h"
 #include "albaOpMeasure2D.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaTool2DMeasurePoint.h"
 #include "albaTool2DMeasureDistance.h"

@@ -28,6 +28,7 @@
 #include "albaGUIViewArea.h"
 #include <wx/icon.h>
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaPics.h"
 #include "albaAbsLogicManager.h"

@@ -24,6 +24,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaPositionalEventRouter.h"
 #include "albaOpAddLandmark.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 #include "albaGUIDictionaryWidget.h"
@@ -1123,7 +1124,7 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *elem = doc->createElement(albaXMLString("Landmark"));
 
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node = doc->createTextNode(albaXMLString("Landmark"));
-		node->setNodeValue(albaXMLString(*it));
+		node->setNodeValue(albaXMLString((const char *)(*it).ToAscii()));
 		elem->appendChild(node);
 
 		firtsGroup->appendChild(elem);
@@ -1140,14 +1141,14 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 
 		// GROUP
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *group = doc->createElement(albaXMLString("Group"));
-		group->setAttribute(albaXMLString("Name"), albaXMLString(name));
+		group->setAttribute(albaXMLString("Name"), albaXMLString((const char *)name.ToAscii()));
 
 		for (int j=0; j < m_LandmarkGroupVect[i].size(); j++)
 		{
 			XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *elem = doc->createElement(albaXMLString("Landmark"));
 
 			XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node = doc->createTextNode(albaXMLString("Landmark"));
-			node->setNodeValue(albaXMLString(m_LandmarkGroupVect[i][j]));
+			node->setNodeValue(albaXMLString((const char *)m_LandmarkGroupVect[i][j].ToAscii()));
 			elem->appendChild(node);
 
 			group->appendChild(elem);

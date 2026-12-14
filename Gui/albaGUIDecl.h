@@ -1,0 +1,76 @@
+/*=========================================================================
+
+ Program: ALBA (Agile Library for Biomedical Applications)
+ Module: albaGUIDecl
+ Authors: Silvano Imboden, Gianluigi Crimi
+
+ Copyright (c) BIC
+ All rights reserved. See Copyright.txt or
+
+
+ This software is distributed WITHOUT ANY WARRANTY; without even
+ the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+ PURPOSE.  See the above copyright notice for more information.
+
+=========================================================================*/
+#ifndef __albaGUIDecl_H__
+#define __albaGUIDecl_H__
+
+#include "albaDefines.h"
+#include "albaDecl.h"
+
+#include <vector>
+
+/** Global functions that use the GUI library; the ones that do not need it are in albaDecl.h */
+
+/**
+return the application frame window.
+to be used as parent of panels to be shown later. */
+ALBA_EXPORT extern wxWindow* albaGetFrame();
+
+/** to be used by albaGUIFrame and derived class only */
+ALBA_EXPORT void albaSetFrame(wxWindow* frame);
+
+/** process pending events. be careful not to call it recursively */
+ALBA_EXPORT void albaYield();
+
+/** process pending events. be careful not to call it recursively */
+ALBA_EXPORT void albaEnableYielding(bool enable = true);
+
+/** show the Dir Selection Dialog Box */
+ALBA_EXPORT wxString  albaGetDirName(const char * initial, const char * title = "Select Directory", wxWindow *parent = NULL);
+
+/** show the File Open Dialog Box */
+ALBA_EXPORT wxString  albaGetOpenFile(const char * initial, const char * wildcard, const char * title = "Open File", wxWindow *parent = NULL);
+
+/** show the File Open Dialog Box for multiple file selection */
+ALBA_EXPORT void albaGetOpenMultiFiles(const char * path, const char * wildcard, std::vector<wxString> &files, const char * title = "Open Files", wxWindow *parent = NULL);
+
+/** show the File Save Dialog Box */
+ALBA_EXPORT wxString  albaGetSaveFile(const char * initial, const char * wildcard, const char * title = "Save File", wxWindow *parent = NULL, bool warnOverWrite = true);
+
+/** Resets the Random Color Selection used for test repeatability */
+ALBA_EXPORT void albaResetRandomColor();
+
+/** return a random wxColour from a palette of 16 */
+ALBA_EXPORT wxColour  albaRandomColor();
+
+/** Used to generate gray scale bitmap given a colored one.*/
+ALBA_EXPORT wxBitmap albaWhiteFade(wxBitmap bmp, double level = 0.5);
+
+/** Used to generate red scale bitmap to represent a VME with data not present.*/
+ALBA_EXPORT wxBitmap albaBlueScale(wxBitmap bmp);
+
+/** return the Last User directory */
+ALBA_EXPORT wxString albaGetLastUserFolder();
+
+/** Set the Last User directory */
+ALBA_EXPORT void albaSetLastUserFolder(albaString folder);
+
+/** Open the file whit the system default application*/
+ALBA_EXPORT void albaOpenWithDefaultApp(const char *filename);
+
+/** Tries to open the files and ask the user for try again*/
+ALBA_EXPORT FILE *albaTryOpenFile(const char *filename, const char *mode);
+
+#endif

@@ -14,6 +14,7 @@ PURPOSE. See the above copyright notice for more information.
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the APP must include "albaDefines.h" as first.
 // This force to include Window, wxWidgets and VTK exactly in this order.
@@ -75,8 +76,8 @@ void appLogic::Init(int argc, char **argv)
 	albaLogicWithManagers::Init(argc, argv);
 	m_Win->ShowDockPane("logbar", false);
 
-	if (!wxDirExists(albaGetAppDataDirectory().ToAscii()))
-		wxMkDir(albaGetAppDataDirectory().ToAscii());
+	if (!wxDirExists(albaGetAppDataDirectory().GetCStr()))
+		wxMkDir(albaGetAppDataDirectory().GetCStr());
 
 	InitAboutDialog();
 

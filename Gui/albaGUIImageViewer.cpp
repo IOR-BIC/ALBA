@@ -26,6 +26,7 @@
 #include "albaGUIImageViewer.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaGUIButton.h"
 #include "albaGUIDialog.h"

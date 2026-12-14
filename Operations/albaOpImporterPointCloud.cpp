@@ -26,6 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaVMEPointCloud.h"

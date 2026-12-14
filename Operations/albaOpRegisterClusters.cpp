@@ -25,6 +25,7 @@
 #include "albaOpRegisterClusters.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include <albaGUIBusyInfo.h>
 
 #include "albaEvent.h"

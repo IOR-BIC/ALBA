@@ -3,7 +3,7 @@
  Program: ALBA (Agile Library for Biomedical Applications)
  Module: albaDecl
  Authors: Silvano Imboden
- 
+
  Copyright (c) BIC
  All rights reserved. See Copyright.txt or
 
@@ -16,377 +16,202 @@
 #include "albaDefines.h"
 
 #include "albaDecl.h"
-#include <wx/uri.h>
-#include "wx/filename.h"
 
 #include <math.h>
-#include "wx\stdpaths.h"
-#include "wx\msw\registry.h"
-#include "albaLogicWithManagers.h"
-#include "albaColor.h"
-#include "wx/confbase.h"
-#include "wx/config.h"
+#include <stdio.h>
+#include <ctype.h>
+#include <windows.h>
+#include <shlobj.h>
 
+#pragma comment(lib, "shell32.lib")
 
-// int ALBAExpertMode = true;
-
-static long GLO_randCol = 117;
-static bool GLO_yelding;
-static bool GLO_yieldEnabled;
-static wxString GLO_appDebugDir;
+static albaString GLO_appDebugDir;
+static albaAppNameProvider GLO_appNameProvider = NULL;
 
 //----------------------------------------------------------------------------
-void albaYield()
+void albaSetAppNameProvider(albaAppNameProvider provider)
 {
-   if(GLO_yieldEnabled && !GLO_yelding)
-   {
-       GLO_yelding=true;
-       wxYield();
-       GLO_yelding=false;
-   }
+	GLO_appNameProvider = provider;
 }
 
 //----------------------------------------------------------------------------
-ALBA_EXPORT void albaEnableYielding(bool enable/*=true*/)
+// Directory of the executable, without the last separator
+static albaString albaGetExecutableDirectory()
 {
-
+	char exePath[MAX_PATH];
+	DWORD len = GetModuleFileNameA(NULL, exePath, MAX_PATH);
+	if (len == 0 || len >= MAX_PATH)
+		return "";
+	return albaPathOnly(exePath);
 }
 
 //----------------------------------------------------------------------------
-wxString  albaGetDirName(const char * initial, const char * title, wxWindow *parent)
+// Name of the application: from the provider if set, else the executable name without extension
+static albaString albaGetAppName()
 {
-  wxDirDialog dialog(parent, title, initial, wxDD_DEFAULT_STYLE | wxDD_NEW_DIR_BUTTON);
-
-  dialog.SetReturnCode(wxID_OK);
-  int result = dialog.ShowModal();
-  albaYield(); // wait for the dialog to disappear
-
-  albaString newPath = (result == wxID_OK) ? dialog.GetPath() : "";
-  albaSetLastUserFolder(newPath);
-  return newPath;
-}
-
-//----------------------------------------------------------------------------
-wxString albaGetOpenFile(const char *initial, const char * wild, const char * title, wxWindow *parent)
-{
-  wxString path, name, ext;
-	if (wxDirExists(initial))
-		path = initial;
-	else
-		wxFileName::SplitPath(initial,&path,&name,&ext);
-
-	if (name != "" && ext != "") 
-		name = name + "." + ext;
-
-  wxString wildcard=wild;
-  wildcard+="|All Files (*.*)|*.*";
- 
-	wxFileDialog dialog(parent, title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST);
-
-  dialog.SetReturnCode(wxID_OK);
-	int result = dialog.ShowModal();
-  albaYield(); // wait for the dialog to disappear
-
-  albaString newPath = (result == wxID_OK) ? dialog.GetPath() : "";
-  albaSetLastUserFolder(newPath);
-  return newPath;
-}
-
-//----------------------------------------------------------------------------
-void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<wxString> &files, const char * title, wxWindow *parent)
-{  
-  wxString wildcard = wild;
-  wildcard += "|All Files (*.*)|*.*";
- 
-	wxFileDialog dialog(parent, title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
-
-  dialog.SetReturnCode(wxID_OK);
-	int result = dialog.ShowModal();
-  albaYield(); // wait for the dialog to disappear
-  wxArrayString wxfiles;
-	(result == wxID_OK) ? dialog.GetPaths(wxfiles) : wxfiles.Empty();
-	for (int i=0;i<wxfiles.GetCount();i++)
-	  files.push_back((char *)wxfiles[i].ToAscii());
-	if (wxfiles.GetCount() > 0)
+	albaString name;
+	if (GLO_appNameProvider)
+		name = GLO_appNameProvider();
+	if (name.IsEmpty())
 	{
-		wxString newPath, name, ext;
-		wxFileName::SplitPath(wxfiles[0], &newPath, &name, &ext);
-		albaSetLastUserFolder(newPath);
+		char exePath[MAX_PATH];
+		DWORD len = GetModuleFileNameA(NULL, exePath, MAX_PATH);
+		if (len > 0 && len < MAX_PATH)
+		{
+			const char *base = albaString::BaseName(exePath);
+			const char *dot = strrchr(base, '.');
+			name.NCopy(base, dot ? (int)(dot - base) : (int)strlen(base));
+		}
 	}
+	return name;
 }
+
 //----------------------------------------------------------------------------
-wxString albaGetSaveFile(const char * initial, const char * wild, const char * title, wxWindow *parent, bool warnOverWrite)
+// A known shell folder (CSIDL_xxx), "" if not available
+static albaString albaGetShellFolder(int csidl)
 {
-  wxString path, name, ext;
-	wxString defaultname = "";
-	wxFileName::SplitPath(initial,&path,&name,&ext);
-	if (name != "" && ext != "")
-	{
-		name = name + "." + ext;
-		defaultname = name;
-	}
-  
-	wxString wildcard = wild;
-
-  wildcard += "|All Files (*.*)|*.*";
-  
-	long style = wxFD_SAVE;
-
-	if (warnOverWrite)
-		style = style | wxFD_OVERWRITE_PROMPT;
-	
-	wxFileDialog dialog(parent,title, initial, defaultname, wildcard, style);
-	
-	dialog.SetReturnCode(wxID_OK);
-	int result = dialog.ShowModal();
-  albaYield(); // wait for the dialog to disappear
-
-  albaString newPath = (result == wxID_OK) ? dialog.GetPath() : "";
-  albaSetLastUserFolder(newPath);
-  return newPath;
+	char path[MAX_PATH];
+	if (FAILED(SHGetFolderPathA(NULL, csidl, NULL, SHGFP_TYPE_CURRENT, path)))
+		return "";
+	return path;
 }
+
 //----------------------------------------------------------------------------
-wxString albaGetApplicationDirectory()
+albaString albaGetApplicationDirectory()
 {
-
-	if (GLO_appDebugDir.empty())
-	{
-		wxStandardPaths &std= wxStandardPaths::Get();
-		wxString exePath = std.GetDataDir();
-
-		//get current working directory
-		wxString cd = wxGetCwd();
-
-		static wxString app_dir;
-
-		wxSetWorkingDirectory(exePath);
-		wxSetWorkingDirectory("..");
-		app_dir = wxGetCwd();
-
-		//Restore working directory
-		wxSetWorkingDirectory(cd);
-
-		return app_dir;
-	}
-	else
-	{
+	if (!GLO_appDebugDir.IsEmpty())
 		return GLO_appDebugDir;
-	}
+
+	// parent of the executable directory
+	albaString parent = albaGetExecutableDirectory();
+	parent << "\\..";
+	char fullPath[MAX_PATH];
+	DWORD len = GetFullPathNameA(parent.GetCStr(), MAX_PATH, fullPath, NULL);
+	if (len == 0 || len >= MAX_PATH)
+		return "";
+	return fullPath;
 }
+
 //----------------------------------------------------------------------------
-wxString albaGetAppDataDirectory()
+albaString albaGetAppDataDirectory()
 {
-  //getting user app directory
-	wxStandardPaths &std = wxStandardPaths::Get();
-	wxString appData_dir = std.GetUserDataDir();
-
-  return appData_dir.ToAscii();
+	//getting user app directory: <user application data>\<application name>
+	albaString appData_dir = albaGetShellFolder(CSIDL_APPDATA);
+	albaString appName = albaGetAppName();
+	if (!appName.IsEmpty())
+		appData_dir << "\\" << appName.GetCStr();
+	return appData_dir;
 }
+
 //----------------------------------------------------------------------------
-wxString albaGetDocumentsDirectory()
+albaString albaGetDocumentsDirectory()
 {
-  //getting the Documents directory
-  wxString home_dir =  wxGetHomeDir();
-  home_dir=+"\\Documents";
-
-  return home_dir;
-}
-//----------------------------------------------------------------------------
-wxString albaGetLastUserFolder()
-{  
-  wxString lastUserFolder;
-
-	wxConfigBase* config = new wxConfig(wxEmptyString);
-
-  // Return last User Folder if exists, else Documents folder
-  if(!config->Read("LastUserFolder", &lastUserFolder))
-    lastUserFolder = albaGetDocumentsDirectory().ToAscii();
-
-  return lastUserFolder.ToAscii();
-
-	cppDEL(config);
-}
-
-
-//----------------------------------------------------------------------------
-ALBA_EXPORT void albaOpenWithDefaultApp(const char *filename)
-{
-	// Open Report File
-	wxString url = "file:///";
-	url = url + filename;
-	url.Replace("\\", "/");
-	albaLogMessage("Opening %f", url.ToAscii());
-	wxString command = "rundll32.exe url.dll,FileProtocolHandler ";
-	command = command + url;
-	wxExecute(command);
+	//getting the Documents directory
+	return albaGetShellFolder(CSIDL_PERSONAL);
 }
 
 //----------------------------------------------------------------------------
-ALBA_EXPORT void albaSetAppDebugDir(wxString ddir)
+void albaSetAppDebugDir(const char *ddir)
 {
 	GLO_appDebugDir = ddir;
 }
 
 //----------------------------------------------------------------------------
-ALBA_EXPORT wxString albaGetConfigDirectory()
+albaString albaGetConfigDirectory()
 {
 	//getting the Config directory
-	wxString config_dir = albaGetApplicationDirectory();
+	albaString config_dir = albaGetApplicationDirectory();
 
 	//if the debug directory is set we need to add "Installer" to the PATH
-	if(!GLO_appDebugDir.empty())
-		config_dir += "\\Installer";
+	if (!GLO_appDebugDir.IsEmpty())
+		config_dir << "\\Installer";
 
-	config_dir += "\\Config";
-
-	for (unsigned int i = 0; i < config_dir.Length(); i++)
-	{
-		if (config_dir[i] == '/')
-			config_dir[i] = '\\';
-	}
+	config_dir << "\\Config";
+	config_dir.Replace('/', '\\');
 
 	return config_dir;
 }
 
 //----------------------------------------------------------------------------
-void albaSetLastUserFolder(albaString folder)
+bool albaFileExists(const char *filename)
 {
-  if(folder!="")
-  {
-    wxString appName = wxApp::GetInstance()->GetAppName();
-		wxConfigBase* config = new wxConfig(wxEmptyString);
-		
+	if (albaString::IsEmpty(filename))
+		return false;
+	DWORD attr = GetFileAttributesA(filename);
+	return attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY);
+}
 
-		if (!wxDirExists(folder.GetCStr()))
+//----------------------------------------------------------------------------
+bool albaDirExists(const char *dir)
+{
+	if (albaString::IsEmpty(dir))
+		return false;
+	DWORD attr = GetFileAttributesA(dir);
+	return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+//----------------------------------------------------------------------------
+bool albaMkdir(const char *dir)
+{
+	return !albaString::IsEmpty(dir) && CreateDirectoryA(dir, NULL) != 0;
+}
+
+//----------------------------------------------------------------------------
+bool albaRmdir(const char *dir)
+{
+	return !albaString::IsEmpty(dir) && RemoveDirectoryA(dir) != 0;
+}
+
+//----------------------------------------------------------------------------
+bool albaRemoveFile(const char *filename)
+{
+	return !albaString::IsEmpty(filename) && remove(filename) == 0;
+}
+
+//----------------------------------------------------------------------------
+bool albaRenameFile(const char *oldName, const char *newName)
+{
+	if (albaString::IsEmpty(oldName) || albaString::IsEmpty(newName))
+		return false;
+	return MoveFileExA(oldName, newName, MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED) != 0;
+}
+
+//----------------------------------------------------------------------------
+albaString albaPathOnly(const char *filename)
+{
+	// Same rules as wxPathOnly: the part before the last separator, "/" or "\" for a file
+	// in the root, and "A:." for a name with only a drive specifier ("A:junk")
+	if (albaString::IsEmpty(filename))
+		return "";
+
+	albaString path = filename;
+	int i = (int)strlen(filename) - 1;
+	while (i > -1)
+	{
+		if (filename[i] == '/' || filename[i] == '\\')
 		{
-			wxString path, name, ext;
-			wxFileName::SplitPath(folder.GetCStr(), &path, &name, &ext);
-			if (wxDirExists(path))
-				folder = path;
-			else
-				return;
+			if (i == 0)
+				i++;
+			path.NCopy(filename, i);
+			return path;
 		}
+		i--;
+	}
 
-    config->Write("LastUserFolder", folder.GetCStr());
-    
-		cppDEL(config);
-  }
+	if (isalpha((unsigned char)filename[0]) && filename[1] == ':')
+	{
+		path.NCopy(filename, 2);
+		path << ".";
+		return path;
+	}
+
+	return "";
 }
 
 //----------------------------------------------------------------------------
-float RoundValue(float f_in, int decimal_digits)
+albaString albaIdString(int id)
 {
-  float f_tmp = f_in * pow((double)10,(double)decimal_digits);
-  int b = ( f_tmp >= 0 ) ? static_cast<int>( f_tmp + .5):static_cast<int>( f_tmp - .5);
-  return b / pow((double)10,(double)decimal_digits);
-}
-//----------------------------------------------------------------------------
-double RoundValue(double d_in, int decimal_digits)
-{
-  double d_tmp = d_in * pow((double)10,(double)decimal_digits);
-  int b = ( d_tmp >= 0 ) ? static_cast<int>( d_tmp + .5):static_cast<int>( d_tmp - .5);
-  return b / pow((double)10,(double)decimal_digits);
-}
-//----------------------------------------------------------------------------
-void albaFormatDataSize( long long size, albaString& szOut )
-{
-  const char* SZUN[] = {"B", "KB", "MB", "GB", NULL};
-  const int LIMITS[] = { 16384, 4096, 1024, INT_MAX};
-
-  int idx = 0;
-  double nsize = (double)size;
-  while (SZUN[idx] != NULL)
-  {
-    if (nsize < LIMITS[idx])
-      break;
-
-    nsize /= 1024;
-    idx++;
-  }
-
-  szOut = albaString::Format("%g %s", RoundValue(nsize), SZUN[idx]);
-}
-//----------------------------------------------------------------------------
-wxBitmap albaWhiteFade(wxBitmap bmp,double level)
-{
-  wxImage img = bmp.ConvertToImage();
-  unsigned char *p = img.GetData();
-  unsigned char *max = p + img.GetWidth() * img.GetHeight() * 3;
-  unsigned char *r, *g, *b;
-  unsigned int gray ;
-  while( p < max )
-  {
-    r = p++;
-    g = p++;
-    b = p++;
-		*r = (255-(255-*r)*level);
-		*g = (255-(255-*g)*level);
-		*b = (255-(255-*b)*level);
-  }
-  return wxBitmap(img);
-}
-//----------------------------------------------------------------------------
-wxBitmap albaBlueScale(wxBitmap bmp)
-{
-  wxImage img = bmp.ConvertToImage();
-  unsigned char *p = img.GetData();
-  unsigned char *max = p + img.GetWidth() * img.GetHeight() * 3;
-  unsigned char *r, *g, *b;
-	int h,s,l;
-	int ir,ig,ib; 
-  while( p < max )
-  {
-    r = p++;
-    g = p++;
-    b = p++;
-
-		if(*r!=255 && *b!= 255 && *g!=255)
-		{
-			albaColor::RGBToHSL(*r, *g, *b, &h, &s, &l);
-			h=210;
-			s=255/2;
-			albaColor::HSLToRGB(h, s, l, &ir, &ig, &ib);
-
-			*r=ir;
-			*g=ig;
-			*b=ib;
-		}
-  }
-  return wxBitmap(img);
-}
-
-void albaResetRandomColor()
-{
-	GLO_randCol = 117;
-}
-//----------------------------------------------------------------------------
-wxColour albaRandomColor()
-{
-	GLO_randCol = (GLO_randCol*13)%16+1;
-  switch( GLO_randCol )
-  {
-    case 1:  return wxColour(229,166,215); break;
-    case 2:  return wxColour(224,86 ,86 ); break;
-    case 3:  return wxColour(224,143,87 ); break;
-    case 4:  return wxColour(224,198,87 ); break;
-    case 5:  return wxColour(198,224,87 ); break;
-    case 6:  return wxColour(143,224,87 ); break;
-    case 7:  return wxColour(87 ,224,87 ); break;
-    case 8:  return wxColour(87 ,224,143); break;
-    case 9:  return wxColour(87 ,224,198); break;
-    case 10: return wxColour(88 ,199,195); break;
-    case 11: return wxColour(87 ,224,198); break;
-    case 12: return wxColour(88 ,88 ,225); break;
-    case 13: return wxColour(140,88 ,225); break;
-    case 14: return wxColour(196,88 ,225); break;
-    case 15: return wxColour(225,188,199); break;
-    default: return wxColour(224,87 ,143); break;
-  };
-}
-//----------------------------------------------------------------------------
-wxString  albaIdString(int id)
-{
-    wxString s;
+    albaString s;
     switch(id)
     {
      case MENU_START:           s="MENU_START"; break; 
@@ -479,41 +304,44 @@ wxString  albaIdString(int id)
       s << id;
      break;
     }
-    return s.ToAscii();
+    return s;
+}
+//----------------------------------------------------------------------------
+float RoundValue(float f_in, int decimal_digits)
+{
+  float f_tmp = f_in * pow((double)10,(double)decimal_digits);
+  int b = ( f_tmp >= 0 ) ? static_cast<int>( f_tmp + .5):static_cast<int>( f_tmp - .5);
+  return b / pow((double)10,(double)decimal_digits);
+}
+//----------------------------------------------------------------------------
+double RoundValue(double d_in, int decimal_digits)
+{
+  double d_tmp = d_in * pow((double)10,(double)decimal_digits);
+  int b = ( d_tmp >= 0 ) ? static_cast<int>( d_tmp + .5):static_cast<int>( d_tmp - .5);
+  return b / pow((double)10,(double)decimal_digits);
+}
+//----------------------------------------------------------------------------
+void albaFormatDataSize( long long size, albaString& szOut )
+{
+  const char* SZUN[] = {"B", "KB", "MB", "GB", NULL};
+  const int LIMITS[] = { 16384, 4096, 1024, INT_MAX};
+
+  int idx = 0;
+  double nsize = (double)size;
+  while (SZUN[idx] != NULL)
+  {
+    if (nsize < LIMITS[idx])
+      break;
+
+    nsize /= 1024;
+    idx++;
+  }
+
+  szOut = albaString::Format("%g %s", RoundValue(nsize), SZUN[idx]);
 }
 //----------------------------------------------------------------------------
 int* GetALBAExpertMode()
 {
   static int ALBAExpertMode = true;
   return &ALBAExpertMode;
-}
-//----------------------------------------------------------------------------
-FILE *albaTryOpenFile(const char *filename, const char *mode)
-{
-	FILE * pFile = NULL;
-
-	if (albaString("filename").IsEmpty())
-		return NULL;
-
-	if ((albaString("r").Equals(mode) || albaString("r+").Equals(mode)) && !wxFileExists(filename))
-		return NULL;
-
-	while (pFile == NULL)
-	{
-		pFile = fopen(filename, mode);
-		if (pFile == NULL)
-		{
-			albaString message;
-			albaString fileStr = filename;
-			albaString path = filename;
-			path.ExtractPathName();
-			
-			message.Printf("File: %s\nIn: %s\n\nThe file can be opened in another application.\n\nTry Again ?",fileStr.BaseName(),path.GetCStr());
-			wxMessageDialog dialog(albaGetFrame(),message.GetCStr(), _("File opening failed."), wxYES_NO | wxYES_DEFAULT);
-			int showModal = dialog.ShowModal();
-			if (showModal != wxID_YES)
-				break;
-		}
-	}
-	return pFile;
 }

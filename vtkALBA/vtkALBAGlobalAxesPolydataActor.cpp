@@ -214,7 +214,7 @@ std::string vtkALBAGlobalAxesPolydataActor::GetABSFileName()
 {
 	// search the file .vtk
 	// search in deploy dir (deploy scenario)
-	wxString path = albaGetConfigDirectory();
+	wxString path = albaGetConfigDirectory().GetCStr();
 	path.append("\\HelperData\\");
 	path.append(FileName);
 

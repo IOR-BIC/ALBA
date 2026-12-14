@@ -27,6 +27,7 @@
 #include "albaViewManager.h"
 #include <wx/config.h>
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaView.h"
 #include "albaVME.h"
 #include "albaVMEIterator.h"

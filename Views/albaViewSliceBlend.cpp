@@ -23,6 +23,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaIndent.h"
 #include "albaGUI.h"
 #include "albaPipeSurfaceSlice.h"

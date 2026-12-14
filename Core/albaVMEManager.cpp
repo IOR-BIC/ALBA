@@ -39,6 +39,7 @@
 #include <wx/config.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaVME.h"
 #include "albaVMEStorage.h"
 
@@ -139,7 +140,7 @@ void albaVMEManager::RemoveTempDirectory()
   if (m_TmpDir != "")
   {
     wxString working_dir;
-    working_dir = albaGetAppDataDirectory().ToAscii();
+    working_dir = albaGetAppDataDirectory().GetCStr();
     wxSetWorkingDirectory(working_dir);
     if(::wxDirExists(m_TmpDir.GetCStr())) //remove tmp directory due to zip extraction or compression
     {
@@ -287,7 +288,7 @@ int albaVMEManager::MSFOpen(albaString filename)
     unixname = ZIPOpen(filename); // open the zmsf archive and extract it to the temporary directory
     if(unixname.IsEmpty())
     {
-    	albaMessage(_("Bad or corrupted z" + m_MsfFileExtension + " file!"));
+    	albaMessage(_(("Bad or corrupted z" + m_MsfFileExtension + " file!").GetCStr()));
       m_Modified = false;
       m_Storage->Delete();
       m_Storage = NULL;
@@ -529,7 +530,7 @@ const char *albaVMEManager::ZIPOpen(albaString filename)
   
   if (m_MSFFile == "") // msf file not extracted
   {
-    albaMessage(_("compressed archive is not a valid " + m_MsfFileExtension + " file!"), _("Error"));
+    albaMessage(_(("compressed archive is not a valid " + m_MsfFileExtension + " file!").GetCStr()), _("Error"));
     return "";
   }
 
@@ -609,8 +610,8 @@ int albaVMEManager::MSFSave(int legacy_mode)
   if(m_MSFFile.IsEmpty() || fromDifferentApp) 
   {
     // ask for the new file name.
-    wxString wildc = _("Project file (*."+ m_MsfFileExtension +")|*."
-		              + m_MsfFileExtension +"|Compressed file (*.z"+ m_MsfFileExtension +")|*.z" + m_MsfFileExtension + "");
+    wxString wildc = _(("Project file (*."+ m_MsfFileExtension +")|*."
+		              + m_MsfFileExtension +"|Compressed file (*.z"+ m_MsfFileExtension +")|*.z" + m_MsfFileExtension + "").GetCStr());
     albaString file = albaGetSaveFile(m_MSFDir, wildc.ToAscii());
     if(file.IsEmpty())
       return ALBA_ERROR;

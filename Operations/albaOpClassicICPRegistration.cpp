@@ -24,6 +24,7 @@
 #include <wx/wxprec.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaOp.h"
 #include "albaEvent.h"
 #include "albaGUI.h"

@@ -28,6 +28,7 @@
 
 #include "albaGUIMovieCtrl.h"  
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaPics.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIValidator.h"

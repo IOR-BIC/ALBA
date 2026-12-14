@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaWizardBlockInformation.h"
 #include "albaGUIDialog.h"
 #include "albaGUI.h"
@@ -40,7 +41,7 @@ albaWizardBlockInformation::albaWizardBlockInformation(const char *name):albaWiz
 {
   //setting image on top by default
   m_HorizontalImage=true;
-  m_ImagesPath=(albaGetApplicationDirectory() + "\\WizardImages\\").ToAscii();
+  m_ImagesPath=(albaGetApplicationDirectory() + "\\WizardImages\\").GetCStr();
 }
 
 //----------------------------------------------------------------------------
