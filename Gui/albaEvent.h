@@ -37,7 +37,7 @@ class albaString;
   class vtkProp;  
 #endif
 
-	class wxUpdateUIEvent;
+class wxObject;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
@@ -63,12 +63,15 @@ public:
   albaEvent(void *sender, int id, albaString       *s,       long arg=0);
   albaEvent(void *sender, int id, albaString       *s, int x, int y, int width, int height,  long arg=0);
   albaEvent(void *sender, int id, albaVME         *vme,     bool b=false, long arg=0);
-  albaEvent(void *sender, int id, albaView         *view,    wxWindow *win=NULL);
+  albaEvent(void *sender, int id, albaView         *view);
   albaEvent(void *sender, int id, albaOp					 *op,      long arg=0);
   albaEvent(void *sender, int id, albaObject       *albaobj,  long arg=0);
   albaEvent(void *sender, int id, albaObject       *albaobj,  albaString       *s, long arg=0);
   albaEvent(void *sender, int id, WidgetDataType  &widget_data,  long arg=0);
   albaEvent(void *sender, int id, albaMatrix    *m1,albaMatrix  *m2=NULL);
+
+  /** Events do not carry wx objects: without this, a wx pointer passed as third argument would be silently converted to bool. */
+  albaEvent(void *sender, int id, wxObject *wxobj, long arg=0) = delete;
 
   virtual void DeepCopy(const albaEventBase *alba_event);
 
@@ -128,27 +131,6 @@ protected:
   int m_y;
   int m_width;
   int m_height;
-
-// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-#ifdef ALBA_USE_WX
-public:
-  albaEvent(void *sender, int id, wxWindow        *win,    long arg=0);
-  albaEvent(void *sender, int id, wxUpdateUIEvent *e,      long arg=0);
-  albaEvent(void *sender, int id, wxObject        *wxobj,  long arg=0);
-
-  wxWindow*        GetWin()       {return m_Win;};
-  wxUpdateUIEvent* GetUIEvent()   {return m_UpdateUIEvent;};
-  wxObject*        GetWxObj()     {return m_WxObj;};
-
-  void SetWin(wxWindow* win)            { m_Win = win;};
-  void SetUIEvent(wxUpdateUIEvent *e)   { m_UpdateUIEvent =e;};
-  void SetWxObj(wxObject *wxobj)        { m_WxObj = wxobj;};
-
-protected:
-  wxWindow        *m_Win;
-  wxUpdateUIEvent *m_UpdateUIEvent; 
-  wxObject        *m_WxObj; 
-#endif
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 #ifdef ALBA_USE_VTK
