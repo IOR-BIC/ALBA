@@ -57,7 +57,7 @@ enum HIGHEST_EVENT_ID
   albaEvent::albaEvent(void *sender, int id, double           f,        long arg)             { Init(sender, id, arg); m_Double=f;}
   albaEvent::albaEvent(void *sender, int id, albaString        *s,       long arg)							{ Init(sender, id, arg); m_ALBAString =s;}
   albaEvent::albaEvent(void *sender, int id, albaString       *s, int x, int y, int width, int height,  long arg)  { Init(sender, id, arg); m_ALBAString =s; m_x = x; m_y = y; m_width = width; m_height = height;}
-  albaEvent::albaEvent(void *sender, int id, albaView          *view,    wxWindow *win)				{ Init(sender, id, 0);   m_View =view; m_Win  =win;}
+  albaEvent::albaEvent(void *sender, int id, albaView          *view)				                { Init(sender, id, 0);   m_View =view;}
   albaEvent::albaEvent(void *sender, int id, albaVME          *vme,     bool b,long arg)			{ Init(sender, id, arg); m_Vme  =vme; m_Bool = b;}
   albaEvent::albaEvent(void *sender, int id, albaOp            *op,      long arg)							{ Init(sender, id, arg);   m_Op   =op;}
   albaEvent::albaEvent(void *sender, int id, albaMatrix        *m1,albaMatrix  *m2)					    { Init(sender, id, 0);   m_Matrix =m1; m_OldMatrix =m2;}
@@ -72,11 +72,6 @@ enum HIGHEST_EVENT_ID
     m_WidgetData.iValue= widget_data.iValue;
     m_WidgetData.sValue= widget_data.sValue;
   }
-#ifdef ALBA_USE_WX
-  albaEvent::albaEvent(void *sender, int id, wxWindow        *win,    long arg)							{ Init(sender, id, arg); m_Win  =win;}
-  albaEvent::albaEvent(void *sender, int id, wxUpdateUIEvent *e,      long arg)							{ Init(sender, id, arg); m_UpdateUIEvent = e;																	}
-  albaEvent::albaEvent(void *sender, int id, wxObject        *wxobj,  long arg)							{ Init(sender, id, arg); m_WxObj = wxobj;}
-#endif
 #ifdef ALBA_USE_VTK
   albaEvent::albaEvent(void *sender, int id, vtkObject       *vtkobj, long arg)							{ Init(sender, id, arg); m_VtkObj = vtkobj;}
   albaEvent::albaEvent(void *sender, int id, vtkObject       *vtkobj, albaString *s)         { Init(sender, id, 0);   m_VtkObj = vtkobj;m_ALBAString =s;}
@@ -101,11 +96,6 @@ void albaEvent::Log()
   if(m_height) s << " height= " << m_height;
   if(m_Vme)    s << " vme= "   << (long)m_Vme <<" : " << m_Vme->GetName();
   if(m_Op)     s << " op= "    << (long)m_Op  <<" : " << m_Op->m_Label;
-#ifdef ALBA_USE_WX
-  if(m_Win)    s << " win= "   << (long)m_Win;
-  if(m_UpdateUIEvent)   s << " ui_evt= "<< (long)m_UpdateUIEvent;
-  if(m_WxObj)  s << " wxobj= " << (long)m_WxObj;
-#endif
 #ifdef ALBA_USE_VTK
   if(m_VtkProp)   s << " prop= "  << (long)m_VtkProp;
   if(m_Matrix) s << " matrix= "<< (long)m_Matrix;
@@ -136,11 +126,6 @@ albaEvent* albaEvent::Copy()
   e->m_WidgetData.fValue= m_WidgetData.fValue;
   e->m_WidgetData.iValue= m_WidgetData.iValue;
   e->m_WidgetData.sValue= m_WidgetData.sValue;
-#ifdef ALBA_USE_WX
-  e->m_Win			= m_Win;
-  e->m_UpdateUIEvent     = m_UpdateUIEvent;
-  e->m_WxObj    = m_WxObj;
-#endif
 #ifdef ALBA_USE_VTK
   e->m_VtkProp		  = m_VtkProp;
   e->m_Matrix   = m_Matrix;
@@ -171,10 +156,6 @@ void albaEvent::DeepCopy(const albaEventBase *alba_event)
   m_width     = ((albaEvent *)alba_event)->GetWidth();
   m_height    = ((albaEvent *)alba_event)->GetHeight();
   ((albaEvent *)alba_event)->GetWidgetData(m_WidgetData);
-#ifdef ALBA_USE_WX
-  m_WxObj   = ((albaEvent *)alba_event)->GetWxObj();
-  m_Win     = ((albaEvent *)alba_event)->GetWin();
-#endif
 #ifdef ALBA_USE_VTK
   m_VtkObj  = ((albaEvent *)alba_event)->GetVtkObj();
 #endif
@@ -200,11 +181,6 @@ void albaEvent::Init(void *sender, int id, long arg)
   m_width = 0;
   m_height = 0;
 	m_Pointer = NULL;
-#ifdef ALBA_USE_WX
-  m_Win    = NULL;
-  m_UpdateUIEvent   = NULL;
-  m_WxObj  = NULL;
-#endif
 #ifdef ALBA_USE_VTK
   m_VtkProp   = NULL;
   m_VtkObj = NULL;

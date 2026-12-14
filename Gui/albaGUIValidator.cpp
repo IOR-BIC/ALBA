@@ -1028,7 +1028,7 @@ void albaGUIValidator::OnScrollEvent(wxScrollEvent& event)
 				TransferFromWindow();
 				s.Printf("%g",*m_DoubleVar);
 				m_TextCtrl->SetValue(s);
-				albaEventMacro(albaEvent(m_FloatSlider, m_ModuleId, m_FloatSlider,event.GetEventType()));
+				albaEventMacro(albaEvent(m_FloatSlider, m_ModuleId, (long)event.GetEventType()));
       break;
 		}
   }
