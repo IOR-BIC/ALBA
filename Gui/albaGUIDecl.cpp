@@ -238,6 +238,12 @@ bool albaAskYesNo(const char *message, const char *title)
 }
 
 //----------------------------------------------------------------------------
+albaString albaGetTextFromUser(const char *message, const char *title, const char *defaultValue)
+{
+	return wxGetTextFromUser(message, title, defaultValue).ToAscii();
+}
+
+//----------------------------------------------------------------------------
 void albaSetLastUserFolder(albaString folder)
 {
   if(folder!="")

@@ -90,6 +90,9 @@ ALBA_EXPORT bool albaLaunchDefaultApplication(const char *document);
 /** Ask a question with Yes and No buttons; return true if the user answers Yes */
 ALBA_EXPORT bool albaAskYesNo(const char *message, const char *title);
 
+/** Ask the user to enter a text; return an empty string if the user cancels */
+ALBA_EXPORT albaString albaGetTextFromUser(const char *message, const char *title, const char *defaultValue = "");
+
 /** Tries to open the files and ask the user for try again*/
 ALBA_EXPORT FILE *albaTryOpenFile(const char *filename, const char *mode);
 

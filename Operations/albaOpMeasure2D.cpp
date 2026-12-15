@@ -554,7 +554,7 @@ void albaOpMeasure2D::RemoveMeasure(bool clearAll /*Default = false*/)
 //----------------------------------------------------------------------------
 void albaOpMeasure2D::Load()
 {
-	wxString tag = "";
+	albaString tag = "";
 
 	for (int i = 0; i < m_ToolVector.size(); i++)
 	{
@@ -567,7 +567,7 @@ void albaOpMeasure2D::Load()
 //----------------------------------------------------------------------------
 void albaOpMeasure2D::Save()
 {
-	wxString tag = "";
+	albaString tag = "";
 
 	for (int i = 0; i < m_ToolVector.size(); i++)
 		m_ToolVector[i]->Save(m_Input, tag);

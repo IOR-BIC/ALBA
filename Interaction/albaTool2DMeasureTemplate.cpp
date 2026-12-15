@@ -381,7 +381,7 @@ void albaTool2DMeasureTemplate::AddMeasure(double * pointUL, double * pointUR, d
 	texture->RepeatOff();
 	texture->InterpolateOff();
 
-	wxString configDir = GetConfigDirectory().ToAscii();
+	albaString configDir = GetConfigDirectory();
 
 	if (!m_ConfigDir.IsEmpty())
 		configDir = m_ConfigDir;	
@@ -880,7 +880,7 @@ void albaTool2DMeasureTemplate::CropImage(albaVMEImage *vmeImage, double *bounds
 
 /// LOAD/SAVE ///////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureTemplate::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasureTemplate::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasureTemplatePoint1") 
 		&& input->GetTagArray()->IsTagPresent(tag + "MeasureTemplatePoint2")
@@ -929,7 +929,7 @@ bool albaTool2DMeasureTemplate::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureTemplate::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasureTemplate::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nTemplates = GetMeasureCount();
@@ -1017,22 +1017,17 @@ bool albaTool2DMeasureTemplate::Save(albaVME *input, wxString tag)
 }
 
 //---------------------------------------------------------------------------
-wxString albaTool2DMeasureTemplate::GetConfigDirectory()
+albaString albaTool2DMeasureTemplate::GetConfigDirectory()
 {
 	//getting the Config directory
-	wxString config_dir = albaGetApplicationDirectory().GetCStr();
+	albaString config_dir = albaGetApplicationDirectory().GetCStr();
 
 #ifdef _DEBUG
 	config_dir = ALBA_SOURCE_DIR;
 	config_dir += "\\Installer";
 #endif
 	config_dir += "\\Config";
-
-	for (unsigned int i = 0; i < config_dir.Length(); i++)
-	{
-		if (config_dir[i] == '/')
-			config_dir[i] = '\\';
-	}
+	config_dir.Replace('/', '\\');
 
 	return config_dir;
 }

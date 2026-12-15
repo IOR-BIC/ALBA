@@ -145,7 +145,7 @@ void albaTool2DMeasureSegment::EditMeasure(int index, double *point)
 
 /// LOAD/SAVE ////////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureSegment::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasureSegment::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasureSegmentPoint1") && input->GetTagArray()->IsTagPresent(tag + "MeasureSegmentPoint2"))
 	{
@@ -183,7 +183,7 @@ bool albaTool2DMeasureSegment::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureSegment::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasureSegment::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nLines = GetMeasureCount();

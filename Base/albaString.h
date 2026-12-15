@@ -64,6 +64,9 @@ public:
     is not specified erase to the end of the string.*/
   void Erase(int start,int end=-1);
 
+  /** Remove the white spaces at the end of the string, or at its start if fromRight is false */
+  void Trim(bool fromRight = true);
+
   /**
     This method makes a duplicate of a c-string similar to C function
     strdup but it uses new to create new string, so you can use

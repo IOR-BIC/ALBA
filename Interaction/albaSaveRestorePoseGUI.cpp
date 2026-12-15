@@ -27,6 +27,7 @@
 #include "albaSaveRestorePoseGUI.h"
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include "albaGUIDecl.h"
 #include "albaGUIListBox.h"
 #include "albaSmartPointer.h"
 
@@ -152,10 +153,10 @@ void albaSaveRestorePoseGUI::FillListBoxWithABSPosesStoredInInputVME()
 	  albaTagItem *item = tag_array->GetTag(tag_list[t].c_str());
 		if(item->GetNumberOfComponents() == 16)
 		{
-			wxString name = item->GetName();
-      if(name.Find("STORED_ABS_POS_") != -1)
+			albaString name = item->GetName();
+      if(name.FindFirst("STORED_ABS_POS_") != -1)
       {
-			  name = name.Remove(0,15);
+			  name.Erase(0, 14);
 			  m_PositionsList->Append(name);
       }
 		}
@@ -168,13 +169,13 @@ void albaSaveRestorePoseGUI::StorePose()
 
   albaMatrix *absPose = m_InputVME->GetOutput()->GetAbsMatrix();
 
-  wxString pose_name = "";
+  albaString pose_name = "";
   
   if (m_TestMode == false)
   {
     do 
     {
-  	  pose_name = wxGetTextFromUser("Enter the pose name","Save position","Saved pose", m_Gui);
+  	  pose_name = albaGetTextFromUser("Enter the pose name", "Save position", "Saved pose");
     } 
     while(m_PositionsList->FindString(pose_name) != albaGUIListBox::NOT_FOUND);
   }
@@ -186,17 +187,16 @@ void albaSaveRestorePoseGUI::StorePose()
   pose_name.Trim();
   pose_name.Trim(false);
 
-  wxString AbsPos_tagName = "STORED_ABS_POS_" + pose_name;
+  albaString AbsPos_tagName = "STORED_ABS_POS_" + pose_name;
 
   albaTagArray *tagArray = m_InputVME->GetTagArray();
-  if(tagArray->IsTagPresent(AbsPos_tagName.ToAscii()))
+  if(tagArray->IsTagPresent(AbsPos_tagName))
   {
-		wxString msg = "this name is already used, do you want to overwrite it ?";
-		int res = wxMessageBox(msg,"Store Position", wxOK|wxCANCEL|wxICON_QUESTION, NULL);
-		if(res == wxCANCEL) return;
+		albaString msg = "this name is already used, do you want to overwrite it ?";
+		if (!albaAskYesNo(msg, "Store Position")) return;
 
     //remove item to be overwritten
-		tagArray->DeleteTag(AbsPos_tagName.ToAscii());
+		tagArray->DeleteTag(AbsPos_tagName);
 	}
 	
   StorePoseHelper(AbsPos_tagName);
@@ -209,7 +209,7 @@ void albaSaveRestorePoseGUI::StorePose()
 //----------------------------------------------------------------------------
 void albaSaveRestorePoseGUI::RemovePose( int absPoseListBoxID )
 {
-  wxString pose_name;
+  albaString pose_name;
 
   if (m_TestMode == false)
   {
@@ -220,7 +220,7 @@ void albaSaveRestorePoseGUI::RemovePose( int absPoseListBoxID )
     pose_name = dummyPoseNameUsedForTesting.GetCStr();
   }
   
-  wxString AbsPos_tagName = "STORED_ABS_POS_" + pose_name;
+  albaString AbsPos_tagName = "STORED_ABS_POS_" + pose_name;
 
   RemovePoseHelper(AbsPos_tagName);
   
@@ -232,7 +232,7 @@ void albaSaveRestorePoseGUI::RemovePose( int absPoseListBoxID )
 //----------------------------------------------------------------------------
 void albaSaveRestorePoseGUI::RestorePose( int absPoseListBoxID )
 {
-  wxString pose_name;
+  albaString pose_name;
 
   if (m_TestMode == false)
   {
@@ -251,12 +251,12 @@ void albaSaveRestorePoseGUI::RestorePoseHelper( albaString pose_name )
 {
   assert(m_InputVME);
 
-  wxString AbsPos_tagName = "STORED_ABS_POS_" + pose_name;
+  albaString AbsPos_tagName = "STORED_ABS_POS_" + pose_name;
   int comp = 0;
   albaMatrix abs_pose;
-  if (m_InputVME->GetTagArray()->IsTagPresent(AbsPos_tagName.ToAscii()))
+  if (m_InputVME->GetTagArray()->IsTagPresent(AbsPos_tagName))
   {
-    albaTagItem *item = m_InputVME->GetTagArray()->GetTag(AbsPos_tagName.ToAscii());
+    albaTagItem *item = m_InputVME->GetTagArray()->GetTag(AbsPos_tagName);
     for (int r=0; r<4; r++)
       for (int c=0; c<4; c++)
         abs_pose.SetElement(r,c,item->GetComponentAsDouble(comp++));

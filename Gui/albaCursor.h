@@ -17,28 +17,41 @@
 #define __albaCursor_H__
 
 #include "albaDefines.h"
-#include "wx/cursor.h"
 
-enum CursorTypes
+class wxWindow;
+
+/** Mouse cursors that can be set on a window */
+enum albaCursorType
 {
-	ALBA_CURSOR_ROTATE = wxCURSOR_MAX,
+  ALBA_CURSOR_NONE = 0,
+  ALBA_CURSOR_ARROW,
+  ALBA_CURSOR_HAND,
+  ALBA_CURSOR_PENCIL,
+  ALBA_CURSOR_SIZING,
+  ALBA_CURSOR_SIZENS,
+  ALBA_CURSOR_SIZEWE,
+  ALBA_CURSOR_SIZENWSE,
+  ALBA_CURSOR_SIZENESW,
+  ALBA_CURSOR_ROTATE,
+  ALBA_CURSOR_COUNT,
 };
 
 /**
-  Helper class in the albaGUI module to set the global application cursor.
-  The class is non-instantiable and exposes a single static method `setcursor`.
+  Helper class in the albaGUI module to set the mouse cursor of a window.
+  The class is non-instantiable and exposes only static methods.
 */
 class ALBA_EXPORT albaCursor
 {
 public:
-  // Set the application cursor. Uses wxWidgets' wxSetCursor internally.
-  static void SetCursor(wxWindow *window, const int cursor);
-  
-  // Call this before application exit to avoid memoryleaks
-	static void DeleteCursors();
+  /** Set the cursor of the window; ALBA_CURSOR_NONE leaves the cursor unchanged */
+  static void SetCursor(wxWindow *window, albaCursorType cursor);
+
+  /** Call this before application exit to avoid memory leaks */
+  static void DeleteCursors();
 
 private:
-	static void InitCursors(); // Initializes cursor resources, if needed.
+  /** Creates the cursors, if needed */
+  static void InitCursors();
 
   // Non-instantiable
   albaCursor() = delete;

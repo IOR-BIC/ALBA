@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <assert.h>
+#include <ctype.h>
 
 #include "wx/wx.h"
 #include <wx/string.h>
@@ -677,6 +678,28 @@ void albaString::Erase(int start,int end)
   // copy shift back the tail
   strcpy(&m_CStr[start],&m_CStr[end+1]);
 
+}
+
+//----------------------------------------------------------------------------
+void albaString::Trim(bool fromRight)
+//----------------------------------------------------------------------------
+{
+  int len = Length();
+  if (fromRight)
+  {
+    int end = len;
+    while (end > 0 && isspace((unsigned char)GetCStr()[end - 1]))
+      end--;
+    Erase(end);
+  }
+  else
+  {
+    int start = 0;
+    while (start < len && isspace((unsigned char)GetCStr()[start]))
+      start++;
+    if (start > 0)
+      Erase(0, start - 1);
+  }
 }
 
 //----------------------------------------------------------------------------

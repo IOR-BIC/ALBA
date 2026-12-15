@@ -50,8 +50,8 @@ public:
 	/** Get point coordinate*/
 	void GetMeasurePoint(int index, double *point);
 
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 	void FreeEdit() { m_EditConstraint = FREE_EDIT; };
 	void LockPointOnLine(double *lineP1, double *lineP2);

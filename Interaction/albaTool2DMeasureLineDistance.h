@@ -56,8 +56,8 @@ public:
 	/** Get measure line extremity points*/
 	void GetMeasureLinePoints(int index, double *point1, double *point2);
 
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 	double GetDistance(int idx);
 protected:

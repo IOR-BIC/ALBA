@@ -622,7 +622,7 @@ void albaTool2DMeasureEllipse::GetCenter(int index, double *center)
 
 /// LOAD/SAVE ///////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureEllipse::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasureEllipse::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasureCenterPoint1") && input->GetTagArray()->IsTagPresent(tag + "MeasureCenterPoint2"))
 	{
@@ -662,7 +662,7 @@ bool albaTool2DMeasureEllipse::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureEllipse::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasureEllipse::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nCenters = GetMeasureCount();

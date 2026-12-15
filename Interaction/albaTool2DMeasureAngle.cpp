@@ -672,7 +672,7 @@ void albaTool2DMeasureAngle::GetCenter(int index, double *center)
 
 /// LOAD/SAVE ///////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureAngle::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasureAngle::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasureAnglePoint1") && input->GetTagArray()->IsTagPresent(tag + "MeasureAnglePoint1"))
 	{
@@ -723,7 +723,7 @@ bool albaTool2DMeasureAngle::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureAngle::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasureAngle::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nAngles = GetMeasureCount();

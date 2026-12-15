@@ -77,15 +77,15 @@ public:
 	void CropImage(albaVMEImage *vmeImage);
 	void CropImage(albaVMEImage *vmeImage, double *bounds);
 
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 	vtkTexture* GetTexture(int index) { return m_TexturedQuadVector[index]->GetTexture(); }
 	void SetTexture(int index, vtkTexture* texture) { m_TexturedQuadVector[index]->SetTexture(texture); }
 
 	vtkLookupTable* GetLut() { return m_TemplateLookupTable; };
 
-	void SetConfigDir(wxString dir) { m_ConfigDir = dir; };
+	void SetConfigDir(albaString dir) { m_ConfigDir = dir; };
 
 protected:
 
@@ -103,7 +103,7 @@ protected:
 	// UTILS
 	virtual void FindAndHighlight(double * point);
 
-	wxString GetConfigDirectory();
+	albaString GetConfigDirectory();
 
 	// Persistent Points
 	std::vector<albaActor2dStackHelper *> m_PointsStackVectorUL;
@@ -119,7 +119,7 @@ protected:
 	vtkLookupTable	*m_TemplateLookupTable;
 
 	double m_Angle;
-	wxString m_ConfigDir;
+	albaString m_ConfigDir;
 
 private:
 	albaTool2DMeasureTemplate(const albaTool2DMeasureTemplate&);   // Not implemented.
