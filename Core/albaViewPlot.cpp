@@ -188,7 +188,7 @@ albaGUI *albaViewPlot::CreateGui()
   return m_Gui;
 }
 //----------------------------------------------------------------------------
-void albaViewPlot::SetBackgroundColor(wxColor color)
+void albaViewPlot::SetBackgroundColor(albaColor color)
 {
 	m_BackgroundColor = color;
 // 	m_Rwi->SetBackgroundColor(color);

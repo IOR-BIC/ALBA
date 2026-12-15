@@ -139,7 +139,7 @@ void albaTextKit::OnEvent(albaEventBase *alba_event)
 			m_TextActor->SetVisibility(m_ShowText);
 			break;
 		case ID_TEXT_COLOR:
-			SetTextColor(m_TextColor.Red(), m_TextColor.Green(), m_TextColor.Blue());
+			SetTextColor(m_TextColor.GetRed(), m_TextColor.GetGreen(), m_TextColor.GetBlue());
 			break;
 		case ID_TEXT_ALIGN:
 			SetTextAlignment(m_TextAlign);
@@ -168,8 +168,8 @@ void albaTextKit::SetTextColor(int textColor[3])
 void albaTextKit::SetTextColor(int textColorRed,int textColorGreen,int textColorBlue )
 //----------------------------------------------------------------------------
 {
-  m_TextColor.Set(textColorRed,textColorGreen,textColorBlue);
-  m_TextMapper->GetTextProperty()->SetColor(m_TextColor.Red()/255.0,m_TextColor.Green()/255.0,m_TextColor.Blue()/255.0);
+  m_TextColor.SetRGB(textColorRed,textColorGreen,textColorBlue);
+  m_TextMapper->GetTextProperty()->SetColor(m_TextColor.GetRed()/255.0,m_TextColor.GetGreen()/255.0,m_TextColor.GetBlue()/255.0);
 }
 //----------------------------------------------------------------------------
 void albaTextKit::SetTextPosition(double nv_x, double nv_y)

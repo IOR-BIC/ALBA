@@ -322,19 +322,19 @@ void albaGUIMaterialChooser::CreatePipe()
 	m_Property->SetOpacity(m_Opacity);
       
 	double r,g,b;
-	r = m_AmbientColor.Red()/255.0;
-	g = m_AmbientColor.Green()/255.0;
-	b = m_AmbientColor.Blue()/255.0;
+	r = m_AmbientColor.GetRed()/255.0;
+	g = m_AmbientColor.GetGreen()/255.0;
+	b = m_AmbientColor.GetBlue()/255.0;
 	m_Property->SetAmbientColor(r,g,b); 
 
-	r = m_DiffuseColor.Red()/255.0;
-	g = m_DiffuseColor.Green()/255.0;
-	b = m_DiffuseColor.Blue()/255.0;
+	r = m_DiffuseColor.GetRed()/255.0;
+	g = m_DiffuseColor.GetGreen()/255.0;
+	b = m_DiffuseColor.GetBlue()/255.0;
 	m_Property->SetDiffuseColor(r,g,b); 
 
-	r = m_SpecularColor.Red()/255.0;
-	g = m_SpecularColor.Green()/255.0;
-	b = m_SpecularColor.Blue()/255.0;
+	r = m_SpecularColor.GetRed()/255.0;
+	g = m_SpecularColor.GetGreen()/255.0;
+	b = m_SpecularColor.GetBlue()/255.0;
 	m_Property->SetSpecularColor(r,g,b); 
 
 	if(m_Wire) 
@@ -368,9 +368,9 @@ void albaGUIMaterialChooser::OnEvent(albaEventBase *alba_event)
         m_ChoosedMaterial->m_AmbientIntensity = m_AmbientIntensity;
       break;
       case ID_AMBIENT_COLOR:
-        r = m_AmbientColor.Red()  / 255.0;
-        g = m_AmbientColor.Green()/ 255.0;
-        b = m_AmbientColor.Blue() / 255.0;
+        r = m_AmbientColor.GetRed()  / 255.0;
+        g = m_AmbientColor.GetGreen()/ 255.0;
+        b = m_AmbientColor.GetBlue() / 255.0;
         m_Property->SetAmbientColor(r,g,b); 
         m_ChoosedMaterial->m_Ambient[0] = r;
         m_ChoosedMaterial->m_Ambient[1] = g;
@@ -381,9 +381,9 @@ void albaGUIMaterialChooser::OnEvent(albaEventBase *alba_event)
         m_ChoosedMaterial->m_DiffuseIntensity = m_DiffuseIntensity;
       break;
       case ID_DIFFUSE_COLOR:
-        r = m_DiffuseColor.Red()  / 255.0;
-        g = m_DiffuseColor.Green()/ 255.0;
-        b = m_DiffuseColor.Blue() / 255.0;
+        r = m_DiffuseColor.GetRed()  / 255.0;
+        g = m_DiffuseColor.GetGreen()/ 255.0;
+        b = m_DiffuseColor.GetBlue() / 255.0;
         m_Property->SetDiffuseColor(r,g,b); 
         m_ChoosedMaterial->m_Diffuse[0] = r;
         m_ChoosedMaterial->m_Diffuse[1] = g;
@@ -394,9 +394,9 @@ void albaGUIMaterialChooser::OnEvent(albaEventBase *alba_event)
         m_ChoosedMaterial->m_SpecularIntensity = m_SpecularIntensity;
       break;
       case ID_SPECULAR_COLOR:
-        r = m_SpecularColor.Red()  / 255.0;
-        g = m_SpecularColor.Green()/ 255.0;
-        b = m_SpecularColor.Blue() / 255.0;
+        r = m_SpecularColor.GetRed()  / 255.0;
+        g = m_SpecularColor.GetGreen()/ 255.0;
+        b = m_SpecularColor.GetBlue() / 255.0;
         m_Property->SetSpecularColor(r,g,b); 
         m_ChoosedMaterial->m_Specular[0] = r;
         m_ChoosedMaterial->m_Specular[1] = g;
@@ -562,11 +562,11 @@ void albaGUIMaterialChooser::SetFromMat(mmaMaterial * mat)
 	//update GUI related vars
 	double rgb[3];
 	m_Property->GetAmbientColor(rgb);
-	m_AmbientColor.Set(255 * rgb[0], 255 * rgb[1], 255 * rgb[2]);
+	m_AmbientColor.SetRGB(255 * rgb[0], 255 * rgb[1], 255 * rgb[2]);
 	m_Property->GetDiffuseColor(rgb);
-	m_DiffuseColor.Set(255 * rgb[0], 255 * rgb[1], 255 * rgb[2]);
+	m_DiffuseColor.SetRGB(255 * rgb[0], 255 * rgb[1], 255 * rgb[2]);
 	m_Property->GetSpecularColor(rgb);
-	m_SpecularColor.Set(255 * rgb[0], 255 * rgb[1], 255 * rgb[2]);
+	m_SpecularColor.SetRGB(255 * rgb[0], 255 * rgb[1], 255 * rgb[2]);
 
 	m_AmbientIntensity = m_Property->GetAmbient();
 	m_DiffuseIntensity = m_Property->GetDiffuse();

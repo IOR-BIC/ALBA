@@ -163,7 +163,7 @@ void albaPipeSurfaceTextured::Create(albaSceneNode *n/*, bool use_axes*/)
     }
     else
     {
-      albaLogMessage(_("texture info not correctly stored inside material!!"));
+      albaLogMessage("texture info not correctly stored inside material!!");
     }
   }
 

@@ -18,6 +18,7 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
@@ -167,8 +168,8 @@ public:
 	/** return an xpm-icon that can be used to represent this view */
 	virtual char ** GetIcon();
 
-	virtual wxColor GetBackgroundColor() { return m_BackgroundColor; };
-	virtual void SetBackgroundColor(wxColor color) = 0;
+	virtual albaColor GetBackgroundColor() { return m_BackgroundColor; };
+	virtual void SetBackgroundColor(albaColor color) = 0;
 
 
 	/** Returns CanSpin */
@@ -194,7 +195,7 @@ protected:
   wxPrintData   *m_PrintData;
   albaString      m_HTMLText;
 
-	wxColor				m_BackgroundColor;
+	albaColor				m_BackgroundColor;
 
 	bool m_LightCopyEnabled;
 	bool m_CanSpin;

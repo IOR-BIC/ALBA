@@ -21,6 +21,7 @@
 // Include :
 //----------------------------------------------------------------------------
 #include "albaDefines.h"
+#include "albaColor.h"
 #include "albaPipe.h"
 
 //----------------------------------------------------------------------------
@@ -75,7 +76,7 @@ public:
   /** called when the vme has been selected*/
   virtual void Select(bool select); 
         /** set color used by the mapper*/
-	void SetColor(wxColor color);
+	void SetColor(albaColor color);
         /** set exposure correction which is a parameter for simulate RX*/
 	void SetExposureCorrection(double value[2]);
         /** set gamma correction*/
@@ -115,10 +116,10 @@ protected:
 	albaGUIFloatSlider    *m_ExposureCorrectionSlider[2];
 	double             m_Gamma;
 	albaGUIFloatSlider    *m_GammaSlider;
-	wxColor            m_VolumeColor;
+	albaColor            m_VolumeColor;
 
 	//----------------------------- image settings
-	wxColor            m_ImageColor;
+	albaColor            m_ImageColor;
 	double             m_ImageAngle;
 	double             m_Offset[2];
 

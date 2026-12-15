@@ -276,7 +276,7 @@ void albaPipeGenericPolydata::CreateGenericPolydataGui(albaGUI *gui)
 	gui->Label("Representation:");
 	albaString representation[3] = { "Faces", "Wireframe", "Points" };
 	gui->Combo(ID_REPRESENTATION, "", &m_Representation, 3, representation);
-	gui->FloatSlider(ID_THICKNESS, _("Thickness"), &m_Border, 1.0, 10.0);
+	gui->FloatSlider(ID_THICKNESS, "Thickness", &m_Border, 1.0, 10.0);
 	SetRepresentation((REPRESENTATIONS)m_Representation);
 	gui->Divider(2);
 
@@ -288,7 +288,7 @@ void albaPipeGenericPolydata::CreateGenericPolydataGui(albaGUI *gui)
 		gui->Divider(2);
 	}
 
-	gui->Bool(ID_EDGE_VISIBILITY, _("Element Edges"), &m_BorderElementsWiredActor, 1);
+	gui->Bool(ID_EDGE_VISIBILITY, "Element Edges", &m_BorderElementsWiredActor, 1);
 	gui->Enable(ID_EDGE_VISIBILITY, m_Representation != WIREFRAME_REP);
 
 	gui->Divider(2);

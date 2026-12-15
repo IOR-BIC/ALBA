@@ -95,6 +95,9 @@ public:
   /** Remove a sizer from the dialog. */
   bool Remove(wxSizer*  sizer ) {return m_GuiSizer->Detach(sizer);};
 
+  /** Sets the minimum size of the dialog and resizes it to that size. */
+  void SetDialogSize(int width, int height) { SetMinSize(wxSize(width, height)); SetSize(wxSize(width, height)); }
+
   int ShowModal();
 
   /** Enable/Disable the default buttons -- doesn't apply to user created buttons */

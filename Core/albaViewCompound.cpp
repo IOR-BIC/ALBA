@@ -564,7 +564,7 @@ void albaViewCompound::OptionsUpdate()
 }
 
 //----------------------------------------------------------------------------
-void albaViewCompound::SetBackgroundColor(wxColor color)
+void albaViewCompound::SetBackgroundColor(albaColor color)
 {
 	m_BackgroundColor = color;
 
@@ -574,15 +574,15 @@ void albaViewCompound::SetBackgroundColor(wxColor color)
 	}
 }
 //----------------------------------------------------------------------------
-void albaViewCompound::SetSubViewBackgroundColor(int subView, wxColor color)
+void albaViewCompound::SetSubViewBackgroundColor(int subView, albaColor color)
 {
 	if (subView >= 0 && subView < m_NumOfChildView)
 		m_ChildViewList[subView]->SetBackgroundColor(color);
 }
 //----------------------------------------------------------------------------
-wxColor albaViewCompound::GetSubViewBackgroundColor(int subView)
+albaColor albaViewCompound::GetSubViewBackgroundColor(int subView)
 {
-	wxColor color = wxColor();
+	albaColor color;
 
 	if (subView >= 0 && subView < m_NumOfChildView)
 		color = m_ChildViewList[subView]->GetBackgroundColor();

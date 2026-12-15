@@ -192,7 +192,7 @@ void albaPipeMeshSliceTest::TestPipeExecution()
     m_Renderer->ResetCamera();
     m_RenderWindow->Render();
 
-		albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).ToAscii());		
+		albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).GetCStr());		
     
     ProceduralControl(controlValues, meshActor);
 		COMPARE_IMAGES("TestPipeExecution", ID_TEST_PIPEEXECUTION + arrayIndex);
@@ -318,7 +318,7 @@ void albaPipeMeshSliceTest::TestPipeExecution_Wireframe()
     m_Renderer->ResetCamera();
     m_RenderWindow->Render();
 
-		albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).ToAscii());
+		albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).GetCStr());
     
     ProceduralControl(controlValues, meshActor);
 		COMPARE_IMAGES("TestPipeExecution_Wireframe", ID_TEST_PIPEEXECUTION_WIREFRAME + arrayIndex);
@@ -445,7 +445,7 @@ void albaPipeMeshSliceTest::TestPipeExecution_WiredActorVisibility()
     m_Renderer->ResetCamera();
     m_RenderWindow->Render();
 
-		albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).ToAscii());
+		albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).GetCStr());
     
     ProceduralControl(controlValues, meshActor);
 		COMPARE_IMAGES("TestPipeExecution_WiredActorVisibility", ID_TEST_PIPEEXECUTION_WIRED_ACTOR_VISIBILITY + arrayIndex);
@@ -578,7 +578,7 @@ void albaPipeMeshSliceTest::TestPipeExecution_UseVTKProperty()
     m_Renderer->ResetCamera();
     m_RenderWindow->Render();
 
-    albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).ToAscii());
+    albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).GetCStr());
 
 		ProceduralControl(controlValues, meshActor);
 		COMPARE_IMAGES("TestPipeExecution_UseVTKProperty", ID_TEST_PIPEEXECUTION_USE_VTK_PROPERTY + arrayIndex);
@@ -708,7 +708,7 @@ void albaPipeMeshSliceTest::TestPipeExecution_Thickness_PickActor()
     m_Renderer->ResetCamera();
     m_RenderWindow->Render();
 
-    albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).ToAscii());
+    albaLogMessage("\n Current Array. index:%d name:%s \n", arrayIndex, pipeMeshSlice->GetScalarName(arrayIndex).GetCStr());
 		
 		ProceduralControl(controlValues, meshActor);
 		COMPARE_IMAGES("TestPipeExecution_Thickness_PickActor", ID_TEST_PIPEEXECUTION_THICKNESS + arrayIndex);

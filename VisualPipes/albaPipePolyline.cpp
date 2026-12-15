@@ -242,25 +242,25 @@ albaGUI *albaPipePolyline::CreateGui()
 	m_Gui = new albaGUI(this);
 
 	//m_Gui->Combo(ID_SCALAR,"",&m_Scalar,numberOfArrays,m_ScalarsName);
-	const albaString representation_string[] = { _("Lines"), _("Tubes"), _("Spheres") };
+	const albaString representation_string[] = { "Lines", "Tubes", "Spheres" };
 	m_Gui->Combo(ID_POLYLINE_REPRESENTATION,"",&m_Representation,3,representation_string);
-	m_Gui->Bool(ID_SHOW_SPHERES, _("Show Spheres"), &m_ShowSpheres,true);
-	m_Gui->Bool(ID_SPLINE, _("Spline"), &m_SplineMode,true);
+	m_Gui->Bool(ID_SHOW_SPHERES, "Show Spheres", &m_ShowSpheres,true);
+	m_Gui->Bool(ID_SPLINE, "Spline", &m_SplineMode,true);
 
 	m_Gui->Divider(2);
-	m_Gui->Label(_("Tubes:"));
-	m_Gui->Double(ID_TUBE_RADIUS,_("Radius"),&m_TubeRadius,0);
-	m_Gui->Double(ID_TUBE_RESOLUTION,_("Resolution"),&m_TubeResolution,0);
-	m_Gui->Bool(ID_TUBE_CAPPING,_("Capping"),&m_Capping,true);
+	m_Gui->Label("Tubes:");
+	m_Gui->Double(ID_TUBE_RADIUS,"Radius",&m_TubeRadius,0);
+	m_Gui->Double(ID_TUBE_RESOLUTION,"Resolution",&m_TubeResolution,0);
+	m_Gui->Bool(ID_TUBE_CAPPING,"Capping",&m_Capping,true);
 	
 	m_Gui->Divider(2);
-	m_Gui->Label(_("Spheres:"));
-	m_Gui->Bool(ID_SCALAR_DIMENSION,_("Scalar dim."),&m_ScalarDim,0,_("Check to scale the sphere radius proportional to the selected scalars"));
-	m_Gui->Double(ID_SPHERE_RADIUS,_("Radius"),&m_SphereRadius,0);
-	m_Gui->Double(ID_SPHERE_RESOLUTION,_("Resolution"),&m_SphereResolution,0);
+	m_Gui->Label("Spheres:");
+	m_Gui->Bool(ID_SCALAR_DIMENSION,"Scalar dim.",&m_ScalarDim,0,"Check to scale the sphere radius proportional to the selected scalars");
+	m_Gui->Double(ID_SPHERE_RADIUS,"Radius",&m_SphereRadius,0);
+	m_Gui->Double(ID_SPHERE_RESOLUTION,"Resolution",&m_SphereResolution,0);
 	
 	m_Gui->Divider(2);
-	m_Gui->Label(_("Spline:"));
+	m_Gui->Label("Spline:");
 	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Bias", &m_SplineBias, -1, 1);
 	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Continuity", &m_SplineContinuty, -1, 1);
 	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Tension", &m_SplineTension, -1, 1);

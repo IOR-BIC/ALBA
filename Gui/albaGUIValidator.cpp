@@ -498,7 +498,7 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxButton *wi
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
-albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxButton *win, wxColour* var, wxTextCtrl* lab)
+albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxButton *win, albaColor* var, wxTextCtrl* lab)
 //----------------------------------------------------------------------------
 {
   Init(listener,mid,win); 
@@ -765,7 +765,7 @@ bool albaGUIValidator::TransferToWindow(void)
 			}
   	break;
     case VAL_COLOR:
-      m_TextCtrl->SetBackgroundColour(*m_ColorVar);
+      m_TextCtrl->SetBackgroundColour(m_ColorVar->Get());
       m_TextCtrl->Refresh();
     break;
   }
@@ -934,7 +934,7 @@ bool albaGUIValidator::TransferFromWindow(void)
     case VAL_FILESAVE:
     break;
     case VAL_COLOR:
-			*m_ColorVar = m_TextCtrl->GetBackgroundColour();
+			m_ColorVar->Set(m_TextCtrl->GetBackgroundColour());
     break;
   }
   return true;

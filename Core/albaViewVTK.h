@@ -111,7 +111,7 @@ public:
   virtual void CameraUpdate();
   virtual int GetCameraPosition();
 
-	virtual void SetBackgroundColor(wxColor color);
+	virtual void SetBackgroundColor(albaColor color);
 
 	virtual albaSceneGraph *GetSceneGraph() { return m_Sg; };
   virtual albaRWIBase    *GetRWI()           {return m_Rwi->m_RwiBase;};

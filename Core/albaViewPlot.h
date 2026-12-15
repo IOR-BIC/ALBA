@@ -103,7 +103,7 @@ public:
 
   virtual albaSceneGraph *GetSceneGraph()	  {return m_Sg;}; 
 
-	virtual void SetBackgroundColor(wxColor color);
+	virtual void SetBackgroundColor(albaColor color);
 
 	typedef std::map<albaString, albaVisualPipeInfo> albaPipeMap;
 

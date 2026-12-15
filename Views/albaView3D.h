@@ -20,6 +20,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaDefines.h"
+#include "albaColor.h"
 #include "albaViewVTK.h"
 
 //----------------------------------------------------------------------------
@@ -124,7 +125,7 @@ protected:
 	albaGUIFloatSlider    *m_ExposureCorrectionSlider[2];
 	double             m_Gamma;
 	albaGUIFloatSlider    *m_GammaSlider;
-	wxColor            m_VolumeColor;
+	albaColor            m_VolumeColor;
 	wxColor            m_ImageColor;
 	double             m_ImageAngle;
 	double             m_Offset[2];

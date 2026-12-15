@@ -38,6 +38,7 @@ class albaGUICheckListBox;
 class albaGUIListBox;
 class albaGUICrossIncremental;
 class albaGUILutSwatch;
+class albaColor;
 class albaGUIRollOut;
 
 
@@ -216,7 +217,7 @@ public:
   void DirOpen(int id,albaString label,albaString *var, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Color dialog widget. */
-  void Color(int id,wxString label,wxColour *var, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Color(int id,wxString label,albaColor *var, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   #ifdef ALBA_USE_VTK //:::::::::::::::::::::::::::::::::
   /** LookupTable dialog widget. */

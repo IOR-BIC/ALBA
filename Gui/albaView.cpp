@@ -64,7 +64,7 @@ albaView::albaView(const wxString &label)
   m_PickedVME         = NULL;
   m_PickedPosition[0] = m_PickedPosition[1] = m_PickedPosition[2] = 0.0;
 
-	m_BackgroundColor = wxColour(DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255);
+	m_BackgroundColor = albaColor(DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255);
 
 	m_CanSpin = true;
   m_HTMLText = "";

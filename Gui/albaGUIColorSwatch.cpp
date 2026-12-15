@@ -71,15 +71,15 @@ void albaGUIColorSwatch::SetColor(albaColor c)
       int b = y%16 >= 8;
       if( a+b == 1 )
       {
-        *p++ = c0.m_Red;
-        *p++ = c0.m_Green;
-        *p++ = c0.m_Blue;
+        *p++ = c0.GetRed();
+        *p++ = c0.GetGreen();
+        *p++ = c0.GetBlue();
       }
       else
       {
-        *p++ = c1.m_Red;
-        *p++ = c1.m_Green;
-        *p++ = c1.m_Blue;
+        *p++ = c1.GetRed();
+        *p++ = c1.GetGreen();
+        *p++ = c1.GetBlue();
       }
     }
   }

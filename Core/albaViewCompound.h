@@ -184,10 +184,10 @@ public:
   /** Called to update all components that depends on Application Options.*/
   virtual void OptionsUpdate();
 
-	virtual void SetBackgroundColor(wxColor color);
+	virtual void SetBackgroundColor(albaColor color);
 
-	void SetSubViewBackgroundColor(int subView, wxColor color);
-	wxColor GetSubViewBackgroundColor(int subView);
+	void SetSubViewBackgroundColor(int subView, albaColor color);
+	albaColor GetSubViewBackgroundColor(int subView);
 
 
 	/** Returns LayoutConfiguration */

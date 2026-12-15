@@ -1604,7 +1604,7 @@ void albaGUI::FileSave(int id, albaString label, albaString* var, const albaStri
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::Color(int id, wxString label, wxColour* var, wxString tooltip, GUI_WIDTH_MODE widthMode)
+void albaGUI::Color(int id, wxString label, albaColor* var, wxString tooltip, GUI_WIDTH_MODE widthMode)
 {
 	wxStaticText	*lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)

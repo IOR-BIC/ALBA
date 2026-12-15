@@ -207,8 +207,8 @@ void albaLightKit::OnEvent(albaEventBase *alba_event)
       case ID_LIGHT_COLOR:
         if(m_SelectedLight)
         {
-          m_SelectedLight->m_Light->SetColor(m_LightColor.Red()/255.0,m_LightColor.Green()/255.0,m_LightColor.Blue()/255.0);
-          m_SelectedLight->m_Colour = m_LightColor;
+          m_SelectedLight->m_Light->SetColor(m_LightColor.GetRed()/255.0,m_LightColor.GetGreen()/255.0,m_LightColor.GetBlue()/255.0);
+          m_SelectedLight->m_Colour = m_LightColor.Get();
         }
       break;
     }
@@ -229,14 +229,14 @@ void albaLightKit::AddLight()
 	//build new light
 	vtkLight *Light = vtkLight::New();
 	Light->SetLightTypeToCameraLight();
-	Light->SetColor(m_LightColor.Red()/255.0,m_LightColor.Green()/255.0,m_LightColor.Blue()/255.0);
+	Light->SetColor(m_LightColor.GetRed()/255.0,m_LightColor.GetGreen()/255.0,m_LightColor.GetBlue()/255.0);
 	Light->SetIntensity(m_LightIntensity);
 	
 	//name of the light
 	wxString light_name = "light " + albaString::Format("%d",m_LightCounter);
 	
 	//build LightItem and add it to the list
-	m_SelectedLight = new LightItem(light_name,m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor,Light);
+	m_SelectedLight = new LightItem(light_name,m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor.Get(),Light);
 	m_LightItemList[m_LightCounter] = m_SelectedLight;
 	m_LightList->Append(light_name,m_SelectedLight);  
   //m_LightList->SetSelection(m_LightList->Number() - 1,true);

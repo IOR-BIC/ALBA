@@ -243,7 +243,7 @@ void albaPipeVolumeDRR::OnEvent(albaEventBase *alba_event)
       case ID_LUT_CHOOSER:
       break;
 			case ID_VOLUME_COLOR:
-				vtkXRayVolumeMapper::SetColor(this->m_VolumeColor.Red() / 255.f, this->m_VolumeColor.Green() / 255.f, this->m_VolumeColor.Blue() / 255.f);
+				vtkXRayVolumeMapper::SetColor(this->m_VolumeColor.GetRed() / 255.f, this->m_VolumeColor.GetGreen() / 255.f, this->m_VolumeColor.GetBlue() / 255.f);
 				GetViewManager()->CameraUpdate();
 				break;
 			case ID_EXPOSURE_CORRECTION_L:
@@ -295,12 +295,12 @@ void albaPipeVolumeDRR::OnEvent(albaEventBase *alba_event)
     Superclass::OnEvent(alba_event);
 }
 //----------------------------------------------------------------------------
-void albaPipeVolumeDRR::SetColor(wxColor color)
+void albaPipeVolumeDRR::SetColor(albaColor color)
 //----------------------------------------------------------------------------
 {
 	m_VolumeColor=color;
 	
-	vtkXRayVolumeMapper::SetColor(this->m_VolumeColor.Red() / 255.f, this->m_VolumeColor.Green() / 255.f, this->m_VolumeColor.Blue() / 255.f);
+	vtkXRayVolumeMapper::SetColor(this->m_VolumeColor.GetRed() / 255.f, this->m_VolumeColor.GetGreen() / 255.f, this->m_VolumeColor.GetBlue() / 255.f);
 	
 	if(m_Gui)
 		m_Gui->Update();

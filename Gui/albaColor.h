@@ -74,6 +74,19 @@ class ALBA_EXPORT albaColor
   - o is the opacity == 1-alpha*/
   void GetFloatRGB( double *r, double *g, double *b, double *o ); 
 
+  /** Red, green and blue components in [0..255] */
+  int GetRed() const { return m_Red; }
+  int GetGreen() const { return m_Green; }
+  int GetBlue() const { return m_Blue; }
+  /** Hue in [0..360], saturation and value in [0..255] */
+  int GetHue() const { return m_Hue; }
+  int GetSaturation() const { return m_Saturation; }
+  int GetValue() const { return m_Value; }
+  /** Alpha in [0..255] */
+  int GetAlpha() const { return m_Alpha; }
+  /** Set the alpha, in [0..255] */
+  void SetAlpha(int a);
+
   /** Force updating the RGB representation. 
   - useful if the HSV member variable are set directly */
   void HSVToRGB(); 
@@ -111,7 +124,10 @@ class ALBA_EXPORT albaColor
     else
       return albaColor::InterpolateRGB(c,check1,c.m_Alpha/255.0);
   }  
-	// member variables 
+protected:
+  // the color editor binds its fields directly to the components
+  friend class albaGUIColorWidget;
+
   int m_Red,m_Green,m_Blue; ///<  rgb color representation
   int m_Hue,m_Saturation,m_Value; ///<  hsv color representation
   int m_Alpha;         ///<  alpha value

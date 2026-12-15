@@ -79,8 +79,8 @@ albaRWI::albaRWI()
 	m_Sizer = NULL;
 
 	m_GridPosition = 0;
-	m_BGColour  = wxColour(DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255);
-	m_GridColour= wxColour(DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255);
+	m_BGColour  = albaColor(DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255);
+	m_GridColour= albaColor(DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255);
 
 	m_StereoMovieDir    = "";
 	m_StereoMovieEnable = 0;
@@ -115,8 +115,8 @@ albaRWI::albaRWI(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_a
 	m_Sizer = NULL;
 
 	m_GridPosition = 0;
-	m_BGColour  = wxColour(DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255);
-	m_GridColour= wxColour(DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255);
+	m_BGColour  = albaColor(DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255);
+	m_GridColour= albaColor(DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255);
 
 	m_StereoMovieDir    = "";
 	m_StereoMovieEnable = 0;
@@ -484,13 +484,13 @@ void albaRWI::SetOrientatorVisibility(bool show)
 	}
 }
 //----------------------------------------------------------------------------
-void albaRWI::SetGridColor(const wxColor &col)
+void albaRWI::SetGridColor(const albaColor &col)
 //----------------------------------------------------------------------------
 {
 	if(m_Grid)
 	{
 		m_GridColour = col;
-		m_Grid->SetGridColor(col.Red()/255.0,col.Green()/255.0,col.Blue()/255.0);
+		m_Grid->SetGridColor(col.GetRed()/255.0,col.GetGreen()/255.0,col.GetBlue()/255.0);
 		if (m_Gui != NULL) 
 		{
 			m_Gui->Update();
@@ -498,7 +498,7 @@ void albaRWI::SetGridColor(const wxColor &col)
 	}
 }
 //----------------------------------------------------------------------------
-void albaRWI::SetBackgroundColor(const wxColor &col)
+void albaRWI::SetBackgroundColor(const albaColor &col)
 //----------------------------------------------------------------------------
 {
 	m_BGColour = col;
@@ -506,10 +506,10 @@ void albaRWI::SetBackgroundColor(const wxColor &col)
 	{
 		m_Gui->Update();
 	}
-	m_RenFront->SetBackground(col.Red()/255.0,col.Green()/255.0,col.Blue()/255.0);
-	m_AlwaysVisibleRenderer->SetBackground(col.Red()/255.0,col.Green()/255.0,col.Blue()/255.0);
+	m_RenFront->SetBackground(col.GetRed()/255.0,col.GetGreen()/255.0,col.GetBlue()/255.0);
+	m_AlwaysVisibleRenderer->SetBackground(col.GetRed()/255.0,col.GetGreen()/255.0,col.GetBlue()/255.0);
   if(m_RenBack) 
-		m_RenBack->SetBackground(col.Red()/255.0,col.Green()/255.0,col.Blue()/255.0);
+		m_RenBack->SetBackground(col.GetRed()/255.0,col.GetGreen()/255.0,col.GetBlue()/255.0);
 
   
 }

@@ -19,6 +19,7 @@
 // Include :
 //----------------------------------------------------------------------------
 #include "albaDecl.h"
+#include "albaColor.h"
 #include "albaRWIBase.h"
 #include "albaObserver.h"
 #include "albaAxes.h"
@@ -117,13 +118,13 @@ public:
 	void SetGridVisibility(bool show);
 
 	/** Set the color for the grid actor. */
-	void SetGridColor(const wxColor &col);
+	void SetGridColor(const albaColor &col);
 
 	/** Set the background color for the render window. */
-	void SetBackgroundColor(const wxColor &col);
+	void SetBackgroundColor(const albaColor &col);
 
 	/** Get the background color for the render window. */
-	wxColor GetBackgroundColor() { return m_BGColour; };
+	albaColor GetBackgroundColor() { return m_BGColour; };
 
 	/** Set the stereo type. */
 	void SetStereo(int stereo_type);
@@ -178,8 +179,8 @@ protected:
 	albaGUI *CreateGui();
 
 	albaGUI       *m_Gui;
-	wxColour	    m_BGColour;
-	wxColour	    m_GridColour;
+	albaColor	    m_BGColour;
+	albaColor	    m_GridColour;
 	double        m_GridPosition;
 	albaGUIPicButton *m_CameraButtons[6];
 	wxBoxSizer	 *m_Sizer;

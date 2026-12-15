@@ -21,6 +21,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaEvent.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
@@ -90,7 +91,7 @@ protected:
 	double		 m_LightElevation;
 	double		 m_LightIntensity;
 	int				 m_LightOnOff;
-	wxColour	 m_LightColor;
+	albaColor	 m_LightColor;
 
 	vtkRenderer	*m_LightRenderer;
 	

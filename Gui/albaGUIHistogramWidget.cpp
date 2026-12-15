@@ -168,6 +168,11 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /
   SetMinSize(size);
 }
 //----------------------------------------------------------------------------
+albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, int id, int width, int height, bool showThresholds)
+:albaGUIHistogramWidget(parent, id, wxDefaultPosition, wxSize(width, height), wxTAB_TRAVERSAL, showThresholds)
+{
+}
+//----------------------------------------------------------------------------
 albaGUIHistogramWidget::~albaGUIHistogramWidget() 
 {
   m_HistogramRWI->m_RenFront->RemoveActor(m_Histogram);

@@ -157,6 +157,11 @@ albaGUILutSlider::albaGUILutSlider(wxWindow *parent, wxWindowID id, const wxPoin
   m_FixedText = false;
 }
 //----------------------------------------------------------------------------
+albaGUILutSlider::albaGUILutSlider(wxWindow *parent, int id, int width, int height, bool border, const char* middleButtonTitle)
+:albaGUILutSlider(parent, id, wxPoint(0, 0), wxSize(width, height), border ? wxBORDER_SIMPLE | wxCLIP_CHILDREN : wxBORDER_NONE, middleButtonTitle)
+{
+}
+//----------------------------------------------------------------------------
 albaGUILutSlider::~albaGUILutSlider()
 {
 }

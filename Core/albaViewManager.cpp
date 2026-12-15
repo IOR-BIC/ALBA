@@ -170,19 +170,19 @@ void albaViewManager::OnEvent(albaEventBase *alba_event)
 
 			case ID_VIEW_SETTING_COLOR:
 			{
-				m_Config->Write("View_ColorBackgroundR", m_ViewColorBackground.Red());
-				m_Config->Write("View_ColorBackgroundB", m_ViewColorBackground.Blue());
-				m_Config->Write("View_ColorBackgroundG", m_ViewColorBackground.Green());
+				m_Config->Write("View_ColorBackgroundR", m_ViewColorBackground.GetRed());
+				m_Config->Write("View_ColorBackgroundB", m_ViewColorBackground.GetBlue());
+				m_Config->Write("View_ColorBackgroundG", m_ViewColorBackground.GetGreen());
 				m_Config->Flush();
 			}
 			break;
 			case ID_VIEW_SETTING_COLOR_DEFAULT:
 			{
-				m_ViewColorBackground.Set(71, 71, 71);
+				m_ViewColorBackground.SetRGB(71, 71, 71);
 				m_SettingsGui->Update();
-				m_Config->Write("View_ColorBackgroundR", m_ViewColorBackground.Red());
-				m_Config->Write("View_ColorBackgroundB", m_ViewColorBackground.Blue());
-				m_Config->Write("View_ColorBackgroundG", m_ViewColorBackground.Green());
+				m_Config->Write("View_ColorBackgroundR", m_ViewColorBackground.GetRed());
+				m_Config->Write("View_ColorBackgroundB", m_ViewColorBackground.GetBlue());
+				m_Config->Write("View_ColorBackgroundG", m_ViewColorBackground.GetGreen());
 				m_Config->Flush();
 			}
 			break;

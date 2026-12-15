@@ -21,6 +21,7 @@
 // includes :
 //----------------------------------------------------------------------------
 #include "albaDefines.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaGUI.h"
 #include "albaGUISettings.h"
@@ -85,7 +86,7 @@ protected:
 
 	albaGUI							*m_SettingsGui;
 
-	wxColour m_ColorBackground;
+	albaColor m_ColorBackground;
 	int m_SnapshotsCustomResoluzion;
 	int m_SnapshotsWidth;
 	int m_SnapshotsHeight;

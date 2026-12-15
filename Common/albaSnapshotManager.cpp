@@ -100,9 +100,9 @@ void albaSnapshotManager::OnEvent(albaEventBase *alba_event)
 
 		case ID_SETTING_COLOR:
 		{
-			m_Config->Write("Snapshot_ColorBackgroundR", m_ColorBackground.Red());
-			m_Config->Write("Snapshot_ColorBackgroundB", m_ColorBackground.Blue());
-			m_Config->Write("Snapshot_ColorBackgroundG", m_ColorBackground.Green());
+			m_Config->Write("Snapshot_ColorBackgroundR", m_ColorBackground.GetRed());
+			m_Config->Write("Snapshot_ColorBackgroundB", m_ColorBackground.GetBlue());
+			m_Config->Write("Snapshot_ColorBackgroundG", m_ColorBackground.GetGreen());
 			m_Config->Flush();
 		}
 		break;
@@ -124,7 +124,7 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 
 	if (selectedView)
 	{
-		wxColor color = selectedView->GetBackgroundColor();
+		albaColor color = selectedView->GetBackgroundColor();
 		selectedView->SetBackgroundColor(m_ColorBackground);
 
 		wxBitmap btmComp;

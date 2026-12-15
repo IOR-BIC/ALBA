@@ -21,6 +21,7 @@
 // includes :
 //----------------------------------------------------------------------------
 #include "albaEvent.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaGUISettings.h"
 #include "albaServiceClient.h"
@@ -179,7 +180,7 @@ protected:
 
 	albaGUI *m_SettingsGui;
 
-	wxColour m_ViewColorBackground;
+	albaColor m_ViewColorBackground;
 	int m_ViewOpenOnlyOne;
 	int m_SkipCameraUpdate; ///< nesting level of EnableCameraUpdateSkip
 	bool m_CameraUpdateRequested; ///< true when a camera update arrived during a skip

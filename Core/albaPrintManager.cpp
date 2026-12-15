@@ -136,8 +136,8 @@ bool  albaPrintout::Print(albaView *view)
 {
 	wxBitmap image;
 
-	wxColor color = view->GetBackgroundColor();
-	view->SetBackgroundColor(wxColor(255, 255, 255));
+	albaColor color = view->GetBackgroundColor();
+	view->SetBackgroundColor(albaColor(255, 255, 255));
 	view->GetImage(image/*, 2*/);
 	view->SetBackgroundColor(color);
 

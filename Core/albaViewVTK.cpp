@@ -404,7 +404,7 @@ int albaViewVTK::GetCameraPosition()
 }
 
 //-------------------------------------------------------------------------
-void albaViewVTK::SetBackgroundColor(wxColor color)
+void albaViewVTK::SetBackgroundColor(albaColor color)
 {
 	assert(m_Rwi);
 

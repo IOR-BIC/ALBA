@@ -160,7 +160,7 @@ public:
 	void CreateHistogramDialog();
 
 
-	wxString GetScalarName(int id) const;
+	albaString GetScalarName(int id) const;
 
 	int GetComponentIndex() { return m_ComponentIndex; }
 	void SetComponentIndex(int val) { m_ComponentIndex = val; }

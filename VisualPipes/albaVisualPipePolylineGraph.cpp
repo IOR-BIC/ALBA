@@ -505,9 +505,9 @@ albaGUI *albaVisualPipePolylineGraph::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = new albaGUI(this);
 
-  m_Gui->Bool(ID_SHOW_BRANCH_ID,_("show branch id"),&m_ShowBranchId,1);
+  m_Gui->Bool(ID_SHOW_BRANCH_ID,"show branch id",&m_ShowBranchId,1);
   m_Gui->Divider(2);
-  const albaString representation_string[] = {_("line"), _("tube"), _("sphere"), _("unconnected sphere")};
+  const albaString representation_string[] = {"line", "tube", "sphere", "unconnected sphere"};
   int num_choices = 4;
   m_Gui->Combo(ID_POLYLINE_REPRESENTATION,"",&m_Representation,num_choices,representation_string);
 
@@ -517,15 +517,15 @@ albaGUI *albaVisualPipePolylineGraph::CreateGui()
     m_Gui->Enable(ID_SCALARS,false);
   }
   
-  m_Gui->Label(_("sphere"));
-  m_Gui->Bool(ID_SCALAR_DIMENSION,_("scalar dim."),&m_ScalarDim,0,_("Check to scale the sphere radius proportional to the selected scalars"));
-  m_Gui->Double(ID_SPHERE_RADIUS,_("radius"),&m_SphereRadius,0);
-  m_Gui->Double(ID_SPHERE_RESOLUTION,_("resolution"),&m_SphereResolution,0);
+  m_Gui->Label("sphere");
+  m_Gui->Bool(ID_SCALAR_DIMENSION,"scalar dim.",&m_ScalarDim,0,"Check to scale the sphere radius proportional to the selected scalars");
+  m_Gui->Double(ID_SPHERE_RADIUS,"radius",&m_SphereRadius,0);
+  m_Gui->Double(ID_SPHERE_RESOLUTION,"resolution",&m_SphereResolution,0);
 
-  m_Gui->Label(_("tube"));
-  m_Gui->Double(ID_TUBE_RADIUS,_("radius"),&m_TubeRadius,0);
-  m_Gui->Double(ID_TUBE_RESOLUTION,_("resolution"),&m_TubeResolution,0);
-  m_Gui->Bool(ID_TUBE_CAPPING,_("capping"),&m_Capping);
+  m_Gui->Label("tube");
+  m_Gui->Double(ID_TUBE_RADIUS,"radius",&m_TubeRadius,0);
+  m_Gui->Double(ID_TUBE_RESOLUTION,"resolution",&m_TubeResolution,0);
+  m_Gui->Bool(ID_TUBE_CAPPING,"capping",&m_Capping);
   m_Gui->Divider(2);
 
   m_Gui->Enable(ID_TUBE_RADIUS, m_Representation == TUBE);

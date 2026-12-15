@@ -21,6 +21,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaEvent.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaStorable.h"
 #include "albaServiceClient.h"
@@ -114,11 +115,11 @@ protected:
   albaGUIButton *m_ApplyButton;
 
 	albaString	m_MaterialName;
-	wxColour	m_AmbientColor;
+	albaColor	m_AmbientColor;
 	double		m_AmbientIntensity;
-	wxColour	m_DiffuseColor;
+	albaColor	m_DiffuseColor;
 	double		m_DiffuseIntensity;
-	wxColour	m_SpecularColor;
+	albaColor	m_SpecularColor;
 	double		m_SpecularIntensity;
 	int				m_SpecularPower;
 	double		m_Opacity;
