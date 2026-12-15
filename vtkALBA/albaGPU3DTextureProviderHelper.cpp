@@ -15,6 +15,7 @@ PURPOSE.  See the above copyright notice for more information.
 
 =========================================================================*/
 
+#include "albaDefines.h"
 #include "albaGPU3DTextureProviderHelper.h"
 #include "vtkImagedata.h"
 #include "vtkRectilinearGrid.h"
@@ -332,7 +333,7 @@ albaGPUOGL *albaGPU3DTextureProviderHelper::CreateGPUProvider()
 		"}\n";
 
 
-	wxString err;
+	albaString err;
 	if (!gpuProvider->CreateShaders(NULL, ps, &err))
 	{
 		albaGPUOGL::ReleaseGPUOGL();
@@ -380,7 +381,7 @@ void albaGPU3DTextureProviderHelper::CreateImage(OutputDataType* output, vtkImag
 	gpuProvider->SetTarget(xs, ys, xs*dx, ys*dy, numComp);
 
 
-	wxString szErr;
+	albaString szErr;
 	if (!gpuProvider->BeginExecute(&szErr))
 	{
 		return; //terminate process

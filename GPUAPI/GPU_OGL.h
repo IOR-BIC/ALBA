@@ -27,7 +27,7 @@
 #ifndef GPU_OGL_h__
 #define GPU_OGL_h__
 
-#include <wx/string.h>
+#include "albaString.h"
 #include <Windows.h>
 
 
@@ -109,7 +109,7 @@ public:
   if a shader is not specified, the parameter vs or ps must be NULL; without vs, a vertex shader drawing
   a triangle that covers the whole target is used
   returns false, if an error occurs and the description of the error in err parameter */
-  bool CreateShaders(const char* vs, const char* ps, wxString* err = NULL);
+  bool CreateShaders(const char* vs, const char* ps, albaString* err = NULL);
   
   /** Releases OpenGL resources allocated for shaders by CreateShaders */
   void DestroyShaders();
@@ -118,14 +118,14 @@ public:
   It calls BeginExecution, InitializeComputation, RunComputation, 
   FinalizeComputation and EndExecution  
   Returns false, if the program could not be executed. */
-  bool ExecuteProgram(wxString* err = NULL);
+  bool ExecuteProgram(albaString* err = NULL);
 
   /** Loads shading program into hardware pipeline 
   Every successive rendering will go through custom program 
   User calls BeginExecute and EndExecute, if additional or nonstandard
   computation is required, otherwise ExecuteProgram is better suitable
   Returns false, if the program could not be loaded. */
-  virtual bool BeginExecute(wxString* err = NULL);
+  virtual bool BeginExecute(albaString* err = NULL);
 
   /** Unloads the current shading program */
   virtual void EndExecute();
@@ -268,14 +268,14 @@ protected:
 
   /** Creates OpenGL rendering context. 
   Called from CreateShaders, returns false, if the context could not be created */
-  bool CreateRenderingContext(wxString* err = NULL);
+  bool CreateRenderingContext(albaString* err = NULL);
 
   /** Destroys the rendering context */
   void DestroyRenderingContext();
 
   /** Creates OpenGL rendering window
   Returns false, if the OpenGL rendering window could not be created. */
-  bool CreateRenderingWindow(wxString* err = NULL);
+  bool CreateRenderingWindow(albaString* err = NULL);
 
   /** Creates an OpenGL 4.3 core context, or a 3.3 one if 4.3 is not available, on the given device context.
   Returns NULL, if the driver cannot create any of them. */
@@ -285,10 +285,10 @@ protected:
   void DestroyRenderingWindow();
 
   /** Formats Windows LastError into err */
-  void GetLastErrorText(wxString* err);
+  void GetLastErrorText(albaString* err);
 
   /** Copies the info log of the given shader or program into err */
-  void GetInfoLogText(GLuint object, bool isProgram, wxString* err);
+  void GetInfoLogText(GLuint object, bool isProgram, albaString* err);
 #endif // _WIN32
 };
 

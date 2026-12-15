@@ -20,13 +20,13 @@
 #include "vtkObjectFactory.h"
 #include "vtkImageData.h"
 
-#include <wx/image.h>
+#include "albaImageFile.h"
 
 
 vtkStandardNewMacro(vtkALBATIFFReader);
 
 //----------------------------------------------------------------------------
-// This function reads data from a TIFF file using wxImage when the standard
+// This function reads data from a TIFF file with albaImageFile when the standard
 // VTK reader does not provide valid scalar data.
 void vtkALBATIFFReader::ExecuteDataWithInformation(
 	vtkDataObject *out,
@@ -48,30 +48,15 @@ void vtkALBATIFFReader::ExecuteDataWithInformation(
 		return;
 	}
 
-	if (wxImage::FindHandler(wxBITMAP_TYPE_TIF) == NULL)
+	albaImageFile image;
+	if (!image.Load(FileName))
 	{
-		wxImage::AddHandler(new wxTIFFHandler);
-	}
-
-	wxString fileName(FileName, wxConvUTF8);
-	wxImage image;
-
-	if (!image.LoadFile(fileName, wxBITMAP_TYPE_TIF))
-	{
-		albaErrorMacro("Cannot read TIFF file with wxImage:" << FileName);
+		albaErrorMacro("Cannot read TIFF file:" << FileName);
 		return;
 	}
 
-	if (!image.IsOk() || image.GetData() == NULL)
-	{
-		albaErrorMacro("Invalid TIFF image: " << FileName);
-		return;
-	}
-
-	const int width = image.GetWidth();
-	const int height = image.GetHeight();
-	const unsigned char *source = image.GetData();
-
+	int width = image.GetWidth();
+	int height = image.GetHeight();
 	if (width <= 0 || height <= 0)
 	{
 		albaErrorMacro("TIFF image has invalid dimensions: " << FileName);
@@ -79,21 +64,10 @@ void vtkALBATIFFReader::ExecuteDataWithInformation(
 	}
 
 	outputImg->SetExtent(0, width - 1, 0, height - 1, 0, 0);
-	outputImg->AllocateScalars(VTK_FLOAT, 1);
+	outputImg->AllocateScalars(VTK_UNSIGNED_CHAR, 3);
 
-	const unsigned char *sourcePixel = source;
-	for (int sourceY = 0; sourceY < height; ++sourceY)
-	{
-		// wxImage uses a top-left origin, while VTK uses a bottom-left origin.
-		const int destinationY = height - sourceY - 1;
-
-		for (int x = 0; x < width; ++x)
-		{
-			float *destinationPixel = static_cast<float *>(outputImg->GetScalarPointer(x, destinationY, 0));
-			destinationPixel[0] = (sourcePixel[0] + sourcePixel[1] + sourcePixel[2]) / 3.0f;
-			sourcePixel += 3; // Move to the next pixel (RGB)
-		}
-	}
+	// the RGB pixels are written directly into the scalars, from the bottom row as VTK expects
+	image.GetRGB((unsigned char *)outputImg->GetScalarPointer());
 }
 
 //----------------------------------------------------------------------------

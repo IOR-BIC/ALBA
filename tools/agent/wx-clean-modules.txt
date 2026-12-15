@@ -3,3 +3,5 @@
 # One module name per line; text after # is ignored.
 Service
 IO
+vtkALBA
+GPUAPI

@@ -203,7 +203,7 @@ albaGPUOGL::~albaGPUOGL()
 //------------------------------------------------------------------------
 //Creates OpenGL rendering context. 
 //Called from CreateShaders, returns false, if the context could not be created
-bool albaGPUOGL::CreateRenderingContext(wxString* err)
+bool albaGPUOGL::CreateRenderingContext(albaString* err)
 //------------------------------------------------------------------------
 {
   //create OpenGL rendering window
@@ -259,7 +259,7 @@ void albaGPUOGL::DestroyRenderingContext()
 //Initializes simple vertex and fragment shader 
 //if a shader is not specified, the parameter vs or ps must be NULL
 //returns false, if an error occurs and the description of the error in err parameter
-bool albaGPUOGL::CreateShaders(const char* vs, const char* ps, wxString* err)
+bool albaGPUOGL::CreateShaders(const char* vs, const char* ps, albaString* err)
 //------------------------------------------------------------------------
 {
 #ifndef _WIN32
@@ -356,7 +356,7 @@ void albaGPUOGL::DestroyShaders()
 //Every successive rendering will go through custom program
 //Returns false, if the program could not be loaded. 
 //------------------------------------------------------------------------
-bool albaGPUOGL::BeginExecute(wxString* err)
+bool albaGPUOGL::BeginExecute(albaString* err)
 {
 #ifndef _WIN32
   return false;
@@ -526,7 +526,7 @@ void albaGPUOGL::SetParameter(const char* paramname, int ivector[3])
 //It calls BeginExecution, InitializeComputation, RunComputation, 
 //FinalizeComputation and EndExecution  
 //Returns false, if the program could not be executed.
-bool albaGPUOGL::ExecuteProgram(wxString* err)
+bool albaGPUOGL::ExecuteProgram(albaString* err)
 //------------------------------------------------------------------------
 {
   //switch to our rendering context
@@ -580,7 +580,7 @@ void albaGPUOGL::GetResult(void* pBuffer, GLenum data_type, bool bGetVector)
 //------------------------------------------------------------------------
 //Creates OpenGL rendering window
 //Returns false, if the OpenGL rendering window could not be created.
-bool albaGPUOGL::CreateRenderingWindow(wxString* err)
+bool albaGPUOGL::CreateRenderingWindow(albaString* err)
 //------------------------------------------------------------------------
 {
   if (m_hRWnd == NULL)
@@ -739,7 +739,7 @@ void albaGPUOGL::DestroyRenderingWindow()
 
 //------------------------------------------------------------------------
 //Formats Windows LastError into err
-void albaGPUOGL::GetLastErrorText(wxString* err)
+void albaGPUOGL::GetLastErrorText(albaString* err)
 //------------------------------------------------------------------------
 {
   if (err != NULL)
@@ -764,7 +764,7 @@ void albaGPUOGL::GetLastErrorText(wxString* err)
 
 //------------------------------------------------------------------------
 //Copies the info log of the given shader or program into err
-void albaGPUOGL::GetInfoLogText(GLuint object, bool isProgram, wxString* err)
+void albaGPUOGL::GetInfoLogText(GLuint object, bool isProgram, albaString* err)
 //------------------------------------------------------------------------
 {
   if (err == NULL)

@@ -202,6 +202,7 @@ SET(GUI_SRCS
   ../Gui/albaGUIButton.cpp  				../Gui/albaGUIButton.h
   ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
+  ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
   ../Gui/albaGUICheckListBox.cpp  			../Gui/albaGUICheckListBox.h
   ../Gui/albaGUIVMETree.cpp  				../Gui/albaGUIVMETree.h
   ../Gui/albaGUIColorSwatch.cpp  			../Gui/albaGUIColorSwatch.h

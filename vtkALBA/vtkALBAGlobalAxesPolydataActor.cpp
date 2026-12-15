@@ -38,7 +38,6 @@
 vtkStandardNewMacro(vtkALBAGlobalAxesPolydataActor);
 
 #include "albaConfigure.h"
-#include "wx\filefn.h"
 #include "albaDecl.h"
 //-------------------------------------------------------------------------
 vtkALBAGlobalAxesPolydataActor::vtkALBAGlobalAxesPolydataActor(int type /*=HEAD*/)
@@ -214,7 +213,7 @@ std::string vtkALBAGlobalAxesPolydataActor::GetABSFileName()
 {
 	// search the file .vtk
 	// search in deploy dir (deploy scenario)
-	wxString path = albaGetConfigDirectory().GetCStr();
+	std::string path = albaGetConfigDirectory().GetCStr();
 	path.append("\\HelperData\\");
 	path.append(FileName);
 
@@ -252,7 +251,7 @@ using namespace std;
 //-------------------------------------------------------------------------
 bool vtkALBAGlobalAxesPolydataActor::FileExists(const char* filename)
 {
-	return wxFileExists(filename);
+	return albaFileExists(filename);
 }
 
 //-------------------------------------------------------------------------
