@@ -55,7 +55,6 @@
 #include "albaPipeVolumeArbOrthoSlice.h"
 #include "albaPipeVolumeOrthoSlice.h"
 #include "albaPipeCompoundVolume.h"
-#include "albaPipeCompoundVolumeFixedScalars.h"
 #include "albaPipeVectorFieldGlyphs.h"
 #include "albaPipeVectorFieldSurface.h"
 #include "albaPipeVectorFieldMapWithArrows.h"
@@ -132,10 +131,6 @@ albaPipeFactoryVME::albaPipeFactoryVME()
   albaPlugPipeMacro(albaPipeSurfaceEditor, "Pipe to Visualize Surface in way to edit them.");
   albaPlugPipeMacro(albaVisualPipePolylineGraph, "Pipe to Visualize Polyline and Graph.");
   albaPlugPipeMacro(albaPipeCompoundVolume, "Compound pipe for rendering volumes.");
-  albaPlugPipeMacro(albaPipeCompoundVolumeIsosurface,"Compound Pipe for render vtk volumes as a iso-surface");
-  albaPlugPipeMacro(albaPipeCompoundVolumeMIP, "Compound pipe for render vtk volumes with MIP ray cast method.");
-  albaPlugPipeMacro(albaPipeCompoundVolumeDRR, "Compound pipe for render vtk volumes with XRay cast method.");
-  albaPlugPipeMacro(albaPipeCompoundVolumeVR, "Compound pipe for render vtk volumes with Volume Rendere cast method.");
   albaPlugPipeMacro(albaPipeVectorFieldGlyphs, "Pipe for rendering of vector fields using various glyphs.");
   albaPlugPipeMacro(albaPipeVectorFieldSurface, "Pipe for rendering of vector fields using color mapping on the object surface.");
   albaPlugPipeMacro(albaPipeVectorFieldMapWithArrows, "Pipe for rendering of vector and scalar fields using colored arrows mapping on the object surface.");

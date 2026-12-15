@@ -31,7 +31,6 @@ SET(PROJECT_SRCS
   albaPipeTensorFieldSlice.cpp  				albaPipeTensorFieldSlice.h
   albaPipeCompound.cpp  						albaPipeCompound.h
   albaPipeCompoundVolume.cpp  				albaPipeCompoundVolume.h
-  albaPipeCompoundVolumeFixedScalars.cpp  	albaPipeCompoundVolumeFixedScalars.h
   albaPipeSlice.cpp  						albaPipeSlice.h
   albaPipeMeshSlice.cpp  					albaPipeMeshSlice.h
   albaPipePolylineSlice.cpp  				albaPipePolylineSlice.h

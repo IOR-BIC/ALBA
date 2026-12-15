@@ -24,9 +24,7 @@
 #include "albaFakeLogicForTest.h"
 #include "albaFakeViewManagerForTest.h"
 #include "albaPipeCompoundTest.h"
-#include "albaPipeCompoundVolumeIsosurfaceTest.h"
 #include "albaPipeCompoundVolumeTest.h"
-#include "albaPipeCompoundVolumefixedScalarsTest.h"
 #include "albaPipeFactoryVMETest.h"
 #include "albaPipeGizmoTest.h"
 #include "albaPipeImage3DTest.h"
@@ -65,9 +63,6 @@
 #ifndef DISABLE_GPU_VOLUME_RENDERING_TESTS
 #include "albaPipeVolumeDRRTest.h"
 #include "albaPipeVolumeMIPTest.h"
-#include "albaPipeCompoundVolumeDRRTest.h"
-#include "albaPipeCompoundVolumeMIPTest.h"
-#include "albaPipeCompoundVolumeVRTest.h"
 #include "albaPipeRayCastTest.h"
 #endif
 
@@ -115,9 +110,6 @@ int	main( int argc, char* argv[] )
 #ifndef DISABLE_GPU_VOLUME_RENDERING_TESTS
 	runner.addTest(albaPipeVolumeMIPTest::suite());
 	runner.addTest(albaPipeVolumeDRRTest::suite());
-	runner.addTest(albaPipeCompoundVolumeVRTest::suite());
-	runner.addTest(albaPipeCompoundVolumeMIPTest::suite());
-	runner.addTest(albaPipeCompoundVolumeDRRTest::suite());
 	runner.addTest(albaPipeRayCastTest::suite());
 #endif
 	runner.addTest(albaPipeMeshTest::suite());
@@ -144,7 +136,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaPipeCompoundTest::suite());
 	runner.addTest(albaPipeCompoundVolumeTest::suite());
 	runner.addTest(albaPipeCompoundVolumeTest::suite());
-	runner.addTest(albaPipeCompoundVolumeFixedScalarsTest::suite());
 	runner.addTest(albaVisualPipePolylineGraphTest::suite());
 	runner.addTest(albaPipeSurfaceEditorTest::suite()); 
 	runner.addTest(albaPipeTensorFieldSurfaceTest::suite()); 
@@ -156,7 +147,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaPipeTensorFieldGlyphsTest::suite());
 	runner.addTest(albaPipeTensorFieldTest::suite());
 	runner.addTest(albaPipeVectorFieldTest::suite());
-	runner.addTest(albaPipeCompoundVolumeIsosurfaceTest::suite());
 	runner.addTest(albaPipePointCloudSliceTest::suite());
 	/* */
 

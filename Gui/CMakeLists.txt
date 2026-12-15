@@ -68,7 +68,6 @@ SET(PROJECT_SRCS
   albaGUIWizardPageNew.cpp  			albaGUIWizardPageNew.h
   albaGUIDicomSettings.cpp  			albaGUIDicomSettings.h
   albaGUISettingsAdvanced.cpp  		albaGUISettingsAdvanced.h
-  albaGUIDynamicVP.cpp  				albaGUIDynamicVP.h
   albaGUILutHistogramSwatch.cpp  	albaGUILutHistogramSwatch.h
   albaGUILutHistogramEditor.cpp  	albaGUILutHistogramEditor.h
   albaGUIImageViewer.cpp							albaGUIImageViewer.h

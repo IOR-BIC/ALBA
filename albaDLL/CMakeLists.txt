@@ -246,7 +246,6 @@ SET(GUI_SRCS
   ../Gui/albaGUIWizardPageNew.cpp  			../Gui/albaGUIWizardPageNew.h
   ../Gui/albaGUIDicomSettings.cpp  			../Gui/albaGUIDicomSettings.h
   ../Gui/albaGUISettingsAdvanced.cpp  		../Gui/albaGUISettingsAdvanced.h
-  ../Gui/albaGUIDynamicVP.cpp  				../Gui/albaGUIDynamicVP.h
   ../Gui/albaGUILutHistogramSwatch.cpp  	../Gui/albaGUILutHistogramSwatch.h
   ../Gui/albaGUILutHistogramEditor.cpp  	../Gui/albaGUILutHistogramEditor.h
 	../Gui/albaGUIImageViewer.cpp							../Gui/albaGUIImageViewer.h
@@ -648,7 +647,6 @@ SET(VISUAL_PIPES_SRCS
   ../VisualPipes/albaPipeTensorFieldSlice.cpp  				../VisualPipes/albaPipeTensorFieldSlice.h
   ../VisualPipes/albaPipeCompound.cpp  						../VisualPipes/albaPipeCompound.h
   ../VisualPipes/albaPipeCompoundVolume.cpp  				../VisualPipes/albaPipeCompoundVolume.h
-  ../VisualPipes/albaPipeCompoundVolumeFixedScalars.cpp  	../VisualPipes/albaPipeCompoundVolumeFixedScalars.h
   ../VisualPipes/albaPipeSlice.cpp  						../VisualPipes/albaPipeSlice.h
   ../VisualPipes/albaPipeMeshSlice.cpp  					../VisualPipes/albaPipeMeshSlice.h
   ../VisualPipes/albaPipePolylineSlice.cpp  				../VisualPipes/albaPipePolylineSlice.h
