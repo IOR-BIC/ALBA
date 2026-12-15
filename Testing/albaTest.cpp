@@ -63,8 +63,6 @@ albaTest::albaTest()
 	m_Renderer = NULL;
 	m_RenderWindowInteractor = NULL;
 	m_RenderWindow = NULL;
-
-	m_WorkingDir = wxGetCwd();
 }
 
 //--------------------------------------------------------------------------------
@@ -325,13 +323,22 @@ void albaTest::RenderData(vtkDataSet *data)
 //----------------------------------------------------------------------------
 albaString albaTest::GetTestDataDir(albaString suiteName)
 {
-	wxString testDataFolder = m_WorkingDir;
-	testDataFolder += "\\" + suiteName;
+	// <build dir>\Testing\<module>\<suite>, where <module> is the name of the test executable
+	// without the "alba" prefix and the "Tests" suffix (albaGuiTests -> Gui, vtkALBATests -> vtkALBA)
+	char exePath[MAX_PATH];
+	GetModuleFileNameA(NULL, exePath, MAX_PATH);
+	albaString module = albaString::BaseName(exePath);
+	module.Erase(module.FindLastChr('.'));
+	if (module.EndsWith("Tests"))
+		module.Erase(module.Length() - 5);
+	if (module.StartsWith("alba"))
+		module.Erase(0, 3);
 
-	if (!wxDirExists(testDataFolder))
-	{
-		wxMkdir(testDataFolder);
-	}
+	albaString testDataFolder = albaString(ALBA_BUILD_DIR) + "/Testing/" + module + "/" + suiteName;
+	testDataFolder.Replace('/', '\\');
+
+	if (!albaDirExists(testDataFolder))
+		albaMkdir(testDataFolder);
 
 	return testDataFolder;
 }

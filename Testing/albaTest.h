@@ -83,8 +83,6 @@ protected:
 	vtkRenderer *m_Renderer;
 	vtkRenderWindow *m_RenderWindow;
 	vtkRenderWindowInteractor* m_RenderWindowInteractor;
-
-	albaString m_WorkingDir;
 };
 
 #endif
