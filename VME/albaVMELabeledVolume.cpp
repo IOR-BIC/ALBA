@@ -25,7 +25,6 @@
 
 #include "albaVMELabeledVolume.h"
 
-#include <wx/tokenzr.h>
 
 #include "albaGUI.h"
 #include "albaGUIDialogPreview.h"
@@ -33,12 +32,9 @@
 #include "mmaVolumeMaterial.h"
 #include "albaVME.h"
 #include "albaTransform.h"
-#include "albaGUIButton.h"
-#include "albaGUIValidator.h"
 #include "albaGUICheckListBox.h"
 #include "albaRWIBase.h"
 #include "albaRWI.h"
-#include "albaGUIFloatSlider.h"
 #include "albaString.h"
 #include "albaDataPipeCustom.h"
 #include "albaStorageElement.h"
@@ -88,11 +84,7 @@ albaVMELabeledVolume::albaVMELabeledVolume()
   m_VolumeLink = NULL;
   m_Dlg = NULL;
   m_Rwi = NULL;	
-  m_SliceSlider = NULL;
-  m_MinSlider = NULL;  
-  m_MaxSlider = NULL;   
-  m_LabelNameCtrl = NULL;
-  m_LabelValueCtrl = NULL;
+  m_DlgGui = NULL;
   m_LookUpTable = NULL;
   m_LookUpTableColor = NULL;
   m_ProbeFilter = NULL;  
@@ -102,8 +94,7 @@ albaVMELabeledVolume::albaVMELabeledVolume()
   m_SMapper = NULL;
   m_ActorSlice = NULL;  
 
-  m_LabelNameValue = wxEmptyString;
-  m_LabelValueValue = wxEmptyString;
+  m_LabelNameValue = "";
 
   albaNEW(m_Transform);
   albaVMEOutputVolume *output = albaVMEOutputVolume::New(); // an output with no data
@@ -180,6 +171,7 @@ void albaVMELabeledVolume::DeleteOpDialog()
   vtkDEL( m_SMapper );
   vtkDEL( m_ActorSlice );  
   cppDEL( m_Dlg ); 
+  m_DlgGui = NULL;
 }
 
 //-------------------------------------------------------------------------
@@ -352,17 +344,12 @@ void albaVMELabeledVolume::GenerateLabeledVolume()
     {
       if (m_CheckedVector.at(c))
       {
-        wxString label = m_LabelNameVector.at(c);
-        wxStringTokenizer tkz(label,wxT(' '),wxTOKEN_RET_EMPTY_ALL);
-        albaString labelName = tkz.GetNextToken();
-        albaString labelIntStr = tkz.GetNextToken();
-        m_LabelIntValue = atoi(labelIntStr);
+        albaString label = m_LabelNameVector.at(c);
+        m_LabelIntValue = GetLabelValue(label);
         labelIntVector.push_back(m_LabelIntValue);
-        albaString minStr = tkz.GetNextToken();
-        m_MinValue = atof(minStr);
+        m_MinValue = GetMin(label);
         minVector.push_back(m_MinValue);
-        albaString maxStr = tkz.GetNextToken();
-        m_MaxValue = atof(maxStr);
+        m_MaxValue = GetMax(label);
         maxVector.push_back(m_MaxValue);
         counter++;
       }
@@ -477,7 +464,7 @@ albaGUI* albaVMELabeledVolume::CreateGui()
 
   // Settings for the buttons that will control the list box
 	m_Gui->TwoButtons(ID_INSERT_LABEL, ID_REMOVE_LABEL, "Add Label", "Remove Label");
-	m_Gui->Button(ID_EDIT_LABEL, _("Edit label"), "", _("Edit a label"));
+	m_Gui->Button(ID_EDIT_LABEL, "Edit label", "", "Edit a label");
 
   if (m_VolumeLink)
   {
@@ -485,9 +472,9 @@ albaGUI* albaVMELabeledVolume::CreateGui()
   }
 
   m_Gui->Divider(2);  
-  m_LabelCheckBox = m_Gui->CheckList(ID_LABELS,_("Labels"),360,_("Chose label to visualize"));
+  m_LabelCheckBox = m_Gui->CheckList(ID_LABELS,"Labels",360,"Chose label to visualize");
  
-  typedef std::list< wxString > LIST;
+  typedef std::list< albaString > LIST;
   LIST myList;     
   LIST::iterator myListIter;   
 
@@ -500,7 +487,7 @@ albaGUI* albaVMELabeledVolume::CreateGui()
     {
       for ( unsigned int i = 0; i < noc; i++ )
       {
-        wxString label = m_TagLabel->GetValue( i );
+        albaString label = m_TagLabel->GetValue( i );
         if ( label != "" )
         {
           myList.push_back( label );
@@ -511,10 +498,10 @@ albaGUI* albaVMELabeledVolume::CreateGui()
       {
         for ( unsigned int j = 0; j < noc; j++ )
         {
-          wxString component = m_TagLabel->GetValue( j );
+          albaString component = m_TagLabel->GetValue( j );
           if ( component != "" )
           {
-            wxString labelName = *myListIter;
+            albaString labelName = *myListIter;
             if ( component == labelName )
             {
               m_LabelCheckBox->AddItem(m_CheckListId, component, false);
@@ -533,7 +520,7 @@ albaGUI* albaVMELabeledVolume::CreateGui()
 }
 
 //----------------------------------------------------------------------------
-void albaVMELabeledVolume::FillLabelVector(wxString name, bool checked)
+void albaVMELabeledVolume::FillLabelVector(albaString name, bool checked)
 //----------------------------------------------------------------------------
 {
   m_LabelNameVector.push_back(name);
@@ -541,7 +528,7 @@ void albaVMELabeledVolume::FillLabelVector(wxString name, bool checked)
 }
 
 //----------------------------------------------------------------------------
-void albaVMELabeledVolume::ModifyLabelVector(int n, wxString name, bool checked)
+void albaVMELabeledVolume::ModifyLabelVector(int n, albaString name, bool checked)
 //----------------------------------------------------------------------------
 {
   if (n < m_LabelNameVector.size() )
@@ -584,103 +571,23 @@ void albaVMELabeledVolume::CreateOpDialog()
 
   m_Rwi = m_Dlg->GetRWI();
 
-  wxPoint p = wxDefaultPosition;
+  m_DlgGui = new albaGUI(this);
+  m_DlgGui->BeginRow();
+  m_DlgGui->Label("Slice position:");
+  m_DlgGui->FloatSlider(ID_SLICE_SLIDER, "", &m_Slice, m_SliceMin, m_SliceMax, "", true, GUI_EXPAND_WIDTH, true);
+  m_DlgGui->EndRow();
 
-  // slice interface
-  wxStaticText *lab_slice  = new wxStaticText(m_Dlg,-1, "slice position: ");
-  wxStaticText *foo_slice  = new wxStaticText(m_Dlg,-1, "");
-  wxTextCtrl   *text_slice = new wxTextCtrl  (m_Dlg,ID_SLICE, "",	p, wxSize(50, 16 ), wxNO_BORDER );
-  m_SliceSlider						 = new albaGUIFloatSlider( m_Dlg, ID_SLICE_SLIDER, m_Slice, m_SliceMin, m_SliceMax, p, wxSize( 235, 20 ) );
-  m_SliceSlider->SetNumberOfSteps( 200 );
-  m_SliceStep = m_SliceSlider->GetStep();
-  m_SliceMin  = m_SliceSlider->GetMin();
-  m_SliceMax  = m_SliceSlider->GetMax();
-  m_Slice     = m_SliceSlider->GetValue();
+  m_DlgGui->BeginRow();
+  m_DlgGui->String(ID_D_LABEL_NAME, "Label name:", &m_LabelNameValue);
+  m_DlgGui->Integer(ID_D_LABEL_VALUE, "Label value:", &m_LabelIntValue, m_MinMin, m_MaxMax);
+  m_DlgGui->FlexibleSpace();
+  m_DlgGui->Button(ID_FIT, "Reset camera");
+  m_DlgGui->EndRow();
 
-  albaGUIButton * b_incr_slice  = new albaGUIButton(m_Dlg,ID_INCREASE_SLICE, ">", p, wxSize( 25, 20) );
-  albaGUIButton * b_decr_slice  = new albaGUIButton(m_Dlg,ID_DECREASE_SLICE, "<", p, wxSize( 25, 20) );
-
-  // slice interface validator
-  text_slice->SetValidator(albaGUIValidator(this,ID_SLICE,text_slice,&m_Slice,m_SliceMin,m_SliceMax));
-  m_SliceSlider->SetValidator(albaGUIValidator(this,ID_SLICE_SLIDER,m_SliceSlider,&m_Slice,text_slice));
-  b_incr_slice->SetValidator(albaGUIValidator(this,ID_INCREASE_SLICE,b_incr_slice));
-  b_decr_slice->SetValidator(albaGUIValidator(this,ID_DECREASE_SLICE,b_decr_slice));
-
-  // slice sizer
-  wxBoxSizer * h_sizer2= new wxBoxSizer( wxHORIZONTAL );
-  h_sizer2->Add(lab_slice,     0, wxLEFT);	
-  h_sizer2->Add(text_slice,    0, wxLEFT);	
-  h_sizer2->Add(b_decr_slice,  0, wxLEFT);
-  h_sizer2->Add(m_SliceSlider, 1, wxEXPAND);
-  h_sizer2->Add(b_incr_slice,  0, wxLEFT);	
-
-  wxStaticText * lab_labelName  = new wxStaticText( m_Dlg, -1, "Label name: ");
-  m_LabelNameCtrl = new wxTextCtrl  ( m_Dlg, ID_D_LABEL_NAME, m_LabelNameValue, p, wxSize( 100, 16 ), wxNO_BORDER );    
-  wxStaticText * lab_labelValue  = new wxStaticText( m_Dlg, -1, "Label value: ");
-  m_LabelValueCtrl = new wxTextCtrl  ( m_Dlg, ID_D_LABEL_VALUE, m_LabelValueValue, p, wxSize( 100, 16 ), wxNO_BORDER );       
-  albaGUIButton  * bFit   = new albaGUIButton(m_Dlg,ID_FIT, "reset camera", p, wxSize(80,20));  
-
-  // other controls validator  
-  m_LabelValueCtrl->SetValidator( albaGUIValidator( this, ID_D_LABEL_VALUE, m_LabelValueCtrl, &m_LabelIntValue, m_MinMin, m_MaxMax ) );
-  bFit->SetValidator(albaGUIValidator(this,ID_FIT,bFit));  
-
-  // other controls sizer
-  wxBoxSizer * h_sizer3 = new wxBoxSizer( wxHORIZONTAL );
-  h_sizer3->Add(lab_labelName, 0, wxLEFT );	
-  h_sizer3->Add(m_LabelNameCtrl, 0, wxLEFT );
-  h_sizer3->Add(lab_labelValue, 0, wxLEFT );	
-  h_sizer3->Add(m_LabelValueCtrl, 0, wxLEFT );  
-  h_sizer3->Add(foo_slice,     1,wxEXPAND);	
-  h_sizer3->Add(bFit,   0,wxRIGHT);  
-
-  // Min and Max interface
-  wxStaticText * lab_min  = new wxStaticText( m_Dlg, -1, "Min: ");
-  wxStaticText * minFooText  = new wxStaticText( m_Dlg, -1, "");
-  wxTextCtrl   * text_min = new wxTextCtrl  ( m_Dlg, ID_D_MIN, "",	p, wxSize(50, 16 ), wxNO_BORDER );  
-  m_MinSlider  = new wxSlider( m_Dlg, ID_SLIDER_MIN, m_Min, m_MinMin, m_MinMax, p, wxSize( 235, 20 ) );
-  m_MinMin  = m_MinSlider->GetMin();
-  m_MinMax  = m_MinSlider->GetMax();
-  m_Min     = m_MinSlider->GetValue();
-
-  wxStaticText * lab_max  = new wxStaticText( m_Dlg, -1, "Max: ");
-  wxStaticText * maxFooText  = new wxStaticText( m_Dlg, -1, "");
-  wxTextCtrl   * text_max = new wxTextCtrl  ( m_Dlg, ID_D_MAX, "",	p, wxSize(50, 16 ), wxNO_BORDER );
-  m_MaxSlider	= new wxSlider ( m_Dlg, ID_SLIDER_MAX, m_Max, m_MaxMin, m_MaxMax, p, wxSize( 235, 20 ) );
-  m_MaxMin  = m_MaxSlider->GetMin();
-  m_MaxMax  = m_MaxSlider->GetMax();
-  m_Max     = m_MaxSlider->GetValue();
-
-  // Min and Max interface validator
-  m_MinSlider->SetValidator( albaGUIValidator( this, ID_SLIDER_MIN, m_MinSlider, &m_Min, text_min ) );
-  text_min->SetValidator( albaGUIValidator( this,ID_D_MIN, text_min, &m_Min, m_MinSlider, m_MinMin, m_MinMax ) );  
-  m_MaxSlider->SetValidator(albaGUIValidator(this,ID_SLIDER_MAX, m_MaxSlider, &m_Max, text_max ) );
-  text_max->SetValidator(albaGUIValidator(this,ID_D_MAX, text_max, &m_Max, m_MaxMin, m_MaxMax ) );
-
-  // Min and Max sizer
-  wxBoxSizer * h_sizer5 = new wxBoxSizer( wxHORIZONTAL );
-  h_sizer5->Add( lab_min,     0, wxLEFT);	
-  h_sizer5->Add( text_min,    0, wxLEFT);	  
-  h_sizer5->Add( m_MinSlider, 1, wxEXPAND);
-
-  wxBoxSizer * h_sizer6 = new wxBoxSizer( wxHORIZONTAL );
-  h_sizer6->Add( lab_max,     0, wxLEFT);	
-  h_sizer6->Add( text_max,    0, wxLEFT);	  
-  h_sizer6->Add( m_MaxSlider, 1, wxEXPAND);  
-
-  albaGUIButton  * b_ok    = new albaGUIButton( m_Dlg, ID_OK, _("ok"), p, wxSize( 200, 20 ) );
-  albaGUIButton  * b_cancel= new albaGUIButton( m_Dlg, ID_CANCEL, _("cancel"), p, wxSize( 200, 20 ) );
-  b_ok->SetValidator( albaGUIValidator( this, ID_OK, b_ok) );
-  b_cancel->SetValidator( albaGUIValidator( this, ID_CANCEL, b_cancel) );
-  wxBoxSizer *h_sizer4 = new wxBoxSizer(wxHORIZONTAL);
-  h_sizer4->Add( b_ok,     0, wxRIGHT);
-  h_sizer4->Add( b_cancel, 0, wxRIGHT);  
-
- // wxBoxSizer * main_sizer = new wxBoxSizer( wxVERTICAL ); 
-  m_Dlg->Add( h_sizer2 );
-  m_Dlg->Add( h_sizer3 );  
-  m_Dlg->Add( h_sizer5 );  
-  m_Dlg->Add( h_sizer6 ); 
-  m_Dlg->Add( h_sizer4 );
+  m_DlgGui->Slider(ID_SLIDER_MIN, "Min:", &m_Min, m_MinMin, m_MinMax, "", true, GUI_EXPAND_WIDTH);
+  m_DlgGui->Slider(ID_SLIDER_MAX, "Max:", &m_Max, m_MaxMin, m_MaxMax, "", true, GUI_EXPAND_WIDTH);
+  m_DlgGui->TwoButtons(ID_OK, ID_CANCEL, "Ok", "Cancel", GUI_EXPAND_WIDTH);
+  m_Dlg->Add(m_DlgGui);
 
   CreateSlicePipeline();  
   UpdateLookUpTable();
@@ -820,7 +727,7 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
           m_MaxMin = m_MinAbsolute;  
           m_MaxMax = m_MaxAbsolute;
           m_Max = ( m_MaxMin + m_MaxMax ) * 0.5;
-          m_LabelNameValue = wxEmptyString;
+          m_LabelNameValue = "";
           m_LabelIntValue = 1;
           CreateOpDialog();
           m_Dlg->ShowModal();      
@@ -834,7 +741,7 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
         int noc = m_TagLabel->GetNumberOfComponents();
         for ( unsigned int w = 0; w < noc; w++ )
         {
-          wxString component = m_TagLabel->GetValue( w );
+          albaString component = m_TagLabel->GetValue( w );
           if ( m_ItemLabel == component )
           {
             RemoveLabelTag(w);
@@ -849,21 +756,17 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
         if (m_VolumeLink)
         {
           m_EditMode = true;
-          wxString componentName;
+          albaString componentName;
           int noc = m_TagLabel->GetNumberOfComponents();
           for ( unsigned int w = 0; w < noc; w++ )
           {
             componentName = m_TagLabel->GetValue( w );
             if ( m_ItemLabel == componentName )
             {
-              wxStringTokenizer tkz(componentName,wxT(' '),wxTOKEN_RET_EMPTY_ALL);
-              albaString labelName = tkz.GetNextToken();
-              albaString labelIntStr = tkz.GetNextToken();
-              int labelValue = atof(labelIntStr);
-              albaString minStr = tkz.GetNextToken();
-              double min = atof(minStr);
-              albaString maxStr = tkz.GetNextToken();
-              double max = atof(maxStr);
+              albaString labelName = GetLabelName(componentName);
+              int labelValue = GetLabelValue(componentName);
+              int min = GetMin(componentName);
+              int max = GetMax(componentName);
 
               UpdateScalars();
               double sr[2];
@@ -878,7 +781,6 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
               m_MaxMax = m_MaxAbsolute;
          
               m_LabelNameValue = labelName;
-              m_LabelValueValue = labelIntStr;
               m_LabelIntValue = labelValue;
               m_Min = min;
               m_Max = max;
@@ -908,41 +810,11 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
         } 
       }
       break;
-      case ID_D_MAX:
-      {  
-        m_Dlg->TransferDataToWindow();  
-        m_Max = m_MaxSlider->GetValue();
-        m_Dlg->TransferDataToWindow();  
-        //wxLogMessage("max | m_CheckMax %d | m_Max %f | m_MaxValue %f", m_CheckMax, m_Max, m_MaxValue );
-
-        if ( m_CheckMax  && m_Max >= m_MaxValue )      
-        {
-          wxMessageBox( "You have inserted a Max value bigger than the value permitted", "Error", wxOK | wxICON_ERROR  );       
-          m_Max = m_MaxValue; m_MaxSlider->SetValue( m_Max ); m_Dlg->TransferDataToWindow();       
-        }  
-
-        UpdateLookUpTable();
-      }
-      break;
-      case ID_D_MIN:
-      {
-        m_Dlg->TransferDataToWindow();  
-        m_Min = m_MinSlider->GetValue();   
-        m_Dlg->TransferDataToWindow();
-      
-        if ( m_CheckMin  && m_Min <= m_MinValue )      
-        {
-          wxMessageBox( "You have inserted a Min value smaller than the value permitted", "Error", wxOK | wxICON_ERROR  );                
-          m_Min = m_MinValue; m_MinSlider->SetValue( m_Min ); m_Dlg->TransferDataToWindow(); 
-        }      
-        UpdateLookUpTable();
-      }
-      break; 
       case ID_SLIDER_MIN:      
       {       
         if ( m_CheckMin  && m_Min <= m_MinValue ) 
         {
-          m_Min = m_MinValue; m_MinSlider->SetValue( m_Min ); 
+          m_Min = m_MinValue; m_DlgGui->Update();
         }      
         UpdateLookUpTable();
       }
@@ -951,7 +823,7 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
       {      
         if ( m_CheckMax  && m_Max >= m_MaxValue )      
         {
-          m_Max = m_MaxValue; m_MaxSlider->SetValue( m_Max ); 
+          m_Max = m_MaxValue; m_DlgGui->Update();
         }
         UpdateLookUpTable();
       }      
@@ -964,7 +836,7 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
         {
          // UpdateLabel();
           GenerateLabeledVolume();
-          m_Dlg->EndModal(wxID_CANCEL);
+          m_Dlg->Close();
         }
         break;
       case ID_FIT:
@@ -974,23 +846,7 @@ void albaVMELabeledVolume::OnEvent(albaEventBase *alba_event)
         m_Rwi->m_RenFront->ResetCamera();
         m_Rwi->m_RenderWindow->Render();
       break;    
-      case ID_SLICE:
-        m_Dlg->TransferDataToWindow();  
-        m_Slice = m_SliceSlider->GetValue();
-        m_Dlg->TransferDataToWindow();  
-        UpdateSlice();
-      break;
       case ID_SLICE_SLIDER:
-        UpdateSlice();
-      break;
-      case ID_INCREASE_SLICE:
-        if(m_Slice<m_SliceMax) m_Slice += m_SliceStep;
-        m_Dlg->TransferDataToWindow();  
-        UpdateSlice();
-      break;
-      case ID_DECREASE_SLICE:
-        if(m_Slice>m_SliceMin) m_Slice -= m_SliceStep;
-        m_Dlg->TransferDataToWindow();  
         UpdateSlice();
       break;
       case VME_PICKED:
@@ -1020,20 +876,15 @@ void albaVMELabeledVolume::UpdateLabel()
 {      
   if ( m_Max < m_Min )      
   {
-    wxMessageBox( "Wrong values for Min and Max parameters", "Error", wxOK | wxICON_ERROR );
+    albaErrorMessage("Wrong values for Min and Max parameters");
     return;
   }
-  wxString labelName = "";
-
-  if (m_LabelNameCtrl) //In test mode this is not present
-  {
-    labelName = m_LabelNameCtrl->GetValue();
-  }
+  albaString labelName = m_LabelNameValue;
  
-  if ( labelName == wxEmptyString )
+  if ( labelName == "" )
     labelName = "no_name";
   else
-    labelName.Replace( " ", "_" );
+    labelName.Replace(' ', '_');
 
   // Check if another name for the label already exists
   if( m_TagLabel && m_EditMode == false)
@@ -1041,16 +892,17 @@ void albaVMELabeledVolume::UpdateLabel()
     int noc = m_TagLabel->GetNumberOfComponents();
     for ( unsigned int i = 0; i < noc; i++ )
     {
-      wxString component = m_TagLabel->GetValue( i );
+      albaString component = m_TagLabel->GetValue( i );
 
       // Check if another name for the label already exists
-      wxString currentLabelName = component.BeforeFirst( ' ' );       
+      albaString currentLabelName = GetLabelName(component);       
       if ( currentLabelName == labelName )
       {          
-        int answer = wxMessageBox( "The name of this label already exists - Continue?", "Warning", wxYES_NO | wxICON_ERROR, NULL);
-        if (answer == wxNO)
-        {            
-          m_LabelNameCtrl->SetValue( wxEmptyString );            
+        if (!albaAskYesNo("The name of this label already exists - Continue?", "Warning"))
+        {
+          m_LabelNameValue = "";
+          if (m_DlgGui)
+            m_DlgGui->Update();
           return;
         }
         else
@@ -1060,11 +912,11 @@ void albaVMELabeledVolume::UpdateLabel()
       int currentLabelValue = GetLabelValue( currentLabelName );
       if ( currentLabelValue == m_LabelIntValue )
       {
-        int answer = wxMessageBox( "The value for this label already exists - Continue?", "Warning", wxYES_NO | wxICON_ERROR, NULL);
-        if (answer == wxNO)
-        {            
+        if (!albaAskYesNo("The value for this label already exists - Continue?", "Warning"))
+        {
           m_LabelIntValue = 1;
-          m_Dlg->TransferDataToWindow();
+          if (m_DlgGui)
+            m_DlgGui->Update();
           return;
         }
         else
@@ -1072,12 +924,12 @@ void albaVMELabeledVolume::UpdateLabel()
       }
     }
   }
-  wxString labelLine; 
-  labelLine.Printf( "%s %d %d %d", labelName, m_LabelIntValue, m_Min, m_Max ); 
+  albaString labelLine; 
+  labelLine.Printf("%s %d %d %d", labelName.GetCStr(), m_LabelIntValue, m_Min, m_Max ); 
 
   if (m_Dlg)
   {
-    m_Dlg->EndModal(wxID_CANCEL);
+    m_Dlg->Close();
   }
    
   if (m_EditMode == false)
@@ -1099,7 +951,7 @@ void albaVMELabeledVolume::UpdateLabel()
     int noc = m_TagLabel->GetNumberOfComponents();
     for ( unsigned int w = 0; w < noc; w++ )
     {
-      wxString componentName = m_TagLabel->GetValue( w );
+      albaString componentName = m_TagLabel->GetValue( w );
       if ( m_ItemLabel == componentName )
       {
         SetLabelTag(labelLine, w );
@@ -1153,41 +1005,39 @@ mmaVolumeMaterial * albaVMELabeledVolume::GetMaterial()
   return material;
 }
 //----------------------------------------------------------------------------
-int albaVMELabeledVolume::GetLabelValue( wxString &item )
+albaString albaVMELabeledVolume::GetLabelName(albaString &item)
 //----------------------------------------------------------------------------
 {
-  wxString tmp = item.AfterFirst( ' ' );  
-  wxString value = tmp.BeforeFirst( ' ' );  
-  long v = 0;
-  value.ToLong( &v );   
-
-  return (int)v;  
+  albaString name = item;
+  int space = name.FindChr(' ');
+  if (space >= 0)
+    name.Erase(space);
+  return name;
 }
 //----------------------------------------------------------------------------
-int albaVMELabeledVolume::GetMin( wxString &item )
+int albaVMELabeledVolume::GetLabelValue( albaString &item )
 //----------------------------------------------------------------------------
 {
-  wxString tmp = item.AfterFirst( ' ' );   
-  tmp = tmp.AfterFirst( ' ' );
-  wxString min = tmp.BeforeFirst( ' ' );
-  long m = 0;
-  min.ToLong( &m );   
-
-  return (int)m;  
+  int value = 0;
+  sscanf(item.GetCStr(), "%*s %d", &value);
+  return value;
+}
+//----------------------------------------------------------------------------
+int albaVMELabeledVolume::GetMin( albaString &item )
+//----------------------------------------------------------------------------
+{
+  int min = 0;
+  sscanf(item.GetCStr(), "%*s %*d %d", &min);
+  return min;
 }
 
 //----------------------------------------------------------------------------
-int albaVMELabeledVolume::GetMax( wxString &item )
+int albaVMELabeledVolume::GetMax( albaString &item )
 //----------------------------------------------------------------------------
 {
-  wxString tmp = item.AfterFirst( ' ' );    
-  tmp = tmp.AfterFirst( ' ' );    
-  tmp = tmp.AfterFirst( ' ' );  
-  wxString max = tmp.BeforeFirst( ' ' );
-  long M = 0;  
-  max.ToLong( &M );    
-
-  return (int)M;
+  int max = 0;
+  sscanf(item.GetCStr(), "%*s %*d %*d %d", &max);
+  return max;
 }
 
 //----------------------------------------------------------------------------

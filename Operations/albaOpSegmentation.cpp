@@ -664,7 +664,7 @@ void albaOpSegmentation::CreateOpDialog()
 	// Segmentation Operations Phase Buttons
 	if (!m_DisableInit)
 	{
-		m_GuiDialog->TwoButtons(ID_BUTTON_INIT, ID_BUTTON_EDIT, _("Init"), _("Edit"), wxEXPAND | wxALL);
+		m_GuiDialog->TwoButtons(ID_BUTTON_INIT, ID_BUTTON_EDIT, _("Init"), _("Edit"), GUI_EXPAND_WIDTH);
 		m_GuiDialog->Enable(ID_BUTTON_INIT, false);
 		m_GuiDialog->Enable(ID_BUTTON_EDIT, true);
 		m_GuiDialog->Divider(1);
@@ -860,7 +860,7 @@ void albaOpSegmentation::CreateEditSegmentationGui()
 	std::vector<const char*> toolImageNames = { "TOOL_PEN" , "TOOL_FILL", "TOOL_CONNECTIVITY" };
 	std::vector<int> toolIds = { ID_MANUAL_TOOLS_BRUSH, ID_MANUAL_TOOLS_FILL, ID_MANUAL_TOOLS_3D_CONNECTIVITY };
 
-	currentGui->MultipleImageButtons(3, 3, toolIds, toolLabels, toolImageNames, 0);
+	currentGui->MultipleImageButtons(3, 3, toolIds, toolLabels, toolImageNames);
 	currentGui->Divider(1);
 
 	//////////////////////////////////////////////////////////////////////////
