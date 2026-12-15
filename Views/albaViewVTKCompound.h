@@ -66,9 +66,6 @@ public:
   /** Function that clones instance of the object. */
   virtual albaView *Copy(bool lightCopyEnabled = false);
 
-  /** Update camera */
-  virtual void CameraUpdate();
-
 protected:
   /**
   Internally used to create a new instance of the GUI. This function should be

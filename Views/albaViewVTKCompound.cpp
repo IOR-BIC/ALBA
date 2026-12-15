@@ -42,7 +42,6 @@
 #include "albaVMEOutputImage.h"
 #include "albaVME.h"
 
-#include "albaPipeVectorFieldMapWithArrows.h"
 
 #include "vtkLookupTable.h"
 #include "vtkWindowLevelLookupTable.h"
@@ -140,32 +139,4 @@ void albaViewVTKCompound::SetExternalView(albaViewVTK *childView)
   if(m_ViewVTK == NULL) {
     m_ViewVTK = childView;
   }
-}
-//-------------------------------------------------------------------------
-void albaViewVTKCompound::CameraUpdate()
-{
-  // Added patch to update scalar and vector attributes while changing timeframe with the timebar 
-  // (valid only for albaPipeVectorFieldMapWithArrows).
-  albaSceneGraph* sg = GetSceneGraph();
-
-  // Do it for each node attached to the view
-  for(albaSceneNode *node = sg->GetNodeList(); node; node=node->GetNext())
-	{ 
-    if (node->GetVme())
-    {  
-      albaVME* vme = node->GetVme();
-
-      assert(vme);
-      albaPipe* alba_pipe = (albaPipe*)GetNodePipe(vme);
-      if (alba_pipe && strcmp(alba_pipe->GetTypeName(),"albaPipeVectorFieldMapWithArrows")==0)
-      {
-        albaPipeVectorFieldMapWithArrows* pipe = (albaPipeVectorFieldMapWithArrows*)alba_pipe;
-        if (pipe) {
-          pipe->UpdateVTKPipe();
-        }
-      }
-    }
-  }
-
-  Superclass::CameraUpdate();
 }

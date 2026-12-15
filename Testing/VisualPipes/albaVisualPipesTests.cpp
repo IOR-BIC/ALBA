@@ -41,16 +41,7 @@
 #include "albaPipeSurfaceSliceTest.h"
 #include "albaPipeSurfaceTest.h"
 #include "albaPipeSurfaceTexturedTest.h"
-#include "albaPipeTensorFieldGlyphsTest.h"
-#include "albaPipeTensorFieldSliceTest.h"
-#include "albaPipeTensorFieldSurfaceTest.h"
-#include "albaPipeTensorFieldTest.h"
 #include "albaPipeTrajectoriesTest.h"
-#include "albaPipeVectorFieldGlyphsTest.h"
-#include "albaPipeVectorFieldMapWithArrowsTest.h"
-#include "albaPipeVectorFieldSliceTest.h"
-#include "albaPipeVectorFieldSurfaceTest.h"
-#include "albaPipeVectorFieldTest.h"
 #include "albaPipeVolumeProjectedTest.h"
 #include "albaPipeVolumeArbSliceTest.h"
 #include "albaPipeVolumeOrthoSliceTest.h"
@@ -138,15 +129,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaPipeCompoundVolumeTest::suite());
 	runner.addTest(albaVisualPipePolylineGraphTest::suite());
 	runner.addTest(albaPipeSurfaceEditorTest::suite()); 
-	runner.addTest(albaPipeTensorFieldSurfaceTest::suite()); 
-	runner.addTest(albaPipeVectorFieldSurfaceTest::suite());
-	runner.addTest(albaPipeVectorFieldGlyphsTest::suite());
-	runner.addTest(albaPipeVectorFieldMapWithArrowsTest::suite());
-	runner.addTest(albaPipeTensorFieldSliceTest::suite());
-	runner.addTest(albaPipeVectorFieldSliceTest::suite());
-	runner.addTest(albaPipeTensorFieldGlyphsTest::suite());
-	runner.addTest(albaPipeTensorFieldTest::suite());
-	runner.addTest(albaPipeVectorFieldTest::suite());
 	runner.addTest(albaPipePointCloudSliceTest::suite());
 	/* */
 

@@ -6,3 +6,4 @@ IO
 vtkALBA
 GPUAPI
 VME
+VisualPipes

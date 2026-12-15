@@ -36,15 +36,6 @@ SET(PROJECT_SRCS
 	albaPipeCompoundVolumeTest.h albaPipeCompoundVolumeTest.cpp
 	albaVisualPipePolylineGraphTest.h albaVisualPipePolylineGraphTest.cpp
 	albaPipeSurfaceEditorTest.h albaPipeSurfaceEditorTest.cpp
-	albaPipeTensorFieldSurfaceTest.h albaPipeTensorFieldSurfaceTest.cpp
-	albaPipeVectorFieldSurfaceTest.h albaPipeVectorFieldSurfaceTest.cpp
-	albaPipeVectorFieldGlyphsTest.h albaPipeVectorFieldGlyphsTest.cpp
-	albaPipeVectorFieldMapWithArrowsTest.h albaPipeVectorFieldMapWithArrowsTest.cpp
-	albaPipeTensorFieldSliceTest.h albaPipeTensorFieldSliceTest.cpp
-	albaPipeVectorFieldSliceTest.h albaPipeVectorFieldSliceTest.cpp
-	albaPipeTensorFieldGlyphsTest.h albaPipeTensorFieldGlyphsTest.cpp
-	albaPipeTensorFieldTest.h albaPipeTensorFieldTest.cpp
-	albaPipeVectorFieldTest.h albaPipeVectorFieldTest.cpp
 	albaPipePointCloudTest.cpp albaPipePointCloudTest.h
 	albaPipePointCloudSliceTest.h albaPipePointCloudSliceTest.cpp
 )

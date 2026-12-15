@@ -55,13 +55,6 @@
 #include "albaPipeVolumeArbOrthoSlice.h"
 #include "albaPipeVolumeOrthoSlice.h"
 #include "albaPipeCompoundVolume.h"
-#include "albaPipeVectorFieldGlyphs.h"
-#include "albaPipeVectorFieldSurface.h"
-#include "albaPipeVectorFieldMapWithArrows.h"
-#include "albaPipeVectorFieldSlice.h"
-#include "albaPipeTensorFieldGlyphs.h"
-#include "albaPipeTensorFieldSurface.h"
-#include "albaPipeTensorFieldSlice.h"
 #include "albaPipeVolumeSliceBlend.h"
 #include "albaVisualPipeCollisionDetection.h"
 #include "albaPipeRayCast.h"
@@ -131,13 +124,6 @@ albaPipeFactoryVME::albaPipeFactoryVME()
   albaPlugPipeMacro(albaPipeSurfaceEditor, "Pipe to Visualize Surface in way to edit them.");
   albaPlugPipeMacro(albaVisualPipePolylineGraph, "Pipe to Visualize Polyline and Graph.");
   albaPlugPipeMacro(albaPipeCompoundVolume, "Compound pipe for rendering volumes.");
-  albaPlugPipeMacro(albaPipeVectorFieldGlyphs, "Pipe for rendering of vector fields using various glyphs.");
-  albaPlugPipeMacro(albaPipeVectorFieldSurface, "Pipe for rendering of vector fields using color mapping on the object surface.");
-  albaPlugPipeMacro(albaPipeVectorFieldMapWithArrows, "Pipe for rendering of vector and scalar fields using colored arrows mapping on the object surface.");
-  albaPlugPipeMacro(albaPipeVectorFieldSlice, "Pipe for rendering of vector fields using color mapping on the slice of the object.");
-  albaPlugPipeMacro(albaPipeTensorFieldGlyphs, "Pipe for rendering of tensor fields using glyphs.");
-  albaPlugPipeMacro(albaPipeTensorFieldSurface, "Pipe for rendering of tensor fields using color mapping on the object surface.");
-  albaPlugPipeMacro(albaPipeTensorFieldSlice, "Pipe for rendering of tensor fields using color mapping on the slice of the object.");
   albaPlugPipeMacro(albaPipeVolumeSliceBlend, "Pipe for rendering volume with 2 slices with opacity.");
   albaPlugPipeMacro(albaVisualPipeCollisionDetection, "Pipe for visualization of collision between 2 surfaces.");
 	albaPlugPipeMacro(albaPipeVolumeArbSlice, "albaPipeVolumeArbSlice.");

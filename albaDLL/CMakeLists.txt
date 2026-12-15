@@ -636,15 +636,6 @@ SET(VISUAL_PIPES_SRCS
   ../VisualPipes/albaPipeSurfaceEditor.cpp  				../VisualPipes/albaPipeSurfaceEditor.h
   ../VisualPipes/albaVisualPipeSlicerSlice.cpp  			../VisualPipes/albaVisualPipeSlicerSlice.h  
   ../VisualPipes/albaVisualPipePolylineGraph.cpp  			../VisualPipes/albaVisualPipePolylineGraph.h
-  ../VisualPipes/albaPipeVectorField.cpp  					../VisualPipes/albaPipeVectorField.h
-  ../VisualPipes/albaPipeVectorFieldMapWithArrows.cpp  		../VisualPipes/albaPipeVectorFieldMapWithArrows.h
-  ../VisualPipes/albaPipeVectorFieldGlyphs.cpp  			../VisualPipes/albaPipeVectorFieldGlyphs.h
-  ../VisualPipes/albaPipeVectorFieldSurface.cpp  			../VisualPipes/albaPipeVectorFieldSurface.h
-  ../VisualPipes/albaPipeVectorFieldSlice.cpp  				../VisualPipes/albaPipeVectorFieldSlice.h
-  ../VisualPipes/albaPipeTensorField.cpp  					../VisualPipes/albaPipeTensorField.h
-  ../VisualPipes/albaPipeTensorFieldGlyphs.cpp  			../VisualPipes/albaPipeTensorFieldGlyphs.h
-  ../VisualPipes/albaPipeTensorFieldSurface.cpp  			../VisualPipes/albaPipeTensorFieldSurface.h
-  ../VisualPipes/albaPipeTensorFieldSlice.cpp  				../VisualPipes/albaPipeTensorFieldSlice.h
   ../VisualPipes/albaPipeCompound.cpp  						../VisualPipes/albaPipeCompound.h
   ../VisualPipes/albaPipeCompoundVolume.cpp  				../VisualPipes/albaPipeCompoundVolume.h
   ../VisualPipes/albaPipeSlice.cpp  						../VisualPipes/albaPipeSlice.h
