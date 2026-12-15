@@ -36,6 +36,7 @@ PURPOSE. See the above copyright notice for more information.
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUIDictionaryWidget;
+class albaGUIComboBox;
 class albaInteractionBehavior;
 class albaToolPicker;
 class albaVME;
@@ -203,7 +204,7 @@ protected:
 
 	albaToolPicker	*m_LandmarkPicker;
 
-	wxComboBox *m_GroupComboBox;
+	albaGUIComboBox *m_GroupComboBox;
 	albaGUIDictionaryWidget *m_LandmarkGuiDict;
 	int m_SelectedItem;
 

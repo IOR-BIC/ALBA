@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 class vtkLookupTable;
 class albaGUILutSwatch;
+class albaGUIComboBox;
 class albaGUILutSlider;
 class vtkDataSetMapper;
 class vtkScalarBarActor;
@@ -172,8 +173,8 @@ protected:
 	
 	albaGUILutSwatch *m_LutSwatch;
 	albaGUILutSlider		*m_LutSlider;
-	wxComboBox *m_ScalarComboBox;
-	wxComboBox *m_ComponentsComboBox;
+	albaGUIComboBox *m_ScalarComboBox;
+	albaGUIComboBox *m_ComponentsComboBox;
 
   void CreateFieldDataControlArrays();
 	

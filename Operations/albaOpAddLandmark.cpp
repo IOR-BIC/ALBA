@@ -27,6 +27,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
+#include "albaGUIComboBox.h"
 #include "albaGUIDictionaryWidget.h"
 #include "albaLogicWithManagers.h"
 #include "albaTagArray.h"
@@ -1137,11 +1138,11 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 	for (int i=1; i< m_LandmarkGroupVect.size(); i++)
 	{
 		m_GroupComboBox->Select(i);
-		wxString name = m_GroupComboBox->GetValue();
+		albaString name = m_GroupComboBox->GetStringSelection();
 
 		// GROUP
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *group = doc->createElement(albaXMLString("Group"));
-		group->setAttribute(albaXMLString("Name"), albaXMLString((const char *)name.ToAscii()));
+		group->setAttribute(albaXMLString("Name"), albaXMLString(name.GetCStr()));
 
 		for (int j=0; j < m_LandmarkGroupVect[i].size(); j++)
 		{

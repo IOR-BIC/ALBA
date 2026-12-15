@@ -2,8 +2,8 @@
 
  Program: ALBA (Agile Library for Biomedical Applications)
  Module: albaGUIComboBox
- Authors: Daniele Giunchi
- 
+ Authors: Gianluigi Crimi
+
  Copyright (c) BIC
  All rights reserved. See Copyright.txt or
 
@@ -13,66 +13,84 @@
  PURPOSE.  See the above copyright notice for more information.
 
 =========================================================================*/
-
-
-#include "albaDefines.h" 
-//----------------------------------------------------------------------------
-// NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
-// This force to include Window,wxWidgets and VTK exactly in this order.
-// Failing in doing this will result in a run-time error saying:
-// "Failure#0: The value of ESP was not properly saved across a function call"
-//----------------------------------------------------------------------------
-
+#include "albaDefines.h"
 
 #include "albaGUIComboBox.h"
-//----------------------------------------------------------------------------
-// constants :
-//----------------------------------------------------------------------------
-#define ID_CLB 100
-//----------------------------------------------------------------------------
-// albaGUIComboBox
-//----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaGUIComboBox,wxComboBox)
-END_EVENT_TABLE()
+#include "albaGUI.h"
+
+#include <wx/combobox.h>
 
 //----------------------------------------------------------------------------
-albaGUIComboBox::albaGUIComboBox(wxWindow* parent, wxWindowID id, wxArrayString array,const wxPoint& pos, const wxSize& size, long style)
-:wxComboBox(parent,id,"",pos,size,array,style) 
-//----------------------------------------------------------------------------
+// The wx combo of the gui with the given widget id
+static wxComboBox *albaGUIGetComboBox(albaGUI *gui, int widgetId)
 {
-  m_Listener = NULL;
-  m_OldValue = -1;
+	return (wxComboBox *)wxWindow::FindWindowById(widgetId, gui);
 }
+
 //----------------------------------------------------------------------------
-albaGUIComboBox::~albaGUIComboBox( ) 
-//----------------------------------------------------------------------------
+albaGUIComboBox::albaGUIComboBox(albaGUI *gui, int widgetId)
 {
+	m_Gui = gui;
+	m_WidgetId = widgetId;
 }
-#ifdef WIN32
+
 //----------------------------------------------------------------------------
-bool albaGUIComboBox::MSWCommand(WXUINT param, WXWORD id)
-//----------------------------------------------------------------------------
+int albaGUIComboBox::GetCount()
 {
-  bool result;
-  result = wxComboBox::MSWCommand(param,id);
-  switch ( param )
-  {
-    case CBN_SELCHANGE:
-      {
-        if(GetSelection() != m_OldValue)
-          albaEventMacro(albaEvent(this, GetId(), (long)GetSelection()));
-        m_OldValue = GetSelection();
-      }
-      
-      break;
-  }
-  return result;
+	return albaGUIGetComboBox(m_Gui, m_WidgetId)->GetCount();
 }
-#endif
+
 //----------------------------------------------------------------------------
-void albaGUIComboBox:: SetSelection(int n)
-//----------------------------------------------------------------------------
+albaString albaGUIComboBox::GetString(int n)
 {
-  wxComboBox::SetSelection(n);
-  m_OldValue = GetSelection();
+	return albaGUIGetComboBox(m_Gui, m_WidgetId)->GetString(n).ToAscii();
+}
+
+//----------------------------------------------------------------------------
+void albaGUIComboBox::Append(const char *text)
+{
+	albaGUIGetComboBox(m_Gui, m_WidgetId)->Append(text);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIComboBox::Insert(const char *text, int pos)
+{
+	albaGUIGetComboBox(m_Gui, m_WidgetId)->Insert(text, pos);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIComboBox::Clear()
+{
+	albaGUIGetComboBox(m_Gui, m_WidgetId)->Clear();
+}
+
+//----------------------------------------------------------------------------
+int albaGUIComboBox::GetSelection()
+{
+	int n = albaGUIGetComboBox(m_Gui, m_WidgetId)->GetSelection();
+	return n == wxNOT_FOUND ? NOT_FOUND : n;
+}
+
+//----------------------------------------------------------------------------
+void albaGUIComboBox::Select(int n)
+{
+	albaGUIGetComboBox(m_Gui, m_WidgetId)->Select(n);
+}
+
+//----------------------------------------------------------------------------
+albaString albaGUIComboBox::GetStringSelection()
+{
+	return albaGUIGetComboBox(m_Gui, m_WidgetId)->GetStringSelection().ToAscii();
+}
+
+//----------------------------------------------------------------------------
+void albaGUIComboBox::SetToolTip(const albaString &text)
+{
+	albaGUIGetComboBox(m_Gui, m_WidgetId)->SetToolTip(text.GetCStr());
+}
+
+//----------------------------------------------------------------------------
+void albaGUIComboBox::Enable(bool enable)
+{
+	albaGUIGetComboBox(m_Gui, m_WidgetId)->Enable(enable);
 }

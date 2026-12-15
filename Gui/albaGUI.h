@@ -36,6 +36,7 @@
 class albaGUIFloatSlider;
 class albaGUICheckListBox;
 class albaGUIListBox;
+class albaGUIComboBox;
 class albaGUICrossIncremental;
 class albaGUILutSwatch;
 class albaColor;
@@ -205,7 +206,7 @@ public:
 	void RadioButton(int id, wxString label, int selected=true, wxString tooltip = "");
 
   /** Combo widget. */
-  wxComboBox *Combo(int id,albaString label, int *var, int numchoices = 0, const albaString choices[] = NULL, albaString tooltip = "", double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  albaGUIComboBox *Combo(int id,albaString label, int *var, int numchoices = 0, const albaString choices[] = NULL, albaString tooltip = "", double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** File open dialog widget. */
   void FileOpen(int id,albaString label,albaString *var, const albaString wildcard = "", albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -336,6 +337,7 @@ public:
 
 protected:
   std::vector<albaGUIListBox *> m_ListBoxes; ///< lists created by ListBox(), deleted with the GUI
+  std::vector<albaGUIComboBox *> m_ComboBoxes; ///< combos created by Combo(), deleted with the GUI
 
   albaObserver  *m_Listener;     
   wxBoxSizer   *m_Sizer;

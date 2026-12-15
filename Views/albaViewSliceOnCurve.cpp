@@ -24,6 +24,7 @@ See the COPYINGS file for license details
 #include "albaViewSlice.h"
 
 #include "albaGUI.h"
+#include "albaGUIComboBox.h"
 #include "albaRWI.h"
 
 #include "albaMatrix.h"
@@ -305,7 +306,7 @@ albaGUI* albaViewSliceOnCurve::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = albaView::CreateGui(); 
 
-  wxComboBox* combo = m_Gui->Combo(ID_LAYOUT_CHOOSER,_("Layout"), &m_LayoutConfiguration);
+  albaGUIComboBox *combo = m_Gui->Combo(ID_LAYOUT_CHOOSER,_("Layout"), &m_LayoutConfiguration);
   const char** layouts = GetLayoutsNames();
   while (*layouts != NULL)
   {

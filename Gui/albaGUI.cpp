@@ -33,6 +33,7 @@
 #include "albaGUIValidator.h"
 #include "albaGUI.h"
 #include "albaGUIListBox.h"
+#include "albaGUIComboBox.h"
 #include "albaGUIButton.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIRollOut.h"
@@ -196,6 +197,8 @@ albaGUI::~albaGUI()
 {
 	for (int i = 0; i < m_ListBoxes.size(); i++)
 		delete m_ListBoxes[i];
+	for (int i = 0; i < m_ComboBoxes.size(); i++)
+		delete m_ComboBoxes[i];
 }
 //----------------------------------------------------------------------------
 void albaGUI::FitGui()
@@ -1431,7 +1434,7 @@ void albaGUI::RadioButton(int id, wxString label, int selected, wxString tooltip
 }
 
 //----------------------------------------------------------------------------
-wxComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoices, const albaString choices[], albaString tooltip, double customSizer, GUI_WIDTH_MODE widthMode)
+albaGUIComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoices, const albaString choices[], albaString tooltip, double customSizer, GUI_WIDTH_MODE widthMode)
 {
 	wxArrayString wxChoices;
 	for (int i = 0; i < numchoices; i++)
@@ -1480,7 +1483,9 @@ wxComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoices, c
 		combo->SetToolTip(tooltip.GetCStr());
 
 	AddLine(sizer, widthMode);
-	return combo;
+	albaGUIComboBox *comboBox = new albaGUIComboBox(this, w_id);
+	m_ComboBoxes.push_back(comboBox);
+	return comboBox;
 }
 
 //----------------------------------------------------------------------------

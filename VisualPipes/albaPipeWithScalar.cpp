@@ -26,6 +26,7 @@
 #include "albaPipeWithScalar.h"
 #include "albaSceneNode.h"
 #include "albaGUI.h"
+#include "albaGUIComboBox.h"
 #include "albaGUIMaterialButton.h"
 #include "albaAxes.h"
 #include "mmaMaterial.h"
@@ -567,14 +568,10 @@ void albaPipeWithScalar::UpdateComponentsMangaement()
 
 		m_ComponentIndex = 0;
 
-		m_ComponentsComboBox->Freeze();
 		m_ComponentsComboBox->Clear();
 
 		for (int i = 0; i < m_NumberOfComponents; i++)
 			m_ComponentsComboBox->Append(GetComponentName(scalars, i).GetCStr());
-		
-		// update items
-		m_ComponentsComboBox->Thaw();
 
 		EnableDisableGuiComponents();
 	}

@@ -31,7 +31,6 @@
 #include "albaGUICrossIncremental.h"
 #include "albaGUIButton.h"
 #include "albaGUIValidator.h"
-#include "albaGUIComboBox.h"
 
 //----------------------------------------------------------------------------
 // costants :
@@ -85,6 +84,7 @@ albaGUICrossIncremental::albaGUICrossIncremental(wxWindow* parent, wxWindowID id
 	m_ButtonRight= NULL;
 	m_StepText= NULL;
   m_StepComboBox = NULL;
+  m_StepIndex = 0;
 
 	m_Sizer = NULL;
   m_Increment = 0;
@@ -199,22 +199,20 @@ void albaGUICrossIncremental::CreateWidgetTextEntry(double min , double max )
 void albaGUICrossIncremental::CreateWidgetComboBox()
 //----------------------------------------------------------------------------
 {
-  wxArrayString array;
-  m_StepComboBox= new albaGUIComboBox(this, ID_COMBO_ENTRY ,array ,wxDefaultPosition, wxSize(EW,BH),wxCB_READONLY );
-  m_StepComboBox->SetListener(this);
+  m_StepComboBox = new wxComboBox(this, ID_COMBO_ENTRY, "", wxDefaultPosition, wxSize(EW, BH), 0, NULL, wxCB_READONLY);
+  m_StepComboBox->SetValidator(albaGUIValidator(this, ID_COMBO_ENTRY, m_StepComboBox, &m_StepIndex));
 }
 //----------------------------------------------------------------------------
-void albaGUICrossIncremental::SetComboBoxItems(wxArrayString &array, int selected)
+void albaGUICrossIncremental::SetComboBoxItems(int count, const albaString items[], int selected)
 //----------------------------------------------------------------------------
 {
   if(m_StepComboBox)
   {
     m_StepComboBox->Clear();
-    for(int i=0; i< array.Count(); i++)
-    {
-      m_StepComboBox->Insert(array[i], i);
-    }
+    for (int i = 0; i < count; i++)
+      m_StepComboBox->Append(items[i].GetCStr());
     m_StepComboBox->SetSelection(selected);
+    m_StepIndex = selected;
   }
 }
 //----------------------------------------------------------------------------
@@ -511,6 +509,7 @@ void albaGUICrossIncremental::SetComboValue(int index)
 //----------------------------------------------------------------------------
 {
   m_StepComboBox->SetSelection(index);
+  m_StepIndex = index;
   m_StepComboBox->Update();
 
   ConvertStepComboIntoStepVariable();
