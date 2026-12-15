@@ -886,18 +886,17 @@ void albaVMELabeledVolume::UpdateLabel()
   else
     labelName.Replace(' ', '_');
 
-  // Check if another name for the label already exists
+  // Check if another label already has this name or this value: each question is asked once
   if( m_TagLabel && m_EditMode == false)
   {
+    bool nameChecked = false, valueChecked = false;
     int noc = m_TagLabel->GetNumberOfComponents();
-    for ( unsigned int i = 0; i < noc; i++ )
+    for ( unsigned int i = 0; i < noc && !(nameChecked && valueChecked); i++ )
     {
       albaString component = m_TagLabel->GetValue( i );
 
-      // Check if another name for the label already exists
-      albaString currentLabelName = GetLabelName(component);       
-      if ( currentLabelName == labelName )
-      {          
+      if ( !nameChecked && GetLabelName(component) == labelName )
+      {
         if (!albaAskYesNo("The name of this label already exists - Continue?", "Warning"))
         {
           m_LabelNameValue = "";
@@ -905,12 +904,10 @@ void albaVMELabeledVolume::UpdateLabel()
             m_DlgGui->Update();
           return;
         }
-        else
-          break; //exit from loop for only
+        nameChecked = true;
       }
-      // Check if another value for the label already exists
-      int currentLabelValue = GetLabelValue( currentLabelName );
-      if ( currentLabelValue == m_LabelIntValue )
+
+      if ( !valueChecked && GetLabelValue(component) == m_LabelIntValue )
       {
         if (!albaAskYesNo("The value for this label already exists - Continue?", "Warning"))
         {
@@ -919,8 +916,7 @@ void albaVMELabeledVolume::UpdateLabel()
             m_DlgGui->Update();
           return;
         }
-        else
-          break; //exit from loop for only
+        valueChecked = true;
       }
     }
   }
