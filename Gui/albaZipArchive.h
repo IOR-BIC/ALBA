@@ -49,8 +49,8 @@ public:
   static int ReadEntry(const char *archive, const char *entryName, const char *&data, unsigned long &size);
 
   /** Extract the files of an archive into the archive folder. The files are searched inside the
-    folder with the archive name, or else in the archive root. Return the names of the extracted
-    files, without folder and extension. */
+    folder with the archive name, or else in the archive root. Return the full names of the
+    extracted files. */
   static std::vector<albaString> ExtractAll(albaString zipFile);
 
 protected:

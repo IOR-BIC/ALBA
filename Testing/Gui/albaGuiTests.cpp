@@ -26,6 +26,7 @@
 #include "albaGUIWizardTest.h"
 #include "albaGUIWizardPageTest.h"
 #include "albaGUIWizardPageNewTest.h"
+#include "albaZipArchiveTest.h"
 #include "albaFakeLogicForTest.h"
 #include "albaFakeViewManagerForTest.h"
 #include "albaServiceLocator.h"
@@ -76,6 +77,7 @@ int main( int argc, char* argv[] )
 	runner.addTest(albaGUIDicomSettingsTest::suite());
 	runner.addTest(albaGUIWizardPageTest::suite());
 	runner.addTest(albaGUIWizardPageNewTest::suite());
+	runner.addTest(albaZipArchiveTest::suite());
 
 	runner.run( controller );
 
