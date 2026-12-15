@@ -328,7 +328,7 @@ int albaDataVector::InternalStore(albaStorageElement *parent)
           item->SetArchiveFileName(m_ArchiveName);
           if (!item->StoreToArchive(zip))
           {
-            albaMessage(_("Unable to write %s into archive file %s"), data_file_url, m_ArchiveName.GetCStr());
+            albaMessage("Unable to write %s into archive file %s", data_file_url, m_ArchiveName.GetCStr());
             ret = ALBA_ERROR;
           }
 

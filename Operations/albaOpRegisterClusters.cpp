@@ -543,7 +543,7 @@ void albaOpRegisterClusters::OpRun()
 	if (!m_TestMode)
 	{
 		int num_choices = 3;
-		const wxString choices_string[] = { _("Rigid"), _("Similarity"), _("Affine") };
+		const albaString choices_string[] = { _("Rigid"), _("Similarity"), _("Affine") };
 		albaString wildcard = "Dictionary (*.txt)|*.txt|All Files (*.*)|*.*";
 
 		m_Gui = new albaGUI(this);

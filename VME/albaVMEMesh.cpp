@@ -78,8 +78,8 @@ albaGUI * albaVMEMesh::CreateGui()
 		m_NumNodes = this->GetUnstructuredGridOutput()->GetVTKData()->GetNumberOfPoints();
 	}
 
-	m_Gui->Label(_("Elem: "), &m_NumCells, true);
-	m_Gui->Label(_("Nodes: "), &m_NumNodes, true);
+	m_Gui->Label("Elem: ", &m_NumCells, true);
+	m_Gui->Label("Nodes: ", &m_NumNodes, true);
 	
 	bool hasConfiguration = LoadConfigurationTags(this, m_Configuration);
 	
@@ -200,7 +200,7 @@ albaGUI * albaVMEMesh::CreateGui()
 		//////////////////////////////////////////////////////////////////////////
 		// Young's modulus
 		m_GuiBonematConfig->Divider();
-		const wxString choices[] = { "HU integration", "E integration" };
+		const albaString choices[] = { "HU integration", "E integration" };
 		m_GuiBonematConfig->Label("Bonemat integration parameter", "", true);
 		m_GuiBonematConfig->Combo(ID_DISABLED, "", &m_Configuration.m_YoungModuleCalculationModality, 2, choices);
 		//m_GuiBonematConfig->Label("Integration steps:");
@@ -211,7 +211,7 @@ albaGUI * albaVMEMesh::CreateGui()
 		//////////////////////////////////////////////////////////////////////////
 		// Advanced 
 		m_GuiBonematConfig->Label("Advanced Configuration", true);
-		const wxString choices3[] = { "rhoQCT", "rhoAsh", "rhoWet" };
+		const albaString choices3[] = { "rhoQCT", "rhoAsh", "rhoWet" };
 
 		m_GuiBonematConfig->Bool(ID_DISABLED, "Apply E bounds on Integration:", &m_Configuration.m_ElasticityBoundsOnInteg, 1);
 	
@@ -223,7 +223,7 @@ albaGUI * albaVMEMesh::CreateGui()
 		//////////////////////////////////////////////////////////////////////////
 
 		m_GuiBonematConfig->Enable(ID_DISABLED, false);
-		m_GuiRollOutBonematConfig = m_Gui->RollOut(ID_BONEMAT_CONFIG_ROLLOUT, _("Bonemat config parameters"), m_GuiBonematConfig);
+		m_GuiRollOutBonematConfig = m_Gui->RollOut(ID_BONEMAT_CONFIG_ROLLOUT, "Bonemat config parameters", m_GuiBonematConfig);
 		m_GuiRollOutBonematConfig->RollOut(false);
 	}
 
@@ -509,7 +509,7 @@ bool albaVMEMesh::LoadConfigurationTags(albaVMEMesh *vme, BonematConfiguration &
 		return false;
 }
 //----------------------------------------------------------------------------
-double albaVMEMesh::GetDoubleTag(albaVME *vme, wxString tagName)
+double albaVMEMesh::GetDoubleTag(albaVME *vme, albaString tagName)
 {
 	if (vme->GetTagArray()->IsTagPresent("bmtConf_" + tagName))
 	{

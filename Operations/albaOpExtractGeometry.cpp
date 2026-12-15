@@ -182,7 +182,7 @@ void albaOpExtractGeometry::CreateExtractSurfaceGui()
   m_ExtractSurfaceGui->Label(albaString("Filtering Method"), true);
   m_ExtractSurfaceGui->Divider();
 
-  wxString processingType[3] = {"Poisson", "Taubin and Fill Holes","Taubin"};
+  albaString processingType[3] = {"Poisson", "Taubin and Fill Holes","Taubin"};
   m_ExtractSurfaceGui->Combo(ID_PROCESSING_TYPE, "", &m_ProcessingType, 3, processingType);
 
 

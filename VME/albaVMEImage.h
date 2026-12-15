@@ -26,7 +26,6 @@
 class vtkDataSet;
 class vtkImageData;
 class mmaMaterial;
-class wxBitmap;
 
 /** albaVMEImage - a VME featuring an internal array for matrices and VTK datasets.
   albaVMEImage is a specialized VME inheriting the VME-Generic features to internally
@@ -61,8 +60,6 @@ public:
 
     /** Return the suggested pipe-typename for the visualization of this vme */
     virtual albaString GetVisualPipe() {return albaString("albaPipeImage3D");};
-
-		wxBitmap GetImageAsBitmap();
 
     /** return icon */
     static char** GetIcon();

@@ -27,6 +27,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaEvent;
+class albaGUIListBox;
 class albaGUI;
 class albaGUIButton;
 class albaGUIDialog;
@@ -393,7 +394,7 @@ protected:
 
 	int m_CurrentRange;
 	bool m_IgnoreRangeSelEvent;
-  wxListBox *m_RangesGuiList;//<List of threshold ranges
+  albaGUIListBox *m_RangesGuiList;//<List of threshold ranges
   std::vector<AutomaticInfoRange> m_RangesVector; //<Automatic range structure
 
   albaGUILutSlider *m_ThresholdSlider;//<Threshold slider

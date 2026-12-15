@@ -95,7 +95,7 @@ void albaOpImporterPointCloud::CreateGui()
 	m_Gui->Divider(1);
 
 	m_Gui->Label("Scalars:", 1);
-	const wxString scalarsChoice[] = { "Zero", "One", "Two", "Three"};
+	const albaString scalarsChoice[] = { "Zero", "One", "Two", "Three"};
 	m_Gui->Combo(ID_SCALAR, "", &m_ScalarsNum, 4, scalarsChoice);
 	m_Gui->Divider();
 

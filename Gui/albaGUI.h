@@ -27,6 +27,7 @@
 #include "albaEvent.h"
 #include "albaObserver.h"
 #include <map>
+#include <vector>
 
 
 //----------------------------------------------------------------------------
@@ -34,6 +35,7 @@
 //----------------------------------------------------------------------------
 class albaGUIFloatSlider;
 class albaGUICheckListBox;
+class albaGUIListBox;
 class albaGUICrossIncremental;
 class albaGUILutSwatch;
 class albaGUIRollOut;
@@ -180,13 +182,13 @@ public:
   void BoolGrid(int numRows, int numColumns, std::vector<int> &ids, std::vector<const char*> &labelsRows,std::vector<const char*> &labelsColumns, int *var, albaString tooltip = ""	);
 
   /** RadioBox widget. */
-  void Radio(int id,wxString label, int *var, int numchoices = 0, const wxString choices[] = NULL, int dim = 1, wxString tooltip = "", int style = wxRA_SPECIFY_COLS);
+  void Radio(int id,wxString label, int *var, int numchoices = 0, const albaString choices[] = NULL, int dim = 1, wxString tooltip = "", int style = wxRA_SPECIFY_COLS);
 
 	/** Radiobutton widget. */
 	void RadioButton(int id, wxString label, int selected=true, wxString tooltip = "");
 
   /** Combo widget. */
-  wxComboBox *Combo(int id,albaString label, int *var, int numchoices = 0, const wxString choices[] = NULL, albaString tooltip = "", double customSizer = 1.0);
+  wxComboBox *Combo(int id,albaString label, int *var, int numchoices = 0, const albaString choices[] = NULL, albaString tooltip = "", double customSizer = 1.0);
 
   /** File open dialog widget. */
   void FileOpen(int id,albaString label,albaString *var, const albaString wildcard = "", albaString tooltip = "");
@@ -251,7 +253,7 @@ public:
   albaGUICheckListBox *CheckList(int id, wxString label = "", int height = 60, wxString tooltip = "");
 
   /** Listbox widget. */
-	wxListBox *ListBox(int id, wxString label = "", int height = 60, wxString tooltip = "", long lbox_style = 0, int width = -1);
+	albaGUIListBox *ListBox(int id, albaString label = "", int height = 60, albaString tooltip = "", long lbox_style = 0, int width = -1);
 
   /** ListCtrl widget. */
 	wxListCtrl *ListCtrl(int id, wxString label = "", int height = 60, wxString tooltip = "", long lbox_style = 0, int width = -1);
@@ -319,6 +321,7 @@ public:
 	void DisableRecursive();
 
 protected:
+  std::vector<albaGUIListBox *> m_ListBoxes; ///< lists created by ListBox(), deleted with the GUI
 
   albaObserver  *m_Listener;     
   wxBoxSizer   *m_Sizer;

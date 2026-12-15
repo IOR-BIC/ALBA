@@ -242,7 +242,7 @@ albaGUI *albaPipePolyline::CreateGui()
 	m_Gui = new albaGUI(this);
 
 	//m_Gui->Combo(ID_SCALAR,"",&m_Scalar,numberOfArrays,m_ScalarsName);
-	const wxString representation_string[] = { _("Lines"), _("Tubes"), _("Spheres") };
+	const albaString representation_string[] = { _("Lines"), _("Tubes"), _("Spheres") };
 	m_Gui->Combo(ID_POLYLINE_REPRESENTATION,"",&m_Representation,3,representation_string);
 	m_Gui->Bool(ID_SHOW_SPHERES, _("Show Spheres"), &m_ShowSpheres,true);
 	m_Gui->Bool(ID_SPLINE, _("Spline"), &m_SplineMode,true);

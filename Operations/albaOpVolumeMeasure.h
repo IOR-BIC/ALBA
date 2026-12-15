@@ -30,6 +30,7 @@
 //----------------------------------------------------------------------------
 
 class albaVME;
+class albaGUIListBox;
 class albaEvent;
 class albaEventListener;
 class vtkTriangleFilter;
@@ -84,7 +85,7 @@ protected:
   albaString m_NormalizedShapeIndex;
 	albaString m_SurfaceArea;
 	albaString m_VolumeMeasure;
-  wxListBox *m_MeasureList;
+  albaGUIListBox *m_MeasureList;
  
   vtkTriangleFilter *m_TriangleFilter;
   vtkMassProperties *m_MassProperties;

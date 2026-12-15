@@ -28,6 +28,7 @@
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 
 #include "albaVME.h"
 #include "albaTagArray.h"
@@ -113,10 +114,10 @@ void albaOpEditMetadata::OpRun()
 		if (!m_MetadataList->IsEmpty())
 		{
 			m_MetadataList->SetSelection(0, true);//
-			SelectTag(m_MetadataList->GetString(0).ToAscii());
+			SelectTag(m_MetadataList->GetString(0));
 		}
 
-		wxString tag_type[2] = { _("Numeric"),_("String") };
+		albaString tag_type[2] = { _("Numeric"),_("String") };
 
 		m_Gui->TwoButtons(ID_ADD_METADATA, ID_REMOVE_METADATA, "Add", "Remove");
 		m_Gui->Divider(2);

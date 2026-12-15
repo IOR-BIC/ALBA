@@ -356,7 +356,7 @@ albaGUI *albaView3D::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = albaView::CreateGui();
 
-	wxString choices[4] = {_("ISO"),_("MIP"),_("DRR"),_("VR")};
+	albaString choices[4] = {_("ISO"),_("MIP"),_("DRR"),_("VR")};
 	m_Gui->Combo(ID_COMBO_PIPE,_("Choose pipe"),&m_Choose,4,choices);
 	m_Gui->Enable(ID_COMBO_PIPE,m_CurrentVolume!=NULL);
 	m_Gui->Double(ID_RESAMPLE_FACTOR,_("Resample"),&m_ResampleFactor,0.000001,1);

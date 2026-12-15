@@ -84,6 +84,12 @@ ALBA_EXPORT void albaSetLastUserFolder(albaString folder);
 /** Open the file whit the system default application*/
 ALBA_EXPORT void albaOpenWithDefaultApp(const char *filename);
 
+/** Open a document with the application associated to its type; return false on error */
+ALBA_EXPORT bool albaLaunchDefaultApplication(const char *document);
+
+/** Ask a question with Yes and No buttons; return true if the user answers Yes */
+ALBA_EXPORT bool albaAskYesNo(const char *message, const char *title);
+
 /** Tries to open the files and ask the user for try again*/
 ALBA_EXPORT FILE *albaTryOpenFile(const char *filename, const char *mode);
 

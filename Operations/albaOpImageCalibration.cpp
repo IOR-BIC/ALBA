@@ -124,9 +124,9 @@ void albaOpImageCalibration::CreateGui()
 	m_Gui = new albaGUI(this);
 	m_Gui->SetListener(this);
 
-	wxString iteratorChoices[4] = {"Free line", "Horizontal line", "Vertical line", "Circle" };
+	albaString iteratorChoices[4] = {"Free line", "Horizontal line", "Vertical line", "Circle" };
 
-	wxString unitChoices[2] =	{ "Cm", "Inches" };
+	albaString unitChoices[2] =	{ "Cm", "Inches" };
 
 	m_Gui->Radio(ID_ITERATOR, _("Iterator"), &m_SelectedIterator, 4, iteratorChoices);
 	m_Gui->Label("");

@@ -222,9 +222,9 @@ albaPipeMeter::~albaPipeMeter()
 albaGUI *albaPipeMeter::CreateGui()
 //----------------------------------------------------------------------------
 {
-  const wxString type_measure_string[] = {"absolute", "relative"};
-  const wxString representation_string[] = {"line", "tube"};
-  const wxString color_string[] = {"one", "range"};
+  const albaString type_measure_string[] = {"absolute", "relative"};
+  const albaString representation_string[] = {"line", "tube"};
+  const albaString color_string[] = {"one", "range"};
   int num_choices = 2;
 
   mmaMeter *meter_attrib = m_MeterVME->GetMeterAttributes();

@@ -27,6 +27,7 @@
 #include "albaSaveRestorePoseGUI.h"
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaSmartPointer.h"
 
 #include "albaMatrix.h"
@@ -175,7 +176,7 @@ void albaSaveRestorePoseGUI::StorePose()
     {
   	  pose_name = wxGetTextFromUser("Enter the pose name","Save position","Saved pose", m_Gui);
     } 
-    while(m_PositionsList->FindString(pose_name) != wxNOT_FOUND);
+    while(m_PositionsList->FindString(pose_name) != albaGUIListBox::NOT_FOUND);
   }
   else if (m_TestMode == true)
   {

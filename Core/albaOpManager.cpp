@@ -290,12 +290,12 @@ albaOpImporterFile *albaOpManager::SelectOpFromList(std::vector<albaOpImporterFi
 		return NULL;
 
 	// Allocate choices array and fill with importer names.
-	wxString *choices = new wxString[n];
+	albaString *choices = new albaString[n];
 	for (size_t i = 0; i < n; ++i)
 			choices[i] = opList[i]->m_Label;
 
 	int choice = 0;
-	// Show dialog (choices is a C-style array of wxString)
+	// Show dialog (choices is a C-style array of albaString)
 	albaGUIDialogAskAndRemember *askAndRemember = new albaGUIDialogAskAndRemember(title, message, choices, (int)n, &choice, NULL);
 	askAndRemember->ShowModal();
 

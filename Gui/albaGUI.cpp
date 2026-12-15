@@ -32,6 +32,7 @@
 
 #include "albaGUIValidator.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaGUIButton.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIRollOut.h"
@@ -148,6 +149,8 @@ albaGUI::albaGUI(albaObserver *listener) :
 albaGUI::~albaGUI()
 //----------------------------------------------------------------------------
 {
+	for (int i = 0; i < m_ListBoxes.size(); i++)
+		delete m_ListBoxes[i];
 }
 //----------------------------------------------------------------------------
 void albaGUI::FitGui()
@@ -1316,8 +1319,12 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, double *var, double min, double
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::Radio(int id, wxString label, int* var, int numchoices, const wxString choices[], int dim, wxString tooltip, int style)
+void albaGUI::Radio(int id, wxString label, int* var, int numchoices, const albaString choices[], int dim, wxString tooltip, int style)
 {
+	wxArrayString wxChoices;
+	for (int i = 0; i < numchoices; i++)
+		wxChoices.Add(choices[i].GetCStr());
+
 	// SIL: 24/04/03
 	// wxWindows assign by itself the RadioButtons id's in a way 
 	// that it break the correct tab-ordering - and there's is no workaround
@@ -1336,7 +1343,7 @@ void albaGUI::Radio(int id, wxString label, int* var, int numchoices, const wxSt
 		lab->SetFont(m_Font);
 
 		w_id = GetWidgetId(id);
-		radio = new wxRadioBox(this, w_id, "", dp, wxSize(DW, -1), numchoices, choices, dim, style | wxBORDER_NONE | wxTAB_TRAVERSAL);
+		radio = new wxRadioBox(this, w_id, "", dp, wxSize(DW, -1), wxChoices, dim, style | wxBORDER_NONE | wxTAB_TRAVERSAL);
 	
 		sizer->Add(lab, 0, wxRIGHT, LM);
 		sizer->Add(radio, 0, wxRIGHT, HM);
@@ -1345,7 +1352,7 @@ void albaGUI::Radio(int id, wxString label, int* var, int numchoices, const wxSt
 	else
 	{
 		w_id = GetWidgetId(id);
-		radio = new wxRadioBox(this, w_id, "", dp, wxSize(FW, -1), numchoices, choices, dim, style | m_EntryStyle | wxTAB_TRAVERSAL);
+		radio = new wxRadioBox(this, w_id, "", dp, wxSize(FW, -1), wxChoices, dim, style | m_EntryStyle | wxTAB_TRAVERSAL);
 		Add(radio, 0, wxRIGHT, HM);
 	}
 
@@ -1372,8 +1379,12 @@ void albaGUI::RadioButton(int id, wxString label, int selected, wxString tooltip
 }
 
 //----------------------------------------------------------------------------
-wxComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoices, const wxString choices[], albaString tooltip, double customSizer)
+wxComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoices, const albaString choices[], albaString tooltip, double customSizer)
 {
+	wxArrayString wxChoices;
+	for (int i = 0; i < numchoices; i++)
+		wxChoices.Add(choices[i].GetCStr());
+
 	wxComboBox *combo = NULL;
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 	int w_id;
@@ -1399,7 +1410,7 @@ wxComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoices, c
 		lab->SetFont(m_Font);
 
 		w_id = GetWidgetId(id);
-		combo = new wxComboBox(this, w_id, "", dp, wxSize(dw, -1), numchoices, choices, wxCB_READONLY);
+		combo = new wxComboBox(this, w_id, "", dp, wxSize(dw, -1), wxChoices, wxCB_READONLY);
 		combo->SetFont(m_Font);
 		sizer->Add(lab, 0, wxRIGHT, LM);
 		sizer->Add(combo, 0, wxRIGHT, HM);
@@ -1407,7 +1418,7 @@ wxComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoices, c
 	else
 	{
 		w_id = GetWidgetId(id);
-		combo = new wxComboBox(this, w_id, "", dp, wxSize(fw, -1), numchoices, choices, wxCB_READONLY);
+		combo = new wxComboBox(this, w_id, "", dp, wxSize(fw, -1), wxChoices, wxCB_READONLY);
 		combo->SetFont(m_Font);
 		sizer->Add(combo, 0, wxRIGHT, HM);
 	}
@@ -1785,7 +1796,7 @@ void albaGUI::OkCancel()
 }
 
 //----------------------------------------------------------------------------
-wxListBox *albaGUI::ListBox(int id, wxString label, int height, wxString tooltip, long lbox_style, int width) //<*> togliere direction
+albaGUIListBox *albaGUI::ListBox(int id, albaString label, int height, albaString tooltip, long lbox_style, int width) //<*> togliere direction
 {
 	if (width < 0)
 		width = (label == "") ? FW : DW;
@@ -1794,7 +1805,7 @@ wxListBox *albaGUI::ListBox(int id, wxString label, int height, wxString tooltip
 	wxListBox *lb = new wxListBox(this, w_id, dp, wxSize(width, height), 0, NULL, lbox_style | m_EntryStyle);  
 	lb->SetValidator(albaGUIValidator(this, w_id, lb));
 	lb->SetFont(m_Font);
-	if (tooltip != "") lb->SetToolTip(tooltip);
+	if (tooltip != "") lb->SetToolTip(tooltip.GetCStr());
 
 	if (label == "")
 	{
@@ -1802,12 +1813,12 @@ wxListBox *albaGUI::ListBox(int id, wxString label, int height, wxString tooltip
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LW, LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LW, LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
 			lab->SetBackgroundColour(m_BackgroundColor);
 		lab->SetFont(m_Font);
 		if (tooltip != "")
-			lab->SetToolTip(tooltip);
+			lab->SetToolTip(tooltip.GetCStr());
 
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 		sizer->Add(lab, 0, wxRIGHT, LM);
@@ -1815,7 +1826,9 @@ wxListBox *albaGUI::ListBox(int id, wxString label, int height, wxString tooltip
 		Add(sizer, 0, wxALL, M);
 	}
 
-	return lb;
+	albaGUIListBox *listBox = new albaGUIListBox(this, w_id);
+	m_ListBoxes.push_back(listBox);
+	return listBox;
 }
 //----------------------------------------------------------------------------
 wxListCtrl *albaGUI::ListCtrl(int id, wxString label, int height, wxString tooltip, long lbox_style, int width) //<*> togliere direction

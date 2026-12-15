@@ -26,6 +26,7 @@
 #include <albaGUIBusyInfo.h>
 #include "albaEvent.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 
 #include "albaSmartPointer.h"
 #include "albaVME.h"
@@ -100,7 +101,7 @@ void albaOpVolumeMeasure::OpRun()
 {
   m_VmeSurface = m_Input;
 
-	wxString measure[3] = {_("points"), _("lines"), _("angle")};
+	albaString measure[3] = {_("points"), _("lines"), _("angle")};
 
   // setup Gui
 	m_Gui = new albaGUI(this);

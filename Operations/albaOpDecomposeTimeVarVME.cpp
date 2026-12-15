@@ -27,8 +27,8 @@
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
-#include "albaGUIRollOut.h"
 #include "albaGUIListBox.h"
+#include "albaGUIRollOut.h"
 
 #include "albaVMEIterator.h"
 #include "albaTagArray.h"

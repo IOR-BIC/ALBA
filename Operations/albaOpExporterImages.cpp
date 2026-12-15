@@ -91,7 +91,7 @@ void albaOpExporterImages::OpRun()
     
     m_Gui->DirOpen(ID_DIROPEN, "export dir", &m_DirName, _("choose dir") );
 
-		const wxString fileFormats[] = { "BMP", "JPEG", "PNG", "TIFF"};
+		const albaString fileFormats[] = { "BMP", "JPEG", "PNG", "TIFF"};
 
 		m_Gui->Radio(ID_SINGLE_FILE, "file format", &m_FileFormat, 4, fileFormats);
 

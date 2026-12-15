@@ -193,7 +193,7 @@ void albaPipeBox::UpdateProperty(bool fromTag)
 albaGUI *albaPipeBox::CreateGui()
 //-------------------------------------------------------------------------
 {
-  const wxString box_type[] = {_("3D"), _("4D"),_("3D Subtree"),_("4D Subtree")};
+  const albaString box_type[] = {_("3D"), _("4D"),_("3D Subtree"),_("4D Subtree")};
   int num_choices = 4;
 
   assert(m_Gui == NULL);

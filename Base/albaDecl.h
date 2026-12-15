@@ -298,6 +298,9 @@ ALBA_EXPORT bool albaRemoveFile(const char *filename);
 /** Rename or move a file, overwriting the destination; return true on success */
 ALBA_EXPORT bool albaRenameFile(const char *oldName, const char *newName);
 
+/** Copy a file, overwriting the destination; return true on success */
+ALBA_EXPORT bool albaCopyFile(const char *source, const char *destination);
+
 /** Return the path of a file name without the last separator ("" if there is none) */
 ALBA_EXPORT albaString albaPathOnly(const char *filename);
 

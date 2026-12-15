@@ -129,7 +129,7 @@ void albaOpImporterImage::OpRun()
   {
     if (!m_TestMode)
     {
-			const wxString outputTypes[] = { _("Images"), _("Volume") };
+			const albaString outputTypes[] = { _("Images"), _("Volume") };
 
 			m_Gui->Label("");
 

@@ -586,7 +586,7 @@ albaGUI* albaViewArbitrarySlice::CreateGui()
 
 	m_Gui->Divider(1);
 
-	wxString Text[2]={_("Translation"),_("Rotation")};
+	albaString Text[2]={_("Translation"),_("Rotation")};
 	m_Gui->Radio(ID_COMBO_GIZMOS, "Gizmo", &m_TypeGizmo, 2, Text);
 
 	//button to reset at the start position

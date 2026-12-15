@@ -25,6 +25,7 @@ SET(PROJECT_SRCS
   albaGUIDecl.cpp  					albaGUIDecl.h
   albaZipArchive.cpp  					albaZipArchive.h
   albaImageFile.cpp  					albaImageFile.h
+  albaGUIListBox.cpp  					albaGUIListBox.h
   albaGUICheckListBox.cpp  			albaGUICheckListBox.h
   albaGUIVMETree.cpp  				albaGUIVMETree.h
   albaGUIColorSwatch.cpp  			albaGUIColorSwatch.h
@@ -39,7 +40,6 @@ SET(PROJECT_SRCS
   albaGUI.cpp  						albaGUI.h
   albaGUIHolder.cpp  				albaGUIHolder.h
   albaGUILab.cpp  					albaGUILab.h
-  albaGUIListBox.cpp  				albaGUIListBox.h
   albaGUIListCtrl.cpp  				albaGUIListCtrl.h
   albaGUIMovieCtrl.cpp  				albaGUIMovieCtrl.h
   albaGUIMainFrame.cpp  				albaGUIMainFrame.h

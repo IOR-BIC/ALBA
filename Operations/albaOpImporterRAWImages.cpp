@@ -233,8 +233,8 @@ void albaOpImporterRAWImages::CreateGui()
   {
     m_Dialog = new albaGUIDialogPreview(_("Raw importer"), albaCLOSEWINDOW | albaRESIZABLE | albaUSEGUI | albaUSERWI);
 
-    wxString bit_choices[4] = {_("8 bits"),_("16 bits Big Endian"),_("16 bits Little Endian"),_("24 bits (RGB)")};
-    wxString type_choices[2] = {_("interleaved"),_("not interleaved")};
+    albaString bit_choices[4] = {_("8 bits"),_("16 bits Big Endian"),_("16 bits Little Endian"),_("24 bits (RGB)")};
+    albaString type_choices[2] = {_("interleaved"),_("not interleaved")};
 
     m_Gui = new albaGUI(this);
     m_Gui->SetListener(this);

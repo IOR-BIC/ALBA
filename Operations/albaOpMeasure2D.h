@@ -29,6 +29,7 @@ PURPOSE. See the above copyright notice for more information.
 // Forward references :
 //----------------------------------------------------------------------------
 class albaEvent;
+class albaGUIListBox;
 class albaVMEImage;
 class albaVMEVolumeRGB;
 class albaTool2DMeasurePoint;
@@ -137,7 +138,7 @@ protected:
 	albaString m_MeasureLabel;
 	albaString m_MeasureType;
 
-	wxListBox *m_MeasureListBox;
+	albaGUIListBox *m_MeasureListBox;
 
 	std::vector<albaTool2DMeasure *> m_ToolVector;
 

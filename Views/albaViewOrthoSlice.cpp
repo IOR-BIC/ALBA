@@ -385,7 +385,7 @@ void albaViewOrthoSlice::OnEvent(albaEventBase *alba_event)
 albaGUI* albaViewOrthoSlice::CreateGui()
 //-------------------------------------------------------------------------
 {
-  wxString layout_choices[3] = {"Default","Layout 1","Layout 2"};
+  albaString layout_choices[3] = {"Default","Layout 1","Layout 2"};
 
   assert(m_Gui == NULL);
 	m_Gui = albaView::CreateGui();
@@ -394,7 +394,7 @@ albaGUI* albaViewOrthoSlice::CreateGui()
 	m_Gui->Slider(ID_DECIMALS, "Decimals", &m_Decimals, 0, 8);
   m_Gui->Divider(2);
 
-	wxString sidesName[2]{ "Left", "Right" };
+	albaString sidesName[2]{ "Left", "Right" };
   // m_Gui->Radio(ID_SIDE_ORTHO, "side", &m_Side, 2, sidesName, 2);
 
 	m_Gui->Bool(ID_SNAP,"Snap on grid",&m_Snap,1);

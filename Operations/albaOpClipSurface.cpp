@@ -211,13 +211,13 @@ void albaOpClipSurface::CreateGui()
 {
 	m_Gui = new albaGUI(this);
 	m_Gui->Divider();
-	wxString clip_by_choices[2] = {"surface","implicit function"};
+	albaString clip_by_choices[2] = {"surface","implicit function"};
 	m_Gui->Combo(ID_CLIP_BY,_("clip by"),&m_ClipModality,2,clip_by_choices);
 	m_Gui->Bool(ID_USE_GIZMO,_("use gizmo"),&m_UseGizmo,1);
-	wxString gizmo_name[3] = {"translate","rotate","scale"};
+	albaString gizmo_name[3] = {"translate","rotate","scale"};
 	m_Gui->Combo(ID_CHOOSE_GIZMO,_("gizmo"),&m_GizmoType,3,gizmo_name);
 	m_Gui->Button(ID_CHOOSE_SURFACE,_("clipper surface"));
-	wxString geomModality[2] = { "Convex","Concave" };
+	albaString geomModality[2] = { "Convex","Concave" };
 	m_Gui->Radio(ID_GEOMETRY_MOD, "", &m_GeometryModality, 2, geomModality);
 	m_Gui->Bool(ID_CLIP_INSIDE,_("Reverse clipping"),&m_ClipInside,1);
 	m_Gui->Bool(ID_CLIP_PLANE_BBOX, _("Clip Plane Bound Box"), &m_ClipBoundBox, 1,"Disable to clip the entire plane");

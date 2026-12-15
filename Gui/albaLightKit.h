@@ -31,6 +31,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUIButton;
+class albaGUIListBox;
 class vtkLight;
 class vtkRenderer;
 class albaGUI;
@@ -82,7 +83,7 @@ protected:
 	albaGUIButton  *m_ButtonRemove;
 
 	int				 m_LightCounter;
-	wxListBox	*m_LightList;
+	albaGUIListBox	*m_LightList;
 	LightItem *m_SelectedLight;
 	LightItem *m_LightItemList[MAX_NUM_LIGHT];
 	double		 m_LightAzimuth;

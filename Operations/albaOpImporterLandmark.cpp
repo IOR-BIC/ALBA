@@ -90,7 +90,7 @@ void albaOpImporterLandmark::OpRun()
     if (!m_TestMode)
     {
       m_Gui = new albaGUI(this);
-			wxString choices[4] = { _("Comma"),_("Space"),_("Semicolon"),_("Tab") };
+			albaString choices[4] = { _("Comma"),_("Space"),_("Semicolon"),_("Tab") };
       m_Gui->Radio(ID_TYPE_SEPARATION,"Separator",&m_TypeSeparation,4,choices,1,"");   
       m_Gui->Divider();
       m_Gui->Bool(ID_TYPE_FILE,"Coordinates only",&m_OnlyCoordinates,true,"Check if the format is \"x y z\"");

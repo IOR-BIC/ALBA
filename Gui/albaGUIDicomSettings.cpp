@@ -65,11 +65,11 @@ void albaGUIDicomSettings::CreateGui()
 {
 	m_Gui = new albaGUI(this);
 
-	wxString DCM_IMGchoices[] = { "Skip All","Set Default position","Ask" };
-	wxString acquisitionNumChoices[] = { "Merge Series","Split Series","Ask" };
+	albaString DCM_IMGchoices[] = { "Skip All","Set Default position","Ask" };
+	albaString acquisitionNumChoices[] = { "Merge Series","Split Series","Ask" };
 
-	wxString typeArray[2] = { _("Volume"),_("Images") };
-	wxString SkipChoices[4] = { _("Load All"),_("load one in two"),_("load one in trhee"),_("load one in four") };
+	albaString typeArray[2] = { _("Volume"),_("Images") };
+	albaString SkipChoices[4] = { _("Load All"),_("load one in two"),_("load one in trhee"),_("load one in four") };
 	
 	m_Gui->Label("Dicom Settings", true);
 	m_Gui->Label("");
@@ -244,7 +244,7 @@ int albaGUIDicomSettings::GetAcquisitionNumberStrategy()
 		wxString title = "Different Acquisition Number in one Series";
 		wxString message = "There are two series with the same Id but different acquisition numbers.\nWhat would you like to do?";
 
-		wxString choices[] = { "Merge into a single series","Split into different series" };
+		albaString choices[] = { "Merge into a single series","Split into different series" };
 		
 		int choice = 0;
 		int remember = 0;
@@ -265,7 +265,7 @@ int albaGUIDicomSettings::GetDCMImagePositionPatientExceptionHandling()
 	{
 		wxString title = "Dicom Image without Patient Potition";
 		wxString message = "There is an image without Patient Position.\nWhat do you want to do?";
-		wxString choices[] = { "Skip Image","Apply Default Position" };
+		albaString choices[] = { "Skip Image","Apply Default Position" };
 
 		int choice = 0;
 		int remember = 0;

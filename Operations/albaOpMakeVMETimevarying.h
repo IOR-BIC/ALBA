@@ -32,7 +32,7 @@
 class albaEvent;
 class albaVME;
 class albaString;
-class wxListBox;
+class albaGUIListBox;
 class albaVMEGeneric;
 
 //----------------------------------------------------------------------------
@@ -101,7 +101,7 @@ protected:
   albaString m_VMEsOutputType;                     //< Added (and Resulting) VMEs output type (defined by the first added VME)
   int m_VMEsVTKDataType;                          //< Added (and Resulting) VMEs vtk data type (defined by the first added VME)
 
-  wxListBox * m_AddedVMEsListBox;                 //< List of added VMEs | GUI
+  albaGUIListBox * m_AddedVMEsListBox;                 //< List of added VMEs | GUI
 
   //int m_NumOfAddedVMEs;                           //< Number of added VMEs    
   double m_CurrentVMETimeStamp;                   //< TimeStamp associated to the VME that will be added

@@ -226,6 +226,18 @@ ALBA_EXPORT void albaOpenWithDefaultApp(const char *filename)
 }
 
 //----------------------------------------------------------------------------
+bool albaLaunchDefaultApplication(const char *document)
+{
+	return wxLaunchDefaultApplication(document);
+}
+
+//----------------------------------------------------------------------------
+bool albaAskYesNo(const char *message, const char *title)
+{
+	return wxMessageBox(message, title, wxYES_NO | wxICON_QUESTION) == wxYES;
+}
+
+//----------------------------------------------------------------------------
 void albaSetLastUserFolder(albaString folder)
 {
   if(folder!="")

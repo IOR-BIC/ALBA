@@ -224,8 +224,8 @@ protected:
 
 
 
-  wxString                *m_ScalarsInComboBoxNames;
-  wxString                *m_ScalarsVTKName;
+  albaString                *m_ScalarsInComboBoxNames;
+  albaString                *m_ScalarsVTKName;
 
 	mmaMaterial             *m_ObjectMaterial;
 	vtkDataSetMapper        *m_Mapper; 

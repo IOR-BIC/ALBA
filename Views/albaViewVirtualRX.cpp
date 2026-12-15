@@ -369,7 +369,7 @@ albaGUI* albaViewVirtualRX::CreateGui()
 	assert(m_Gui == NULL);
 	m_Gui = albaView::CreateGui();
 
-	wxString povChoices[2]{ "Right","Left" };
+	albaString povChoices[2]{ "Right","Left" };
 	m_Gui->Radio(ID_RIGHT_OR_LEFT, "POV", &m_RightOrLeft, 2, povChoices, 2, "Point Of View");
 
 	m_Gui->Divider(1);
@@ -394,7 +394,7 @@ albaGUI* albaViewVirtualRX::CreateGui()
 // 	m_ProjectionRangeGuiSliderZ->SetText(1, "Top");
 // 	m_Gui->Add(m_ProjectionRangeGuiSliderZ);
 
-	wxString prjChoices[2]{ "Mean", "Max" };
+	albaString prjChoices[2]{ "Mean", "Max" };
 	m_Gui->Radio(ID_PROJECTION_MODE, "Mode", &m_ProjectionMode, 2, prjChoices, 2, "Projection Modality");
 
 	m_Gui->Label("");

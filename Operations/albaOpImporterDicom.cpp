@@ -31,6 +31,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "wx/dir.h"
 
 #include "albaOpImporterDicom.h"
+#include "albaGUIListBox.h"
 #include "albaGUIWizardPageNew.h"
 #include "albaGUIValidator.h"
 #include "albaToolDICOMImporter.h"
@@ -1318,7 +1319,7 @@ void albaOpImporterDicom::SelectSeries(albaDicomSeries * selectedSeries)
 				if (numberOfSlices > 1 && GetSetting() && !GetSetting()->GetAutoVMEType())
 				{
 					m_OutputType = 0;
-					wxString typeArrayVolumeImage[2] = { _("Volume"),_("Images") };
+					albaString typeArrayVolumeImage[2] = { _("Volume"),_("Images") };
 					m_LoadGuiCenter->Radio(ID_VME_TYPE, "VME", &m_OutputType, 2, typeArrayVolumeImage, 1, "");
 				}
 				else if (numberOfSlices == 1 || (GetSetting() && GetSetting()->GetOutputType() == TYPE_IMAGE))

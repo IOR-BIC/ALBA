@@ -177,6 +177,14 @@ bool albaRenameFile(const char *oldName, const char *newName)
 }
 
 //----------------------------------------------------------------------------
+bool albaCopyFile(const char *source, const char *destination)
+{
+	if (albaString::IsEmpty(source) || albaString::IsEmpty(destination))
+		return false;
+	return CopyFileA(source, destination, FALSE) != 0;
+}
+
+//----------------------------------------------------------------------------
 albaString albaPathOnly(const char *filename)
 {
 	// Same rules as wxPathOnly: the part before the last separator, "/" or "\" for a file

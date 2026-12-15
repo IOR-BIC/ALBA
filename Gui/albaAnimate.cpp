@@ -27,6 +27,7 @@
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaGUIValidator.h"
 #include "albaGUIButton.h"
 #include "albaGUIMovieCtrl.h"
@@ -566,7 +567,7 @@ void albaAnimate::SetCurrentSelection( int pos )
                                   // SetSelection doesn't rise event
                                   // wxEVT_COMMAND_LISTBOX_SELECTED
                                   // trapped from albaGUI
-  ((albaGUIValidator *)m_PositionList->GetValidator())->TransferFromWindow();
+  m_PositionList->TransferFromWindow();
 }
 //----------------------------------------------------------------------------
 albaGUI * albaAnimate::GetGui()

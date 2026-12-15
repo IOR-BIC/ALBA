@@ -337,7 +337,7 @@ void albaOpAddLandmark::CreateGui()
 	m_Gui = new albaGUI(this);
 	m_Gui->SetListener(this);
 
-	const wxString choices[] = { "Show All" };
+	const albaString choices[] = { "Show All" };
 	m_GroupComboBox = m_Gui->Combo(ID_SHOW_LANDMARK_GROUP, "", &m_SelectedGroup, 1, choices);
 	m_Gui->Enable(ID_SHOW_LANDMARK_GROUP, false);
 	m_Gui->Divider(2);

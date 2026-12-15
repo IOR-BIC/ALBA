@@ -203,6 +203,7 @@ SET(GUI_SRCS
   ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
+  ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h
   ../Gui/albaGUICheckListBox.cpp  			../Gui/albaGUICheckListBox.h
   ../Gui/albaGUIVMETree.cpp  				../Gui/albaGUIVMETree.h
   ../Gui/albaGUIColorSwatch.cpp  			../Gui/albaGUIColorSwatch.h
@@ -217,7 +218,6 @@ SET(GUI_SRCS
   ../Gui/albaGUI.cpp  						../Gui/albaGUI.h
   ../Gui/albaGUIHolder.cpp  				../Gui/albaGUIHolder.h
   ../Gui/albaGUILab.cpp  					../Gui/albaGUILab.h
-  ../Gui/albaGUIListBox.cpp  				../Gui/albaGUIListBox.h
   ../Gui/albaGUIListCtrl.cpp  				../Gui/albaGUIListCtrl.h
   ../Gui/albaGUIMovieCtrl.cpp  				../Gui/albaGUIMovieCtrl.h
   ../Gui/albaGUIMainFrame.cpp  				../Gui/albaGUIMainFrame.h

@@ -305,7 +305,7 @@ void albaPipeSurfaceTextured::UpdateProperty(bool fromTag)
 //----------------------------------------------------------------------------
 albaGUI *albaPipeSurfaceTextured::CreateGui()
 {
-  wxString mapping_mode[3] = {"Plane", "Cylinder","Sphere"};
+  albaString mapping_mode[3] = {"Plane", "Cylinder","Sphere"};
 
   assert(m_Gui == NULL);
   m_Gui = new albaGUI(this);

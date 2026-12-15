@@ -805,10 +805,10 @@ albaGUI* albaViewRXCT::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = albaView::CreateGui();
 
-	wxString povChoices[2]{ "Right","Left" };
+	albaString povChoices[2]{ "Right","Left" };
 	m_Gui->Radio(ID_RIGHT_OR_LEFT, "POV", &m_RightOrLeft, 2, povChoices, 2, "Point Of View");
 
-	wxString sideChoices[3]{ "All", "Left", "Right" };
+	albaString sideChoices[3]{ "All", "Left", "Right" };
 	m_Gui->Radio(ID_SIDE, "Side", &m_Side, 3, sideChoices, 1, "Side");
 
   m_Gui->Bool(ID_SNAP,"Snap on grid",&m_Snap,1);

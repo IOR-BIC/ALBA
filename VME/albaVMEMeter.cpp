@@ -106,9 +106,9 @@ albaVMEMeter::albaVMEMeter()
 
   m_ProbedVME = NULL;
 
-  albaString plot_title = _("Density vs. Length (mm)");
+  albaString plot_title = "Density vs. Length (mm)";
   albaString plot_titleX = "mm";
-  albaString plot_titleY = _("Dens.");
+  albaString plot_titleY = "Dens.";
   vtkNEW(m_PlotActor);
   m_PlotActor->GetProperty()->SetColor(0.02,0.06,0.62);	
   m_PlotActor->GetProperty()->SetLineWidth(2);
@@ -683,27 +683,27 @@ albaGUI* albaVMEMeter::CreateGui()
 //-------------------------------------------------------------------------
 {
   int num_mode = 3;
-  const wxString mode_choices_string[] = {_("point distance"), _("line distance"), _("line angle")};
+  const albaString mode_choices_string[] = {"point distance", "line distance", "line angle"};
 
   m_Gui = albaVME::CreateGui(); // Called to show info about vmes' type and name
   m_Gui->SetListener(this);
   m_Gui->Divider();
-  m_Gui->Combo(ID_METER_MODE,_("Mode"),&(GetMeterAttributes()->m_MeterMode),num_mode,mode_choices_string,_("Choose the meter mode"));
+  m_Gui->Combo(ID_METER_MODE,"Mode",&(GetMeterAttributes()->m_MeterMode),num_mode,mode_choices_string,"Choose the meter mode");
   m_Gui->Divider();
 
   UpdateLinks();
   
-  m_Gui->Button(ID_START_METER_LINK,&m_StartVmeName,_("Start"), _("Select the start vme for the meter"));
-  m_Gui->Button(ID_END1_METER_LINK,&m_EndVme1Name,_("End 1"), _("Select the end vme for point distance"));
-  m_Gui->Button(ID_END2_METER_LINK,&m_EndVme2Name,_("End 2"), _("Select the vme representing \nthe point for line distance"));
+  m_Gui->Button(ID_START_METER_LINK,&m_StartVmeName,"Start", "Select the start vme for the meter");
+  m_Gui->Button(ID_END1_METER_LINK,&m_EndVme1Name,"End 1", "Select the end vme for point distance");
+  m_Gui->Button(ID_END2_METER_LINK,&m_EndVme2Name,"End 2", "Select the vme representing \nthe point for line distance");
 
   if(GetMeterAttributes()->m_MeterMode == POINT_DISTANCE)
     m_Gui->Enable(ID_END2_METER_LINK,false);
 
-  m_Gui->Bool(ID_PLOT_PROFILE,_("Plot profile"),&m_GenerateHistogram);
+  m_Gui->Bool(ID_PLOT_PROFILE,"Plot profile",&m_GenerateHistogram);
   m_Gui->Enable(ID_PLOT_PROFILE,GetMeterAttributes()->m_MeterMode == POINT_DISTANCE);
 
-  m_Gui->Button(ID_PLOTTED_VME_LINK,&m_ProbeVmeName,_("Probed"), _("Select the vme that will be plotted"));
+  m_Gui->Button(ID_PLOTTED_VME_LINK,&m_ProbeVmeName,"Probed", "Select the vme that will be plotted");
   m_Gui->Enable(ID_PLOTTED_VME_LINK, GetMeterAttributes()->m_MeterMode == POINT_DISTANCE);
 
 	m_Gui->Divider();
@@ -724,12 +724,12 @@ void albaVMEMeter::UpdateLinks()
   albaVME *end_vme2 = GetEnd2VME();
   albaVME *probedVme = GetPlottedVME();
 
-  m_StartVmeName = start_vme ? start_vme->GetName() : _("none");
-  m_EndVme1Name = end_vme1 ? end_vme1->GetName() : _("none");
-  m_EndVme2Name = end_vme2 ? end_vme2->GetName() : _("none");
+  m_StartVmeName = start_vme ? start_vme->GetName() : "none";
+  m_EndVme1Name = end_vme1 ? end_vme1->GetName() : "none";
+  m_EndVme2Name = end_vme2 ? end_vme2->GetName() : "none";
 
   m_ProbedVME = albaVMEVolumeGray::SafeDownCast(probedVme);
-  m_ProbeVmeName = probedVme ? probedVme->GetName() : _("none");
+  m_ProbeVmeName = probedVme ? probedVme->GetName() : "none";
 }
 //-------------------------------------------------------------------------
 void albaVMEMeter::OnEvent(albaEventBase *alba_event)
@@ -745,7 +745,7 @@ void albaVMEMeter::OnEvent(albaEventBase *alba_event)
       case ID_END2_METER_LINK:
       {
         albaID button_id = e->GetId();
-        albaVME *n = GetLogicManager()->ChooseVME(_("Choose meter vme link"), &albaVMEMeter::VMEAccept);
+        albaVME *n = GetLogicManager()->ChooseVME("Choose meter vme link", &albaVMEMeter::VMEAccept);
         if (n != NULL)
         {
           if (button_id == ID_START_METER_LINK)
@@ -772,7 +772,7 @@ void albaVMEMeter::OnEvent(albaEventBase *alba_event)
       case ID_PLOTTED_VME_LINK:
         {
           albaID button_id = e->GetId();
-          albaVME *n = GetLogicManager()->ChooseVME(_("Choose meter vme link"), &albaVMEMeter::VolumeAccept);
+          albaVME *n = GetLogicManager()->ChooseVME("Choose meter vme link", &albaVMEMeter::VolumeAccept);
           if (n != NULL)
           {
             SetLink("PlottedVME",n);
@@ -814,7 +814,7 @@ void albaVMEMeter::OnEvent(albaEventBase *alba_event)
           int x_init,y_init;
           x_init = albaGetFrame()->GetPosition().x;
           y_init = albaGetFrame()->GetPosition().y;
-          m_HistogramDialog = new albaGUIDialogPreview(_("Histogram Dialog"), albaCLOSEWINDOW | albaUSERWI);
+          m_HistogramDialog = new albaGUIDialogPreview("Histogram Dialog", albaCLOSEWINDOW | albaUSERWI);
           m_HistogramRWI = m_HistogramDialog->GetRWI();
           m_HistogramRWI->m_RenFront->AddActor2D(m_PlotActor);
           m_HistogramRWI->m_RenFront->SetBackground(1,1,1);

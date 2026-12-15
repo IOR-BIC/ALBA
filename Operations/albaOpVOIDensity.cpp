@@ -25,6 +25,7 @@
 
 #include "albaOpVOIDensity.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 
 #include "albaVME.h"
 

@@ -274,7 +274,7 @@ albaGUI *albaPipeGenericPolydata::CreateGui()
 void albaPipeGenericPolydata::CreateGenericPolydataGui(albaGUI *gui)
 {
 	gui->Label("Representation:");
-	wxString representation[3] = { "Faces", "Wireframe", "Points" };
+	albaString representation[3] = { "Faces", "Wireframe", "Points" };
 	gui->Combo(ID_REPRESENTATION, "", &m_Representation, 3, representation);
 	gui->FloatSlider(ID_THICKNESS, _("Thickness"), &m_Border, 1.0, 10.0);
 	SetRepresentation((REPRESENTATIONS)m_Representation);
@@ -282,7 +282,7 @@ void albaPipeGenericPolydata::CreateGenericPolydataGui(albaGUI *gui)
 
 	if (!m_SkipNormalFilter)
 	{
-		wxString normalSelector[2] = { "Points Normals", "Cells Normals" };
+		albaString normalSelector[2] = { "Points Normals", "Cells Normals" };
 		gui->Label("Lighting:");
 		gui->Combo(ID_NORMALS_TYPE, "", &m_ShowCellsNormals, 2, normalSelector);
 		gui->Divider(2);

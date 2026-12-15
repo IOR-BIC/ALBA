@@ -25,7 +25,7 @@
 //----------------------------------------------------------------------------
 // forward references :
 //----------------------------------------------------------------------------
-class wxListBox;
+class albaGUIListBox;
 class albaVME;
 class albaGUIRollOut;
 class albaVMEGroup;
@@ -141,7 +141,7 @@ private:
   std::vector<albaVMELandmarkCloud*> m_VectorCloud;
   std::vector<albaString> m_FrameLabel;
 
-  wxListBox *m_FramesListBox; 
+  albaGUIListBox *m_FramesListBox; 
   long m_ItemId;
 };
 #endif

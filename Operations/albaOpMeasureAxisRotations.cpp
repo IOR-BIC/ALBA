@@ -175,7 +175,7 @@ void albaOpMeasureAxisRotations::CreateGui()
 	// Interface:
 	m_Gui = new albaGUI(this);
 
-	wxString choices[] = { "Current","Relative To..." };
+	albaString choices[] = { "Current","Relative To..." };
 
 	m_Gui->Radio(ID_MODALITY, "Modality",&m_Modality, 2, choices);
 

@@ -25,6 +25,7 @@
 #include "albaAbsLogicManager.h"
 #include "albaAbsMatrixPipe.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaGUIButton.h"
 #include "albaGUIDialog.h"
 #include "albaGUIDockManager.h"
@@ -743,7 +744,7 @@ void albaOpSegmentation::CreateSliceNavigationGui()
 	//////////////////////////////////////////////////////////////////////////
 	// SLICE PLANES
 
-	wxString planes[3]{ "YZ","XZ","XY" };
+	albaString planes[3]{ "YZ","XZ","XY" };
 
 	m_GuiDialog->Radio(ID_SLICE_PLANE, "Plane: ", &m_GUISlicePlane, 3, planes, 3, "Slice Plane");
 
@@ -2218,10 +2219,7 @@ void albaOpSegmentation::SetRangeListSelection(int index)
 	m_IgnoreRangeSelEvent = true;
 	m_RangesGuiList->SetSelection(index);
 	m_RangesGuiList->Update();
-	wxCommandEvent event(wxEVT_COMMAND_LISTBOX_SELECTED, m_RangesGuiList->GetId());
-	event.SetEventObject(m_RangesGuiList);
-	event.SetInt(index);
-	m_RangesGuiList->GetEventHandler()->ProcessEvent(event);
+	m_RangesGuiList->NotifySelection();
 	m_IgnoreRangeSelEvent = false;
 }
 //----------------------------------------------------------------------------

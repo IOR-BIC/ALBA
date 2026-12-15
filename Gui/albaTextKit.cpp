@@ -96,7 +96,7 @@ enum TEXT_KIT_WIDGET_ID
 void albaTextKit::CreateGui()
 //----------------------------------------------------------------------------
 {
-  wxString align[9] = {"Upper left","Upper center","Upper right",
+  albaString align[9] = {"Upper left","Upper center","Upper right",
                        "Center left","Center","Center right",
                        "Lower left","Lower center","Lower right"};
 

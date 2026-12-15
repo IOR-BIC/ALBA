@@ -26,6 +26,7 @@
 
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaGUIButton.h"
 
 #include "vtkRenderWindow.h"

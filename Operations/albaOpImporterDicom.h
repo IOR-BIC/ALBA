@@ -34,6 +34,7 @@ PURPOSE.  See the above copyright notice for more information.
 // forward references :
 //----------------------------------------------------------------------------
 class albaDicomSlice;
+class albaGUIListBox;
 class albaToolDICOMImporter;
 class albaGUIWizardPageNew;
 class albaView;
@@ -265,8 +266,8 @@ protected:
 	/**Get dicom settings*/
 	albaGUIDicomSettings* GetSetting();
 
-	wxListBox	*m_StudyListbox;
-	wxListBox *m_SeriesListbox;
+	albaGUIListBox	*m_StudyListbox;
+	albaGUIListBox *m_SeriesListbox;
 	int m_SelectedStudy;
 	
 	int           m_ZCropBounds[2];

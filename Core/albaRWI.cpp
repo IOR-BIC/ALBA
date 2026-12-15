@@ -801,7 +801,7 @@ enum RWI_WIDGET_ID
 albaGUI *albaRWI::CreateGui()
 //-------------------------------------------------------------------------
 {
-	wxString grid_normal[3] = {"X axes","Y axes","Z axes"};
+	albaString grid_normal[3] = {"X axes","Y axes","Z axes"};
 
 	assert(m_Gui == NULL);
 	m_Gui = new albaGUI(this);

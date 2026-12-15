@@ -21,8 +21,6 @@
 #include <base64.h>
 
 #include <iostream>
-#include <wx/msgdlg.h>
-#include <wx/intl.h>
 
 USING_NAMESPACE(CryptoPP)
 USING_NAMESPACE(std)
@@ -83,8 +81,7 @@ ALBA_EXPORT extern void albaCalculateteSHA256(const char *filename, std::string 
 	}
 	catch (...)
 	{
-		wxString msg = albaString::Format(_("Problem on calculating SHA256 on file %s !!"), filename);
-		wxMessageBox(msg, _("Error"));
+		albaErrorMessageMacro("Problem on calculating SHA256 on file " << filename << " !!");
 	}
 
 }
@@ -109,7 +106,7 @@ ALBA_EXPORT extern void albaCalculateteSHA256(const char *input_string, int inpu
 	}
 	catch (...)
 	{
-		wxMessageBox(_("Problem on calculating Checksum on string!!"), _("Error"));
+		albaErrorMessageMacro("Problem on calculating Checksum on string!!");
 	}
 }
 
@@ -259,8 +256,7 @@ void albaCalculateteChecksum(const char *filename, std::string &checksum_result)
   }
   catch (...)
   {
-    wxString msg = albaString::Format(_("Problem on calculating Checksum on file %s !!"), filename);
-    wxMessageBox(msg, _("Error"));
+    albaErrorMessageMacro("Problem on calculating Checksum on file " << filename << " !!");
   }
 }
 //----------------------------------------------------------------------------
@@ -284,7 +280,7 @@ void albaCalculateteChecksum(const char *input_string, int input_len, std::strin
   }
   catch (...)
   {
-    wxMessageBox(_("Problem on calculating Checksum on string!!"), _("Error"));
+    albaErrorMessageMacro("Problem on calculating Checksum on string!!");
   }
 }
 #endif

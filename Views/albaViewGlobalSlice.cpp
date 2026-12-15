@@ -562,7 +562,7 @@ void albaViewGlobalSlice::UpdateSliceParameters()
 //----------------------------------------------------------------------------
 albaGUI* albaViewGlobalSlice::CreateGui()
 {
-	wxString Views[3] = {"XY","XZ","YZ"};
+	albaString Views[3] = {"XY","XZ","YZ"};
 
 	assert(m_Gui == NULL);
   m_Gui = albaView::CreateGui();

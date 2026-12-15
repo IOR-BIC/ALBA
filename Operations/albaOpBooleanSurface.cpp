@@ -160,7 +160,7 @@ void albaOpBooleanSurface::OpRun()
 	initialData->DeepCopy((vtkPolyData*)m_FirstOperatorVME->GetOutput()->GetVTKData());
 	m_VTKResult.push_back(initialData);
 
-	//wxString clip_by_choices[2] = {"surface","implicit function"};
+	//albaString clip_by_choices[2] = {"surface","implicit function"};
 	//m_Gui->Combo(ID_MODALITY,"Modality",&m_Modality,2,clip_by_choices);
 
 	m_Gui->Label("Surface:",true);

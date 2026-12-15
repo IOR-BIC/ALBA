@@ -645,7 +645,7 @@ int albaVMEItemVTK::InternalStoreData(const char *url)
       // problems retrieving data... (e.g. when a file has been erroneously deleted or corrupted...)
       if (data == NULL)
       {
-        albaLogMessage(_("problems retrieving data... (e.g. when a file has been erroneously deleted or corrupted...)"));
+        albaLogMessage("problems retrieving data... (e.g. when a file has been erroneously deleted or corrupted...)");
         return ALBA_ERROR;
       }
 

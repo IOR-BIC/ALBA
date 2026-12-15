@@ -27,6 +27,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUI;
+class albaGUIListBox;
 class albaMatrix;
 
 /** Input VME ABS Matrix Store/Restore GUI Component
@@ -97,7 +98,7 @@ protected:
   void RestorePoseHelper( albaString absPoseTagName );
   void RemovePoseHelper( albaString absPoseTagName );
 
-  wxListBox				 *m_PositionsList;
+  albaGUIListBox				 *m_PositionsList;
   int               m_TypeGui;
 
   /** friend test */

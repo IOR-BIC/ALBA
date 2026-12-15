@@ -279,7 +279,7 @@ void albaOpTransform::CreateGui()
 
 	// Choose active gizmo
 	m_Gui->Label("Choose Transform", true);
-	wxString available_gizmos[3] = { "Translate", "Rotate", "Scale" };
+	albaString available_gizmos[3] = { "Translate", "Rotate", "Scale" };
 	m_Gui->Combo(ID_SELECT_GIZMO_COMBO, "", &m_ActiveGizmo, 3, available_gizmos);
 	m_Gui->VectorN(ID_TEXT_TRANSFORM, "", m_TransformEntries);
 	m_Gui->Bool(ID_FLAG_GIZMO_UPDATE, "Apply upon mouse release", &m_UpdateAfterRelease, 1);
@@ -338,7 +338,7 @@ void albaOpTransform::CreateGui()
 	//---------------------------------
 
 	m_Gui->Label("Choose Reference System", true);
-	wxString available_sysRef[7] = { "Absolute", "VME base Reference System","VME Reference System", "VME local centroid", "Relative", "Relative centroid", "Arbitrary" };
+	albaString available_sysRef[7] = { "Absolute", "VME base Reference System","VME Reference System", "VME local centroid", "Relative", "Relative centroid", "Arbitrary" };
 	m_Gui->Combo(ID_SELECT_REF_SYS_COMBO, "", &m_RefSystemMode, 7, available_sysRef);
 	
 	m_Gui->Button(ID_SET_RELATIVE_REF_SYS, "Change");
