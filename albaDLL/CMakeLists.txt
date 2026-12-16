@@ -92,7 +92,6 @@ SET(CORE_SRCS
   ../Core/albaOpManager.cpp  			../Core/albaOpManager.h
   ../Core/albaOpSelect.cpp  				../Core/albaOpSelect.h
   ../Core/albaOpStack.cpp  				../Core/albaOpStack.h
-  ../Core/albaPrintManager.cpp  			../Core/albaPrintManager.h
   ../Core/albaTagArray.cpp  				../Core/albaTagArray.h
   ../Core/albaTagItem.cpp  				../Core/albaTagItem.h
   ../Core/albaTimeMap.h
@@ -104,7 +103,6 @@ SET(CORE_SRCS
   ../Core/albaVMERoot.cpp  				../Core/albaVMERoot.h
   ../Core/albaVMEStorage.cpp  			../Core/albaVMEStorage.h
   ../Core/mmaApplicationLayout.cpp  	../Core/mmaApplicationLayout.h
-  ../Core/albaGUIListCtrlBitmap.cpp  	../Core/albaGUIListCtrlBitmap.h
   ../Core/albaGUIVMEChooser.cpp  		../Core/albaGUIVMEChooser.h
   ../Core/albaGUIVMEChooserTree.cpp  	../Core/albaGUIVMEChooserTree.h
   ../Core/mmuTimeSet.cpp  				../Core/mmuTimeSet.h
@@ -119,8 +117,6 @@ IF (ALBA_USE_VTK)
   ../Core/albaPipe.cpp  					../Core/albaPipe.h
   ../Core/albaPipeBox.cpp  				../Core/albaPipeBox.h
   ../Core/albaPipeFactory.cpp  			../Core/albaPipeFactory.h
-  ../Core/albaRWI.cpp  					../Core/albaRWI.h
-  ../Core/albaRWIBase.cpp  				../Core/albaRWIBase.h
   ../Core/albaSceneGraph.cpp  			../Core/albaSceneGraph.h
   ../Core/albaSceneNode.cpp  			../Core/albaSceneNode.h
   ../Core/albaViewCompound.cpp  			../Core/albaViewCompound.h
@@ -203,6 +199,10 @@ SET(GUI_SRCS
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
   ../Gui/albaGUIProgressBar.cpp  				../Gui/albaGUIProgressBar.h
   ../Gui/albaProgressBarHelper.cpp  			../Gui/albaProgressBarHelper.h
+  ../Gui/albaGUIListCtrlBitmap.cpp  			../Gui/albaGUIListCtrlBitmap.h
+  ../Gui/albaPrintManager.cpp  			../Gui/albaPrintManager.h
+  ../Gui/albaRWIBase.cpp  			../Gui/albaRWIBase.h
+  ../Gui/albaRWI.cpp  			../Gui/albaRWI.h
   ../Gui/albaGUIImage.cpp  					../Gui/albaGUIImage.h
   ../Gui/albaLicenceManager.cpp  				../Gui/albaLicenceManager.h
   ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h

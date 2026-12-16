@@ -38,6 +38,7 @@
 #include "albaEvent.h"
 #include "albaView.h"
 #include "albaViewVTK.h"
+#include "albaViewCompound.h"
 #include "albaSceneNode.h"
 #include "albaSceneGraph.h"
 #include "albaGUIVMETree.h"

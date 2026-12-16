@@ -278,7 +278,7 @@ void albaGUIContextualMenu::OnContextualViewMenu(wxCommandEvent& event)
     }
 		break;
     case CONTEXTUAL_MENU_SAVE_ALL_AS_IMAGE:
-      m_ViewActive->GetRWI()->SaveAllImages(m_ViewActive->GetLabel(),albaViewCompound::SafeDownCast(m_ViewActive));
+      m_ViewActive->GetRWI()->SaveAllImages(m_ViewActive->GetLabel(), m_ViewActive);
 			break;
     case CONTEXTUAL_MENU_EXPORT_AS_VRML:
     {

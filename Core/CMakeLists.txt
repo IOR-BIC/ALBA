@@ -20,7 +20,6 @@ SET(PROJECT_SRCS
   albaOpManager.cpp  			albaOpManager.h
   albaOpSelect.cpp  				albaOpSelect.h
   albaOpStack.cpp  				albaOpStack.h
-  albaPrintManager.cpp  			albaPrintManager.h
   albaTagArray.cpp  				albaTagArray.h
   albaTagItem.cpp  				albaTagItem.h
   albaTimeMap.h
@@ -32,7 +31,6 @@ SET(PROJECT_SRCS
   albaVMERoot.cpp  				albaVMERoot.h
   albaVMEStorage.cpp  			albaVMEStorage.h
   mmaApplicationLayout.cpp  	mmaApplicationLayout.h
-  albaGUIListCtrlBitmap.cpp  	albaGUIListCtrlBitmap.h
   albaGUIVMEChooser.cpp  		albaGUIVMEChooser.h
   albaGUIVMEChooserTree.cpp  	albaGUIVMEChooserTree.h
   mmuTimeSet.cpp  				mmuTimeSet.h
@@ -47,8 +45,6 @@ IF (ALBA_USE_VTK)
   albaPipe.cpp  					albaPipe.h
   albaPipeBox.cpp  				albaPipeBox.h
   albaPipeFactory.cpp  			albaPipeFactory.h
-  albaRWI.cpp  					albaRWI.h
-  albaRWIBase.cpp  				albaRWIBase.h
   albaSceneGraph.cpp  			albaSceneGraph.h
   albaSceneNode.cpp  			albaSceneNode.h
   albaViewCompound.cpp  			albaViewCompound.h

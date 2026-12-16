@@ -27,6 +27,7 @@
 #include "albaRWIBase.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaView.h"
 
 #include <wx/event.h>
 #include <wx/utils.h>
@@ -804,7 +805,7 @@ void albaRWIBase::SaveImageFromImageData(albaString &filename, vtkImageData *ima
 	::wxEndBusyCursor();
 }
 
-void albaRWIBase::SaveAllImages(albaString filename, albaViewCompound *v)
+void albaRWIBase::SaveAllImages(albaString filename, albaView *v)
 {
 	if (v == NULL) return;
 

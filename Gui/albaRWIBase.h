@@ -22,7 +22,6 @@
 //----------------------------------------------------------------------------
 #include "albaObserver.h"
 #include "albaString.h"
-#include "albaViewCompound.h"
 #include "vtkRenderWindowInteractor.h"
 
 //----------------------------------------------------------------------------
@@ -135,7 +134,7 @@ public:
 
   /**
   Save all images of the compound view. */
-  void SaveAllImages(albaString filename, albaViewCompound *v);
+  void SaveAllImages(albaString filename, albaView *v);
 
 	/** 
   Return the current used camera */
