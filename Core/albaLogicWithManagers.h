@@ -44,6 +44,7 @@ class albaGUISettings;
 class albaUser;
 class albaWizardManager;
 class albaWizard;
+class albaGUIProgressBar;
 class albaGUITimeBar;
 class albaWXLog;
 class albaVTKLog;
@@ -500,8 +501,7 @@ protected:
 	bool m_UseWizardManager;
 	bool m_WizardRunning;
 	bool m_RunningOperation;
-	wxGauge *m_WizardGauge;
-	wxStaticText* m_WizardLabel;
+	albaGUIProgressBar *m_WizardProgressBar;
 	bool m_CancelledBeforeOpStarting;
 	wxMenu *m_WizardMenu;
 	albaGUISplashScreen* m_SplashScreen;

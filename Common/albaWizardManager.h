@@ -31,6 +31,7 @@
 class albaWizardWaitOp;
 class albaGUISettingsDialog;
 class albaWizardSettings;
+class albaGUIProgressBar;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
@@ -68,9 +69,9 @@ public:
   /** Set if the information boxes of the wizards are shown (settings) */
   void SetShowInformationBoxes(bool show);
 
-  /** Set the gauge and the label that show the progress of the wizards: the logic sets them when it creates them.
-  Without them (e.g. in the tests) the progress is not shown */
-  void SetProgressGauge(wxGauge *gauge, wxStaticText *label);
+  /** Set the progress bar of the wizards: the logic sets it when it creates it.
+  Without it (e.g. in the tests) the progress is not shown */
+  void SetProgressBar(albaGUIProgressBar *progressBar) { m_ProgressBar = progressBar; }
 
   /** Enable the progress gauge of the wizards, or disable and reset it */
   void ShowProgress(bool show);
@@ -128,8 +129,7 @@ private:
   std::vector<albaWizard *> m_WizardList; ///< List of pointer of plugged wizzard.
   albaWizard *m_RunningWizard;
   albaWizardSettings *m_Settings;
-  wxGauge      *m_ProgressGauge; ///< Gauge that shows the progress of the wizards (owned by the main window)
-  wxStaticText *m_ProgressLabel; ///< Label of the gauge (owned by the main window)
+  albaGUIProgressBar *m_ProgressBar; ///< Progress bar of the wizards (owned by the logic)
   wxMenuBar         *m_MenuBar; ///< Pointer to the Application's main menù
   wxToolBar         *m_ToolBar; ///< Pointer to the application's Toolbal
   albaVME						*m_Selected; ///< Pointer to the current selected node.

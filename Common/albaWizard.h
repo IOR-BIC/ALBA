@@ -31,9 +31,7 @@
 
 class albaObserver;
 class albaVME;
-class wxGauge;
 class albaWizardManager;
-class wxStaticText;
 
 #ifdef ALBA_EXPORT
 #include "albaDllMacros.h"

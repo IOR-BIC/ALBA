@@ -27,10 +27,9 @@
 #include "albaView.h"
 #include "albaRWIBase.h"
 #include "albaDecl.h"
+#include "albaImageFile.h"
 #include "vtkImageData.h"
 #include "vtkJPEGWriter.h"
-#include "wx\bitmap.h"
-#include "wx\image.h"
 #include "vtkImageFlip.h"
 
 //----------------------------------------------------------------------------
@@ -152,16 +151,13 @@ void albaHTMLTemplateParserBlock::AddImageVar(albaString name, albaView *view, a
 void albaHTMLTemplateParserBlock::AddImageVar(albaString name, albaString imagePath, albaString label)
 //----------------------------------------------------------------------------
 {
-	wxImage *previewImage;
-	previewImage = new wxImage();
-	previewImage->LoadFile(imagePath.GetCStr(), wxBITMAP_TYPE_ANY);
+	albaImageFile previewImage;
+	previewImage.Load(imagePath);
 
-	int width = previewImage->GetWidth();
-	int height = previewImage->GetHeight();
+	int width = previewImage.GetWidth();
+	int height = previewImage.GetHeight();
 
 	AddVar(name, CalculateImageRTF(imagePath, width, height) + label);
-
-	delete previewImage;
 
 	//TODO AddImageVar for HTML Template
 }
@@ -205,16 +201,13 @@ void albaHTMLTemplateParserBlock::AddImageVar(albaString name, vtkImageData *ima
 void albaHTMLTemplateParserBlock::PushImageVar(albaString name, albaString imagePath, albaString label)
 //----------------------------------------------------------------------------
 {
-	wxImage *previewImage;
-	previewImage = new wxImage();
-	previewImage->LoadFile(imagePath.GetCStr(), wxBITMAP_TYPE_ANY);
+	albaImageFile previewImage;
+	previewImage.Load(imagePath);
 
-	int width = previewImage->GetWidth();
-	int height = previewImage->GetHeight();
+	int width = previewImage.GetWidth();
+	int height = previewImage.GetHeight();
 
 	PushVar(name, CalculateImageRTF(imagePath, width, height) + label);
-
-	delete previewImage;
 }
 
 //----------------------------------------------------------------------------

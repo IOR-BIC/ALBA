@@ -66,6 +66,7 @@
 #include "albaDataVector.h"
 #include "albaVMEStorage.h"
 #include "albaWizardManager.h"
+#include "albaGUIProgressBar.h"
 #include "albaRWIBase.h"
 #include <wx/dir.h>
 #include "wx/splash.h"
@@ -168,6 +169,7 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_WizardRunning = false;
 	m_RunningOperation = false;
 	m_WizardManager = NULL;
+	m_WizardProgressBar = NULL;
 
 	m_User = new albaUser();
 
@@ -189,6 +191,7 @@ albaLogicWithManagers::~albaLogicWithManagers()
   //free mem
   if(m_WizardManager)
     delete m_WizardManager;
+  cppDEL(m_WizardProgressBar);
 
 	albaCursor::DeleteCursors();
 	
@@ -1301,42 +1304,8 @@ void albaLogicWithManagers::CreateWizardToolbar()
 	serparatorBar->Update();
 	serparatorBar->Realize();
 
-	m_WizardGauge = new wxGauge(m_Win, -1, 100, wxDefaultPosition, wxDefaultSize, wxGA_SMOOTH);
-	m_WizardGauge->SetForegroundColour(*wxBLUE);
-	m_WizardGauge->Disable();
-
-	wxWindow *labelWin = new wxWindow(m_Win, -1, wxDefaultPosition, wxSize(50, 20));
-
-	m_WizardLabel = new wxStaticText(labelWin, -1, " Wizard\n Progress", wxDefaultPosition, wxDefaultSize, wxALIGN_LEFT);
-	//lab->Show(false);
-	m_WizardLabel->Disable();
-	m_WizardManager->SetProgressGauge(m_WizardGauge, m_WizardLabel);
-
-	m_Win->AddDockPane(m_WizardGauge, wxPaneInfo()
-		.Name("wizardgauge")
-		//.Caption(wxT("ToolBar1"))
-		.Top()
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.Floatable(false)
-		.Movable(false)
-		.Gripper(false)
-	);
-
-	m_Win->AddDockPane(labelWin, wxPaneInfo()
-		.Name("wizardlabel")
-		//.Caption(wxT("ToolBar2"))
-		.Top()
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.Floatable(false)
-		.Movable(false)
-		.Gripper(false)
-	);
+	m_WizardProgressBar = new albaGUIProgressBar(m_Win, "wizard", " Wizard\n Progress");
+	m_WizardManager->SetProgressBar(m_WizardProgressBar);
 
 	m_Win->AddDockPane(serparatorBar, wxPaneInfo()
 		.Name("wizardseparator")

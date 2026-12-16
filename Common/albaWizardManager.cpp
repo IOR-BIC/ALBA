@@ -27,6 +27,7 @@
 #include "albaWizardSettings.h"
 #include "albaWizard.h"
 #include "albaWizardWaitOp.h"
+#include "albaGUIProgressBar.h"
 #include "albaGUISettingsDialog.h"
 #include "albaServiceLocator.h"
 #include "albaAbsLogicManager.h"
@@ -41,8 +42,7 @@ albaWizardManager::albaWizardManager()
   m_MenuBar = NULL;
   m_Selected = NULL;
   m_RunningWizard =NULL;
-  m_ProgressGauge = NULL;
-  m_ProgressLabel = NULL;
+  m_ProgressBar = NULL;
   m_Settings=new albaWizardSettings();
   m_NumWizard = 0;
   m_WizardList.clear();
@@ -273,33 +273,19 @@ void albaWizardManager::SetShowInformationBoxes(bool show)
 }
 
 //----------------------------------------------------------------------------
-void albaWizardManager::SetProgressGauge(wxGauge *gauge, wxStaticText *label)
-//----------------------------------------------------------------------------
-{
-  m_ProgressGauge = gauge;
-  m_ProgressLabel = label;
-}
-
-//----------------------------------------------------------------------------
 void albaWizardManager::ShowProgress(bool show)
 //----------------------------------------------------------------------------
 {
-  if (m_ProgressGauge == NULL)
-    return;
-
-  if (!show)
-    m_ProgressGauge->SetValue(0);
-  m_ProgressGauge->Enable(show);
-  if (m_ProgressLabel)
-    m_ProgressLabel->Enable(show);
+  if (m_ProgressBar)
+    m_ProgressBar->Enable(show);
 }
 
 //----------------------------------------------------------------------------
 void albaWizardManager::SetProgress(int progress)
 //----------------------------------------------------------------------------
 {
-  if (m_ProgressGauge)
-    m_ProgressGauge->SetValue(progress);
+  if (m_ProgressBar)
+    m_ProgressBar->SetValue(progress);
 }
 
 //----------------------------------------------------------------------------
