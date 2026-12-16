@@ -67,6 +67,9 @@ public:
   /** Remove the white spaces at the end of the string, or at its start if fromRight is false */
   void Trim(bool fromRight = true);
 
+  /** Return the characters from position from to position to, both included */
+  albaString SubString(int from, int to) const;
+
   /**
     This method makes a duplicate of a c-string similar to C function
     strdup but it uses new to create new string, so you can use

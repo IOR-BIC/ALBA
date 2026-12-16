@@ -238,9 +238,31 @@ bool albaAskYesNo(const char *message, const char *title)
 }
 
 //----------------------------------------------------------------------------
+albaAnswer albaAskYesNoCancel(const char *message, const char *title, bool cancelEnabled)
+{
+	long style = wxYES_NO | wxYES_DEFAULT | wxICON_QUESTION | wxCENTRE | wxSTAY_ON_TOP;
+	if (cancelEnabled)
+		style |= wxCANCEL;
+
+	int answer = wxMessageBox(message, title, style);
+	if (answer == wxYES)
+		return ALBA_ANSWER_YES;
+	return answer == wxNO ? ALBA_ANSWER_NO : ALBA_ANSWER_CANCEL;
+}
+
+//----------------------------------------------------------------------------
 albaString albaGetTextFromUser(const char *message, const char *title, const char *defaultValue)
 {
 	return wxGetTextFromUser(message, title, defaultValue).ToAscii();
+}
+
+//----------------------------------------------------------------------------
+int albaGetSingleChoiceIndex(const char *message, const char *title, int n, const albaString choices[])
+{
+	wxArrayString wxChoices;
+	for (int i = 0; i < n; i++)
+		wxChoices.Add(choices[i].GetCStr());
+	return wxGetSingleChoiceIndex(message, title, wxChoices);
 }
 
 //----------------------------------------------------------------------------

@@ -45,7 +45,7 @@
 
 //----------------------------------------------------------------------------
 albaSnapshotManager::albaSnapshotManager(/*albaObserver *Listener, const albaString &label*/) :
-	albaGUISettings(_("Snapshot Manager"))
+	albaGUISettings("Snapshot Manager")
 {
 	m_SnapshotsGroup = NULL;
 	m_ImageViewer = NULL;
@@ -158,7 +158,7 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 	}
 
 	// Generate Snapshot name
-	wxString imageName = "Snapshot";
+	albaString imageName = "Snapshot";
  	
 	char tmp[20];
 	int count = 1;

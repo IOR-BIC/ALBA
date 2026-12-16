@@ -90,8 +90,17 @@ ALBA_EXPORT bool albaLaunchDefaultApplication(const char *document);
 /** Ask a question with Yes and No buttons; return true if the user answers Yes */
 ALBA_EXPORT bool albaAskYesNo(const char *message, const char *title);
 
+/** Answers of albaAskYesNoCancel */
+enum albaAnswer { ALBA_ANSWER_YES, ALBA_ANSWER_NO, ALBA_ANSWER_CANCEL };
+
+/** Ask a question with Yes, No and, if cancelEnabled, Cancel buttons; Yes is the default */
+ALBA_EXPORT albaAnswer albaAskYesNoCancel(const char *message, const char *title, bool cancelEnabled = true);
+
 /** Ask the user to enter a text; return an empty string if the user cancels */
 ALBA_EXPORT albaString albaGetTextFromUser(const char *message, const char *title, const char *defaultValue = "");
+
+/** Ask the user to choose one of n choices; return the index of the choice, -1 if the user cancels */
+ALBA_EXPORT int albaGetSingleChoiceIndex(const char *message, const char *title, int n, const albaString choices[]);
 
 /** Tries to open the files and ask the user for try again*/
 ALBA_EXPORT FILE *albaTryOpenFile(const char *filename, const char *mode);

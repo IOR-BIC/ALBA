@@ -681,6 +681,22 @@ void albaString::Erase(int start,int end)
 }
 
 //----------------------------------------------------------------------------
+albaString albaString::SubString(int from, int to) const
+//----------------------------------------------------------------------------
+{
+  int len = Length();
+  if (from < 0)
+    from = 0;
+  if (to >= len)
+    to = len - 1;
+
+  albaString result;
+  if (from <= to)
+    result.NCopy(GetCStr() + from, to - from + 1);
+  return result;
+}
+
+//----------------------------------------------------------------------------
 void albaString::Trim(bool fromRight)
 //----------------------------------------------------------------------------
 {

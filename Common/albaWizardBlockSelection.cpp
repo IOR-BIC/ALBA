@@ -24,6 +24,7 @@
 
 #include "albaDecl.h"
 #include "albaWizardBlockSelection.h"
+#include "albaGUIDecl.h"
 
 
 
@@ -64,10 +65,10 @@ void albaWizardBlockSelection::AddChoice( const char *label, const char *block )
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockSelection::GetNextBlock()
+albaString albaWizardBlockSelection::GetNextBlock()
 //----------------------------------------------------------------------------
 {
-  wxString block;
+  albaString block;
   //Return the next block according on user choice
   if (!m_Success)
     block=m_AbortBlock;
@@ -95,14 +96,14 @@ void albaWizardBlockSelection::ExcutionBegin()
 {
   albaWizardBlock::ExcutionBegin();
 
-  //Generating required wxstring choice array
-  wxString *choices = new wxString[m_Choices.size()];
+  //Generating the choice array
+  albaString *choices = new albaString[m_Choices.size()];
 
   for(int i=0;i<m_Choices.size();i++)
     choices[i]=m_Choices[i].label;
 
   //Show Modal window
-  m_SelectedChoice = wxGetSingleChoiceIndex(m_Description,m_Title,m_Choices.size(), choices);
+  m_SelectedChoice = albaGetSingleChoiceIndex(m_Description, m_Title, m_Choices.size(), choices);
 
   //User has pessed cancel
   if (m_SelectedChoice<0)
@@ -113,7 +114,7 @@ void albaWizardBlockSelection::ExcutionBegin()
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockSelection::GetChoiceLabel( int n )
+albaString albaWizardBlockSelection::GetChoiceLabel( int n )
 //----------------------------------------------------------------------------
 {
   //Bound check return n-th label if bounds are ok 
@@ -125,7 +126,7 @@ wxString albaWizardBlockSelection::GetChoiceLabel( int n )
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockSelection::GetChoiceNextBlock( int n )
+albaString albaWizardBlockSelection::GetChoiceNextBlock( int n )
 //----------------------------------------------------------------------------
 {
   //Bound check return n-th label if bounds are ok 

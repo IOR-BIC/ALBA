@@ -80,7 +80,7 @@ protected:
 
 	void SelectImage();
 
-	wxString						m_GroupName;
+	albaString						m_GroupName;
 	albaVMEGroup				*m_SnapshotsGroup;
 	albaGUIImageViewer	*m_ImageViewer;
 

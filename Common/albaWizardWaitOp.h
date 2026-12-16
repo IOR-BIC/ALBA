@@ -37,7 +37,7 @@ class ALBA_EXPORT albaWizardWaitOp: public albaOp
 {
 public:
   /** constructor */
-  albaWizardWaitOp(const wxString &label = "Go to text step\n");
+  albaWizardWaitOp(const albaString &label = "Go to text step\n");
   /** destructor */
   ~albaWizardWaitOp();
 
@@ -55,6 +55,13 @@ public:
   
   /**Event management*/
   void OnEvent(albaEventBase *alba_event);
+
 protected: 
+  enum WAIT_OP_ID
+  {
+    ID_CANCEL = MINID,
+    ID_NEXT_STEP,
+  };
+
 };
 #endif

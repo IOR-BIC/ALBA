@@ -34,7 +34,7 @@
 #include "vtkImageFlip.h"
 
 //----------------------------------------------------------------------------
-albaHTMLTemplateParserBlock::albaHTMLTemplateParserBlock(int blockType, wxString name)
+albaHTMLTemplateParserBlock::albaHTMLTemplateParserBlock(int blockType, albaString name)
 //----------------------------------------------------------------------------
 {
   //Checking Block Type
@@ -95,7 +95,7 @@ albaHTMLTemplateParserBlock::~albaHTMLTemplateParserBlock()
 
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::AddVar( wxString name, double varValue )
+void albaHTMLTemplateParserBlock::AddVar( albaString name, double varValue )
 //----------------------------------------------------------------------------
 {
   //Formatting the double var using m_Doubleformat ("%.3f") 
@@ -103,19 +103,19 @@ void albaHTMLTemplateParserBlock::AddVar( wxString name, double varValue )
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::AddVar( wxString name, int varValue )
+void albaHTMLTemplateParserBlock::AddVar( albaString name, int varValue )
 //----------------------------------------------------------------------------
 {
   AddVar(name,albaString::Format("%d",varValue));
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::AddVar( wxString name, wxString varValue )
+void albaHTMLTemplateParserBlock::AddVar( albaString name, albaString varValue )
 //----------------------------------------------------------------------------
 {
   //if Variable already exists we dont add it again
   if (SubstitutionPos(&name)>0)
-    albaLogMessage("HTML Template ERROR: Variable: \"%s\" already exists",name.ToAscii());
+    albaLogMessage("HTML Template ERROR: Variable: \"%s\" already exists",name.GetCStr());
   else
   {
     //Adding the Variable to the array and the relative substitution to the substitution table
@@ -129,12 +129,12 @@ void albaHTMLTemplateParserBlock::AddVar( wxString name, wxString varValue )
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::AddImageVar(wxString name, albaView *view, wxString label)
+void albaHTMLTemplateParserBlock::AddImageVar(albaString name, albaView *view, albaString label)
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory().GetCStr();
-	wxString imagePath = logPath + "\\imm.png";
+	albaString logPath = albaGetAppDataDirectory().GetCStr();
+	albaString imagePath = logPath + "\\imm.png";
 
 	view->CameraUpdate();
 	view->GetRWI()->Update();
@@ -149,12 +149,12 @@ void albaHTMLTemplateParserBlock::AddImageVar(wxString name, albaView *view, wxS
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::AddImageVar(wxString name, wxString imagePath, wxString label)
+void albaHTMLTemplateParserBlock::AddImageVar(albaString name, albaString imagePath, albaString label)
 //----------------------------------------------------------------------------
 {
 	wxImage *previewImage;
 	previewImage = new wxImage();
-	previewImage->LoadFile(imagePath.ToAscii(), wxBITMAP_TYPE_ANY);
+	previewImage->LoadFile(imagePath.GetCStr(), wxBITMAP_TYPE_ANY);
 
 	int width = previewImage->GetWidth();
 	int height = previewImage->GetHeight();
@@ -167,12 +167,12 @@ void albaHTMLTemplateParserBlock::AddImageVar(wxString name, wxString imagePath,
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::AddImageVar(wxString name, vtkImageData *imageData, wxString label, int flipAxis)
+void albaHTMLTemplateParserBlock::AddImageVar(albaString name, vtkImageData *imageData, albaString label, int flipAxis)
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory().GetCStr();
-	wxString imagePath = logPath + "\\imm.jpg";
+	albaString logPath = albaGetAppDataDirectory().GetCStr();
+	albaString imagePath = logPath + "\\imm.jpg";
 
 	vtkJPEGWriter *imageJPEGWriter;
 	vtkNEW(imageJPEGWriter);
@@ -202,12 +202,12 @@ void albaHTMLTemplateParserBlock::AddImageVar(wxString name, vtkImageData *image
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PushImageVar(wxString name, wxString imagePath, wxString label)
+void albaHTMLTemplateParserBlock::PushImageVar(albaString name, albaString imagePath, albaString label)
 //----------------------------------------------------------------------------
 {
 	wxImage *previewImage;
 	previewImage = new wxImage();
-	previewImage->LoadFile(imagePath.ToAscii(), wxBITMAP_TYPE_ANY);
+	previewImage->LoadFile(imagePath.GetCStr(), wxBITMAP_TYPE_ANY);
 
 	int width = previewImage->GetWidth();
 	int height = previewImage->GetHeight();
@@ -218,12 +218,12 @@ void albaHTMLTemplateParserBlock::PushImageVar(wxString name, wxString imagePath
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PushImageVar(wxString name, albaView *view, wxString label)
+void albaHTMLTemplateParserBlock::PushImageVar(albaString name, albaView *view, albaString label)
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory().GetCStr();
-	wxString imagePath = logPath + "\\imm.jpg";
+	albaString logPath = albaGetAppDataDirectory().GetCStr();
+	albaString imagePath = logPath + "\\imm.jpg";
 
 	view->CameraUpdate();
 	view->GetRWI()->Update();
@@ -236,12 +236,12 @@ void albaHTMLTemplateParserBlock::PushImageVar(wxString name, albaView *view, wx
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PushImageVar(wxString name, vtkImageData *imageData, wxString label)
+void albaHTMLTemplateParserBlock::PushImageVar(albaString name, vtkImageData *imageData, albaString label)
 //----------------------------------------------------------------------------
 {
 	// Write Image
-	wxString logPath = albaGetAppDataDirectory().GetCStr();
-	wxString imagePath = logPath + "\\imm.jpg";
+	albaString logPath = albaGetAppDataDirectory().GetCStr();
+	albaString imagePath = logPath + "\\imm.jpg";
 
 	vtkJPEGWriter *imageJPEGWriter;
 	vtkNEW(imageJPEGWriter);
@@ -262,21 +262,21 @@ void albaHTMLTemplateParserBlock::PushImageVar(wxString name, vtkImageData *imag
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PushVar( wxString name, double varValue )
+void albaHTMLTemplateParserBlock::PushVar( albaString name, double varValue )
 //----------------------------------------------------------------------------
 {
   PushVar(name,albaString::Format(m_DoubleFormat,varValue));
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PushVar( wxString name, int varValue )
+void albaHTMLTemplateParserBlock::PushVar( albaString name, int varValue )
 //----------------------------------------------------------------------------
 {
   PushVar(name,albaString::Format("%d",varValue));
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PushVar( wxString name, wxString varValue )
+void albaHTMLTemplateParserBlock::PushVar( albaString name, albaString varValue )
 //----------------------------------------------------------------------------
 {
   int varPos=SubstitutionPos(&name);
@@ -298,7 +298,7 @@ void albaHTMLTemplateParserBlock::PushVar( wxString name, wxString varValue )
   //if the vars does not exists i need to create the array entry
   if (varPos<0)
   {
-    std::vector<wxString> newArray;
+    std::vector<albaString> newArray;
     m_VariablesArray.push_back(newArray);
     
     HTMLTemplateSubstitution subst;
@@ -317,13 +317,13 @@ void albaHTMLTemplateParserBlock::PushVar( wxString name, wxString varValue )
   //checking substitusion type before push
   if (m_SubstitutionTable[varPos].Type!=alba_HTML_SUBSTITUTION_VARIABLE_ARRAY)
   {
-    albaLogMessage("HTML Template ERROR: Array: \"%s\" has incompatible type",name.ToAscii());
+    albaLogMessage("HTML Template ERROR: Array: \"%s\" has incompatible type",name.GetCStr());
     return;
   }
   //checking if there are free slots for pushing vars
   else if (m_VariablesArray[blockPos].size()>m_LoopsNumber)
   {
-    albaLogMessage("HTML Template ERROR: to many push for: '%s'",name.ToAscii());
+    albaLogMessage("HTML Template ERROR: to many push for: '%s'",name.GetCStr());
     return;
   }
   
@@ -333,13 +333,13 @@ void albaHTMLTemplateParserBlock::PushVar( wxString name, wxString varValue )
 
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::AddBlock( wxString name, int blockType )
+void albaHTMLTemplateParserBlock::AddBlock( albaString name, int blockType )
 //----------------------------------------------------------------------------
 {
   //checking if block already exist
   if (SubstitutionPos(&name)>0)
   {
-    albaLogMessage("HTML Template ERROR: Block: \"%s\" already exists",name.ToAscii());
+    albaLogMessage("HTML Template ERROR: Block: \"%s\" already exists",name.GetCStr());
   }
   else
   {
@@ -358,7 +358,7 @@ void albaHTMLTemplateParserBlock::AddBlock( wxString name, int blockType )
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PushBlock( wxString name, int blockType )
+void albaHTMLTemplateParserBlock::PushBlock( albaString name, int blockType )
 //----------------------------------------------------------------------------
 {
   int varPos=SubstitutionPos(&name);
@@ -400,13 +400,13 @@ void albaHTMLTemplateParserBlock::PushBlock( wxString name, int blockType )
   //checking if the existent substitution refers to a block array to
   if (m_SubstitutionTable[varPos].Type!=alba_HTML_SUBSTITUTION_BLOCK_ARRAY)
   {
-    albaLogMessage("HTML Template ERROR: Array: \"%s\" has incompatible type",name.ToAscii());
+    albaLogMessage("HTML Template ERROR: Array: \"%s\" has incompatible type",name.GetCStr());
     return;
   }
   //checking if there are free slots for pushing blocks
   else if (m_SubBlocksArray[blockPos].size()>m_LoopsNumber)
   {
-    albaLogMessage("HTML Template ERROR: to many push for: '%s'",name.ToAscii());
+    albaLogMessage("HTML Template ERROR: to many push for: '%s'",name.GetCStr());
     return;
   }
   else
@@ -421,13 +421,13 @@ void albaHTMLTemplateParserBlock::PushBlock( wxString name, int blockType )
 
 
 //----------------------------------------------------------------------------
-int albaHTMLTemplateParserBlock::SubstitutionPos( wxString *name )
+int albaHTMLTemplateParserBlock::SubstitutionPos( albaString *name )
 //----------------------------------------------------------------------------
 {
   //searching in the substitutions table for a block name
   for (int i=0;i<m_SubstitutionTable.size();i++)
   {
-    if (name->compare(m_SubstitutionTable[i].Name)==0)
+    if (name->Compare(m_SubstitutionTable[i].Name)==0)
       return i;
   }
   return -1;
@@ -437,7 +437,7 @@ int albaHTMLTemplateParserBlock::SubstitutionPos( wxString *name )
 
 
 //----------------------------------------------------------------------------
-albaHTMLTemplateParserBlock::HTMLTemplateSubstitution albaHTMLTemplateParserBlock::GetSubstitution( wxString name )
+albaHTMLTemplateParserBlock::HTMLTemplateSubstitution albaHTMLTemplateParserBlock::GetSubstitution( albaString name )
 //----------------------------------------------------------------------------
 {
   HTMLTemplateSubstitution retValue;
@@ -450,14 +450,14 @@ albaHTMLTemplateParserBlock::HTMLTemplateSubstitution albaHTMLTemplateParserBloc
   }
   else 
   {
-    albaLogMessage("HTML Template ERROR: Substitution: \"%s\" not found",name.ToAscii());
+    albaLogMessage("HTML Template ERROR: Substitution: \"%s\" not found",name.GetCStr());
   }
 
   return retValue;
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::WriteSubstitution( HTMLTemplateSubstitution substitution, wxString *outputHTML )
+void albaHTMLTemplateParserBlock::WriteSubstitution( HTMLTemplateSubstitution substitution, albaString *outputHTML )
 //----------------------------------------------------------------------------
 {
    switch (substitution.Type)
@@ -472,7 +472,7 @@ void albaHTMLTemplateParserBlock::WriteSubstitution( HTMLTemplateSubstitution su
     {
       if (m_BlockType!=alba_HTML_TEMPLATE_LOOP)
       {
-        albaLogMessage("HTML Template ERROR: Substitution: \"%s\" not found",substitution.Name.ToAscii());
+        albaLogMessage("HTML Template ERROR: Substitution: \"%s\" not found",substitution.Name.GetCStr());
         return;
       }
       outputHTML->Append(m_VariablesArray[substitution.Pos][m_CurrentLoop]);
@@ -503,7 +503,7 @@ void albaHTMLTemplateParserBlock::WriteSubstitution( HTMLTemplateSubstitution su
     break;
     default:
     {
-      albaLogMessage("HTML Template ERROR: WRONG Substitution type: \"%s\" not found",substitution.Name.ToAscii());
+      albaLogMessage("HTML Template ERROR: WRONG Substitution type: \"%s\" not found",substitution.Name.GetCStr());
     }
   }
 
@@ -517,7 +517,7 @@ void albaHTMLTemplateParserBlock::CleanPreParsingInfo()
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::GenerateOutput( wxString *outputHTML )
+void albaHTMLTemplateParserBlock::GenerateOutput( albaString *outputHTML )
 //----------------------------------------------------------------------------
 {
   int parsedChars;
@@ -538,7 +538,7 @@ void albaHTMLTemplateParserBlock::GenerateOutput( wxString *outputHTML )
     m_CurrentLoop=i;
     currentSubstitution=0;
     parsedChars=0;
-    totalChars=m_PreParsedHTML.size();
+    totalChars=m_PreParsedHTML.Length();
     if (m_BlockType==alba_HTML_TEMPLATE_IF)
     {
       //The if-block is composed of both if and else chars 
@@ -597,10 +597,10 @@ void albaHTMLTemplateParserBlock::GenerateOutput( wxString *outputHTML )
 
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::PreParse( wxString *inputTemplate, int &parsingPos )
+void albaHTMLTemplateParserBlock::PreParse( albaString *inputTemplate, int &parsingPos )
 //----------------------------------------------------------------------------
 {
-  int templateSize=inputTemplate->size();
+  int templateSize=inputTemplate->Length();
   int continueParsing=true;
   int stdHTMLtoCopy;
 
@@ -609,10 +609,10 @@ void albaHTMLTemplateParserBlock::PreParse( wxString *inputTemplate, int &parsin
     stdHTMLtoCopy=0;
     //we start parsing outside from ALBAtags 
     //we search the next tag inside the input and parse it
-    while (parsingPos+stdHTMLtoCopy<templateSize && inputTemplate->ToAscii()[parsingPos+stdHTMLtoCopy]!='[')
+    while (parsingPos+stdHTMLtoCopy<templateSize && inputTemplate->GetCStr()[parsingPos+stdHTMLtoCopy]!='[')
       stdHTMLtoCopy++;
 
-    if (inputTemplate->ToAscii()[parsingPos]=='[')
+    if (inputTemplate->GetCStr()[parsingPos]=='[')
       stdHTMLtoCopy--;
 
     //coping stdHtml to preParsedHTML
@@ -621,7 +621,7 @@ void albaHTMLTemplateParserBlock::PreParse( wxString *inputTemplate, int &parsin
 
     parsingPos+=stdHTMLtoCopy;
 
-    if (inputTemplate->ToAscii()[parsingPos]=='[')
+    if (inputTemplate->GetCStr()[parsingPos]=='[')
       continueParsing=PreParseTag(inputTemplate,parsingPos);
   }
   //continueParsing is true only if we reach the end of template and not find the end tag
@@ -631,23 +631,23 @@ void albaHTMLTemplateParserBlock::PreParse( wxString *inputTemplate, int &parsin
 }
 
 //----------------------------------------------------------------------------
-int albaHTMLTemplateParserBlock::SubStringCompare( wxString *input, char *subString, int inputPos )
+int albaHTMLTemplateParserBlock::SubStringCompare( albaString *input, char *subString, int inputPos )
 //----------------------------------------------------------------------------
 {
     int subStringSize;
 
     
 
-    wxString subWxString=subString;
-    subStringSize=subWxString.size();
-    if (inputPos+subStringSize>input->size())
+    albaString subWxString=subString;
+    subStringSize=subWxString.Length();
+    if (inputPos+subStringSize>input->Length())
       return false;
 
     //split the input string from current pos (inputpos) to the size of the sub string
-    wxString tmpStr=input->SubString(inputPos,inputPos+subStringSize-1);
+    albaString tmpStr=input->SubString(inputPos,inputPos+subStringSize-1);
     
     //Substitute this whit CmpNoCase for case independent templates
-    return !(tmpStr.Cmp(subWxString));
+    return !(tmpStr.Compare(subWxString));
 }
 
 #define alba_HMTL_TAG_OPENING "[ALBA"
@@ -658,10 +658,10 @@ int albaHTMLTemplateParserBlock::SubStringCompare( wxString *input, char *subStr
 #define alba_HTML_TAG_ELSE "Else"
 
 //----------------------------------------------------------------------------
-int albaHTMLTemplateParserBlock::PreParseTag( wxString *inputTemplate, int &parsingPos )
+int albaHTMLTemplateParserBlock::PreParseTag( albaString *inputTemplate, int &parsingPos )
 {
-  int templateSize=inputTemplate->size();
-  wxString tagName;
+  int templateSize=inputTemplate->Length();
+  albaString tagName;
 
   // OPENING TAG
   if (SubStringCompare(inputTemplate,alba_HMTL_TAG_OPENING,parsingPos)) 
@@ -696,11 +696,11 @@ int albaHTMLTemplateParserBlock::PreParseTag( wxString *inputTemplate, int &pars
 
       ReadTagName(inputTemplate,parsingPos,tagName);
 
-      int comp=tagName.Cmp(m_BlockName);
+      int comp=tagName.Compare(m_BlockName);
 
       if (comp!=0)
         albaLogMessage(" ELSE albaHTMLTemplateParserBlock: warning wrong closing tag");
-      else m_IfChars=m_PreParsedHTML.size();
+      else m_IfChars=m_PreParsedHTML.Length();
 
       //return because Else tag has not a tag name
       return true;
@@ -760,7 +760,7 @@ int albaHTMLTemplateParserBlock::PreParseTag( wxString *inputTemplate, int &pars
         albaLogMessage("albaHTMLTemplateParserBlock: Invalid closing TAG Type");
       //if there is not an ELSE TAG the if char are all chars now
       if (m_IfChars==0)
-        m_IfChars=m_PreParsedHTML.size();
+        m_IfChars=m_PreParsedHTML.Length();
     }
     else 
      albaLogMessage("albaHTMLTemplateParserBlock: Invalid TAG Type");
@@ -768,7 +768,7 @@ int albaHTMLTemplateParserBlock::PreParseTag( wxString *inputTemplate, int &pars
     ReadTagName(inputTemplate,parsingPos,tagName);
 
 
-    int comp=tagName.Cmp(m_BlockName);
+    int comp=tagName.Compare(m_BlockName);
 
     if (comp!=0)
       albaLogMessage("albaHTMLTemplateParserBlock: warning wrong closing tag");
@@ -799,7 +799,7 @@ int albaHTMLTemplateParserBlock::ConsistenceCheck()
     //m_LoopsNumber must be set for loop blocks
     if (m_LoopsNumber<0)
     {
-       albaLogMessage("albaHTMLTemplateParserBlock: loops number is not set for:%s",m_BlockName.ToAscii());
+       albaLogMessage("albaHTMLTemplateParserBlock: loops number is not set for:%s",m_BlockName.GetCStr());
        return false;
     }
     for (int i=0;i<m_VariablesArray.size();i++)
@@ -807,7 +807,7 @@ int albaHTMLTemplateParserBlock::ConsistenceCheck()
       //Each variable array must contain exactly m_LoopsNumber Elements
       if (m_VariablesArray[i].size()!=m_LoopsNumber)
       {
-        albaLogMessage("albaHTMLTemplateParserBlock: wrong variable number for:%s Block",m_BlockName.ToAscii());
+        albaLogMessage("albaHTMLTemplateParserBlock: wrong variable number for:%s Block",m_BlockName.GetCStr());
         return false;
       }
     }
@@ -816,7 +816,7 @@ int albaHTMLTemplateParserBlock::ConsistenceCheck()
       //Each Sub-Blocks array must contain exactly m_LoopsNumber Elements
       if (m_SubBlocksArray[i].size()!=m_LoopsNumber)
       {
-        albaLogMessage("albaHTMLTemplateParserBlock: wrong Sub-Blocks number for:%s Block",m_BlockName.ToAscii());
+        albaLogMessage("albaHTMLTemplateParserBlock: wrong Sub-Blocks number for:%s Block",m_BlockName.GetCStr());
         return false;
       }
     }
@@ -837,17 +837,17 @@ int albaHTMLTemplateParserBlock::ConsistenceCheck()
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::SkipInputSpaces( wxString *inputTemplate, int &parsingPos )
+void albaHTMLTemplateParserBlock::SkipInputSpaces( albaString *inputTemplate, int &parsingPos )
 //----------------------------------------------------------------------------
 {
   //add more white spaces chars here if necessary
-	const char * asciiStr = inputTemplate->ToAscii();
+	const char * asciiStr = inputTemplate->GetCStr();
   while ( asciiStr[parsingPos] == ' ')
     parsingPos++;
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParserBlock::ReadTagName( wxString *inputTemplate, int &parsingPos, wxString &tagName )
+void albaHTMLTemplateParserBlock::ReadTagName( albaString *inputTemplate, int &parsingPos, albaString &tagName )
 //----------------------------------------------------------------------------
 {
   int nameStart;
@@ -856,7 +856,7 @@ void albaHTMLTemplateParserBlock::ReadTagName( wxString *inputTemplate, int &par
   nameStart=parsingPos;
 
   //reads textual char (stopping on spaces or tag end)
-	const char * asciiStr = inputTemplate->ToAscii();
+	const char * asciiStr = inputTemplate->GetCStr();
   while ( asciiStr[parsingPos] != ' ' &&  asciiStr[parsingPos] != ']' )
     parsingPos++;
 
@@ -867,13 +867,13 @@ void albaHTMLTemplateParserBlock::ReadTagName( wxString *inputTemplate, int &par
   SkipInputSpaces(inputTemplate,parsingPos);
 
   //read closing char ']'
-  if (inputTemplate->ToAscii()[parsingPos]!=']')
+  if (inputTemplate->GetCStr()[parsingPos]!=']')
     albaLogMessage("albaHTMLTemplateParserBlock: Expected tag end:']'");
   else parsingPos++; 
 }
 
 //----------------------------------------------------------------------------
-int albaHTMLTemplateParserBlock::AddSubstitution(wxString *tagName, int SubstitutionType)
+int albaHTMLTemplateParserBlock::AddSubstitution(albaString *tagName, int SubstitutionType)
 //----------------------------------------------------------------------------
 {
   int pos;
@@ -894,7 +894,7 @@ int albaHTMLTemplateParserBlock::AddSubstitution(wxString *tagName, int Substitu
     return -1;
   else 
   {
-    substitution.TextPos=m_PreParsedHTML.size();
+    substitution.TextPos=m_PreParsedHTML.Length();
     m_Substitutions.push_back(substitution);
 
     return m_Substitutions.size()-1;
@@ -902,7 +902,7 @@ int albaHTMLTemplateParserBlock::AddSubstitution(wxString *tagName, int Substitu
 }
 
 //----------------------------------------------------------------------------
-int albaHTMLTemplateParserBlock::AddForward( wxString *tagName, int SubstitutionType )
+int albaHTMLTemplateParserBlock::AddForward( albaString *tagName, int SubstitutionType )
 //----------------------------------------------------------------------------
 {
   int pos;
@@ -914,7 +914,7 @@ int albaHTMLTemplateParserBlock::AddForward( wxString *tagName, int Substitution
   {
     if (m_SubstitutionTable[pos].Type==alba_HTML_SUBSTITUTION_BLOCK || m_SubstitutionTable[pos].Type==alba_HTML_SUBSTITUTION_BLOCK_ARRAY)
     {
-      albaLogMessage("albaHTMLTemplateParserBlock Warning: Tag '%s' was not found as Block",tagName->c_str());
+      albaLogMessage("albaHTMLTemplateParserBlock Warning: Tag '%s' was not found as Block",tagName->GetCStr());
       return -1;
     }
     return pos;
@@ -923,7 +923,7 @@ int albaHTMLTemplateParserBlock::AddForward( wxString *tagName, int Substitution
   // does not exist and we return -1
   else if (m_BlockType == alba_HTML_TEMPLATE_MAIN)
   {
-    albaLogMessage("albaHTMLTemplateParserBlock: Warning Tag '%s' was not found",tagName->c_str());
+    albaLogMessage("albaHTMLTemplateParserBlock: Warning Tag '%s' was not found",tagName->GetCStr());
     return -1;
   }
   else 
@@ -949,14 +949,14 @@ int albaHTMLTemplateParserBlock::AddForward( wxString *tagName, int Substitution
 
 
 //----------------------------------------------------------------------------
-albaHTMLTemplateParserBlock * albaHTMLTemplateParserBlock::GetBlock( wxString name )
+albaHTMLTemplateParserBlock * albaHTMLTemplateParserBlock::GetBlock( albaString name )
 //----------------------------------------------------------------------------
 {
 
   //searching in m_SubBlocks
   for (int i=0;i<m_SubBlocks.size();i++)
   {
-    if (name.compare(m_SubBlocks[i]->m_BlockName)==0)
+    if (name.Compare(m_SubBlocks[i]->m_BlockName)==0)
       return m_SubBlocks[i];
   }
 
@@ -965,13 +965,13 @@ albaHTMLTemplateParserBlock * albaHTMLTemplateParserBlock::GetBlock( wxString na
     return GetNthBlock(name);
 
   //block not found
-  albaLogMessage("albaHTMLTemplateParserBlock: Block: '%s' not found!",name.ToAscii());
+  albaLogMessage("albaHTMLTemplateParserBlock: Block: '%s' not found!",name.GetCStr());
   return NULL;
 
 }
 
 //----------------------------------------------------------------------------
-albaHTMLTemplateParserBlock * albaHTMLTemplateParserBlock::GetNthBlock( wxString name,int pos/*=-1*/ )
+albaHTMLTemplateParserBlock * albaHTMLTemplateParserBlock::GetNthBlock( albaString name,int pos/*=-1*/ )
 //----------------------------------------------------------------------------
 {
   //searching in m_SubBlocks
@@ -979,14 +979,14 @@ albaHTMLTemplateParserBlock * albaHTMLTemplateParserBlock::GetNthBlock( wxString
   for (int i=0;i<m_SubBlocksArray.size();i++)
   {
     elements = m_SubBlocksArray[i].size()-1;
-    if (name.compare(m_SubBlocksArray[i][0]->m_BlockName)==0)
+    if (name.Compare(m_SubBlocksArray[i][0]->m_BlockName)==0)
     {
       //if pos == -1 we return the last element of the array.
       if (pos>0)
       {
         if (pos>elements)
         {
-           albaLogMessage("albaHTMLTemplateParserBlock: Block: '%s' wrong pos!",name.ToAscii());
+           albaLogMessage("albaHTMLTemplateParserBlock: Block: '%s' wrong pos!",name.GetCStr());
            return NULL;
         }
         return m_SubBlocksArray[i][pos];
@@ -999,7 +999,7 @@ albaHTMLTemplateParserBlock * albaHTMLTemplateParserBlock::GetNthBlock( wxString
   }
 
   //block not found
-  albaLogMessage("albaHTMLTemplateParserBlock: Block: '%s' not found!",name.ToAscii());
+  albaLogMessage("albaHTMLTemplateParserBlock: Block: '%s' not found!",name.GetCStr());
   return NULL;
 
 }
@@ -1052,7 +1052,7 @@ void albaHTMLTemplateParserBlock::SetFather( albaHTMLTemplateParserBlock *father
 
 }
 
-wxString albaHTMLTemplateParserBlock::GetVar( wxString name )
+albaString albaHTMLTemplateParserBlock::GetVar( albaString name )
 {
 
   //getting substitution pos
@@ -1061,7 +1061,7 @@ wxString albaHTMLTemplateParserBlock::GetVar( wxString name )
   //if pos < 0 the substitution was not found
   if (pos<0)
   {
-    albaLogMessage("albaHTMLTemplateParserBlock: Variable: '%s' not found!",name.ToAscii());
+    albaLogMessage("albaHTMLTemplateParserBlock: Variable: '%s' not found!",name.GetCStr());
     return "Error";
   }
 
@@ -1069,7 +1069,7 @@ wxString albaHTMLTemplateParserBlock::GetVar( wxString name )
   else if (m_SubstitutionTable[pos].Type!=alba_HTML_SUBSTITUTION_VARIABLE)
   {
     //block not found
-    albaLogMessage("albaHTMLTemplateParserBlock: Variable: '%s' wrong type!",name.ToAscii());
+    albaLogMessage("albaHTMLTemplateParserBlock: Variable: '%s' wrong type!",name.GetCStr());
     return "Error";
   }
   //Return the variable
@@ -1080,7 +1080,7 @@ wxString albaHTMLTemplateParserBlock::GetVar( wxString name )
 
 }
 
-wxString albaHTMLTemplateParserBlock::GetNthVar( wxString name, int arrayPos/*=-1*/ )
+albaString albaHTMLTemplateParserBlock::GetNthVar( albaString name, int arrayPos/*=-1*/ )
 {
 
   
@@ -1090,7 +1090,7 @@ wxString albaHTMLTemplateParserBlock::GetNthVar( wxString name, int arrayPos/*=-
   //if pos < 0 the substitution was not found
   if (pos<0)
   {
-    albaLogMessage("albaHTMLTemplateParserBlock: Variable Array: '%s' not found!",name.ToAscii());
+    albaLogMessage("albaHTMLTemplateParserBlock: Variable Array: '%s' not found!",name.GetCStr());
     return "Error";
   }
 
@@ -1098,7 +1098,7 @@ wxString albaHTMLTemplateParserBlock::GetNthVar( wxString name, int arrayPos/*=-
   else if (m_SubstitutionTable[pos].Type!=alba_HTML_SUBSTITUTION_VARIABLE_ARRAY)
   {
     //block not found
-    albaLogMessage("albaHTMLTemplateParserBlock: Variable Array: '%s' wrong type!",name.ToAscii());
+    albaLogMessage("albaHTMLTemplateParserBlock: Variable Array: '%s' wrong type!",name.GetCStr());
     return "Error";
   }
 
@@ -1111,7 +1111,7 @@ wxString albaHTMLTemplateParserBlock::GetNthVar( wxString name, int arrayPos/*=-
     if (arrayPos>arraySize-1)
     {
       //block not found
-      albaLogMessage("albaHTMLTemplateParserBlock: Variable Array: '%s', there are few element in the array",name.ToAscii());
+      albaLogMessage("albaHTMLTemplateParserBlock: Variable Array: '%s', there are few element in the array",name.GetCStr());
       return "Error";
     }
     
@@ -1150,7 +1150,7 @@ int albaHTMLTemplateParserBlock::GetNLoops()
 }
 
 //----------------------------------------------------------------------------
-wxString albaHTMLTemplateParserBlock::CalculateImageRTF(wxString imagePath, int width, int height)
+albaString albaHTMLTemplateParserBlock::CalculateImageRTF(albaString imagePath, int width, int height)
 {
 	int widthGoal = m_ImageRTF_WidthGoal;
 	int heightGoal = m_ImageRTF_HeightGoal;
@@ -1185,7 +1185,7 @@ wxString albaHTMLTemplateParserBlock::CalculateImageRTF(wxString imagePath, int 
 	}
 
 	// Read Image
-	wxString imageStr = "", byteStr = "";
+	albaString imageStr = "", byteStr = "";
 
 	FILE *imageFile;
 
@@ -1214,7 +1214,7 @@ wxString albaHTMLTemplateParserBlock::CalculateImageRTF(wxString imagePath, int 
 		}
 	}
 
-	wxString mpic;
+	albaString mpic;
 	mpic.Printf("\n\\qc{\\pict\\jpegblip\\picwgoal%d\\pichgoal%d\\bin\n%s\n}", widthGoal, heightGoal, imageStr);
 
 	return mpic;

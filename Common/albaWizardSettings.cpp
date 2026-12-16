@@ -24,7 +24,6 @@
 //----------------------------------------------------------------------------
 
 #include "albaWizardSettings.h"
-#include <wx/intl.h>
 #include "albaGUI.h"
 #include "albaGUIDialog.h"
 
@@ -52,7 +51,7 @@ void albaWizardSettings::CreateGui()
 
   //Creating Wizard Setting Gui
   m_Gui = new albaGUI(this);   
-  m_Gui->Label(_("Wizard Settings"));
+  m_Gui->Label("Wizard Settings");
   m_Gui->Label("");
   m_Gui->Label("");
   m_Gui->Label("");

@@ -86,7 +86,7 @@ void albaWizardBlockInformation::ExcutionBegin()
     albaGUIPicButton *previewImageButton;
 
     wxBoxSizer *mainVertSizer = new wxBoxSizer(wxVERTICAL);
-    albaGUIDialog *dialog=new albaGUIDialog(m_Title,albaRESIZABLE);
+    albaGUIDialog *dialog=new albaGUIDialog(m_Title.GetCStr(), albaRESIZABLE);
 	wxColour col(232, 249, 253);
 	dialog->SetBackgroundColour(col);
     wxBoxSizer * mainInfoSizer;
@@ -105,9 +105,9 @@ void albaWizardBlockInformation::ExcutionBegin()
     
       //load and show the image
       previewImage=new wxImage();
-      wxString imgPath=m_ImagesPath;
+      albaString imgPath=m_ImagesPath;
       imgPath=imgPath+m_ImageFilename;
-      previewImage->LoadFile(imgPath.ToAscii(), wxBITMAP_TYPE_ANY );
+      previewImage->LoadFile(imgPath.GetCStr(), wxBITMAP_TYPE_ANY );
 
       previewBitmap=new wxBitmap(*previewImage);
       previewImageButton=new albaGUIPicButton(dialog,previewBitmap,-1);
@@ -117,7 +117,7 @@ void albaWizardBlockInformation::ExcutionBegin()
   
   
     //Creating the static text area
-    wxStaticText* guiLabel = new wxStaticText(dialog, -1, m_Description,wxPoint(-1,-1),wxSize(-1,-1),wxALIGN_LEFT);
+    wxStaticText* guiLabel = new wxStaticText(dialog, -1, m_Description.GetCStr(),wxPoint(-1,-1),wxSize(-1,-1),wxALIGN_LEFT);
     wxFont fixedFont= guiLabel->GetFont();
 
     //setting font to fixed size to avoid wx non-sense 
@@ -125,7 +125,7 @@ void albaWizardBlockInformation::ExcutionBegin()
     //fixedFont.SetFaceName("Courier");
     guiLabel->SetFont(fixedFont);
     
-    const char *charPointer=m_Description.ToAscii();
+    const char *charPointer=m_Description.GetCStr();
     int xsize=0,ysize=0,currentX;
     int x,y;
   
@@ -152,7 +152,7 @@ void albaWizardBlockInformation::ExcutionBegin()
 
   
     //merging sizers into dialog
-    wxStaticBoxSizer * modelSizer = new wxStaticBoxSizer(wxVERTICAL,dialog,m_BoxLabel);
+    wxStaticBoxSizer * modelSizer = new wxStaticBoxSizer(wxVERTICAL, dialog, m_BoxLabel.GetCStr());
     modelSizer->Add(guiLabel,0,wxALL|wxEXPAND,5);
     mainInfoSizer->Add(modelSizer,0,wxALL|wxEXPAND,5);
   

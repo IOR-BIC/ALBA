@@ -262,6 +262,9 @@ typedef albaString (*albaAppNameProvider)();
 Without it the name of the executable is used. */
 ALBA_EXPORT void albaSetAppNameProvider(albaAppNameProvider provider);
 
+/** Return the application name: from the provider if set, else the executable name without extension */
+ALBA_EXPORT albaString albaGetAppName();
+
 /** return the application start-up directory */
 ALBA_EXPORT albaString albaGetApplicationDirectory();
 

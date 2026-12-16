@@ -42,13 +42,13 @@ public:
   ~albaHTMLTemplateParser(); 
 
   /** Set the template from a file */
-  void SetTemplateFromFile(wxString filename);
+  void SetTemplateFromFile(albaString filename);
   /** Set the template from a string */
-  void SetTemplateFromString(wxString templateString);
+  void SetTemplateFromString(albaString templateString);
   /** Return the Parsed output */
-  wxString GetOutputString();
+  albaString GetOutputString();
   /** Writes the output to disk */
-  void WriteOutputFile(wxString filename);
+  void WriteOutputFile(albaString filename);
   
   /** Template parsing   
       Updates all the structures and generate internal output 
@@ -58,7 +58,7 @@ public:
   
 protected:
   //albaHTMLTemplateParserBlock *m_MainBlock;
-  wxString m_Template;
-  wxString m_Output;
+  albaString m_Template;
+  albaString m_Output;
 };
 #endif

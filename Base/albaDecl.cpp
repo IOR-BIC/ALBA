@@ -46,8 +46,7 @@ static albaString albaGetExecutableDirectory()
 }
 
 //----------------------------------------------------------------------------
-// Name of the application: from the provider if set, else the executable name without extension
-static albaString albaGetAppName()
+albaString albaGetAppName()
 {
 	albaString name;
 	if (GLO_appNameProvider)

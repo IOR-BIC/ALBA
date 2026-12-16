@@ -118,7 +118,7 @@ void albaWizardManager::FillMenu( wxMenu* wizardMenu )
 
       wxString wizardPath = "";
       //divide path in sub token
-      wxStringTokenizer path_tkz(wizard->GetMenuPath(), "/");
+      wxStringTokenizer path_tkz(wizard->GetMenuPath().GetCStr(), "/");
       while ( path_tkz.HasMoreTokens() )
       {
         //search the token among the submenus of the previous level, create it if missing
@@ -135,14 +135,14 @@ void albaWizardManager::FillMenu( wxMenu* wizardMenu )
 
       //append entry to the menu
       if(sub_menu)
-        sub_menu->Append(wizard->GetId(), _(wizard->GetLabel()), _(wizard->GetLabel()));
+        sub_menu->Append(wizard->GetId(), wizard->GetLabel().GetCStr(), wizard->GetLabel().GetCStr());
       else
         albaLogMessage(_("error in FillMenu"));
     }
     else
     {
       //append entry to the menu
-      wizardMenu->Append(wizard->GetId(), _(wizard->GetLabel()), _(wizard->GetLabel()));
+      wizardMenu->Append(wizard->GetId(), wizard->GetLabel().GetCStr(), wizard->GetLabel().GetCStr());
     }
   }
 

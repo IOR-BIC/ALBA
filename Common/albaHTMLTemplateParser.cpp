@@ -28,7 +28,7 @@
 
 
 albaHTMLTemplateParser::albaHTMLTemplateParser():
-albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,wxString("Main Block"))
+albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,albaString("Main Block"))
 {
   m_Template="";
   m_Output="";
@@ -42,7 +42,7 @@ albaHTMLTemplateParser::~albaHTMLTemplateParser()
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParser::SetTemplateFromFile( wxString filename )
+void albaHTMLTemplateParser::SetTemplateFromFile( albaString filename )
 //----------------------------------------------------------------------------
 {
   FILE *templateFile;
@@ -50,7 +50,7 @@ void albaHTMLTemplateParser::SetTemplateFromFile( wxString filename )
 
   char *fileString;
 
-  templateFile=fopen(filename.ToAscii(),"r");
+  templateFile=fopen(filename.GetCStr(),"r");
   if (templateFile!=NULL)
   {
 
@@ -79,13 +79,13 @@ void albaHTMLTemplateParser::SetTemplateFromFile( wxString filename )
   }
   else
   {
-    albaLogMessage("albaHTMLTemplateParser: Cannot open File: %s",filename.ToAscii());
+    albaLogMessage("albaHTMLTemplateParser: Cannot open File: %s",filename.GetCStr());
   }
   
 }
 
 //----------------------------------------------------------------------------
-void albaHTMLTemplateParser::SetTemplateFromString( wxString templateString )
+void albaHTMLTemplateParser::SetTemplateFromString( albaString templateString )
 //----------------------------------------------------------------------------
 {
   //simple assignement
@@ -93,20 +93,20 @@ void albaHTMLTemplateParser::SetTemplateFromString( wxString templateString )
 }
 
 
-wxString albaHTMLTemplateParser::GetOutputString()
+albaString albaHTMLTemplateParser::GetOutputString()
 {
   //You must call this function after parsing
   return m_Output;
 }
 
-void albaHTMLTemplateParser::WriteOutputFile(wxString filename)
+void albaHTMLTemplateParser::WriteOutputFile(albaString filename)
 {
   FILE *outputFile;
   //You must call this function after parsing
-  outputFile=fopen(filename.ToAscii(),"w");
+  outputFile=fopen(filename.GetCStr(),"w");
   if (outputFile)
   {
-    fwrite(m_Output.ToAscii(),sizeof(char),m_Output.size(),outputFile);
+    fwrite(m_Output.GetCStr(),sizeof(char),m_Output.Length(),outputFile);
     fclose(outputFile);
   }
 }
