@@ -162,6 +162,12 @@ bool albaRmdir(const char *dir)
 }
 
 //----------------------------------------------------------------------------
+bool albaSetWorkingDirectory(const char *dir)
+{
+	return !albaString::IsEmpty(dir) && SetCurrentDirectoryA(dir) != 0;
+}
+
+//----------------------------------------------------------------------------
 bool albaRemoveFile(const char *filename)
 {
 	return !albaString::IsEmpty(filename) && remove(filename) == 0;

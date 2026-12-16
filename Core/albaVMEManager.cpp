@@ -30,14 +30,11 @@
 #include "albaAbsLogicManager.h"
 
 #include <albaGUIBusyInfo.h>
-#include <wx/zipstrm.h>
-#include <wx/zstream.h>
-#include <wx/ffile.h>
-#include <wx/wfstream.h>
-#include <wx/fs_zip.h>
-#include <wx/dir.h>
-#include <wx/filename.h>
-#include <wx/config.h>
+#include "albaGUIFileHistory.h"
+#include "albaZipArchive.h"
+#include "albaDirectory.h"
+#include <sys/stat.h>
+#include <ctime>
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -50,6 +47,29 @@
 #include <fstream>
 #include "albaVMEItemVTK.h"
 #include "vtkDataWriter.h"
+
+//----------------------------------------------------------------------------
+// Split a file name in folder, name without extension and extension
+static void SplitFileName(const char *fileName, albaString &path, albaString &name, albaString &ext)
+{
+	std::string file = fileName;
+	size_t slash = file.find_last_of("/\\");
+	path = slash == std::string::npos ? "" : file.substr(0, slash).c_str();
+	std::string fullName = slash == std::string::npos ? file : file.substr(slash + 1);
+	size_t dot = fullName.find_last_of('.');
+	name = fullName.substr(0, dot).c_str();
+	ext = dot == std::string::npos ? "" : fullName.substr(dot + 1).c_str();
+}
+//----------------------------------------------------------------------------
+// Return the current date and time as dd/mm/yyyy hh:mm:ss
+static albaString GetDateAndTime()
+{
+	time_t now = time(NULL);
+	tm *t = localtime(&now);
+	albaString dateAndTime;
+	dateAndTime.Printf("%02d/%02d/%02d %02d:%02d:%02d", t->tm_mday, t->tm_mon + 1, t->tm_year + 1900, t->tm_hour, t->tm_min, t->tm_sec);
+	return dateAndTime;
+}
 
 //----------------------------------------------------------------------------
 albaVMEManager::albaVMEManager()
@@ -67,9 +87,7 @@ albaVMEManager::albaVMEManager()
   m_TmpDir   = "";
   m_MsfFileExtension = "msf";
 
-	m_Config = new wxConfig(wxEmptyString);
-  m_ZipHandler = NULL;
-  m_FileSystem = NULL;
+	m_FileHistory = new albaGUIFileHistory;
 
 	m_IgnoreAppStamp = false;
   
@@ -83,11 +101,9 @@ albaVMEManager::~albaVMEManager()
     NotifyRemove( m_Storage->GetRoot() ); // //SIL. 11-4-2005:  - cast root to node -- maybe to be removed
 
   m_AppStamp.clear();
-  m_FileSystem->CleanUpHandlers(); // Handlers are shared trough file systems.
-  cppDEL(m_FileSystem);
   
   albaDEL(m_Storage);
-  cppDEL(m_Config);
+  cppDEL(m_FileHistory);
 }
 //----------------------------------------------------------------------------
 void albaVMEManager::VmeAttached(albaVME *vme)
@@ -140,19 +156,14 @@ void albaVMEManager::RemoveTempDirectory()
 {
   if (m_TmpDir != "")
   {
-    wxString working_dir;
-    working_dir = albaGetAppDataDirectory().GetCStr();
-    wxSetWorkingDirectory(working_dir);
-    if(::wxDirExists(m_TmpDir.GetCStr())) //remove tmp directory due to zip extraction or compression
+    albaSetWorkingDirectory(albaGetAppDataDirectory());
+    if (albaDirExists(m_TmpDir)) //remove tmp directory due to zip extraction or compression
     {
-      wxString file_match = m_TmpDir + "/*.*";
-      wxString f = wxFindFirstFile(file_match);
-      while ( !f.IsEmpty() )
-      {
-        ::wxRemoveFile(f);
-        f = wxFindNextFile();
-      }
-      ::wxRmdir(m_TmpDir.GetCStr());
+      albaDirectory dir;
+      dir.Load(m_TmpDir);
+      for (int i = 0; i < dir.GetNumberOfFiles(); i++)
+        albaRemoveFile(m_TmpDir + "/" + dir.GetFile(i));
+      albaRmdir(m_TmpDir);
     }
     m_TmpDir = "";
   }
@@ -196,9 +207,7 @@ void albaVMEManager::MSFNew()
 //----------------------------------------------------------------------------
 void albaVMEManager::AddCreationDate(albaVME *vme)
 {
-  wxString dateAndTime;
-  wxDateTime time = wxDateTime::UNow(); // get time with millisecond precision
-  dateAndTime  = albaString::Format("%02d/%02d/%02d %02d:%02d:%02d",time.GetDay(), time.GetMonth()+1, time.GetYear(), time.GetHour(), time.GetMinute(),time.GetSecond());
+  albaString dateAndTime = GetDateAndTime();
  
   albaTagItem tag_creationDate;
   tag_creationDate.SetName("Creation_Date");
@@ -207,29 +216,23 @@ void albaVMEManager::AddCreationDate(albaVME *vme)
 }
 
 //----------------------------------------------------------------------------
-bool albaVMEManager::CheckFileUpdated(const wxString& filePath, const wxDateTime& previousModTime)
+bool albaVMEManager::CheckFileUpdated(const char *filePath, time_t previousModTime)
 {
-	wxFileName fileName(filePath);
-
-	// Check if the file exists
-	if (!fileName.FileExists()) {
+	struct stat fileStat;
+	if (stat(filePath, &fileStat) != 0)
+	{
 		albaErrorMessage("Error Saving, file does not exist: %s", filePath);
 		return false;
 	}
 
-	// Get the current modification time
-	wxDateTime modTime;
-	if (!fileName.GetTimes(nullptr, &modTime, nullptr)) {
-		albaErrorMessage("Could not retrieve modification time for: %s", filePath);
-		return false;
-	}
-
-	// Compare modification times
-	if (modTime.IsLaterThan(previousModTime)) {
+	// the times have a precision of one second
+	if (fileStat.st_mtime >= previousModTime)
+	{
 		albaLogMessage("File was successfully updated.");
 		return true;
 	}
-	else {
+	else
+	{
 		albaErrorMessage("File was not updated, try to save to a differnt location");
 		return false;
 	}
@@ -238,24 +241,17 @@ bool albaVMEManager::CheckFileUpdated(const wxString& filePath, const wxDateTime
 //----------------------------------------------------------------------------
 int  albaVMEManager::MSFOpen(int file_id)
 {
-  m_FileHistoryIdx = file_id - wxID_FILE1;
-	albaString file = m_FileHistory.GetHistoryFile(m_FileHistoryIdx); // get the filename from history
+  m_FileHistoryIdx = albaGUIFileHistory::GetIndexFromMenuId(file_id);
+	albaString file = m_FileHistory->GetHistoryFile(m_FileHistoryIdx); // get the filename from history
 	return MSFOpen(file);
 }
 //----------------------------------------------------------------------------
 int albaVMEManager::MSFOpen(albaString filename)
 {
-  wxWindowDisabler *disableAll;
-  wxBusyCursor *wait_cursor;
-
-  if(!m_TestMode) // Losi 02/16/2010 for test class
-  {
-    disableAll = new wxWindowDisabler();
-    wait_cursor = new wxBusyCursor();
-  }
+  albaGUIBusyInfo wait("Loading Project: Please wait", m_TestMode);
    
   // open a local msf
-  if(!wxFileExists(filename.GetCStr()))
+  if(!albaFileExists(filename))
 	{
 		albaString msg;
     msg = "File ";
@@ -264,16 +260,11 @@ int albaVMEManager::MSFOpen(albaString filename)
 		albaWarningMessage(msg, "Warning");
     if(m_FileHistoryIdx != -1)
     {
-      m_FileHistory.RemoveFileFromHistory(m_FileHistoryIdx); // remove filename to history
-      m_FileHistory.Save(*m_Config); // Save file history to registry
+      m_FileHistory->RemoveFileFromHistory(m_FileHistoryIdx); // remove filename to history
+      m_FileHistory->Save(); // Save file history to registry
       m_FileHistoryIdx = -1;
     }
 
-    if(!m_TestMode) // Losi 02/16/2010 for test class
-    {
-      cppDEL(disableAll);
-      cppDEL(wait_cursor);
-    }
 		return ALBA_ERROR; 
 	}
 
@@ -281,10 +272,11 @@ int albaVMEManager::MSFOpen(albaString filename)
   
   albaString unixname = filename;
   
-  wxString path, name, ext;
-  wxFileName::SplitPath(filename.GetCStr(),&path,&name,&ext);
+  albaString path, name, ext;
+  SplitFileName(filename, path, name, ext);
+  ext.ToLower();
 
-	if(ext.IsSameAs("z" + m_MsfFileExtension,true)) 
+	if(ext == "z" + m_MsfFileExtension) 
   {
     unixname = ZIPOpen(filename); // open the zmsf archive and extract it to the temporary directory
     if(unixname.IsEmpty())
@@ -294,14 +286,9 @@ int albaVMEManager::MSFOpen(albaString filename)
       m_Storage->Delete();
       m_Storage = NULL;
       MSFNew();
-      if(!m_TestMode) // Losi 02/16/2010 for test class
-      {
-        cppDEL(disableAll);
-        cppDEL(wait_cursor);
-      }
       return ALBA_ERROR;
     }
-    wxSetWorkingDirectory(m_TmpDir.GetCStr());
+    albaSetWorkingDirectory(m_TmpDir);
   }
   
   // convert to unix format
@@ -360,18 +347,12 @@ int albaVMEManager::MSFOpen(albaString filename)
   }
 	if((app_stamp.Equals("INVALID") || !stamp_found) && !m_IgnoreAppStamp) 
 	{
-		int answer = wxMessageBox("This file was not created under this application\nYou can lose data.\n\nAre you sure to open this file?","Confirm", wxYES_NO|wxICON_QUESTION, albaGetFrame());
-		if(answer != wxYES)
+		if (!albaAskYesNo("This file was not created under this application\nYou can lose data.\n\nAre you sure to open this file?", "Confirm"))
 		{
 			//Application stamp not valid
 			m_Modified = false;
     
 			MSFNew();
-			if(!m_TestMode) // Losi 02/16/2010 for test class
-			{
-				cppDEL(disableAll);
-				cppDEL(wait_cursor);
-			}
 			return ALBA_ERROR;
 		}
 	}
@@ -384,151 +365,50 @@ int albaVMEManager::MSFOpen(albaString filename)
 
 	if (m_TmpDir != "")
 	{
-    m_FileHistory.AddFileToHistory(m_ZipFile.GetCStr()); // add the zmsf file to the history
+    m_FileHistory->AddFileToHistory(m_ZipFile.GetCStr()); // add the zmsf file to the history
 	}
   else
   {
-    m_FileHistory.AddFileToHistory(m_MSFFile.GetCStr()); // add the msf file to the history
+    m_FileHistory->AddFileToHistory(m_MSFFile.GetCStr()); // add the msf file to the history
   }
 
-	m_FileHistory.Save(*m_Config); // save file history to registry
+	m_FileHistory->Save(); // save file history to registry
   m_FileHistoryIdx = -1;
 
-  if(!m_TestMode) // Losi 02/16/2010 for test class
-  {
-    cppDEL(disableAll);
-    cppDEL(wait_cursor);
-  }
   return res;
 }
 //----------------------------------------------------------------------------
 const char *albaVMEManager::ZIPOpen(albaString filename)
 {
-  wxString path, name, ext;
-  
   m_ZipFile = filename;
-  albaString zip_cache = wxPathOnly(filename.GetCStr()); // get the directory
+  albaString zip_cache = albaPathOnly(filename); // get the directory
   if (zip_cache.IsEmpty())
-  {
     zip_cache = m_Storage->GetTmpFolder();
-  }
-  
-  zip_cache += "/";
-  zip_cache = wxFileName::CreateTempFileName(zip_cache.GetCStr()); // used to get a valid temporary name for cache directory
-  wxRemoveFile(zip_cache.GetCStr());
-  wxFileName::SplitPath(zip_cache.GetCStr(),&path,&name,&ext);
-  zip_cache = path + "/" + name + ext;
+
+  // a new temporary directory in which extract the archive
+  albaString base = zip_cache + "/albaZip";
+  for (int i = 0; albaDirExists(zip_cache = albaString::Format("%s%d", base.GetCStr(), i)); i++);
   zip_cache.ParsePathName();
-  
-  if (!wxDirExists(zip_cache.GetCStr()))
-    wxMkdir(zip_cache.GetCStr()); // create a temporary directory in which extract the archive
+  albaMkdir(zip_cache);
   m_TmpDir = zip_cache;
 
-  wxString complete_name, zfile, out_file;
-  wxFileName::SplitPath(m_ZipFile.GetCStr(),&path,&name,&ext);
-  complete_name = name + "." + ext;
-  
-  wxFSFile *zfileStream;
-  wxZlibInputStream *zip_is;
-  wxString pkg = "#zip:";
-  wxString header_name = complete_name + pkg;
-  int length_header_name = header_name.Length();
-  bool enable_mid = false;
-  if(m_FileSystem == NULL)m_FileSystem = new wxFileSystem();
-  
-  if(m_ZipHandler == NULL)
-  {
-    m_ZipHandler = new wxArchiveFSHandler();
-    m_FileSystem->AddHandler(m_ZipHandler); // add the handler that manage zip protocol
-    // (the handler to manage the local files protocol is already added to wxFileSystem)
-  }
-  
-  m_FileSystem->ChangePathTo(m_ZipFile.GetCStr());
-  // extract filename from the zip archive
-  zfile = m_FileSystem->FindFirst(complete_name+pkg+name+"\\*.*");
-  if (zfile == "")
-  {
-    enable_mid = true;
-    // no files found: try to search inside the archive without filename
-    zfile = m_FileSystem->FindFirst(complete_name+pkg+"\\*.*");
-  }
-  if (zfile == "")
+  std::vector<albaString> files = albaZipArchive::ExtractAll(m_ZipFile, m_TmpDir);
+  if (files.empty())
   {
     // no files found inside the archive
-    RemoveTempDirectory(); // remove the temporary directory
+    RemoveTempDirectory();
     return "";
   }
-  wxFileName::SplitPath(zfile,&path,&name,&ext);
-  complete_name = name + "." + ext;
-  if (enable_mid)
-    complete_name = complete_name.Mid(length_header_name);
-  zfileStream = m_FileSystem->OpenFile(zfile);
-  if (zfileStream == NULL) // unable to open the file
-  {
-    RemoveTempDirectory(); // remove the temporary directory
-    return "";
-  }
-  zip_is = (wxZlibInputStream *)zfileStream->GetStream();
-  out_file = m_TmpDir + "\\" + complete_name;
-  char *buf;
-  int s_size;
-  std::ofstream out_file_stream;
 
-  //if(ext == "msf")
-  if(ext.IsSameAs(m_MsfFileExtension,true)) 
+  for (int i = 0; i < files.size(); i++)
   {
-    m_MSFFile = out_file; // the file to extract is the msf
-    out_file_stream.open(out_file.ToAscii(), std::ios_base::out);
+    albaString path, name, ext;
+    SplitFileName(files[i], path, name, ext);
+    ext.ToLower();
+    if (ext == m_MsfFileExtension)
+      m_MSFFile = files[i]; // the extracted msf
   }
-  else
-  {
-    out_file_stream.open(out_file.ToAscii(), std::ios_base::binary); // the file to extract is a binary
-  }
-  s_size = zip_is->GetSize();
-  buf = new char[s_size];
-  zip_is->Read(buf,s_size);
-  out_file_stream.write(buf, s_size);
-  out_file_stream.close();
-  delete[] buf;
-  
-  zfileStream->UnRef();
-  delete zfileStream;
 
-  while ((zfile = m_FileSystem->FindNext()) != "")
-  {
-    zfileStream = m_FileSystem->OpenFile(zfile);
-    if (zfileStream == NULL) // unable to open the file
-    {
-      RemoveTempDirectory(); // remove the temporary directory
-      return "";
-    }
-    zip_is = (wxZlibInputStream *)zfileStream->GetStream();
-    wxFileName::SplitPath(zfile,&path,&name,&ext);
-    complete_name = name + "." + ext;
-    if (enable_mid)
-      complete_name = complete_name.Mid(length_header_name);
-    out_file = m_TmpDir + "\\" + complete_name;
-    //if(ext == "msf")
-	if(ext.IsSameAs(m_MsfFileExtension,true))
-    {
-      m_MSFFile = out_file; // The file to extract is an msf
-      out_file_stream.open(out_file.ToAscii(), std::ios_base::out);
-    }
-    else
-      out_file_stream.open(out_file.ToAscii(), std::ios_base::binary); // The file to extract is a binary
-    s_size = zip_is->GetSize();
-    buf = new char[s_size];
-    zip_is->Read(buf,s_size);
-    out_file_stream.write(buf, s_size);
-    out_file_stream.close();
-    delete[] buf;
-    zfileStream->UnRef();
-    delete zfileStream;
-  }
-  
-  m_FileSystem->ChangePathTo(m_TmpDir.GetCStr(), true);
-
-  
   if (m_MSFFile == "") // msf file not extracted
   {
     albaMessage(("compressed archive is not a valid " + m_MsfFileExtension + " file!").GetCStr(), "Error");
@@ -548,51 +428,44 @@ void albaVMEManager::ZIPSave(albaString filename)
     return;
   }
 
-  wxArrayString files;
-  wxDir::GetAllFiles(m_TmpDir.GetCStr(), &files); // get all files in the temporary directory
+  // all the files of the temporary directory
+  std::vector<albaString> files;
+  albaDirectory dir;
+  dir.Load(m_TmpDir);
+  for (int i = 0; i < dir.GetNumberOfFiles(); i++)
+  {
+    albaString file = m_TmpDir + "/" + dir.GetFile(i);
+    if (albaFileExists(file))
+      files.push_back(file);
+  }
 
-  if (!MakeZip(m_ZipFile.GetCStr(),&files))
+  if (!MakeZip(m_ZipFile, files))
   {
     albaMessage("Failed to create compressed archive!","Error");
   }
 }
 //----------------------------------------------------------------------------
-bool albaVMEManager::MakeZip(const albaString &zipname, wxArrayString *files)
+bool albaVMEManager::MakeZip(const albaString &zipname, std::vector<albaString> &files)
 {
-  wxString name, path, short_name, ext;
-  wxFileOutputStream out(zipname.GetCStr());
-  wxZipOutputStream zip(out);
-
-  if (!out || !zip)
+  albaZipArchive zip;
+  if (!zip.Create(zipname))
     return false;
 
-  for (size_t i = 0; i < files->GetCount(); i++)
+  for (int i = 0; i < files.size(); i++)
   {
-    name = files->Item(i);
-    wxFileName::SplitPath(name, &path, &short_name, &ext);
-    short_name += ".";
-    short_name += ext;
+    std::ifstream in(files[i].GetCStr(), std::ios_base::binary);
+    if (!in)
+      continue;
+    std::vector<char> data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 
-    if (wxDirExists(name)) 
-    {
-      if (!zip.PutNextDirEntry(name)) // put the file inside the archive
-        return false;
-    }
-    else 
-    {
-      wxFFileInputStream in(name);
-
-      if (in.Ok()) 
-      {
-        wxDateTime dt(wxFileModificationTime(name)); // get the file modification time
-
-        if (!zip.PutNextEntry(short_name, dt, in.GetLength()) || !zip.Write(in) || !in.Eof()) // put the file inside the archive
-          return false;
-      }
-    }
+    albaString path, name, ext;
+    SplitFileName(files[i], path, name, ext);
+    albaString entryName = name + "." + ext;
+    if (!zip.AddEntry(entryName, data.data(), (unsigned long)data.size())) // put the file inside the archive
+      return false;
   }
 
-  return zip.Close() && out.Close();
+  return zip.Close();
 }
 //----------------------------------------------------------------------------
 int albaVMEManager::MSFSave(int legacy_mode)
@@ -611,22 +484,24 @@ int albaVMEManager::MSFSave(int legacy_mode)
   if(m_MSFFile.IsEmpty() || fromDifferentApp) 
   {
     // ask for the new file name.
-    wxString wildc = ("Project file (*."+ m_MsfFileExtension +")|*."
-		              + m_MsfFileExtension +"|Compressed file (*.z"+ m_MsfFileExtension +")|*.z" + m_MsfFileExtension + "").GetCStr();
-    albaString file = albaGetSaveFile(m_MSFDir, wildc.ToAscii());
+    albaString wildc = ("Project file (*."+ m_MsfFileExtension +")|*."
+		              + m_MsfFileExtension +"|Compressed file (*.z"+ m_MsfFileExtension +")|*.z" + m_MsfFileExtension + "");
+    albaString file = albaGetSaveFile(m_MSFDir, wildc);
     if(file.IsEmpty())
       return ALBA_ERROR;
    
-    wxString path, name, ext, file_dir;
-    wxFileName::SplitPath(file.GetCStr(),&path,&name,&ext);
+    albaString path, name, ext, file_dir;
+    SplitFileName(file, path, name, ext);
 
-		if (!wxFileExists(file.GetCStr()))
+		if (!albaFileExists(file))
 		{
 			file_dir = path + "/" + name;  //Put the file in a folder with the same name
-			if (!wxDirExists(file_dir))
-				wxMkdir(file_dir);
+			if (!albaDirExists(file_dir))
+				albaMkdir(file_dir);
 
-			if (ext.IsSameAs("z" + m_MsfFileExtension, true))
+			albaString lowerExt = ext;
+			lowerExt.ToLower();
+			if (lowerExt == "z" + m_MsfFileExtension)
 			{
 				m_ZipFile = file;
 				m_TmpDir = path + "/" + name;
@@ -653,10 +528,10 @@ int albaVMEManager::MSFSave(int legacy_mode)
     m_MSFFile = file.GetCStr();
   }
 
-  if(wxFileExists(m_MSFFile.GetCStr()) && m_MakeBakFile) // an msf with the same name exists
+  if(albaFileExists(m_MSFFile) && m_MakeBakFile) // an msf with the same name exists
 	{
     albaString bak_filename = m_MSFFile + ".bak";                // create the backup for the saved msf
-    wxRenameFile(m_MSFFile.GetCStr(), bak_filename.GetCStr());  // renaming the founded one
+    albaRenameFile(m_MSFFile, bak_filename);  // renaming the founded one
 	}
 	
   albaGUIBusyInfo wait("Saving Project: Please wait",m_TestMode);
@@ -670,7 +545,7 @@ int albaVMEManager::MSFSave(int legacy_mode)
 
   m_Storage->SetURL(m_MSFFile.GetCStr());
 
-	wxDateTime beforeSaveTime = wxDateTime::Now(); // Assume now if it doesn't exist yet
+	time_t beforeSaveTime = time(NULL); // Assume now if it doesn't exist yet
 
 	albaString currentVersion = m_Storage->GetVersion();
 	int currentVTKFilesVersion = albaVMEItemVTK::GetVTKFileVersion();
@@ -692,20 +567,20 @@ int albaVMEManager::MSFSave(int legacy_mode)
 		return false;
   }
 
-	if (!CheckFileUpdated(m_MSFFile.GetCStr(), beforeSaveTime))
+	if (!CheckFileUpdated(m_MSFFile, beforeSaveTime))
 		return false;
 
   // add the msf (or zmsf) to the history
   if (!m_ZipFile.IsEmpty())
   {
     ZIPSave(m_ZipFile);
-    m_FileHistory.AddFileToHistory(m_ZipFile.GetCStr()); // add the zmsf to the file history
+    m_FileHistory->AddFileToHistory(m_ZipFile.GetCStr()); // add the zmsf to the file history
   }
   else
   {
-    m_FileHistory.AddFileToHistory(m_MSFFile.GetCStr()); // add the msf to the file history
+    m_FileHistory->AddFileToHistory(m_MSFFile.GetCStr()); // add the msf to the file history
   }
-	m_FileHistory.Save(*m_Config);
+	m_FileHistory->Save();
   m_Modified = false;
 
 
@@ -811,8 +686,8 @@ void albaVMEManager::NotifyAdd(albaVME *vme)
 void albaVMEManager::SetFileHistoryMenu(albaGUIMainFrame *frame, const char *path)
 {
 	if (frame)
-		frame->SetFileHistoryMenu(&m_FileHistory, path);
-	m_FileHistory.Load(*m_Config); // Loads file history from registry
+		frame->SetFileHistoryMenu(m_FileHistory, path);
+	m_FileHistory->Load(); // Loads file history from registry
 }
 //----------------------------------------------------------------------------
 bool albaVMEManager::AskConfirmAndSave()
@@ -820,9 +695,9 @@ bool albaVMEManager::AskConfirmAndSave()
   bool go = true;
 	if (m_Modified) // check if the msf has been modified
 	{
-		int answer = wxMessageBox("Your work is modified, would you like to save it?","Confirm",wxYES_NO|wxCANCEL|wxICON_QUESTION,albaGetFrame()); // ask user if will save msf before closing
-		if(answer == wxCANCEL) go = false;
-		if(answer == wxYES)    MSFSave();
+		albaAnswer answer = albaAskYesNoCancel("Your work is modified, would you like to save it?", "Confirm"); // ask user if will save msf before closing
+		if (answer == ALBA_ANSWER_CANCEL) go = false;
+		if (answer == ALBA_ANSWER_YES) MSFSave();
 	}
 	return go;
 }

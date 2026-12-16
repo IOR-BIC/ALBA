@@ -21,15 +21,14 @@
 #include "albaObserver.h"
 #include "albaVME.h"
 #include "albaVMERoot.h"
-#include "albaGUIFileHistory.h"
+#include <vector>
 
 //----------------------------------------------------------------------------
 // Forward References :
 //----------------------------------------------------------------------------
 class albaVMEStorage;
 class albaGUIMainFrame;
-class wxArchiveFSHandler;
-class wxFileSystem;
+class albaGUIFileHistory;
 
 /** albaVMEManager : Class managing VMEs inside a ALBA application.
 
@@ -144,19 +143,17 @@ public:
 
 protected:
   /** Create a compressed msf file: zmsf.*/
-  bool MakeZip(const albaString &zipname, wxArrayString *files);
+  bool MakeZip(const albaString &zipname, std::vector<albaString> &files);
 
   /** Set tag with creation date for the node passed as argument.*/
   void AddCreationDate(albaVME *vme);
 
-	bool CheckFileUpdated(const wxString& filePath, const wxDateTime& previousModTime);
+	/** Return true if the file exists and was modified after the given time */
+	bool CheckFileUpdated(const char *filePath, time_t previousModTime);
 
   bool                m_Modified;         ///< Used to known when the tree has been modified...
 
-  wxConfigBase*       m_Config;           ///< Application configuration for file history management
-	wxArchiveFSHandler  *m_ZipHandler;      ///< Handler for zip archive (used to open zmsf files)
-  wxFileSystem        *m_FileSystem;      ///< File system manager
-  albaGUIFileHistory	  m_FileHistory;      ///< Used to hold recently opened files
+  albaGUIFileHistory  *m_FileHistory;      ///< Used to hold recently opened files
   int                 m_FileHistoryIdx;   ///< Identifier of the file to open
 
   bool                m_MakeBakFile;      ///< Flag used to create or not the backup file of the saved msf.

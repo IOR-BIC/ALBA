@@ -26,19 +26,33 @@
 
 #include "albaGUIFileHistory.h"
 #include "albaDecl.h"
+
+#include <wx/docview.h>
+#include <wx/config.h>
+#include <wx/menu.h>
 //----------------------------------------------------------------------------
 // local const
 //----------------------------------------------------------------------------
 static const wxChar *s_MRUEntryFormat = wxT("&%d %s");
 #define NUMBER_OF_RECENT_FILE 9
 
+/** The wx history of the files, shown in the menu */
+class albaFileHistoryList : public wxFileHistory
+{
+public:
+	albaFileHistoryList();
+	virtual void AddFileToHistory(const wxString& file) override;
+	virtual void RemoveFileFromHistory(size_t i) override;
+	void UpdateMenuLabels(wxMenu* menu);
+};
+
 //----------------------------------------------------------------------------
-albaGUIFileHistory::albaGUIFileHistory() :wxFileHistory(NUMBER_OF_RECENT_FILE)
+albaFileHistoryList::albaFileHistoryList() :wxFileHistory(NUMBER_OF_RECENT_FILE)
 //----------------------------------------------------------------------------
 {
 }
 //----------------------------------------------------------------------------
-void albaGUIFileHistory::AddFileToHistory(const wxString& file)
+void albaFileHistoryList::AddFileToHistory(const wxString& file)
 //----------------------------------------------------------------------------
 {
 	int i;
@@ -75,7 +89,7 @@ void albaGUIFileHistory::AddFileToHistory(const wxString& file)
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUIFileHistory::RemoveFileFromHistory(int i)
+void albaFileHistoryList::RemoveFileFromHistory(size_t i)
 //----------------------------------------------------------------------------
 {
   wxCHECK_RET( i < m_fileHistory.size(), _("invalid index in albaGUIFileHistory::RemoveFileFromHistory") );
@@ -97,7 +111,7 @@ void albaGUIFileHistory::RemoveFileFromHistory(int i)
 }
 
 //----------------------------------------------------------------------------
-void albaGUIFileHistory::UpdateMenuLabels(wxMenu* menu)
+void albaFileHistoryList::UpdateMenuLabels(wxMenu* menu)
 {
 	// shuffle filenames up
 	wxString buf;
@@ -109,34 +123,54 @@ void albaGUIFileHistory::UpdateMenuLabels(wxMenu* menu)
 }
 
 //----------------------------------------------------------------------------
-void albaGUIFileHistory::AddFilesToMenu()
-//----------------------------------------------------------------------------
+albaGUIFileHistory::albaGUIFileHistory()
 {
-  if (m_fileHistory.size() > 0)
-  {
-    wxNode* node = m_fileMenus.GetFirst();
-    if(node)
-    {
-      wxMenu* menu = (wxMenu*) node->GetData();
-			AddFilesToMenu(menu);
-    }
-  }
+	m_History = new albaFileHistoryList;
 }
 //----------------------------------------------------------------------------
-void albaGUIFileHistory::AddFilesToMenu(wxMenu* menu)
-//----------------------------------------------------------------------------
+albaGUIFileHistory::~albaGUIFileHistory()
 {
-  if(m_fileHistory.size() > 0)
-  {
-    int i;
-    for(i = 0; i < m_fileHistory.size(); i++)
-    {
-        wxString buf;
-        buf.Printf(s_MRUEntryFormat, i+1, m_fileHistory[i]);
-        if (menu->FindItem(buf) == -1)
-        {
-          menu->Append(wxID_FILE1+i, buf);
-        }
-    }
-  }
+	delete m_History;
+}
+//----------------------------------------------------------------------------
+void albaGUIFileHistory::AddFileToHistory(const char *file)
+{
+	m_History->AddFileToHistory(file);
+}
+//----------------------------------------------------------------------------
+void albaGUIFileHistory::RemoveFileFromHistory(int i)
+{
+	m_History->RemoveFileFromHistory(i);
+}
+//----------------------------------------------------------------------------
+albaString albaGUIFileHistory::GetHistoryFile(int i)
+{
+	return m_History->GetHistoryFile(i).ToAscii();
+}
+//----------------------------------------------------------------------------
+int albaGUIFileHistory::GetCount()
+{
+	return m_History->GetCount();
+}
+//----------------------------------------------------------------------------
+void albaGUIFileHistory::Load()
+{
+	wxConfig config(wxEmptyString);
+	m_History->Load(config);
+}
+//----------------------------------------------------------------------------
+void albaGUIFileHistory::Save()
+{
+	wxConfig config(wxEmptyString);
+	m_History->Save(config);
+}
+//----------------------------------------------------------------------------
+int albaGUIFileHistory::GetIndexFromMenuId(int id)
+{
+	return id - wxID_FILE1;
+}
+//----------------------------------------------------------------------------
+void albaGUIFileHistory::UseMenu(wxMenu *menu)
+{
+	m_History->UseMenu(menu);
 }

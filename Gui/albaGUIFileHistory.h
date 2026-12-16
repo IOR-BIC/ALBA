@@ -15,39 +15,51 @@
 =========================================================================*/
 #ifndef __albaGUIFileHistory_H__
 #define __albaGUIFileHistory_H__
-//----------------------------------------------------------------------------
-// Include:
-//----------------------------------------------------------------------------
-#include "albaEvent.h"
-#include <wx/docview.h>
-#include <wx/confbase.h>
 
-//----------------------------------------------------------------------------
-// albaGUIFileHistory :
-//----------------------------------------------------------------------------
+#include "albaDefines.h"
+#include "albaString.h"
+
+class albaFileHistoryList;
+class wxMenu;
+
 /**
   class name: albaGUIFileHistory
-  class that handle a list of file called history.  Tipically it is used by an application
-  as an history for last opened files.
+  List of the recently opened files, kept in the user settings and shown in a menu
+  (the items have the ids from GetFirstMenuId()).
 */
-class ALBA_EXPORT albaGUIFileHistory : public wxFileHistory
+class ALBA_EXPORT albaGUIFileHistory
 {
 public:
-  /** constructor */
- 	albaGUIFileHistory();
+	albaGUIFileHistory();
+	~albaGUIFileHistory();
 
-  /** Add filename to history. */
-	virtual void AddFileToHistory(const wxString& file);
+	/** Add the file at the top of the history (it is moved there if already present) */
+	void AddFileToHistory(const char *file);
 
-  /** Remove filename to history. */
-  virtual void RemoveFileFromHistory(int i);
+	/** Remove the file with the given index from the history */
+	void RemoveFileFromHistory(int i);
 
-	void UpdateMenuLabels(wxMenu* menu);
+	/** Return the file with the given index */
+	albaString GetHistoryFile(int i);
 
-  /** Add filename item to men. */
-  virtual void AddFilesToMenu();
+	/** Return the number of files in the history */
+	int GetCount();
 
-  /** Add filename item to a given men. */
-  virtual void AddFilesToMenu(wxMenu* menu);
+	/** Read the history from the user settings */
+	void Load();
+
+	/** Write the history to the user settings */
+	void Save();
+
+	/** Return the index of the file of the menu item with the given id */
+	static int GetIndexFromMenuId(int id);
+
+protected:
+	friend class albaGUIMainFrame;
+
+	/** Show the files in the menu */
+	void UseMenu(wxMenu *menu);
+
+	albaFileHistoryList *m_History;
 };
 #endif

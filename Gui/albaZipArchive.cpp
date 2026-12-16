@@ -120,13 +120,15 @@ int albaZipArchive::ReadEntry(const char *archive, const char *entryName, const 
 }
 
 //----------------------------------------------------------------------------
-std::vector<albaString> albaZipArchive::ExtractAll(albaString file)
+std::vector<albaString> albaZipArchive::ExtractAll(albaString file, albaString outDir)
 //----------------------------------------------------------------------------
 {
 	std::vector<albaString> filesCreated;
 
 	wxString dir, archiveName;
 	wxFileName::SplitPath(file.GetCStr(), &dir, &archiveName, NULL);
+	if (!outDir.IsEmpty())
+		dir = outDir.GetCStr();
 	if (dir.IsEmpty())
 		return filesCreated;
 

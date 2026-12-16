@@ -48,10 +48,10 @@ public:
     otherwise data and size are not changed. Return ALBA_ERROR if the archive cannot be opened, else ALBA_OK. */
   static int ReadEntry(const char *archive, const char *entryName, const char *&data, unsigned long &size);
 
-  /** Extract the files of an archive into the archive folder. The files are searched inside the
-    folder with the archive name, or else in the archive root. Return the full names of the
+  /** Extract the files of an archive into outDir (the archive folder if empty). The files are searched
+    inside the folder with the archive name, or else in the archive root. Return the full names of the
     extracted files. */
-  static std::vector<albaString> ExtractAll(albaString zipFile);
+  static std::vector<albaString> ExtractAll(albaString zipFile, albaString outDir = "");
 
 protected:
   albaZipArchiveWriter *m_Writer; ///< wx streams of the archive being written

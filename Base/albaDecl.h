@@ -295,6 +295,9 @@ ALBA_EXPORT bool albaMkdir(const char *dir);
 /** Remove an empty directory; return true on success */
 ALBA_EXPORT bool albaRmdir(const char *dir);
 
+/** Set the current working directory */
+ALBA_EXPORT bool albaSetWorkingDirectory(const char *dir);
+
 /** Remove a file; return true on success */
 ALBA_EXPORT bool albaRemoveFile(const char *filename);
 
