@@ -69,7 +69,7 @@ albaCxxTypeMacro(albaViewSliceOnCurveCompound);
 #include "albaMemDbg.h"
 
 //----------------------------------------------------------------------------
-albaViewSliceOnCurveCompound::albaViewSliceOnCurveCompound(wxString label) : albaViewCompoundWindowing(label, 1, 3)
+albaViewSliceOnCurveCompound::albaViewSliceOnCurveCompound(albaString label) : albaViewCompoundWindowing(label, 1, 3)
 //----------------------------------------------------------------------------
 {  
   m_LayoutConfiguration = albaViewSliceOnCurveCompound::LAYOUT_MPS_VERT; 
@@ -134,8 +134,6 @@ albaView *albaViewSliceOnCurveCompound::Copy(bool lightCopyEnabled)
 void albaViewSliceOnCurveCompound::VmeShow(albaVME *vme, bool show)
 //----------------------------------------------------------------------------
 {
-  wxWindowDisabler wait1;
-  wxBusyCursor wait2;
 
   if (vme->GetOutput()->IsA("albaVMEOutputPolyline"))
   {
@@ -288,7 +286,7 @@ albaGUI* albaViewSliceOnCurveCompound::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = albaView::CreateGui();  
 
-  albaGUIComboBox *combo = m_Gui->Combo(ID_LAYOUT_CHOOSER,_("Layout"), &m_LayoutConfiguration);
+  albaGUIComboBox *combo = m_Gui->Combo(ID_LAYOUT_CHOOSER,"Layout", &m_LayoutConfiguration);
   const char** layouts = GetLayoutsNames();
   while (*layouts != NULL)
   {
@@ -299,7 +297,7 @@ albaGUI* albaViewSliceOnCurveCompound::CreateGui()
   m_Gui->Divider(2);
 
   //setup volume pipes
-  combo = m_Gui->Combo(ID_VOL_PIPE,_("Volume pipe"), &m_VolumePipeConfiguration);
+  combo = m_Gui->Combo(ID_VOL_PIPE,"Volume pipe", &m_VolumePipeConfiguration);
   const VPIPE_ENTRY* pVolPipes = GetVolumePipesDesc();
   while (pVolPipes->szClassName != NULL)
   {
@@ -307,15 +305,11 @@ albaGUI* albaViewSliceOnCurveCompound::CreateGui()
     pVolPipes++;
   }
 
-  combo->SetToolTip(_("Selects the visual pipe that should be used for volumes. "
-    "To modify the visual properties associated with the pipe (e.g., lookup table), "
-    "see Visual Properties tab in Data Tree."));
+  combo->SetToolTip("Selects the visual pipe that should be used for volumes. \nTo modify the visual properties associated with the pipe (e.g., lookup table),\nsee Visual Properties tab in Data Tree.");
 
   m_Gui->Divider(1);  
-  m_Gui->Bool(ID_SHOW_POLYLINE_IN_MAINVIEW,_("Show Gizmo in the main view"), &m_ShowPolylineInMainView, 1, 
-    _("Selects whether the polyline (curve) and the gizmo should be displayed also in the main view"));
-  m_Gui->Bool(ID_SHOW_GIZMOCOORDS, _("Show Gizmo coords"), &m_ShowGizmoCoords, 1,
-    _("If checked, the gizmo coordinates are displayed."));
+  m_Gui->Bool(ID_SHOW_POLYLINE_IN_MAINVIEW,"Show Gizmo in the main view", &m_ShowPolylineInMainView, 1, "Selects whether the polyline (curve) and the gizmo should be displayed also in the main view");
+  m_Gui->Bool(ID_SHOW_GIZMOCOORDS, "Show Gizmo coords", &m_ShowGizmoCoords, 1,"If checked, the gizmo coordinates are displayed.");
 
 #ifdef GIZMO_PATH
   m_Gui->FloatSlider(ID_TRACKER, "Position", &m_GizmoPos, 0, 1);
@@ -324,13 +318,13 @@ albaGUI* albaViewSliceOnCurveCompound::CreateGui()
   m_Gui->Divider(1);
 
   m_Gui->Bool(ID_SLICECAMERA_AUTOFOCUS, "AutoFocus", &m_SliceCameraAutoFocus, 1,
-    _("Toggles automatic focus of the camera in the slice view"));
+    "Toggles automatic focus of the camera in the slice view");
 
   m_Gui->Bool(ID_SLICECAMERA_AUTOROTATE, "AutoRotate", &m_SliceCameraAutoRotate, 1,
-    _("Toggles automatic rotation of the camera in the slice view"));
+    "Toggles automatic rotation of the camera in the slice view");
 
-  m_Gui->Bool(ID_SLICECAMERA_NAVIGATE_3D, _("Navigate 3D"), &m_SliceCameraNavigate3D, 1, 
-    _("Toggles automatic navigation in the 3D view"));
+  m_Gui->Bool(ID_SLICECAMERA_NAVIGATE_3D, "Navigate 3D", &m_SliceCameraNavigate3D, 1, 
+    "Toggles automatic navigation in the 3D view");
 
   m_Gui->Divider();
 
@@ -699,9 +693,9 @@ void albaViewSliceOnCurveCompound::SetSlicePosition(double abscisa, vtkIdType br
 //----------------------------------------------------------------------------
 {
   //create child views
-  PlugChildView(new albaViewVTK(_("main"), CAMERA_PERSPECTIVE));		//main 3D view	
-  PlugChildView(new albaViewVTK(_("main"), CAMERA_PERSPECTIVE));		//polyline curve view
-  PlugChildView(new albaViewSlice(_("slice"), CAMERA_PERSPECTIVE, true /*CAMERA_OS_Z*/));			//slice view
+  PlugChildView(new albaViewVTK("main", CAMERA_PERSPECTIVE));		//main 3D view	
+  PlugChildView(new albaViewVTK("main", CAMERA_PERSPECTIVE));		//polyline curve view
+  PlugChildView(new albaViewSlice("slice", CAMERA_PERSPECTIVE, true /*CAMERA_OS_Z*/));			//slice view
 
   //Plug visualization pipes to all views
   PlugVolumePipe();
@@ -877,7 +871,7 @@ void albaViewSliceOnCurveCompound::Print(std::ostream& os, const int tabs)// con
     albaTransform::GetPosition(*gmat, pos);    //get the position
 
     //update text
-    wxString szText = albaString::Format("X = %.2f, Y = %.2f, Z = %.2f", pos[0], pos[1], pos[2]);
+    albaString szText = albaString::Format("X = %.2f, Y = %.2f, Z = %.2f", pos[0], pos[1], pos[2]);
     UpdateGizmoStatusText(szText);
   }
 }

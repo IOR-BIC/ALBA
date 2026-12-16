@@ -41,7 +41,7 @@ class ALBA_EXPORT albaViewGlobalSliceCompound: public albaViewCompoundWindowing
 {
 public:
   /** constructor .*/
-  albaViewGlobalSliceCompound(wxString label = "View Global Slice Compound", int num_row = 1, int num_col = 1);
+  albaViewGlobalSliceCompound(albaString label = "View Global Slice Compound", int num_row = 1, int num_col = 1);
   /** destructor .*/
   virtual ~albaViewGlobalSliceCompound(); 
 

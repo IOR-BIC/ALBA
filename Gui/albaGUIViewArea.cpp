@@ -450,7 +450,7 @@ void albaGUIViewArea::AddView(albaGUIViewPage *page)
 	if (m_Maximized || GetPages().empty())
 		m_Active->SetTabCtrlHeight(0);
 	page->Reparent(m_Active);
-	m_Active->AddPage(page, page->GetView() ? wxStripMenuCodes(page->GetView()->GetLabel()) : wxString(), true);
+	m_Active->AddPage(page, page->GetView() ? wxStripMenuCodes(page->GetView()->GetLabel().GetCStr()) : wxString(), true);
 	DoLayout();
 	ActivePageChanged();
 	Notify();

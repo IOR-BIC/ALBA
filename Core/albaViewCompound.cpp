@@ -39,7 +39,7 @@ albaCxxTypeMacro(albaViewCompound);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewCompound::albaViewCompound(const wxString &label, int num_row, int num_col)
+albaViewCompound::albaViewCompound(const albaString &label, int num_row, int num_col)
 : albaView(label)
 //----------------------------------------------------------------------------
 {

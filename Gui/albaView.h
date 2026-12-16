@@ -76,7 +76,7 @@ albaView can be the base class for composed Views.
 class ALBA_EXPORT albaView: public albaObserver, public albaServiceClient, public albaObject
 {
 public:
-  albaView(const wxString &label = "View");
+  albaView(const albaString &label = "View");
   virtual ~albaView(); 
 
 	albaAbstractTypeMacro(albaView, albaObject);
@@ -116,10 +116,10 @@ public:
   /** return the current pipe for the specified vme (if any exist at this moment) */
   virtual albaPipe* GetNodePipe(albaVME *vme) {return NULL;};
 
-  wxString  GetLabel() {return m_Label;};
-  wxString  GetName()  {return m_Name;};
-  void      SetLabel(wxString label)  {m_Label = label;};
-  void      SetName(wxString name)    {m_Name = name;};
+  albaString  GetLabel() {return m_Label;};
+  albaString  GetName()  {return m_Name;};
+  void      SetLabel(albaString label)  {m_Label = label;};
+  void      SetName(albaString name)    {m_Name = name;};
 
   virtual wxWindow*	GetWindow(){return m_Win;};
   /** Return the page that shows the view in the view area (albaGUIViewPage) */
@@ -179,8 +179,8 @@ public:
 	void SetCanSpin(bool canSpin) { m_CanSpin = canSpin; }
 
 protected:
-  wxString       m_Label;
-  wxString       m_Name;
+  albaString       m_Label;
+  albaString       m_Name;
   wxWindow			*m_Win;
   wxWindow			*m_Frame;
   albaGUI      	*m_Gui;

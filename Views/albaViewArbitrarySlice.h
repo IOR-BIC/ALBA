@@ -49,7 +49,7 @@ class ALBA_EXPORT albaViewArbitrarySlice: public albaViewCompoundWindowing
 {
 public:
 	/** constructor*/
-	albaViewArbitrarySlice(wxString label = "View Arbitrary Slice with Windowing", bool show_ruler = false);
+	albaViewArbitrarySlice(albaString label = "View Arbitrary Slice with Windowing", bool show_ruler = false);
 
 	/** destructor*/
 	virtual ~albaViewArbitrarySlice(); 

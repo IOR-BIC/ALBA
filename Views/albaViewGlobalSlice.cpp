@@ -73,7 +73,7 @@ enum PLANE_ID
 };
 
 //----------------------------------------------------------------------------
-albaViewGlobalSlice::albaViewGlobalSlice(wxString label, int camera_position, bool show_axes, bool show_grid, int stereo)
+albaViewGlobalSlice::albaViewGlobalSlice(albaString label, int camera_position, bool show_axes, bool show_grid, int stereo)
 : albaViewVTK(label,camera_position,show_axes,show_grid, stereo)
 {
 	m_SliceOrigin[0] = m_SliceOrigin[1] = m_SliceOrigin[2] = 0.0;

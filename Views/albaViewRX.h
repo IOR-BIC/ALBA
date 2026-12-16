@@ -49,7 +49,7 @@ class ALBA_EXPORT albaViewRX: public albaViewVTK
 {
 public:
   /** constructor */
-  albaViewRX(wxString label = "RX", int camera_position = CAMERA_RX_FRONT, bool show_axes = false, bool show_grid = false, int stereo = 0);
+  albaViewRX(albaString label = "RX", int camera_position = CAMERA_RX_FRONT, bool show_axes = false, bool show_grid = false, int stereo = 0);
   /** destructor*/
   virtual ~albaViewRX(); 
 

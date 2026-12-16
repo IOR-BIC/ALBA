@@ -340,7 +340,7 @@ void albaViewManager::FillMenu(wxMenu* menu)
     albaView* v = m_ViewTemplate[i];
 		if(IsVisibleInMenu(v))
 		{
-			albaGUI::AddMenuItem(menu,v->m_Id,v->GetLabel(),v->GetIcon());
+			albaGUI::AddMenuItem(menu,v->m_Id,v->GetLabel().GetCStr(),v->GetIcon());
 		}
   }
 }
@@ -418,7 +418,7 @@ albaView *albaViewManager::ViewCreate(wxString label)
   for(; index<m_TemplateNum; index++)
 	{
     // find the template view of the specified type
-    wxString t = m_ViewTemplate[index]->GetLabel();
+    wxString t = m_ViewTemplate[index]->GetLabel().GetCStr();
 		if(t == label )
 		{
 	    view = m_ViewTemplate[index];

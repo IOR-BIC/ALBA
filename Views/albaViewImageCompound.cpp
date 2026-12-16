@@ -62,7 +62,7 @@ albaCxxTypeMacro(albaViewImageCompound);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewImageCompound::albaViewImageCompound( wxString label, int num_row, int num_col)
+albaViewImageCompound::albaViewImageCompound( albaString label, int num_row, int num_col)
 : albaViewCompound(label,num_row,num_col)
 //----------------------------------------------------------------------------
 {
@@ -128,7 +128,7 @@ void albaViewImageCompound::CreateGuiView()
 
   wxBoxSizer *mainVertSizer = new wxBoxSizer(wxHORIZONTAL);
 
-  m_LutSlider = new albaGUILutSlider(m_GuiView, -1, wxPoint(0, 0), wxSize(500, 24));
+  m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
   m_LutSlider->SetListener(this);
   m_LutSlider->SetSize(500, 24);
   m_LutSlider->SetMinSize(wxSize(500, 24));

@@ -56,7 +56,7 @@
 albaCxxTypeMacro(albaViewImage);
 
 //----------------------------------------------------------------------------
-albaViewImage::albaViewImage(wxString label, int camera_position, bool show_axes, bool show_grid, int stereo)
+albaViewImage::albaViewImage(albaString label, int camera_position, bool show_axes, bool show_grid, int stereo)
 :albaViewVTK(label,camera_position,show_axes,show_grid, stereo)
 {
   m_CurrentImage = NULL;

@@ -54,7 +54,7 @@ public:
 
   albaTypeMacro(albaViewDummy, albaView);
 
-  albaViewDummy(wxString label="viewDummy");
+  albaViewDummy(albaString label="viewDummy");
   ~albaViewDummy(){m_NodeVector.clear();};
   albaView *Copy(bool enableLightCopy = false);
   void VmeAdd(albaVME *vme){m_NodeVector.push_back(vme);};
@@ -85,7 +85,7 @@ protected:
 
 albaCxxTypeMacro(albaViewDummy);
 
-albaViewDummy::albaViewDummy(wxString label):albaView(label)
+albaViewDummy::albaViewDummy(albaString label):albaView(label)
 {
   m_SelectedVme=NULL;
   m_ShownVme=NULL;

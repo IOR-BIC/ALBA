@@ -396,3 +396,9 @@ FILE *albaTryOpenFile(const char *filename, const char *mode)
 	}
 	return pFile;
 }
+
+//----------------------------------------------------------------------------
+bool albaIsAltKeyDown()
+{
+	return wxGetKeyState(WXK_ALT);
+}

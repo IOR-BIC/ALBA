@@ -70,7 +70,7 @@ albaCxxTypeMacro(albaViewSliceSegmentation);
 const int LAST_SLICE_ORIGIN_VALUE_NOT_INITIALIZED = 0;
 
 //----------------------------------------------------------------------------
-albaViewSliceSegmentation::albaViewSliceSegmentation(wxString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */)
+albaViewSliceSegmentation::albaViewSliceSegmentation(albaString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */)
 :albaViewSlice(label,camera_position,show_axes,show_grid, stereo)
 {
 	m_CurrentSegmentation = NULL;

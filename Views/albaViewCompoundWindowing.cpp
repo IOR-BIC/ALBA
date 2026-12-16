@@ -49,7 +49,7 @@
 #include "vtkCamera.h"
 
 //----------------------------------------------------------------------------
-albaViewCompoundWindowing::albaViewCompoundWindowing( wxString label, int num_row, int num_col)
+albaViewCompoundWindowing::albaViewCompoundWindowing( albaString label, int num_row, int num_col)
 : albaViewCompound(label,num_row,num_col)
 {
 	m_LutSlider       = NULL;
@@ -66,7 +66,7 @@ void albaViewCompoundWindowing::CreateGuiView()
 {
 	m_GuiView = new albaGUI(this);
   
-  m_LutSlider = new albaGUILutSlider(m_GuiView,-1,wxPoint(0,0),wxSize(500,24));
+  m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
   m_LutSlider->SetListener(this);
   m_LutSlider->SetSize(500,24);
   m_LutSlider->SetMinSize(wxSize(500,24));

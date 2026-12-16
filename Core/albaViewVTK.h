@@ -49,7 +49,7 @@ class ALBA_EXPORT albaViewVTK: public albaView
 public:
 
   /** constructor */
-  albaViewVTK(const wxString &label = "vtkView", int camera_position = CAMERA_PERSPECTIVE, bool show_axes = true, bool show_grid = false, int stereo = 0, bool show_orientator = false, int axesType = albaAxes::TRIAD);
+  albaViewVTK(const albaString &label = "vtkView", int camera_position = CAMERA_PERSPECTIVE, bool show_axes = true, bool show_grid = false, int stereo = 0, bool show_orientator = false, int axesType = albaAxes::TRIAD);
   /** constructor */
   virtual ~albaViewVTK(); 
   /** RTTI macro */

@@ -37,7 +37,7 @@ albaCxxTypeMacro(albaViewPlot);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewPlot::albaViewPlot(const wxString &label)
+albaViewPlot::albaViewPlot(const albaString &label)
 :albaView(label)
 {
   m_Sg = NULL;

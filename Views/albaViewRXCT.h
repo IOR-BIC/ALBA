@@ -45,7 +45,7 @@ class ALBA_EXPORT albaViewRXCT : public albaViewCompound
 {
 public:
   /** constructor */
-  albaViewRXCT(wxString label = "View RXCT Rotated Volumes Debugger");
+  albaViewRXCT(albaString label = "View RXCT Rotated Volumes Debugger");
   /** destructor*/
   virtual ~albaViewRXCT(); 
   

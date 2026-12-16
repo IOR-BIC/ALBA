@@ -23,6 +23,7 @@ PURPOSE. See the above copyright notice for more information.
 
 #include "albaRWIBase.h"
 #include "albaViewRXCT.h"
+#include "albaGUIDecl.h"
 #include "albaViewVTK.h"
 #include "albaViewRX.h"
 #include "albaViewSlice.h"
@@ -59,7 +60,7 @@ albaCxxTypeMacro(albaViewRXCT);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewRXCT::albaViewRXCT(wxString label)
+albaViewRXCT::albaViewRXCT(albaString label)
 : albaViewCompound(label, 1, 3)
 {
   m_BorderColor[0][0] = 1; m_BorderColor[0][1] = 0; m_BorderColor[0][2] = 0;
@@ -558,7 +559,7 @@ void albaViewRXCT::OnEventMouseMove( albaEvent *e )
 	BoundsValidate(newSliceLocalOrigin);
 
 
-	bool altPressed = wxGetKeyState(WXK_ALT);
+	bool altPressed = albaIsAltKeyDown();
 
 	if (altPressed)
 	{
@@ -870,7 +871,7 @@ void albaViewRXCT::CreateGuiView()
   // create three windowing widgets
   for (int i = RX_FRONT_VIEW; i < VIEWS_NUMBER; i++)
   {
-    m_LutSliders[i] = new albaGUILutSlider(m_GuiView,-1,wxPoint(0,0),wxSize(10,24));
+    m_LutSliders[i] = new albaGUILutSlider(m_GuiView, -1, 10, 24, true);
     m_LutSliders[i]->SetListener(this);
 		m_LutSliders[i]->SetSize(10,24);
     m_LutSliders[i]->SetMinSize(wxSize(10,24));

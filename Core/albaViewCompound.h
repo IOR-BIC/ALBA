@@ -49,7 +49,7 @@ albaViewCompound doesn't have a Scenegraph, nor knowledge about VTK /sa albaView
 class ALBA_EXPORT albaViewCompound: public albaView
 {
 public:
-  albaViewCompound(const wxString &label = "View Compound", int num_row = 1, int num_col = 2);
+  albaViewCompound(const albaString &label = "View Compound", int num_row = 1, int num_col = 2);
   virtual ~albaViewCompound(); 
 
   albaTypeMacro(albaViewCompound, albaView);

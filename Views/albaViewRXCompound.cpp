@@ -60,7 +60,7 @@ albaCxxTypeMacro(albaViewRXCompound);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewRXCompound::albaViewRXCompound(wxString label)
+albaViewRXCompound::albaViewRXCompound(albaString label)
 : albaViewCompound(label, 1, 3)
 //----------------------------------------------------------------------------
 {
@@ -248,7 +248,7 @@ void albaViewRXCompound::CreateGuiView()
   // create three windowing widgets
   for (int i = RX_FRONT_VIEW; i < VIEWS_NUMBER; i++)
   {
-    m_LutSliders[i] = new albaGUILutSlider(m_GuiView,-1,wxPoint(0,0),wxSize(10,24));
+    m_LutSliders[i] = new albaGUILutSlider(m_GuiView, -1, 10, 24, true);
     //EnableWidgets(m_CurrentVolume != NULL);
     m_LutSliders[i]->SetListener(this);
     m_LutSliders[i]->SetMinSize(wxSize(500,24));

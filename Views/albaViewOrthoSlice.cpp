@@ -63,7 +63,7 @@ albaCxxTypeMacro(albaViewOrthoSlice);
 
 
 //----------------------------------------------------------------------------
-albaViewOrthoSlice::albaViewOrthoSlice(wxString label)
+albaViewOrthoSlice::albaViewOrthoSlice(albaString label)
 : albaViewCompound(label, 2, 2)
 //----------------------------------------------------------------------------
 {
@@ -132,9 +132,6 @@ void albaViewOrthoSlice::Create()
 void albaViewOrthoSlice::VmeShow(albaVME *vme, bool show)
 //----------------------------------------------------------------------------
 {
-	wxWindowDisabler wait1;
-	wxBusyCursor wait2;
-
   // Disable Visual pipes plug at run time
   m_CanPlugVisualPipes=false;
 
@@ -259,7 +256,7 @@ void albaViewOrthoSlice::CreateGuiView()
 {
   m_GuiView = new albaGUI(this);
 
-  m_LutSlider = new albaGUILutSlider(m_GuiView,-1,wxPoint(0,0),wxSize(500,24));
+  m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
   m_LutSlider->SetListener(this);
   m_LutSlider->SetSize(500,24);
   m_LutSlider->SetMinSize(wxSize(500,24));
@@ -331,7 +328,7 @@ void albaViewOrthoSlice::OnEvent(albaEventBase *alba_event)
 			{
 				if (this->m_CurrentVolume == NULL && m_Snap)
 				{
-					wxMessageBox("You can't switch to snap modality!");
+					albaWarningMessage("You can't switch to snap modality!");
 					m_Snap = 0;
 					m_Gui->Update();
 				}
@@ -481,7 +478,7 @@ void albaViewOrthoSlice::PackageView()
 {
   int cam_pos[4] = {CAMERA_OS_P, CAMERA_OS_X, CAMERA_OS_Y, CAMERA_OS_Z};
   
-  wxString viewName[4] = {"perspective","camera x","camera y","camera z"};
+  albaString viewName[4] = {"perspective","camera x","camera y","camera z"};
 
 	bool TICKs[4]={false,false,true,true};
   for(int v=PERSPECTIVE_VIEW; v<VIEWS_NUMBER; v++)

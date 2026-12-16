@@ -102,7 +102,7 @@ enum AXIS_ID
 };
 
 //----------------------------------------------------------------------------
-albaViewArbitrarySlice::albaViewArbitrarySlice(wxString label, bool show_ruler)
+albaViewArbitrarySlice::albaViewArbitrarySlice(albaString label, bool show_ruler)
 	: albaViewCompoundWindowing(label, 1, 2)
 {
 	m_ViewArbitrary   = NULL;
@@ -586,11 +586,11 @@ albaGUI* albaViewArbitrarySlice::CreateGui()
 
 	m_Gui->Divider(1);
 
-	albaString Text[2]={_("Translation"),_("Rotation")};
+	albaString Text[2]={"Translation","Rotation"};
 	m_Gui->Radio(ID_COMBO_GIZMOS, "Gizmo", &m_TypeGizmo, 2, Text);
 
 	//button to reset at the start position
-	m_Gui->Button(ID_RESET,_("Reset"),"");
+	m_Gui->Button(ID_RESET,"Reset","");
 
 	m_Gui->Divider();
 	
@@ -647,7 +647,7 @@ void albaViewArbitrarySlice::CreateGuiView()
 	m_GuiView = new albaGUI(this);
 
 	wxBoxSizer *mainVertSizer = new wxBoxSizer(wxHORIZONTAL);
-	m_LutSlider = new albaGUILutSlider(m_GuiView, -1, wxPoint(0, 0), wxSize(500, 24));
+	m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
 	m_LutSlider->SetListener(this);
 	m_LutSlider->SetSize(500, 24);
 	m_LutSlider->SetMinSize(wxSize(500, 24));

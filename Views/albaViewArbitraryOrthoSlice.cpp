@@ -99,7 +99,7 @@ enum ARBITRARY_SUBVIEW_ID
 albaVME *GLO_CurrentVolume;
 
 //----------------------------------------------------------------------------
-albaViewArbitraryOrthoSlice::albaViewArbitraryOrthoSlice(wxString label, albaAxes::AXIS_TYPE_ENUM axesType) : albaViewCompoundWindowing(label, 2, 2)
+albaViewArbitraryOrthoSlice::albaViewArbitraryOrthoSlice(albaString label, albaAxes::AXIS_TYPE_ENUM axesType) : albaViewCompoundWindowing(label, 2, 2)
 {
 	m_AxesType = axesType;
 	m_InputVolume = NULL;
@@ -511,8 +511,8 @@ albaGUI* albaViewArbitraryOrthoSlice::CreateGui()
 	m_Gui = albaView::CreateGui();
 
 	m_Gui->Label("");
-	m_Gui->Button(ID_RESET,_("Reset slices"),"");
-	m_Gui->Button(ID_LOAD_FROM_REFSYS, _("Load from Refsys"), "");
+	m_Gui->Button(ID_RESET,"Reset slices","");
+	m_Gui->Button(ID_LOAD_FROM_REFSYS, "Load from Refsys", "");
 
 	m_Gui->Divider();
 	m_Gui->Bool(ID_GPUENABLED, "Enable GPU Acceleration", &m_EnableGPU, 1, "Enable GPU Acceleration");
@@ -755,7 +755,7 @@ void albaViewArbitraryOrthoSlice::CreateGuiView()
 	m_GuiView = new albaGUI(this);
 
 	//m_GuiView->Label("");
-	m_LutSlider = new albaGUILutSlider(m_GuiView, -1, wxPoint(0, 0), wxSize(500, 24));
+	m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
 	m_LutSlider->SetListener(this);
 	m_LutSlider->SetSize(500, 24);
 	m_LutSlider->SetMinSize(wxSize(500, 24));
@@ -1227,7 +1227,7 @@ bool albaViewArbitraryOrthoSlice::AcceptRefSys(albaVME *node)
 void albaViewArbitraryOrthoSlice::OnLoadFromRefsys()
 {
 	GLO_CurrentVolume = m_InputVolume;
-	albaVME *n = GetLogicManager()->ChooseVME(_("Choose RefSys"), &albaViewArbitraryOrthoSlice::AcceptRefSys);
+	albaVME *n = GetLogicManager()->ChooseVME("Choose RefSys", &albaViewArbitraryOrthoSlice::AcceptRefSys);
 	
 	if (n != NULL)
 		RestoreViewsParamsFromVMETags(n);

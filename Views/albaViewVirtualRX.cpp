@@ -63,7 +63,7 @@ albaCxxTypeMacro(albaViewVirtualRX);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewVirtualRX::albaViewVirtualRX(wxString label)
+albaViewVirtualRX::albaViewVirtualRX(albaString label)
 	: albaViewCompound(label, 1, 3)
 {
 	m_LutWidget = NULL;
@@ -377,19 +377,19 @@ albaGUI* albaViewVirtualRX::CreateGui()
 	m_Gui->Label("Projection");
 
 	m_ProjectionRangeGuiSliderX = NULL;
-	m_ProjectionRangeGuiSliderX = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, wxPoint(0, 0), wxSize(-1, 24));
+	m_ProjectionRangeGuiSliderX = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, -1, 24, true);
 	m_ProjectionRangeGuiSliderX->SetListener(this);
 	m_ProjectionRangeGuiSliderX->SetText(1, "Front");
 	m_Gui->Add(m_ProjectionRangeGuiSliderX);
 	
 	m_ProjectionRangeGuiSliderY = NULL;
-	m_ProjectionRangeGuiSliderY = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, wxPoint(0, 0), wxSize(-1, 24));
+	m_ProjectionRangeGuiSliderY = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, -1, 24, true);
 	m_ProjectionRangeGuiSliderY->SetListener(this);
 	m_ProjectionRangeGuiSliderY->SetText(1, "Side");
 	m_Gui->Add(m_ProjectionRangeGuiSliderY);
 
 // 	m_ProjectionRangeGuiSliderZ = NULL;
-// 	m_ProjectionRangeGuiSliderZ = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, wxPoint(0, 0), wxSize(-1, 24));
+// 	m_ProjectionRangeGuiSliderZ = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, -1, 24, true);
 // 	m_ProjectionRangeGuiSliderZ->SetListener(this);
 // 	m_ProjectionRangeGuiSliderZ->SetText(1, "Top");
 // 	m_Gui->Add(m_ProjectionRangeGuiSliderZ);
@@ -421,7 +421,7 @@ void albaViewVirtualRX::CreateGuiView()
 	// Create three windowing widgets
 	for (int i = RX_FRONT_VIEW; i < VIEWS_NUMBER; i++)
 	{
-		m_LutSliders[i] = new albaGUILutSlider(m_GuiView, -1, wxPoint(0, 0), wxSize(10, 24));
+		m_LutSliders[i] = new albaGUILutSlider(m_GuiView, -1, 10, 24, true);
 		m_LutSliders[i]->SetListener(this);
 		m_LutSliders[i]->SetMinSize(wxSize(500, 24));
 		lutsSizer->Add(m_LutSliders[i], wxALIGN_CENTER | wxRIGHT);

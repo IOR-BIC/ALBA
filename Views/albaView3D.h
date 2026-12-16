@@ -44,7 +44,7 @@ initialize the visual pipe according to the camera position that is passed throu
 class ALBA_EXPORT albaView3D: public albaViewVTK
 {
 public:
-  albaView3D(wxString label = "3D", int camera_position = CAMERA_PERSPECTIVE, bool show_axes = false, bool show_grid = false, int stereo = 0);
+  albaView3D(albaString label = "3D", int camera_position = CAMERA_PERSPECTIVE, bool show_axes = false, bool show_grid = false, int stereo = 0);
   virtual ~albaView3D(); 
 
   albaTypeMacro(albaView3D, albaViewVTK);
@@ -126,7 +126,6 @@ protected:
 	double             m_Gamma;
 	albaGUIFloatSlider    *m_GammaSlider;
 	albaColor            m_VolumeColor;
-	wxColor            m_ImageColor;
 	double             m_ImageAngle;
 	double             m_Offset[2];
 	double             m_CameraAngle;

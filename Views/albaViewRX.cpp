@@ -54,7 +54,7 @@ albaCxxTypeMacro(albaViewRX);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewRX::albaViewRX(wxString label, int camera_position, bool show_axes, bool show_grid,  int stereo)
+albaViewRX::albaViewRX(albaString label, int camera_position, bool show_axes, bool show_grid,  int stereo)
 :albaViewVTK(label,camera_position,show_axes,show_grid,stereo)
 {
   m_CurrentVolume = NULL;

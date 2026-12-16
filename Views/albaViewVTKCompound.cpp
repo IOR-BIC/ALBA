@@ -66,7 +66,7 @@ albaCxxTypeMacro(albaViewVTKCompound);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewVTKCompound::albaViewVTKCompound( wxString label, int num_row, int num_col)
+albaViewVTKCompound::albaViewVTKCompound( albaString label, int num_row, int num_col)
 : albaViewCompoundWindowing(label,num_row,num_col)
 {
   m_ViewVTK = NULL;

@@ -50,7 +50,7 @@ albaViewPlot is a View that got a albaXYPlot and plot curves on a plane.
 class ALBA_EXPORT albaViewPlot: public albaView
 {
 public:
-  albaViewPlot(const wxString &label = "plot View");
+  albaViewPlot(const albaString &label = "plot View");
   virtual ~albaViewPlot();
 
   albaTypeMacro(albaViewPlot, albaView);

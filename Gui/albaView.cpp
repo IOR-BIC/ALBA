@@ -43,7 +43,7 @@ albaCxxAbstractTypeMacro(albaView);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaView::albaView(const wxString &label)
+albaView::albaView(const albaString &label)
 {
 	m_Label					= label;
   m_Name					= "";
