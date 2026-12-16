@@ -33,14 +33,6 @@ SET(PROJECT_SRCS
   albaVMEProsthesis.cpp                 	albaVMEProsthesis.h
 )
 
-IF (ALBA_USE_CRYPTO)
-SET(PROJECT_SRCS  ${PROJECT_SRCS}
-  albaCrypt.cpp  							albaCrypt.h
-  )
-
-	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
-ENDIF (ALBA_USE_CRYPTO)
-
 IF (ALBA_USE_VTK)
   SET(PROJECT_SRCS  ${PROJECT_SRCS}
   albaVMEGeneric.cpp  						albaVMEGeneric.h
@@ -81,10 +73,6 @@ SUBDIRS(DataPipes)
 # List libraries that are needed by this project.
 #SET(PROJECT_LIBS albaCore vtkALBA)
 SET(PROJECT_LIBS albaDataPipes ${wxWidgets_LIBRARIES})
-
-IF (ALBA_USE_CRYPTO)
-  SET(PROJECT_LIBS ${PROJECT_LIBS} Crypto)
-ENDIF (ALBA_USE_CRYPTO)
 
 IF (ALBA_USE_VTK)
   SET(PROJECT_LIBS ${PROJECT_LIBS} ${VTK_LIBRARIES})

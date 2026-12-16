@@ -30,7 +30,7 @@ class albaTool2DMeasurePoint;
 class ALBA_EXPORT albaOpCreatePolyline: public albaOp
 {
 public:
-  albaOpCreatePolyline(const wxString &label = "Create Polyline");
+  albaOpCreatePolyline(const albaString &label = "Create Polyline");
   ~albaOpCreatePolyline(); 
 
   albaTypeMacro(albaOpCreatePolyline, albaOp);

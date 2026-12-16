@@ -56,7 +56,7 @@ performing mouse dragging.
 class ALBA_EXPORT albaOpExtrusionHoles: public albaOp
 {
 public:
-	albaOpExtrusionHoles(const wxString &label = "Extrude Holes");
+	albaOpExtrusionHoles(const albaString &label = "Extrude Holes");
 	~albaOpExtrusionHoles(); 
 
 	virtual void OnEvent(albaEventBase *alba_event);

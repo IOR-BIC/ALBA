@@ -29,6 +29,7 @@
 #include "albaGUITimeBar.h"  
 #include <wx/treectrl.h> // per floor
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaPics.h"  //SIL. 7-4-2005: 
 #include "albaGUIPicButton.h"
 #include "albaGUIValidator.h"

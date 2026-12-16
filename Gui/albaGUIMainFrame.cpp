@@ -25,12 +25,19 @@
 
 
 #include "albaGUIMainFrame.h"
+#include <wx/config.h>
 #include "albaGUIViewArea.h"
 #include <wx/icon.h>
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaPics.h"
 #include "albaAbsLogicManager.h"
+#include "albaGUI.h"
+#include "albaGUIViewPage.h"
+#include "albaGUIFileHistory.h"
+#include "albaString.h"
+#include <wx/toolbar.h>
 
 #ifdef __WIN32__
 #include <malloc.h>
@@ -81,6 +88,8 @@ albaGUIMainFrame::albaGUIMainFrame(const wxString& title, const wxPoint& pos, co
   m_UserAlerted = false;
 
   m_Listener = NULL;
+  m_ToolBar = NULL;
+  m_ViewListSeparator = NULL;
   CreateStatusbar();
   Centre();
 
@@ -381,10 +390,10 @@ void albaGUIMainFrame::ProgressBarSetVal(int progress)
   }
 }
 //-----------------------------------------------------------
-void albaGUIMainFrame::ProgressBarSetText(wxString *msg)
+void albaGUIMainFrame::ProgressBarSetText(const char *msg)
 //-----------------------------------------------------------
 {
-  if(msg) SetStatusText(*msg,0);
+  if(msg) SetStatusText(msg,0);
 }
 //-----------------------------------------------------------
 void albaGUIMainFrame::RenderStart()
@@ -479,4 +488,249 @@ bool albaGUIMainFrame::DockPaneIsShown(wxWindow *window)
   return false;
 }
 
+//----------------------------------------------------------------------------
+wxMenu *albaGUIMainFrame::FindMenu(const char *path, bool create)
+{
+	wxMenuBar *menuBar = GetMenuBar();
+	if (menuBar == NULL || path == NULL)
+		return NULL;
 
+	std::vector<albaString> labels = albaString(path).Tokenize("/");
+	if (labels.empty())
+		return NULL;
+
+	int index = menuBar->FindMenu(labels[0].GetCStr());
+	if (index == wxNOT_FOUND)
+		return NULL;
+
+	// wxMenu::FindItem(label) is not used because it also searches inside the submenus and can return
+	// an item with the label of the submenu (e.g. the "Segmentation" operation inside the "Segmentation" menu)
+	wxMenu *menu = menuBar->GetMenu(index);
+	for (int i = 1; i < labels.size(); i++)
+	{
+		wxString label = wxMenuItem::GetLabelText(labels[i].GetCStr());
+		wxMenu *subMenu = NULL;
+		wxMenuItemList &items = menu->GetMenuItems();
+		for (wxMenuItemList::iterator it = items.begin(); it != items.end() && subMenu == NULL; ++it)
+			if ((*it)->IsSubMenu() && (*it)->GetItemLabelText() == label)
+				subMenu = (*it)->GetSubMenu();
+
+		if (subMenu == NULL)
+		{
+			if (!create)
+				return NULL;
+			subMenu = new wxMenu;
+			menu->AppendSubMenu(subMenu, labels[i].GetCStr());
+		}
+		menu = subMenu;
+	}
+	return menu;
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::AddMenu(const char *path)
+{
+	albaString menuPath = path;
+	int pos = menuPath.FindLast("/");
+	if (pos < 0)
+	{
+		if (GetMenuBar() == NULL)
+			SetMenuBar(new wxMenuBar);
+		GetMenuBar()->Append(new wxMenu, path);
+	}
+	else
+	{
+		wxMenu *menu = FindMenu(menuPath.SubString(0, pos - 1).GetCStr(), false);
+		if (menu)
+			menu->AppendSubMenu(new wxMenu, menuPath.SubString(pos + 1, menuPath.Length() - 1).GetCStr());
+	}
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::AddMenuItem(const char *path, int id, const char *label, char **icon, bool checkItem)
+{
+	wxMenu *menu = FindMenu(path, true);
+	if (menu == NULL)
+		return;
+	if (checkItem)
+		menu->AppendCheckItem(id, label);
+	else
+		albaGUI::AddMenuItem(menu, id, label, icon);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::AddMenuSeparator(const char *path)
+{
+	wxMenu *menu = FindMenu(path, false);
+	if (menu)
+		menu->AppendSeparator();
+}
+//----------------------------------------------------------------------------
+bool albaGUIMainFrame::HasMenu(const char *path)
+{
+	return FindMenu(path, false) != NULL;
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::SetFileHistoryMenu(albaGUIFileHistory *history, const char *path)
+{
+	wxMenu *menu = FindMenu(path, false);
+	if (history && menu)
+		history->UseMenu(menu);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::EnableCommand(int id, bool enable)
+{
+	// the items are always searched because during the shutdown they may be already destroyed
+	if (GetMenuBar() && GetMenuBar()->FindItem(id))
+		GetMenuBar()->Enable(id, enable);
+	if (m_ToolBar)
+		m_ToolBar->EnableTool(id, enable);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::CheckCommand(int id, bool check)
+{
+	wxMenuItem *item = GetMenuBar() ? GetMenuBar()->FindItem(id) : NULL;
+	if (item && item->IsCheckable())
+		item->Check(check);
+	if (m_ToolBar)
+		m_ToolBar->ToggleTool(id, check);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::AddToolbarItem(int id, const char *tooltip, const char *pictureName, bool toggle, bool pressed)
+{
+	if (m_ToolBar == NULL)
+	{
+		m_ToolBar = new wxToolBar(this, MENU_VIEW_TOOLBAR, wxPoint(0, 0), wxSize(-1, -1), wxTB_FLAT | wxTB_NODIVIDER);
+		m_ToolBar->SetMargins(0, 0);
+		m_ToolBar->SetToolSeparation(2);
+		m_ToolBar->SetToolBitmapSize(wxSize(20, 20));
+	}
+	wxBitmap bitmap = albaPictureFactory::GetPictureFactory()->GetBmp(pictureName);
+	if (toggle)
+	{
+		m_ToolBar->AddCheckTool(id, tooltip, bitmap, wxNullBitmap, tooltip);
+		m_ToolBar->ToggleTool(id, pressed);
+	}
+	else
+		m_ToolBar->AddTool(id, tooltip, bitmap);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::AddToolbarSeparator()
+{
+	if (m_ToolBar)
+		m_ToolBar->AddSeparator();
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::PlugToolbar()
+{
+	if (m_ToolBar == NULL)
+		return;
+
+	m_ToolBar->Realize();
+	AddDockPane(m_ToolBar, wxPaneInfo()
+		.Name("toolbar")
+		.Caption(wxT("Toolbar"))
+		.Top()
+		.Layer(2)
+		.ToolbarPane()
+		.LeftDockable(false)
+		.RightDockable(false)
+		.Floatable(false)
+		.Movable(false)
+		.Gripper(false)
+	);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::CreateViewAreaMenu()
+{
+	wxMenu *windowMenu = FindMenu("Window", false);
+	if (windowMenu == NULL)
+		return;
+	if (windowMenu->GetMenuItemCount() > 0)
+		windowMenu->AppendSeparator();
+	windowMenu->AppendCheckItem(MENU_VIEW_AREA_MAXIMIZE, "Maximized view\tCtrl+M");
+	windowMenu->Append(MENU_VIEW_AREA_CLOSE, "Close view\tCtrl+F4");
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::UpdateViewAreaMenu()
+{
+	albaGUIViewPage *active = m_ViewArea->GetActivePage();
+	CheckCommand(MENU_VIEW_AREA_MAXIMIZE, m_ViewArea->IsMaximized());
+	EnableCommand(MENU_VIEW_AREA_CLOSE, active != NULL);
+
+	wxMenu *windowMenu = FindMenu("Window", false);
+	if (windowMenu == NULL)
+		return;
+
+	// The list of the open views follows the Close view item, after a separator
+	for (int id = MENU_VIEW_AREA_LIST_FIRST; id <= MENU_VIEW_AREA_LIST_LAST; id++)
+		if (windowMenu->FindChildItem(id))
+			windowMenu->Destroy(id);
+	if (m_ViewListSeparator)
+		windowMenu->Destroy(m_ViewListSeparator);
+	m_ViewListSeparator = NULL;
+
+	size_t pos;
+	std::vector<albaGUIViewPage *> pages = m_ViewArea->GetPages();
+	if (pages.empty() || !windowMenu->FindChildItem(MENU_VIEW_AREA_CLOSE, &pos))
+		return;
+	m_ViewListSeparator = windowMenu->InsertSeparator(++pos);
+	int count = wxMin((int)pages.size(), MENU_VIEW_AREA_LIST_LAST - MENU_VIEW_AREA_LIST_FIRST + 1);
+	for (int i = 0; i < count; i++)
+	{
+		wxString caption = m_ViewArea->GetViewCaption(pages[i]);
+		wxString label = i < 9 ? wxString::Format("&%d %s", i + 1, caption) : caption;
+		windowMenu->InsertCheckItem(pos + 1 + i, MENU_VIEW_AREA_LIST_FIRST + i, label)->Check(pages[i] == active);
+	}
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::SaveLayout()
+{
+	wxConfig config(wxEmptyString);
+	wxRect rect = IsMaximized() ? wxRect(GetPosition(), GetSize()) : GetRect();
+	config.Write("Layout_Maximized", IsMaximized());
+	config.Write("Layout_X", rect.x);
+	config.Write("Layout_Y", rect.y);
+	config.Write("Layout_Width", rect.width);
+	config.Write("Layout_Height", rect.height);
+	config.Write("Layout_Panes", m_DockManager.SavePerspective());
+	config.Flush();
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::RestoreLayout()
+{
+	wxConfig config(wxEmptyString);
+	SetMinSize(wxSize(800, 580));
+
+	int x, y, width, height;
+	if (config.Read("Layout_X", &x) && config.Read("Layout_Y", &y) && config.Read("Layout_Width", &width) && config.Read("Layout_Height", &height))
+		SetSize(wxMax(0, x), wxMax(0, y), width, height);
+
+	wxString perspective;
+	if (config.Read("Layout_Panes", &perspective))
+	{
+		// the panes missing in the saved layout (added in a newer version) keep their visibility
+		wxPaneInfoArray &panes = m_DockManager.GetAllPanes();
+		std::vector<bool> shown;
+		for (int i = 0; i < panes.GetCount(); i++)
+			shown.push_back(panes[i].IsShown());
+
+		m_DockManager.LoadPerspective(perspective, false);
+
+		for (int i = 0; i < panes.GetCount(); i++)
+		{
+			wxPaneInfo &pane = panes[i];
+			if (!perspective.Contains("name=" + pane.m_Name + ";"))
+				pane.Show(shown[i]);
+			// the toolbars get the size of their current buttons
+			if (pane.IsToolbar() && pane.m_Window)
+				pane.BestSize(pane.m_Window->GetBestSize());
+		}
+		// the time bar is shown only when the data change in time
+		wxPaneInfo &timeBar = m_DockManager.GetPane("timebar");
+		if (timeBar.IsOk())
+			timeBar.Hide();
+		m_DockManager.Update();
+	}
+
+	bool maximized;
+	if (config.Read("Layout_Maximized", &maximized) && maximized)
+		Maximize();
+}

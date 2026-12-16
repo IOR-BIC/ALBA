@@ -31,9 +31,7 @@
 
 class albaObserver;
 class albaVME;
-class wxGauge;
 class albaWizardManager;
-class wxStaticText;
 
 #ifdef ALBA_EXPORT
 #include "albaDllMacros.h"
@@ -53,23 +51,23 @@ public:
   albaWizard();
 
   /** Default constructor */
-  albaWizard(const wxString &label, const wxString &name="");
+  albaWizard(const albaString &label, const albaString &name="");
 
   /** Default destructor */
   ~albaWizard();
 
 
   /** Sets the menu path */
-  void SetMenuPath(wxString path);
+  void SetMenuPath(albaString path);
   
   /** Sets the menu path */
-  wxString GetMenuPath();
+  albaString GetMenuPath();
 
   /** Return the Menu label of the wizard*/
-  wxString GetLabel();
+  albaString GetLabel();
 
   /** Return the name of the wizard*/
-  wxString GetName();
+  albaString GetName();
 
   /** Initialize wizard's variables according to the parameter's list. */
   virtual void SetParameters(void *param) {};
@@ -135,10 +133,10 @@ private:
   
   std::vector <albaWizardBlock *> m_Blocks;
   albaWizardBlock *m_CurrentBlock; 
-  wxString        m_MenuPath;
+  albaString        m_MenuPath;
   int							m_Id; ///< Index of the wizard referring to the wizard list.
-  wxString				m_Label; ///< Label of the wizard that will appear on menu.
-  wxString				m_Name; ///< Label of the wizard that will appear on menu.
+  albaString				m_Label; ///< Label of the wizard that will appear on menu.
+  albaString				m_Name; ///< Label of the wizard that will appear on menu.
   albaVME	        *m_SelectedVME;
   bool            m_ShowProgressBar;
 

@@ -48,7 +48,7 @@ PURPOSE.  See the above copyright notice for more information.
 albaCxxAbstractTypeMacro(albaOpExporterFEMCommon);
 
 //----------------------------------------------------------------------------
-albaOpExporterFEMCommon::albaOpExporterFEMCommon(const wxString &label) :
+albaOpExporterFEMCommon::albaOpExporterFEMCommon(const albaString &label) :
 albaOp(label)
 {
 	m_OpType = OPTYPE_EXPORTER;
@@ -119,7 +119,7 @@ void albaOpExporterFEMCommon::CreateGui()
 		m_BackPropGui->Divider();
 		m_BackPropGui->Divider();
 
-		const wxString densityChoices[] = { "Single interval", "Three intervals" };
+		const albaString densityChoices[] = { "Single interval", "Three intervals" };
 		m_BackPropGui->Combo(ID_RHO_DENSITY_INTERVALS_NUMBER, "", &m_Configuration.densityIntervalsNumber, 2, densityChoices);
 
 		m_GuiASDensityOneInterval = new albaGUI(this);

@@ -1,3 +1,11 @@
 # Top-level modules that must not use wxWidgets, checked by
 # "wx-usage.ps1 -Check". Add a module here when its wx uses are removed.
 # One module name per line; text after # is ignored.
+Service
+IO
+vtkALBA
+GPUAPI
+VME
+VisualPipes
+Interaction
+Views

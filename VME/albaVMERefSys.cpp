@@ -346,25 +346,25 @@ albaGUI* albaVMERefSys::CreateGui()
   m_Gui->SetListener(this);
   m_Gui->Divider();
 
-  m_Gui->Double(ID_SCALE_FACTOR,_("Scale"),&m_ScaleFactor);
+  m_Gui->Double(ID_SCALE_FACTOR,"Scale",&m_ScaleFactor);
   m_Gui->Divider();
 
-	wxString choises[3]={"Normal (free to move)","Select Origin","Select Plane"};
+	albaString choises[3]={"Normal (free to move)","Select Origin","Select Plane"};
 	m_Gui->Radio(ID_RADIO,"",&m_Modality,3,choises);
 
 	albaVME *origin_vme = GetOriginVME();
-  m_OriginVmeName = origin_vme ? origin_vme->GetName() : _("None");
-  m_Gui->Button(ID_REF_SYS_ORIGIN,&m_OriginVmeName,_("Origin"), _("Select the vme origin ABS position for the reference system"));
+  m_OriginVmeName = origin_vme ? origin_vme->GetName() : "None";
+  m_Gui->Button(ID_REF_SYS_ORIGIN,&m_OriginVmeName,"Origin", "Select the vme origin ABS position for the reference system");
 	m_Gui->Enable(ID_REF_SYS_ORIGIN,origin_vme!=NULL);
 
   albaVME *point1_vme = GetPoint1VME();
-  m_Point1VmeName = point1_vme ? point1_vme->GetName() : _("None");
-  m_Gui->Button(ID_POINT1,&m_Point1VmeName,_("Point 1"), _("Select the Point 1"));
+  m_Point1VmeName = point1_vme ? point1_vme->GetName() : "None";
+  m_Gui->Button(ID_POINT1,&m_Point1VmeName,"Point 1", "Select the Point 1");
 	m_Gui->Enable(ID_POINT1,point1_vme!=NULL);
 
   albaVME *point2_vme = GetPoint2VME();
-  m_Point2VmeName = point2_vme ? point2_vme->GetName() : _("None");
-  m_Gui->Button(ID_POINT2,&m_Point2VmeName,_("Point 2"), _("Select the Point 2"));
+  m_Point2VmeName = point2_vme ? point2_vme->GetName() : "None";
+  m_Gui->Button(ID_POINT2,&m_Point2VmeName,"Point 2", "Select the Point 2");
 	m_Gui->Enable(ID_POINT2,point2_vme!=NULL);
 	
  	m_Gui->Update();
@@ -390,7 +390,7 @@ void albaVMERefSys::OnEvent(albaEventBase *alba_event)
       case ID_POINT2:
       {
         albaID button_id = e->GetId();
-        albaVME *n = GetLogicManager()->ChooseVME(_("Choose vme"), &albaVMERefSys::LandmarkAccept);
+        albaVME *n = GetLogicManager()->ChooseVME("Choose vme", &albaVMERefSys::LandmarkAccept);
         if (n != NULL)
         {
           if (button_id == ID_REF_SYS_ORIGIN)

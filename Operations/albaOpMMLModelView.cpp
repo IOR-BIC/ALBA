@@ -16,6 +16,7 @@
 
 #include "albaDefines.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaOpMMLModelView.h"
 #include "albaSmartPointer.h"
 #include "vtkPolyData.h"

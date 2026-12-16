@@ -21,6 +21,7 @@
 // Include :
 //----------------------------------------------------------------------------
 #include "albaGUIDialog.h"
+#include "albaColor.h"
 
 #include "vtkProp.h"
 #include "vtkALBATransferFunction2D.h"
@@ -134,7 +135,7 @@ protected:
   double          m_SliceLevel;
   double          m_SliceWinowing;
   wxString        m_WidgetName;
-  wxColour        m_WidgetColor;
+  albaColor        m_WidgetColor;
   wxString        m_Filename;
   albaGUIRangeSlider *m_ValueSlider;
   albaGUIRangeSlider *m_GradientSlider;

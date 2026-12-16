@@ -35,7 +35,7 @@ class albaVME;
 class ALBA_EXPORT albaOpExporterPLY: public albaOp
 {
 public:
-  albaOpExporterPLY(const wxString &label = "STLExporter");
+  albaOpExporterPLY(const albaString &label = "STLExporter");
  ~albaOpExporterPLY(); 
   
   albaTypeMacro(albaOpExporterPLY, albaOp);

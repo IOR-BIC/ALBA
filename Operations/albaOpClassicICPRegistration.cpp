@@ -24,6 +24,7 @@
 #include <wx/wxprec.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaOp.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -49,7 +50,7 @@
 albaCxxTypeMacro(albaOpClassicICPRegistration);
 
 //----------------------------------------------------------------------------
-albaOpClassicICPRegistration::albaOpClassicICPRegistration(wxString label) :
+albaOpClassicICPRegistration::albaOpClassicICPRegistration(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

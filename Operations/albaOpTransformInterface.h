@@ -55,7 +55,7 @@ class albaVME;
 class ALBA_EXPORT albaOpTransformInterface : public albaOp
 {
 public:
-  albaOpTransformInterface(const wxString &label = "TransformInterface");
+  albaOpTransformInterface(const albaString &label = "TransformInterface");
   virtual ~albaOpTransformInterface(); 
 
   albaTypeMacro(albaOpTransformInterface, albaOp);

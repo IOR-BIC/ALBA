@@ -43,7 +43,7 @@ Scale vme dataset using the scaling gizmo or gui text entries
 class ALBA_EXPORT albaOpScaleDataset : public albaOpTransformInterface
 {
 public:
-  albaOpScaleDataset(const wxString &label = "Scale Dataset");
+  albaOpScaleDataset(const albaString &label = "Scale Dataset");
  ~albaOpScaleDataset(); 
   virtual void OnEvent(albaEventBase *alba_event);
   

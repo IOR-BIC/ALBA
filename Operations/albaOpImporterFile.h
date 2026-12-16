@@ -38,7 +38,7 @@ using m_FileName, drag and drop functionality is automatically enabled in ALBA a
 class ALBA_EXPORT albaOpImporterFile : public albaOp
 {
 public:
-	albaOpImporterFile(const wxString &label = "Importer");
+	albaOpImporterFile(const albaString &label = "Importer");
 	~albaOpImporterFile();
 
 	albaTypeMacro(albaOpImporterFile, albaOp);

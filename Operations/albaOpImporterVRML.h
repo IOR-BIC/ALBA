@@ -41,7 +41,7 @@ class albaVMEGroup;
 class ALBA_EXPORT albaOpImporterVRML: public albaOpImporterFile
 {
 public:
-           albaOpImporterVRML(const wxString &label = "VRMLImporter");
+           albaOpImporterVRML(const albaString &label = "VRMLImporter");
 	virtual ~albaOpImporterVRML();
 	
   albaTypeMacro(albaOpImporterVRML, albaOpImporterFile);

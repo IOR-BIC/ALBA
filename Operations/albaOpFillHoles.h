@@ -51,7 +51,7 @@ class ALBA_EXPORT albaOpFillHoles: public albaOp
 {
 public:
   /** constructor*/
-	albaOpFillHoles(const wxString &label = "Fill Holes");
+	albaOpFillHoles(const albaString &label = "Fill Holes");
   /** destructor */
 	~albaOpFillHoles(); 
 

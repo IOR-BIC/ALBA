@@ -49,7 +49,7 @@ public:
 	albaTypeMacro(albaOpImporterLandmark, albaOp);
 
   /** object constructor */
-	albaOpImporterLandmark(wxString label="Landmark");
+	albaOpImporterLandmark(albaString label="Landmark");
   /** object destructor */
 	~albaOpImporterLandmark();
   /** method for clone object */

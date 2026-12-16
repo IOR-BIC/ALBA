@@ -30,14 +30,13 @@
 #include "albaPipeFactory.h"
 #include "albaVME.h"
 
-#include <wx/dc.h>
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaViewPlot);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewPlot::albaViewPlot(const wxString &label)
+albaViewPlot::albaViewPlot(const albaString &label)
 :albaView(label)
 {
   m_Sg = NULL;
@@ -188,7 +187,7 @@ albaGUI *albaViewPlot::CreateGui()
   return m_Gui;
 }
 //----------------------------------------------------------------------------
-void albaViewPlot::SetBackgroundColor(wxColor color)
+void albaViewPlot::SetBackgroundColor(albaColor color)
 {
 	m_BackgroundColor = color;
 // 	m_Rwi->SetBackgroundColor(color);

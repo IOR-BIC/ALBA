@@ -41,7 +41,7 @@ class ALBA_EXPORT albaOpImporterRAWVolume: public albaOp
 {
 public:
              
-            	 albaOpImporterRAWVolume(const wxString &label = "RAWImporterVolume");
+            	 albaOpImporterRAWVolume(const albaString &label = "RAWImporterVolume");
 	virtual     ~albaOpImporterRAWVolume();
 	virtual void OnEvent(albaEventBase *alba_event);
 	

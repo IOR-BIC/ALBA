@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaOpMeshScarlarsImporter.h"
 
 #include "albaVMEMesh.h"
@@ -39,7 +40,7 @@ albaCxxTypeMacro(albaOpMeshScarlarsImporter);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpMeshScarlarsImporter::albaOpMeshScarlarsImporter(const wxString &label) :
+albaOpMeshScarlarsImporter::albaOpMeshScarlarsImporter(const albaString &label) :
 albaOp(label)
 { 
 	m_OpType = OPTYPE_IMPORTER;

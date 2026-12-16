@@ -62,7 +62,7 @@ albaCxxTypeMacro(albaViewImageCompound);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewImageCompound::albaViewImageCompound( wxString label, int num_row, int num_col)
+albaViewImageCompound::albaViewImageCompound( albaString label, int num_row, int num_col)
 : albaViewCompound(label,num_row,num_col)
 //----------------------------------------------------------------------------
 {
@@ -126,14 +126,12 @@ void albaViewImageCompound::CreateGuiView()
 {
   m_GuiView = new albaGUI(this);
 
-  wxBoxSizer *mainVertSizer = new wxBoxSizer(wxHORIZONTAL);
-
-  m_LutSlider = new albaGUILutSlider(m_GuiView, -1, wxPoint(0, 0), wxSize(500, 24));
+  m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
   m_LutSlider->SetListener(this);
   m_LutSlider->SetSize(500, 24);
-  m_LutSlider->SetMinSize(wxSize(500, 24));
 
-  mainVertSizer->Add(m_LutSlider, wxEXPAND);
+  m_GuiView->BeginRow();
+  m_GuiView->Add(m_LutSlider, 1);
 
   if (m_ShowReverseLUTButton)
   {
@@ -141,8 +139,8 @@ void albaViewImageCompound::CreateGuiView()
 	  m_ReverseLUTButton->SetToolTip("LUT Reverse");
 	  m_ReverseLUTButton->SetListener(this);
 
-	  mainVertSizer->Add(m_ReverseLUTButton);
-		mainVertSizer->AddSpacer(2);
+	  m_GuiView->Add(m_ReverseLUTButton);
+		m_GuiView->FixedSpace(2);
   }
 
 	if (m_ShowInterpolationButton)
@@ -151,8 +149,8 @@ void albaViewImageCompound::CreateGuiView()
 		m_InterpolateButton->SetToolTip("Enable/Disable Interpolation");
 		m_InterpolateButton->SetListener(this);
 
-		mainVertSizer->Add(m_InterpolateButton);
-		mainVertSizer->AddSpacer(2);
+		m_GuiView->Add(m_InterpolateButton);
+		m_GuiView->FixedSpace(2);
 	}
 
   if (m_ShowRulerButton)
@@ -161,11 +159,11 @@ void albaViewImageCompound::CreateGuiView()
 	  m_RulerButton->SetToolTip("Show Ruler");
 	  m_RulerButton->SetListener(this);
 
-	  mainVertSizer->Add(m_RulerButton);
-		mainVertSizer->AddSpacer(1);
+	  m_GuiView->Add(m_RulerButton);
+		m_GuiView->FixedSpace(1);
   }
 
-  m_GuiView->Add(mainVertSizer, 1, wxEXPAND);
+  m_GuiView->EndRow();
   m_GuiView->Reparent(m_Win);
 
   EnableWidgets(false);

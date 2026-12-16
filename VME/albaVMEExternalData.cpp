@@ -24,8 +24,8 @@
 
 #include "albaVMEExternalData.h"
 
-#include <wx/filefn.h>
-#include <wx/utils.h>
+#include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaTagArray.h"
 #include "albaStorage.h"
@@ -118,7 +118,7 @@ void albaVMEExternalData::OnEvent(albaEventBase *alba_event)
 		{
 			const albaString fileName = GetAbsoluteFileName();
 
-			if (!wxLaunchDefaultApplication(fileName.GetCStr()))
+			if (!albaLaunchDefaultApplication(fileName.GetCStr()))
 			{
 				albaErrorMessage("Unable to open external file with the default application.");
 			}
@@ -167,7 +167,7 @@ albaString albaVMEExternalData::GetAbsoluteFileName()
   filename.Append(".");
   filename.Append(this->GetExtension());
 
-  if (wxFileExists(filename.GetCStr()))
+  if (albaFileExists(filename.GetCStr()))
   {
     return filename;
   }
@@ -237,7 +237,7 @@ int albaVMEExternalData::InternalStore(albaStorageElement *parent)
 
   if (!fileNameOrigin.Equals(fileNameTarget))
   {
-    bool copySuccess = wxCopyFile(fileNameOrigin.GetCStr(), fileNameTarget.GetCStr());
+    bool copySuccess = albaCopyFile(fileNameOrigin.GetCStr(), fileNameTarget.GetCStr());
     if (!copySuccess)
     {
       albaErrorMessage( "Error copying external file!" );

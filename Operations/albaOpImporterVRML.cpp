@@ -25,6 +25,7 @@
 #include "albaOpImporterVRML.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIDialog.h"
 
 #include "mmaMaterial.h"
@@ -133,7 +134,7 @@ albaCxxTypeMacro(albaOpImporterVRML);
 	}
 */
 //----------------------------------------------------------------------------
- albaOpImporterVRML:: albaOpImporterVRML(const wxString &label) :albaOpImporterFile(label)
+ albaOpImporterVRML:: albaOpImporterVRML(const albaString &label) :albaOpImporterFile(label)
 {
 	m_OpType	= OPTYPE_IMPORTER;
 	m_FileName		= "";

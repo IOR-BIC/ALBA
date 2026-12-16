@@ -63,7 +63,7 @@ albaCxxTypeMacro(albaViewVirtualRX);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewVirtualRX::albaViewVirtualRX(wxString label)
+albaViewVirtualRX::albaViewVirtualRX(albaString label)
 	: albaViewCompound(label, 1, 3)
 {
 	m_LutWidget = NULL;
@@ -369,7 +369,7 @@ albaGUI* albaViewVirtualRX::CreateGui()
 	assert(m_Gui == NULL);
 	m_Gui = albaView::CreateGui();
 
-	wxString povChoices[2]{ "Right","Left" };
+	albaString povChoices[2]{ "Right","Left" };
 	m_Gui->Radio(ID_RIGHT_OR_LEFT, "POV", &m_RightOrLeft, 2, povChoices, 2, "Point Of View");
 
 	m_Gui->Divider(1);
@@ -377,24 +377,24 @@ albaGUI* albaViewVirtualRX::CreateGui()
 	m_Gui->Label("Projection");
 
 	m_ProjectionRangeGuiSliderX = NULL;
-	m_ProjectionRangeGuiSliderX = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, wxPoint(0, 0), wxSize(-1, 24));
+	m_ProjectionRangeGuiSliderX = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, -1, 24, true);
 	m_ProjectionRangeGuiSliderX->SetListener(this);
 	m_ProjectionRangeGuiSliderX->SetText(1, "Front");
 	m_Gui->Add(m_ProjectionRangeGuiSliderX);
 	
 	m_ProjectionRangeGuiSliderY = NULL;
-	m_ProjectionRangeGuiSliderY = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, wxPoint(0, 0), wxSize(-1, 24));
+	m_ProjectionRangeGuiSliderY = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, -1, 24, true);
 	m_ProjectionRangeGuiSliderY->SetListener(this);
 	m_ProjectionRangeGuiSliderY->SetText(1, "Side");
 	m_Gui->Add(m_ProjectionRangeGuiSliderY);
 
 // 	m_ProjectionRangeGuiSliderZ = NULL;
-// 	m_ProjectionRangeGuiSliderZ = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, wxPoint(0, 0), wxSize(-1, 24));
+// 	m_ProjectionRangeGuiSliderZ = new albaGUILutSlider(m_Gui, ID_PROJECTION_RANGE, -1, 24, true);
 // 	m_ProjectionRangeGuiSliderZ->SetListener(this);
 // 	m_ProjectionRangeGuiSliderZ->SetText(1, "Top");
 // 	m_Gui->Add(m_ProjectionRangeGuiSliderZ);
 
-	wxString prjChoices[2]{ "Mean", "Max" };
+	albaString prjChoices[2]{ "Mean", "Max" };
 	m_Gui->Radio(ID_PROJECTION_MODE, "Mode", &m_ProjectionMode, 2, prjChoices, 2, "Projection Modality");
 
 	m_Gui->Label("");
@@ -416,18 +416,17 @@ albaGUI* albaViewVirtualRX::CreateGui()
 void albaViewVirtualRX::CreateGuiView()
 {
 	m_GuiView = new albaGUI(this);
-	wxBoxSizer *lutsSizer = new wxBoxSizer(wxHORIZONTAL);
+	m_GuiView->BeginRow();
 
 	// Create three windowing widgets
 	for (int i = RX_FRONT_VIEW; i < VIEWS_NUMBER; i++)
 	{
-		m_LutSliders[i] = new albaGUILutSlider(m_GuiView, -1, wxPoint(0, 0), wxSize(10, 24));
+		m_LutSliders[i] = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
 		m_LutSliders[i]->SetListener(this);
-		m_LutSliders[i]->SetMinSize(wxSize(500, 24));
-		lutsSizer->Add(m_LutSliders[i], wxALIGN_CENTER | wxRIGHT);
+		m_GuiView->Add(m_LutSliders[i], 1);
 	}
 
-	m_GuiView->Add(lutsSizer);
+	m_GuiView->EndRow();
 	m_GuiView->Reparent(m_Win);
 	m_GuiView->FitGui();
 	m_GuiView->Update();
@@ -476,12 +475,12 @@ void albaViewVirtualRX::LayoutSubView(int width, int height)
 	for (c = 0; c < m_NumOfChildView; c++)
 	{
 		x_pos = c*(step_width + border);
-		m_ChildViewList[i]->GetWindow()->SetSize(x_pos, 0, step_width, height);
+		m_ChildViewList[i]->SetSize(step_width, height, x_pos, 0);
 		i++;
 	}
-	wxSize sizeToSend = m_ChildViewList[i - 1]->GetWindow()->GetSize();
-	wxSizeEvent event(sizeToSend);
-	((albaViewCompound *)m_ChildViewList[i - 1])->OnSize(event);
+	int childWidth, childHeight;
+	m_ChildViewList[i - 1]->GetSize(childWidth, childHeight);
+	((albaViewCompound *)m_ChildViewList[i - 1])->OnSize(childWidth, childHeight);
 }
 
 //----------------------------------------------------------------------------

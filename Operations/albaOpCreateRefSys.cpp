@@ -36,7 +36,7 @@ albaCxxTypeMacro(albaOpCreateRefSys);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateRefSys::albaOpCreateRefSys(const wxString &label) :
+albaOpCreateRefSys::albaOpCreateRefSys(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

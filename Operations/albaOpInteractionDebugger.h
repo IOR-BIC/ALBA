@@ -38,7 +38,7 @@ refactored incrementally to ease interaction stuff debug */
 class ALBA_EXPORT albaOpInteractionDebugger: public albaOp
 {
 public:
-	albaOpInteractionDebugger(const wxString &label = "albaOpInteractionDebugger");
+	albaOpInteractionDebugger(const albaString &label = "albaOpInteractionDebugger");
 	~albaOpInteractionDebugger(); 
 	
   albaTypeMacro(albaOpInteractionDebugger, albaOp);

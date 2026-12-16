@@ -31,7 +31,7 @@ class albaOpDummy: public albaOp
 //-------------------------------------------------------------------------
 {
 public:
-  albaOpDummy(wxString label = "DummyOp",  bool canundo = false, int opType = OPTYPE_OP, bool inputPreserving = false);
+  albaOpDummy(albaString label = "DummyOp",  bool canundo = false, int opType = OPTYPE_OP, bool inputPreserving = false);
 
   albaTypeMacro(albaOpDummy,albaOp);
 
@@ -59,7 +59,7 @@ protected:
   /*virtual*/ void OpStop(int result);
 };
 //----------------------------------------------------------------------------
-albaOpDummy::albaOpDummy(wxString label,  bool canundo, int opType, bool inputPreserving):albaOp(label)
+albaOpDummy::albaOpDummy(albaString label,  bool canundo, int opType, bool inputPreserving):albaOp(label)
 //----------------------------------------------------------------------------
 {
 

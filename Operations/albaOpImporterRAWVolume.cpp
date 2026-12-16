@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -56,7 +57,7 @@ albaCxxTypeMacro(albaOpImporterRAWVolume);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterRAWVolume::albaOpImporterRAWVolume(const wxString &label) : albaOp(label)
+albaOpImporterRAWVolume::albaOpImporterRAWVolume(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
 	m_OpType			= OPTYPE_IMPORTER;
@@ -156,8 +157,8 @@ void albaOpImporterRAWVolume::OpRun()
   albaString wildc = _("Raw data (*.raw)|*.raw|All files (*.*)|*.*");
 	m_Gui->FileOpen(ID_FILE,_("File"),&m_RawFile,wildc);
 
-  wxString endian_choices[2] = {_("Big Endian"),_("Little Endian")};
-  wxString scalar_choices[5] = {_("char"),_("short"),_("int"),_("float"),_("double")};
+  albaString endian_choices[2] = {_("Big Endian"),_("Little Endian")};
+  albaString scalar_choices[5] = {_("char"),_("short"),_("int"),_("float"),_("double")};
 	m_Gui->Divider(0);
 	m_Gui->Combo(ID_BITS,_("Endian"),&m_Endian,2,endian_choices);
 	m_Gui->Combo(ID_SCALAR_TYPE,"Scalar type",&m_ScalarType,5,scalar_choices);

@@ -28,12 +28,13 @@
 #include <wx/filename.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaVMELandmark.h"
 
 #include <fstream>
 
 //----------------------------------------------------------------------------
-albaOpExporterLandmark::albaOpExporterLandmark(const wxString &label) :
+albaOpExporterLandmark::albaOpExporterLandmark(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

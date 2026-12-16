@@ -21,6 +21,7 @@
 // includes :
 //----------------------------------------------------------------------------
 #include "albaDefines.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaGUI.h"
 #include "albaGUISettings.h"
@@ -79,13 +80,13 @@ protected:
 
 	void SelectImage();
 
-	wxString						m_GroupName;
+	albaString						m_GroupName;
 	albaVMEGroup				*m_SnapshotsGroup;
 	albaGUIImageViewer	*m_ImageViewer;
 
 	albaGUI							*m_SettingsGui;
 
-	wxColour m_ColorBackground;
+	albaColor m_ColorBackground;
 	int m_SnapshotsCustomResoluzion;
 	int m_SnapshotsWidth;
 	int m_SnapshotsHeight;

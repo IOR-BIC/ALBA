@@ -50,7 +50,7 @@ albaViewPlot is a View that got a albaXYPlot and plot curves on a plane.
 class ALBA_EXPORT albaViewPlot: public albaView
 {
 public:
-  albaViewPlot(const wxString &label = "plot View");
+  albaViewPlot(const albaString &label = "plot View");
   virtual ~albaViewPlot();
 
   albaTypeMacro(albaViewPlot, albaView);
@@ -103,7 +103,7 @@ public:
 
   virtual albaSceneGraph *GetSceneGraph()	  {return m_Sg;}; 
 
-	virtual void SetBackgroundColor(wxColor color);
+	virtual void SetBackgroundColor(albaColor color);
 
 	typedef std::map<albaString, albaVisualPipeInfo> albaPipeMap;
 

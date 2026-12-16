@@ -65,7 +65,7 @@ int albaWizardBlock::Success()
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlock::GetName()
+albaString albaWizardBlock::GetName()
 //----------------------------------------------------------------------------
 {
   //return the block name
@@ -82,7 +82,7 @@ void albaWizardBlock::SetNextBlock( const char *block )
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlock::GetNextBlock()
+albaString albaWizardBlock::GetNextBlock()
 //----------------------------------------------------------------------------
 {
   if (m_Success)
@@ -134,11 +134,11 @@ void albaWizardBlock::ExcutionEnd()
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlock::GetRequiredOperation()
+albaString albaWizardBlock::GetRequiredOperation()
 //----------------------------------------------------------------------------
 {
   //No operation required by default 
-  return wxString("");
+  return albaString("");
 }
 
 //----------------------------------------------------------------------------

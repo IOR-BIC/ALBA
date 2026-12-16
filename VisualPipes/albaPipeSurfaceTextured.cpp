@@ -163,7 +163,7 @@ void albaPipeSurfaceTextured::Create(albaSceneNode *n/*, bool use_axes*/)
     }
     else
     {
-      albaLogMessage(_("texture info not correctly stored inside material!!"));
+      albaLogMessage("texture info not correctly stored inside material!!");
     }
   }
 
@@ -305,7 +305,7 @@ void albaPipeSurfaceTextured::UpdateProperty(bool fromTag)
 //----------------------------------------------------------------------------
 albaGUI *albaPipeSurfaceTextured::CreateGui()
 {
-  wxString mapping_mode[3] = {"Plane", "Cylinder","Sphere"};
+  albaString mapping_mode[3] = {"Plane", "Cylinder","Sphere"};
 
   assert(m_Gui == NULL);
   m_Gui = new albaGUI(this);

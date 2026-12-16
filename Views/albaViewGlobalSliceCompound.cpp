@@ -59,7 +59,7 @@ albaCxxTypeMacro(albaViewGlobalSliceCompound);
 
 
 //----------------------------------------------------------------------------
-albaViewGlobalSliceCompound::albaViewGlobalSliceCompound( wxString label, int num_row, int num_col)
+albaViewGlobalSliceCompound::albaViewGlobalSliceCompound( albaString label, int num_row, int num_col)
 : albaViewCompoundWindowing(label,num_row,num_col)
 
 {

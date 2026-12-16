@@ -21,6 +21,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaDefines.h" //important: albaDefines should always be included as first
+#include "albaString.h"
 #include <vector>
 
 //----------------------------------------------------------------------------
@@ -43,7 +44,7 @@ alba_HTML_SUBSTITUTION_FORWARD_UP,
 };
 
 class albaView;
-class wxString;
+class albaString;
 class vtkImageData;
 
 /**
@@ -56,7 +57,7 @@ class ALBA_EXPORT albaHTMLTemplateParserBlock
   
 public:
   typedef struct vars{
-    wxString Name;
+    albaString Name;
     int Type;
     int Pos;
   } HTMLTemplateSubstitution;
@@ -68,58 +69,58 @@ public:
   } HTMLTemplateParsedItems;
 
   /** constructor*/
-	albaHTMLTemplateParserBlock(int blockType, wxString name);
+	albaHTMLTemplateParserBlock(int blockType, albaString name);
   /** destructor*/
 	~albaHTMLTemplateParserBlock(); 
 
   /** Add the variable specified in the name string to the list of variables */
-  void AddVar(wxString name, double varValue);
+  void AddVar(albaString name, double varValue);
   /** Add the variable specified in the name string to the list of variables */
-  void AddVar(wxString name, int varValue);
+  void AddVar(albaString name, int varValue);
   /** Add the variable specified in the name string to the list of variables */
-  void AddVar(wxString name, wxString varValue);
+  void AddVar(albaString name, albaString varValue);
 	/** Add the variable specified in the name string to the list of variables */
-	void AddImageVar(wxString name, wxString imagePath = "", wxString label = "");
+	void AddImageVar(albaString name, albaString imagePath = "", albaString label = "");
 	/** Add the variable specified in the name string to the list of variables */
-	void AddImageVar(wxString name, albaView *view, wxString label = "");
+	void AddImageVar(albaString name, albaView *view, albaString label = "");
 	/** Add the variable specified in the name string to the list of variables */
-	void AddImageVar(wxString name, vtkImageData *imageData, wxString label = "", int flipAxis = -1);
+	void AddImageVar(albaString name, vtkImageData *imageData, albaString label = "", int flipAxis = -1);
 	/** Push the variable specified in the name string to the list of variables */
-	void PushImageVar(wxString name, wxString imagePath, wxString label = "");
+	void PushImageVar(albaString name, albaString imagePath, albaString label = "");
 	/** Push the variable specified in the name string to the list of variables */
-	void PushImageVar(wxString name, albaView *view, wxString label = "");
+	void PushImageVar(albaString name, albaView *view, albaString label = "");
 	/** Push the variable specified in the name string to the list of variables */
-	void PushImageVar(wxString name, vtkImageData *imageData, wxString label = "");
+	void PushImageVar(albaString name, vtkImageData *imageData, albaString label = "");
 	/** Push the variable specified in the name string to the list of variables */
-  void PushVar(wxString name, double varValue);
+  void PushVar(albaString name, double varValue);
   /** Push the variable specified in the name string to the list of variables */
-  void PushVar(wxString name, int varValue);
+  void PushVar(albaString name, int varValue);
   /** Push the variable specified in the name string to the list of variables */
-  void PushVar(wxString name, wxString varValue);
+  void PushVar(albaString name, albaString varValue);
   
   /** Return the string of the Variable 
       used for added vars*/
-  wxString GetVar(wxString name);
+  albaString GetVar(albaString name);
 
   /** Return the string of the Variable
       Used for variable-arrays, if pos=-1 last pushed variable will be returned
       used for pushed vars*/
-  wxString GetNthVar(wxString name, int arrayPos=-1);
+  albaString GetNthVar(albaString name, int arrayPos=-1);
 
 
   /** Add the Block specified in the list of Blocks*/
-  void AddBlock(wxString name, int blockType);
+  void AddBlock(albaString name, int blockType);
 
   /** Push the Block specified in the list of Blocks*/
-  void PushBlock(wxString name, int blockType);
+  void PushBlock(albaString name, int blockType);
 
   /** Return the pointer to the block specified in name 
      if the block is part of an block-array last pushed block will be returned */
-  albaHTMLTemplateParserBlock *GetBlock(wxString name);
+  albaHTMLTemplateParserBlock *GetBlock(albaString name);
 
   /** Return the pointer to the block specified in name and pos.
      Used for block-arrays, if pos=-1 last pushed block will be returned*/
-  albaHTMLTemplateParserBlock *GetNthBlock(wxString name,int pos=-1);
+  albaHTMLTemplateParserBlock *GetNthBlock(albaString name,int pos=-1);
 
   /** Set the verity value for the "if" blocks*/
   void SetIfCondition(int condition);
@@ -138,45 +139,45 @@ public:
 protected:
   /** Return the position of the variable in the Variable Table.
      Returns -1 if variable is not found */
-  int SubstitutionPos(wxString *name);
+  int SubstitutionPos(albaString *name);
     
   /** Finds a variable starting from his name */
-  HTMLTemplateSubstitution GetSubstitution(wxString name);
+  HTMLTemplateSubstitution GetSubstitution(albaString name);
 
   /** Write a specified Var to the output */
-  void  WriteSubstitution(HTMLTemplateSubstitution var, wxString *outputHTML);
+  void  WriteSubstitution(HTMLTemplateSubstitution var, albaString *outputHTML);
 
   /** Generate PreParsing structures from input template 
       for this block and return the number of parsed chars */
-  void PreParse(wxString *inputTemplate, int &parsingPos);
+  void PreParse(albaString *inputTemplate, int &parsingPos);
 
   /** Parse the input starting from a tag */
-  int PreParseTag(wxString *inputTemplate, int &parsingPos);
+  int PreParseTag(albaString *inputTemplate, int &parsingPos);
 
   /** Utility function that skip spaces on input template */
-  void SkipInputSpaces(wxString *inputTemplate, int &parsingPos);
+  void SkipInputSpaces(albaString *inputTemplate, int &parsingPos);
 
   /** AddSubstitution to m_Subistitution if necessary search the correspondent variable
       to the block root, returns the position of the added substitution*/
-  int AddSubstitution(wxString *tagName, int SubstitutionType); 
+  int AddSubstitution(albaString *tagName, int SubstitutionType); 
 
   /** This function is called when a substitution is not found in local scope in order to search
       it upward to the blocks root.
       Returns the father substitution pos and generates a path to the substitution if is necessary */
-  int AddForward(wxString *tagName, int substitutionType);
+  int AddForward(albaString *tagName, int substitutionType);
 
   /** Return true if input contains subString starting from inputPos */
-  int SubStringCompare(wxString *input, char *subString, int inputPos);
+  int SubStringCompare(albaString *input, char *subString, int inputPos);
 
   /** Clean the structures generated on PreParse phase */
   void CleanPreParsingInfo();
   
   /** Generate HTML output */
-  void GenerateOutput(wxString *outputHTML);
+  void GenerateOutput(albaString *outputHTML);
 
   /** Reads the name of the tag from the input template and save it to varName.
       This function skips spaces and the closing char ']'*/
-  void ReadTagName(wxString *inputTemplate, int &parsingPos, wxString &tagName);
+  void ReadTagName(albaString *inputTemplate, int &parsingPos, albaString &tagName);
 
   /** Check the consistence of the generated structure*/
   int ConsistenceCheck();
@@ -184,7 +185,7 @@ protected:
   /** Sets the father for the block */
   void SetFather(albaHTMLTemplateParserBlock *father);
     
-	wxString CalculateImageRTF(wxString imagePath, int width, int height);
+	albaString CalculateImageRTF(albaString imagePath, int width, int height);
 	
 	int m_ImageRTF_WidthGoal;
 	int m_ImageRTF_HeightGoal;
@@ -193,25 +194,25 @@ protected:
   //VARIABLES
   albaHTMLTemplateParserBlock *m_Father;
 
-  wxString m_BlockName;
+  albaString m_BlockName;
   int m_BlockType; 
   
   int m_IfChars;
   bool m_IfCondition;
   
-  wxString m_DoubleFormat;
+  albaString m_DoubleFormat;
   int m_CurrentLoop;
   int m_LoopsNumber;
 
   std::vector<HTMLTemplateSubstitution>	m_SubstitutionTable;
 
-  std::vector < wxString > m_Variables;
-  std::vector < std::vector<wxString> > m_VariablesArray;
+  std::vector < albaString > m_Variables;
+  std::vector < std::vector<albaString> > m_VariablesArray;
 
   std::vector < albaHTMLTemplateParserBlock * > m_SubBlocks;
   std::vector < std::vector< albaHTMLTemplateParserBlock * > > m_SubBlocksArray;
 
-  wxString m_PreParsedHTML;
+  albaString m_PreParsedHTML;
   std::vector < HTMLTemplateParsedItems > m_Substitutions;
 
 };

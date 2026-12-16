@@ -44,6 +44,7 @@ class albaGUISettings;
 class albaUser;
 class albaWizardManager;
 class albaWizard;
+class albaGUIProgressBar;
 class albaGUITimeBar;
 class albaWXLog;
 class albaVTKLog;
@@ -51,7 +52,6 @@ class albaGUIApplicationSettings;
 class albaGUISettingsTimeBar;
 class albaHelpManager;
 class albaSnapshotManager;
-class mmaApplicationLayout;
 class albaGUIViewPage;
 class albaProsthesesDBManager;
 
@@ -122,7 +122,7 @@ public:
 
 	/**  Plug a new operation and its undo flag: if the operation does not support
 	undo the undo flag has no effect */
-	virtual void Plug(albaOp *op, wxString menuPath = "", bool canUndo = true, albaGUISettings *setting = NULL);
+	virtual void Plug(albaOp *op, albaString menuPath = "", bool canUndo = true, albaGUISettings *setting = NULL);
 
 	/** Configure the application.
 	At this point are plugged all the managers, the side-bar docking panel.
@@ -157,7 +157,7 @@ public:
 	void PlugProsthesisDBManager(albaString passPhrase = "");
 
 	/**  Plug a new wizard */
-	virtual void Plug(albaWizard *wizard, wxString menuPath = "");
+	virtual void Plug(albaWizard *wizard, albaString menuPath = "");
 
 	/**Set the application stamp to the VMEManager and Shows the application*/
 	virtual void Show();
@@ -219,9 +219,6 @@ public:
 	virtual albaViewManager *GetViewManager() { return m_ViewManager; }
 
 	virtual void PrintImage(albaVMEImage *img);
-
-	/** Get  application layout*/
-	mmaApplicationLayout* GetLayout() { return m_AppLayout; };
 
 	// Inherited via albaAbsLogicManager
 	virtual albaProsthesesDBManager * GetProsthesesDBManager();
@@ -302,12 +299,6 @@ protected:
 
 	/** Enable/disable a Toolbar or Menu Item */
 	void EnableItem(int item, bool enable);
-
-	/** Stores application layout */
-	void StoreLayout();
-
-	/** Restores application layout */
-	virtual void RestoreLayout();
 
 	// EVENT HANDLERS
 
@@ -469,14 +460,6 @@ protected:
 	albaPrintManager     *m_PrintSupport;
 
 
-	mmaApplicationLayout *m_AppLayout;
-
-	wxMenu *m_ImportMenu;
-	wxMenu *m_ExportMenu;
-	wxMenu *m_RecentFileMenu;
-	wxMenu *m_OpMenu;
-	wxMenu *m_ViewMenu;
-	wxMenu *m_WindowMenu; ///< dockable panes, view area commands and list of the open views
 
 	bool m_UseVMEManager;
 	bool m_UseViewManager;
@@ -500,19 +483,13 @@ protected:
 	bool m_UseWizardManager;
 	bool m_WizardRunning;
 	bool m_RunningOperation;
-	wxGauge *m_WizardGauge;
-	wxStaticText* m_WizardLabel;
+	albaGUIProgressBar *m_WizardProgressBar;
 	bool m_CancelledBeforeOpStarting;
-	wxMenu *m_WizardMenu;
 	albaGUISplashScreen* m_SplashScreen;
 
 	albaGUIMainFrame	*m_Win;
-	wxMenuItem				*m_ViewListSeparator; ///< separator after the list of the open views in the View menu
-	wxToolBar         *m_ToolBar;
-	wxMenuBar         *m_MenuBar;
-	wxString					m_LastSelectedPanel;
 	albaGUITimeBar			*m_TimePanel;
-	wxString					m_AppTitle;
+	albaString					m_AppTitle;
 	albaString				m_AboutImage;
 
 	bool							m_LogToFile;

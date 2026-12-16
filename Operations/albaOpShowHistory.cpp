@@ -22,6 +22,7 @@
 
 #include "albaOpShowHistory.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaAttributeTraceability.h"
 #include "albaVMEIterator.h"
 #include "albaGUIDialog.h"
@@ -66,7 +67,7 @@ protected:
 };
 
 //----------------------------------------------------------------------------
-albaOpShowHistory::albaOpShowHistory(const wxString &label) :
+albaOpShowHistory::albaOpShowHistory(const albaString &label) :
 albaOp(label)
 {
   m_OpType	= OPTYPE_EDIT;
@@ -236,12 +237,6 @@ void albaOpShowHistory::OpRun()
 
 	m_ListCtrl->Bind(wxEVT_SIZE, &albaOpShowHistory::OnResize, this);
 
-	// Show dialog
-	wxSize s = albaGetFrame()->GetSize();
-	wxPoint p = albaGetFrame()->GetPosition();
-	int posX = p.x + s.GetWidth() * .5 - 700 * .5;
-	int posY = p.y + s.GetHeight() * .5 - 300 * .5;
-	m_Dialog->SetPosition(wxPoint(posX, posY));
 	m_Dialog->SetSize(700, 300);
 	m_Dialog->ShowModal();
 

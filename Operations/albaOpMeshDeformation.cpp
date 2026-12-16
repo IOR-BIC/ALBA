@@ -36,6 +36,7 @@
 #include "albaGUIValidator.h"
 #include "albaVMESurface.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 #include "albaVME.h"
@@ -96,7 +97,7 @@ albaCxxTypeMacro(albaOpMeshDeformation);
 #define SELECT_CC_COR   4
 
 //----------------------------------------------------------------------------
-albaOpMeshDeformation::albaOpMeshDeformation(const wxString &label) : albaOp(label)
+albaOpMeshDeformation::albaOpMeshDeformation(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType	= OPTYPE_OP;
@@ -185,7 +186,7 @@ void albaOpMeshDeformation::OpRun()
   ////TODO: to be removed
   //TestCode();
 
-  int result = m_Dialog->ShowModal() == wxID_OK ? OP_RUN_OK : OP_RUN_CANCEL;
+  int result = m_Dialog->ShowModal() == albaDIALOG_OK ? OP_RUN_OK : OP_RUN_CANCEL;
   DeleteOpDialog();
 
   DeleteInternalStructures();

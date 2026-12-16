@@ -24,11 +24,16 @@ class albaStringTest : public albaTest
 {
   CPPUNIT_TEST_SUITE( albaStringTest );
   CPPUNIT_TEST( Test );
+  CPPUNIT_TEST( TestToLower );
+  CPPUNIT_TEST( TestTokenize );
   CPPUNIT_TEST_SUITE_END();
 
   protected:
     /** Test multiple string features with a single test */
     void Test();
+
+    void TestToLower();
+    void TestTokenize();
 };
 
 #endif

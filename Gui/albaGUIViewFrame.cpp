@@ -122,7 +122,7 @@ void albaGUIViewFrame::SetView(albaView *view)
    m_ClientWin->Reparent(this);
    m_ClientWin->Show(true);
 
-   SetTitle(wxStripMenuCodes(m_View->GetLabel()));
+   SetTitle(wxStripMenuCodes(m_View->GetLabel().GetCStr()));
 }
 //----------------------------------------------------------------------------
 void albaGUIViewFrame::OnEvent(albaEventBase *alba_event)

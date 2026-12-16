@@ -26,6 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaVMEPointCloud.h"
@@ -52,7 +53,7 @@ enum IMPORT_POINT_CLOUD_ID
 
 #define EPSILON 1e-3
 //----------------------------------------------------------------------------
-albaOpImporterPointCloud::albaOpImporterPointCloud(const wxString &label) :
+albaOpImporterPointCloud::albaOpImporterPointCloud(const albaString &label) :
 albaOp(label)
 { 
 	m_OpType = OPTYPE_IMPORTER;
@@ -94,7 +95,7 @@ void albaOpImporterPointCloud::CreateGui()
 	m_Gui->Divider(1);
 
 	m_Gui->Label("Scalars:", 1);
-	const wxString scalarsChoice[] = { "Zero", "One", "Two", "Three"};
+	const albaString scalarsChoice[] = { "Zero", "One", "Two", "Three"};
 	m_Gui->Combo(ID_SCALAR, "", &m_ScalarsNum, 4, scalarsChoice);
 	m_Gui->Divider();
 

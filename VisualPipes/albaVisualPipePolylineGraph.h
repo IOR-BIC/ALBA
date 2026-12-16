@@ -140,8 +140,8 @@ protected:
   /** Update the visualization with changed scalar*/
   void UpdatePipeFromScalars();
 
-  wxString                *m_ScalarsName;
-  wxString                *m_ScalarsVTKName;
+  albaString                *m_ScalarsName;
+  albaString                *m_ScalarsVTKName;
 
   int                      m_PointCellArraySeparation;
   int                      m_ScalarIndex;

@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 //----------------------------------------------------------------------------
@@ -43,7 +44,7 @@
 albaCxxTypeMacro(albaOpImporterMetaImage);
 
 //----------------------------------------------------------------------------
-albaOpImporterMetaImage::albaOpImporterMetaImage(const wxString &label) : albaOpImporterFile(label)
+albaOpImporterMetaImage::albaOpImporterMetaImage(const albaString &label) : albaOpImporterFile(label)
 {
 	SetWildc("Meta Data Image(*.mha) | *.mha");
 	m_OpType = OPTYPE_IMPORTER;

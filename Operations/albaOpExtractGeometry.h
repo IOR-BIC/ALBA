@@ -65,7 +65,7 @@ public:
   };
 
   /** constructor. */
-  albaOpExtractGeometry(const wxString &label = "Extract Geometry from binary volume");
+  albaOpExtractGeometry(const albaString &label = "Extract Geometry from binary volume");
   
   /** destructor. */
   ~albaOpExtractGeometry(); 

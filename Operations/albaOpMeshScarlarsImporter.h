@@ -36,7 +36,7 @@ class ALBA_EXPORT albaOpMeshScarlarsImporter : public albaTextFileReaderHelper, 
 {
 public:
 
-	albaOpMeshScarlarsImporter(const wxString &label = "Load Scalars from Lis files");
+	albaOpMeshScarlarsImporter(const albaString &label = "Load Scalars from Lis files");
 	~albaOpMeshScarlarsImporter(); 
 
 	albaTypeMacro(albaOpMeshScarlarsImporter, albaOp);

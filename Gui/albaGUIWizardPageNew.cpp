@@ -24,6 +24,7 @@
 #include <wx/statline.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIWizardPageNew.h"
 #include "albaGUIWizard.h"
 #include "albaGUI.h"

@@ -47,7 +47,7 @@ public:
   };
 
   /** constructor. */
-  albaOpComputeHausdorffDistance(const wxString &label = "Compute Hausdorff Distance");
+  albaOpComputeHausdorffDistance(const albaString &label = "Compute Hausdorff Distance");
   /** destructor. */
   ~albaOpComputeHausdorffDistance(); 
 

@@ -203,8 +203,8 @@ albaGUI *albaVisualPipeCollisionDetection::CreateGui()
   //create gui
   assert(m_Gui == NULL);
   m_Gui = new albaGUI(this);
-  m_Gui->Button(ID_SELECT_SURFACE,_("Select Surface:"),"",_("Select a surface to compute collisions"));
-  m_Gui->Button(ID_ADD_SURFACE,_("Add Surface:"),"",_("Add a surface to compute collisions"));
+  m_Gui->Button(ID_SELECT_SURFACE,"Select Surface:","","Select a surface to compute collisions");
+  m_Gui->Button(ID_ADD_SURFACE,"Add Surface:","","Add a surface to compute collisions");
   return m_Gui;
 }
 //----------------------------------------------------------------------------
@@ -218,7 +218,7 @@ void albaVisualPipeCollisionDetection::OnEvent(albaEventBase *alba_event)
     case ID_ADD_SURFACE:
       {
         //if user add a surface to compute collision
-        albaVME *surfaceTMP = GetLogicManager()->ChooseVME(_("Choose Surface"), &albaVisualPipeCollisionDetection::SurfaceAccept);
+        albaVME *surfaceTMP = GetLogicManager()->ChooseVME("Choose Surface", &albaVisualPipeCollisionDetection::SurfaceAccept);
         //if not surface has been selected
         if (surfaceTMP == NULL)
         {
@@ -231,7 +231,7 @@ void albaVisualPipeCollisionDetection::OnEvent(albaEventBase *alba_event)
     case ID_SELECT_SURFACE:
       {
         //if the user select a single surface for collision detection
-        albaVME *surfaceTMP = GetLogicManager()->ChooseVME(_("Choose Surface"), &albaVisualPipeCollisionDetection::SurfaceAccept);
+        albaVME *surfaceTMP = GetLogicManager()->ChooseVME("Choose Surface", &albaVisualPipeCollisionDetection::SurfaceAccept);
         //if not surface has been selected
         if (surfaceTMP == NULL)
         {
@@ -288,9 +288,9 @@ void albaVisualPipeCollisionDetection::UpdatePipeline(bool force /* = false */)
       vtkALBASmartPointer<vtkPolyData> poly;
       poly->DeepCopy(vtkPolyData::SafeDownCast(m_SurfacesToCollide[i]->GetOutput()->GetVTKData()));
       vtkDataArray *array1 = m_CollisionFilter->GetOutput(1)->GetFieldData()->GetArray("ContactCells");
-      vtkDataArray *arrayToExclude1 = poly->GetCellData()->GetArray(m_ScalarNameToExclude.ToAscii());
+      vtkDataArray *arrayToExclude1 = poly->GetCellData()->GetArray(m_ScalarNameToExclude.GetCStr());
       vtkDataArray *array0 = m_CollisionFilter->GetOutput(0)->GetFieldData()->GetArray("ContactCells");
-      vtkDataArray *arrayToExclude0 = m_Vme->GetOutput()->GetVTKData()->GetCellData()->GetArray(m_ScalarNameToExclude.ToAscii());
+      vtkDataArray *arrayToExclude0 = m_Vme->GetOutput()->GetVTKData()->GetCellData()->GetArray(m_ScalarNameToExclude.GetCStr());
       if (array0 != NULL)
       {
         for (int i=0;i<array0->GetNumberOfTuples();i++)
@@ -343,7 +343,7 @@ void albaVisualPipeCollisionDetection::UpdatePipeline(bool force /* = false */)
         }        
 
 //         vtkDataArray *array1 = m_CollisionFilter->GetOutput(1)->GetFieldData()->GetArray("ContactCells");
-//         vtkDataArray *arrayToExclude1 = poly->GetCellData()->GetArray(m_ScalarNameToExclude.ToAscii());
+//         vtkDataArray *arrayToExclude1 = poly->GetCellData()->GetArray(m_ScalarNameToExclude.GetCStr());
         if (array1 != NULL)
         {
           for (int j=0;j<array1->GetNumberOfTuples();j++)

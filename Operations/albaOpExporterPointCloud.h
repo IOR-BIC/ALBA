@@ -23,7 +23,7 @@ The output is an ASCII text file with one point per row. */
 class ALBA_EXPORT albaOpExporterPointCloud : public albaOp
 {
 public:
-	albaOpExporterPointCloud(const wxString &label = "Point Cloud");
+	albaOpExporterPointCloud(const albaString &label = "Point Cloud");
 	~albaOpExporterPointCloud();
 
 	/** Create a copy of this operation. */

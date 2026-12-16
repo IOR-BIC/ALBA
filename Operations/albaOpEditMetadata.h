@@ -26,6 +26,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaEvent;
+class albaGUIListBox;
 class albaTagArray;
 class albaTagItem;
 
@@ -36,7 +37,7 @@ class albaTagItem;
 class ALBA_EXPORT albaOpEditMetadata: public albaOp
 {
 public:
-  albaOpEditMetadata(const wxString &label = "EditMetadata");
+  albaOpEditMetadata(const albaString &label = "EditMetadata");
  ~albaOpEditMetadata(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 
@@ -73,7 +74,7 @@ protected:
   /** Enable-Disable editing widgets.*/
   void EnableWidgets();
 
-  wxListBox   *m_MetadataList;
+  albaGUIListBox   *m_MetadataList;
   albaTagArray *m_TagArray;
   albaTagArray *m_OldTagArray;
   albaTagItem  *m_SelectedTag;

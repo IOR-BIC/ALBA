@@ -17,6 +17,7 @@
 //#include "albaIncludeWX.h" // to be removed
 
 #include "albaXMLStorage.h"
+#include "albaDecl.h"
 #include "albaXMLElement.h"
 #include "albaXMLString.h"
 #include "albaStorable.h"
@@ -36,9 +37,6 @@
 
 #include <assert.h>
 
-#ifndef ALBA_USE_WX
-#error "XML Storage cannot be compiled without wxWidgets"
-#endif
 
 //------------------------------------------------------------------------------
 // albaXMLStorage
@@ -70,7 +68,7 @@ const char* albaXMLStorage::GetTmpFolder()
 {
   if (m_TmpFolder.IsEmpty())
   {
-    wxString path=wxPathOnly(m_URL.GetCStr());
+    albaString path=albaPathOnly(m_URL);
     if (!path.IsEmpty())
     {
       m_DefaultTmpFolder=path;
@@ -135,12 +133,12 @@ int albaXMLStorage::ResolveInputURL(const char * url, albaString &filename, alba
 //------------------------------------------------------------------------------
 {
   // currently no real URL support
-  wxString path;
-  path=wxPathOnly(url);
+  albaString path;
+  path=albaPathOnly(url);
   if (path.IsEmpty())
   {
-    wxString base_path;
-    base_path=wxPathOnly(m_ParserURL.GetCStr());
+    albaString base_path;
+    base_path=albaPathOnly(m_ParserURL);
 
     filename=base_path;
     
@@ -154,7 +152,7 @@ int albaXMLStorage::ResolveInputURL(const char * url, albaString &filename, alba
     filename=url;
   }
   
-  bool file_exist = wxFileExists(filename.GetCStr());
+  bool file_exist = albaFileExists(filename);
   return file_exist ? ALBA_OK : ALBA_WAIT;
 }
 //------------------------------------------------------------------------------
@@ -164,14 +162,14 @@ int albaXMLStorage::StoreToURL(const char * filename, const char * url)
   assert(url); // NULL url not yet supported
 
   // currently no real URL support
-  wxString path;
-  path=wxPathOnly(url);
+  albaString path;
+  path=albaPathOnly(url);
 
   if (path.IsEmpty())
   {
     // if local file prepend base_path
-    wxString base_path,fullpathname;
-    base_path=wxPathOnly(m_URL.GetCStr());
+    albaString base_path,fullpathname;
+    base_path=albaPathOnly(m_URL);
     if (!base_path.IsEmpty())
     {
       fullpathname=base_path+"/"+url;
@@ -188,15 +186,15 @@ int albaXMLStorage::StoreToURL(const char * filename, const char * url)
     }
 
     // currently only local files are supported
-    return wxRenameFile(filename,fullpathname)?ALBA_OK:ALBA_ERROR;
+    return albaRenameFile(filename,fullpathname)?ALBA_OK:ALBA_ERROR;
   }
   else
   {
     // remove old file if present
-		if(wxFileExists(url))
-			wxRemoveFile(url);
+		if(albaFileExists(url))
+			albaRemoveFile(url);
     // currently only local files are supported
-    return wxRenameFile(filename,url)?ALBA_OK:ALBA_ERROR;
+    return albaRenameFile(filename,url)?ALBA_OK:ALBA_ERROR;
   } 
 }
 
@@ -215,20 +213,20 @@ int albaXMLStorage::DeleteURL(const char *url)
 //------------------------------------------------------------------------------
 {
   // currently no real URL support
-  wxString path;
-  path=wxPathOnly(url);
+  albaString path;
+  path=albaPathOnly(url);
 
   if (path.IsEmpty())
   {
     // if local file prepend base_path
-    wxString base_path,fullpathname;
-    base_path=wxPathOnly(m_URL.GetCStr());
+    albaString base_path,fullpathname;
+    base_path=albaPathOnly(m_URL);
     fullpathname=base_path+"/"+url;
 
     if (IsFileInDirectory(url))
     {
       // remove old file if present
-      wxRemoveFile(fullpathname);
+      albaRemoveFile(fullpathname);
       return ALBA_OK;
     }
 
@@ -236,7 +234,7 @@ int albaXMLStorage::DeleteURL(const char *url)
   }
   else
   {
-    return (wxRemoveFile(url)?ALBA_OK:ALBA_ERROR);
+    return (albaRemoveFile(url)?ALBA_OK:ALBA_ERROR);
   }
 
 }

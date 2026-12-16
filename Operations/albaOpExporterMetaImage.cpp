@@ -26,6 +26,7 @@
 #include "albaOpExporterMetaImage.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "vtkALBASmartPointer.h"
 
@@ -44,7 +45,7 @@
 albaCxxTypeMacro(albaOpExporterMetaImage);
 
 //----------------------------------------------------------------------------
-albaOpExporterMetaImage::albaOpExporterMetaImage(const wxString &label) :albaOp(label)
+albaOpExporterMetaImage::albaOpExporterMetaImage(const albaString &label) :albaOp(label)
 {
   m_OpType  = OPTYPE_EXPORTER;
   m_Canundo = true;

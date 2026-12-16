@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIHolder.h"
+#include "albaGUIPicButton.h"
 #include <wx/list.h>
 //@@@ #include "albaGUICheckListBox.h"  //SIL. 29-3-2005: 
 
@@ -97,4 +99,13 @@ wxWindow *albaGUIHolder::GetCurrentGui()
     return (wxWindow *)node->GetData();
   }
   return NULL;
+}
+//----------------------------------------------------------------------------
+void albaGUIHolder::AddHelpButton(albaObserver *listener, int id)
+{
+	albaGUIPicButton *b = new albaGUIPicButton(GetTopPanel(), "OP_HELP", id);
+	b->SetEventId(id);
+	b->SetMinSize(wxSize(16, 16));
+	b->SetListener(listener);
+	GetTopSizer()->Add(b, 0, wxRIGHT, 2);
 }

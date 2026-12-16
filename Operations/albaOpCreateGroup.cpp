@@ -35,7 +35,7 @@ albaCxxTypeMacro(albaOpCreateGroup);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateGroup::albaOpCreateGroup(const wxString &label) :
+albaOpCreateGroup::albaOpCreateGroup(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

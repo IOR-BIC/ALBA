@@ -41,7 +41,7 @@ albaCxxTypeMacro(albaOpCreatePolyline);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreatePolyline::albaOpCreatePolyline(const wxString &label) :
+albaOpCreatePolyline::albaOpCreatePolyline(const albaString &label) :
 albaOp(label)
 {
   m_OpType	= OPTYPE_OP;

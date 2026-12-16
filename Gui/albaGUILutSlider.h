@@ -47,6 +47,8 @@ public:
         long style = wxBORDER_SIMPLE | wxCLIP_CHILDREN,
         const char* middleButtonTitle = "windowing"
         );
+  /** Creates a slider of the given size, with or without border. */
+  albaGUILutSlider(wxWindow *parent, int id, int width, int height, bool border, const char* middleButtonTitle = "windowing");
  ~albaGUILutSlider();
  
  enum ID_ARG_MOUSE_MOVE

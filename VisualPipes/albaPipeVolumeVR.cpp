@@ -352,7 +352,7 @@ albaGUI *albaPipeVolumeVR::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = new albaGUI(this);
 
-  m_Gui->Double(ID_RESAMPLE_FACTOR,_("Resample"),&m_ResampleFactor,0.00001,1);
+  m_Gui->Double(ID_RESAMPLE_FACTOR,"Resample",&m_ResampleFactor,0.00001,1);
 
   return m_Gui;
 }

@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -57,7 +58,7 @@
 albaCxxTypeMacro(albaOpImporterVTK);
 
 //----------------------------------------------------------------------------
-albaOpImporterVTK::albaOpImporterVTK(const wxString &label) :albaOpImporterFile(label)
+albaOpImporterVTK::albaOpImporterVTK(const albaString &label) :albaOpImporterFile(label)
 {
 	SetWildc("VTK Data (*.vtk)|*.vtk");
   m_OpType  = OPTYPE_IMPORTER;

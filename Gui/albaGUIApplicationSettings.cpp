@@ -23,6 +23,7 @@
 
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include <wx/config.h>
 #include "albaServiceLocator.h"
 #include "albaAbsOpManager.h"
 
@@ -38,8 +39,8 @@ albaGUISettings(label)
 	m_AutoSaveProject = 0;
 
 	//creating user app directory if does not exist
-  if(!wxDirExists(albaGetAppDataDirectory()))
-    wxMkdir(albaGetAppDataDirectory().ToAscii());
+  if(!albaDirExists(albaGetAppDataDirectory()))
+    albaMkdir(albaGetAppDataDirectory());
 
   //creating Logs directory if does not exist
   if(!wxDirExists(m_LogFolder.GetCStr()))

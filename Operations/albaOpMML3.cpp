@@ -127,7 +127,7 @@ albaCxxTypeMacro(albaOpMML3);
 
 //----------------------------------------------------------------------------
 // Constructor
-albaOpMML3::albaOpMML3(const wxString &label) : albaOp(label)
+albaOpMML3::albaOpMML3(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   //

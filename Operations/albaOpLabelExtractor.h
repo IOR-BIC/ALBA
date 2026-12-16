@@ -47,7 +47,7 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,bool);
 class ALBA_EXPORT albaOpLabelExtractor: public albaOp
 {
 public:
-  albaOpLabelExtractor(const wxString& label = "LabelExtractor");
+  albaOpLabelExtractor(const albaString &label = "LabelExtractor");
  ~albaOpLabelExtractor(); 
 
   albaTypeMacro(albaOpLabelExtractor, albaOp);

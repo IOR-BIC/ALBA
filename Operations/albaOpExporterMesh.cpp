@@ -27,6 +27,7 @@
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaVME.h"
 #include "albaVMEMesh.h"
@@ -41,7 +42,7 @@ albaCxxTypeMacro(albaOpExporterMesh);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterMesh::albaOpExporterMesh(const wxString &label) :
+albaOpExporterMesh::albaOpExporterMesh(const albaString &label) :
 	albaOpExporterFEMCommon(label)
 {
   m_NodesFileName = "";

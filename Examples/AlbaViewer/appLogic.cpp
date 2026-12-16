@@ -14,6 +14,7 @@ PURPOSE. See the above copyright notice for more information.
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the APP must include "albaDefines.h" as first.
 // This force to include Window, wxWidgets and VTK exactly in this order.
@@ -75,8 +76,8 @@ void appLogic::Init(int argc, char **argv)
 	albaLogicWithManagers::Init(argc, argv);
 	m_Win->ShowDockPane("logbar", false);
 
-	if (!wxDirExists(albaGetAppDataDirectory().ToAscii()))
-		wxMkDir(albaGetAppDataDirectory().ToAscii());
+	if (!wxDirExists(albaGetAppDataDirectory().GetCStr()))
+		wxMkDir(albaGetAppDataDirectory().GetCStr());
 
 	InitAboutDialog();
 
@@ -91,7 +92,7 @@ void appLogic::Init(int argc, char **argv)
 void appLogic::InitAboutDialog()
 {
 	// Init About Dialog
-	m_AboutDialog->SetTitle(m_AppTitle);
+	m_AboutDialog->SetTitle(m_AppTitle.GetCStr());
 	m_AboutDialog->SetAppBuildNum(m_AppBuildNum.GetCStr());
 	m_AboutDialog->SetAlbaBuildNum(m_AlbaBuildNum.GetCStr());
 	m_AboutDialog->SetWebSite("https://github.com/IOR-BIC");
@@ -193,7 +194,7 @@ void appLogic::OnQuit()
 		return;
 	}
 	
-	StoreLayout();
+	m_Win->SaveLayout();
 
 	albaGUIViewFrame::OnQuit();
 	albaGUIViewPage::OnQuit();
@@ -235,7 +236,7 @@ int appLogic::FileNew()
 			m_VMEManager->MSFNew();
 	}
 
-	m_Win->SetTitle(m_AppTitle);
+	m_Win->SetTitle(m_AppTitle.GetCStr());
 	return m_VMEManager ? ALBA_OK : ALBA_ERROR;
 }
 //----------------------------------------------------------------------------
@@ -346,70 +347,38 @@ void appLogic::CreateMenu()
 #include "pic/menu/HELP_HELP.xpm"
 #include "pic/menu/HELP_LICENCE.xpm"
 
-	m_MenuBar = new wxMenuBar;
-
-	// File Menu //////////////////////////////////////////////////////////////////////////
-	wxMenu *file_menu = new wxMenu;
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_NEW, _("&New  \tCtrl+N"), FILE_NEW_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_OPEN, _("&Open   \tCtrl+O"), FILE_OPEN_xpm);
-	file_menu->AppendSeparator();
-
-	// Import menu item
-	m_ImportMenu = new wxMenu; // NOT USED
-
-	// Export menu item
-	m_ExportMenu = new wxMenu;  // NOT USED
+	m_Win->AddMenu("&File");
+	m_Win->AddMenuItem("File", MENU_FILE_NEW, "&New  \tCtrl+N", FILE_NEW_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_OPEN, "&Open   \tCtrl+O", FILE_OPEN_xpm);
+	m_Win->AddMenuSeparator("File");
 
 	// Print menu item
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT, _("&Print  \tCtrl+P"), FILE_PRINT_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT_PREVIEW, _("Print Preview"), FILE_PRINT_PREVIEW_xpm);
-	file_menu->Append(MENU_FILE_PRINT_SETUP, _("Printer Setup"));
-	file_menu->Append(MENU_FILE_PRINT_PAGE_SETUP, _("Page Setup"));
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT, "&Print  \tCtrl+P", FILE_PRINT_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_PREVIEW, "Print Preview", FILE_PRINT_PREVIEW_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_SETUP, "Printer Setup");
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_PAGE_SETUP, "Page Setup");
 
 	// Recent file item
-	m_RecentFileMenu = new wxMenu;
-	file_menu->AppendSeparator();
-	file_menu->Append(0, _("Recent Files"), m_RecentFileMenu);
-	file_menu->AppendSeparator();
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_QUIT, _("&Quit  \tCtrl+Q"), FILE_EXIT_xpm);
-	
-	m_MenuBar->Append(file_menu, _("&File"));
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenu("File/Recent Files");
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenuItem("File", MENU_FILE_QUIT, "&Quit  \tCtrl+Q", FILE_EXIT_xpm);
 
-	// Edit Menu //////////////////////////////////////////////////////////////////////////
-	wxMenu *edit_menu = new wxMenu;
-	albaGUI::AddMenuItem(edit_menu, OP_UNDO, _("Undo  \tCtrl+Z"), EDIT_UNDO_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_REDO, _("Redo  \tCtrl+Shift+Z"), EDIT_REDO_xpm);
-	edit_menu->AppendSeparator();
+	m_Win->AddMenu("&Edit");
+	m_Win->AddMenuItem("Edit", OP_UNDO, "Undo  \tCtrl+Z", EDIT_UNDO_xpm);
+	m_Win->AddMenuItem("Edit", OP_REDO, "Redo  \tCtrl+Shift+Z", EDIT_REDO_xpm);
+	m_Win->AddMenuSeparator("Edit");
+	m_Win->AddMenuItem("Edit", ID_APP_SETTINGS, "Settings...", EDIT_SETTINGS_xpm);
 
-	albaGUI::AddMenuItem(edit_menu, ID_APP_SETTINGS, _("Settings..."), EDIT_SETTINGS_xpm);
-	m_MenuBar->Append(edit_menu, _("&Edit"));
-
-	// Views Menu /////////////////////////////////////////////////////////////////////////
-	m_ViewMenu = new wxMenu;
-	m_MenuBar->Append(m_ViewMenu, _("&Views"));
-
-	// Operations Menu ////////////////////////////////////////////////////////////////////
-	m_OpMenu = new wxMenu; 
-	m_MenuBar->Append(m_OpMenu, _("&Operations"));
-
-	// Window Menu ////////////////////////////////////////////////////////////////////////
-	m_WindowMenu = new wxMenu;
-	m_MenuBar->Append(m_WindowMenu, _("&Window"));
-
-	// Wizard Menu ////////////////////////////////////////////////////////////////////
+	m_Win->AddMenu("&Views");
+	m_Win->AddMenu("&Operations");
+	m_Win->AddMenu("&Window");
 	if (m_UseWizardManager)
-	{
-		m_WizardMenu = new wxMenu;
-		m_MenuBar->Append(m_WizardMenu, _("&Wizard"));
-	}
+		m_Win->AddMenu("&Wizard");
 
-	// Help Menu //////////////////////////////////////////////////////////////////////////
-	wxMenu *help_menu = new wxMenu;
-	albaGUI::AddMenuItem(help_menu, ABOUT_APPLICATION, _("About"), HELP_ABOUT_xpm);
-	albaGUI::AddMenuItem(help_menu, HELP_HOME, _("Help"), HELP_HELP_xpm);
-	m_MenuBar->Append(help_menu, _("&Help"));
-
-	m_Win->SetMenuBar(m_MenuBar);
+	m_Win->AddMenu("&Help");
+	m_Win->AddMenuItem("Help", ABOUT_APPLICATION, "About", HELP_ABOUT_xpm);
+	m_Win->AddMenuItem("Help", HELP_HOME, "Help", HELP_HELP_xpm);
 
 	EnableItem(MENU_FILE_PRINT, false);
 	EnableItem(MENU_FILE_PRINT_PREVIEW, false);
@@ -419,32 +388,27 @@ void appLogic::CreateMenu()
 //----------------------------------------------------------------------------
 void appLogic::CreateToolbar()
 {
-	m_ToolBar = new wxToolBar(m_Win, MENU_VIEW_TOOLBAR, wxPoint(0, 0), wxSize(-1, -1), wxTB_FLAT | wxTB_NODIVIDER);
-	m_ToolBar->SetMargins(0, 0);
-	m_ToolBar->SetToolSeparation(2);
-	m_ToolBar->SetToolBitmapSize(wxSize(20, 20));
-
 	// File
-	m_ToolBar->AddTool(MENU_FILE_NEW, _("New project"), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_NEW"));
-	m_ToolBar->AddTool(MENU_FILE_OPEN, _("Open project"), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_OPEN"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(MENU_FILE_NEW, "New project", "FILE_NEW");
+	m_Win->AddToolbarItem(MENU_FILE_OPEN, "Open project", "FILE_OPEN");
+	m_Win->AddToolbarSeparator();
 
-	// Views	
-	m_ToolBar->AddTool(ID_SHOW_VIEW_VTK_SURFACE, _("View Surface"), albaPictureFactory::GetPictureFactory()->GetBmp("VIEW_SURFACE_ICON"));
-	m_ToolBar->AddTool(ID_SHOW_ORTHOSLICE_VIEW, _("View OrthoSlice"), albaPictureFactory::GetPictureFactory()->GetBmp("VIEW_ORTHO"));
-	m_ToolBar->AddSeparator();
+	// Views
+	m_Win->AddToolbarItem(ID_SHOW_VIEW_VTK_SURFACE, "View Surface", "VIEW_SURFACE_ICON");
+	m_Win->AddToolbarItem(ID_SHOW_ORTHOSLICE_VIEW, "View OrthoSlice", "VIEW_ORTHO");
+	m_Win->AddToolbarSeparator();
 
-	// Camera	
-	m_ToolBar->AddTool(CAMERA_RESET, _("Reset camera to fit all"), albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_ALL"));
-	m_ToolBar->AddTool(CAMERA_FIT, _("Reset camera to fit selected object"), albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_SEL"));
-	m_ToolBar->AddTool(CAMERA_FLYTO, _("Fly to object under mouse"), albaPictureFactory::GetPictureFactory()->GetBmp("FLYTO"));
+	// Camera
+	m_Win->AddToolbarItem(CAMERA_RESET, "Reset camera to fit all", "ZOOM_ALL");
+	m_Win->AddToolbarItem(CAMERA_FIT, "Reset camera to fit selected object", "ZOOM_SEL");
+	m_Win->AddToolbarItem(CAMERA_FLYTO, "Fly to object under mouse", "FLYTO");
 
 	if (m_UseSnapshotManager)
 	{
 		// Snapshot tool
-		m_ToolBar->AddSeparator();
-		m_ToolBar->AddTool(MENU_FILE_SNAPSHOT, _("Create Snapshot"), albaPictureFactory::GetPictureFactory()->GetBmp("CAMERA"));
-		m_ToolBar->AddTool(MENU_FILE_MANAGE_SNAPSHOT, _("Manage Snapshots"), albaPictureFactory::GetPictureFactory()->GetBmp("IMAGE_PREVIEW"));
+		m_Win->AddToolbarSeparator();
+		m_Win->AddToolbarItem(MENU_FILE_SNAPSHOT, "Create Snapshot", "CAMERA");
+		m_Win->AddToolbarItem(MENU_FILE_MANAGE_SNAPSHOT, "Manage Snapshots", "IMAGE_PREVIEW");
 	}
 }
 //----------------------------------------------------------------------------

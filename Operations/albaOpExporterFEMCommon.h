@@ -89,7 +89,7 @@ public:
 		MINID
 	};
 			
-	albaOpExporterFEMCommon(const wxString &label = "albaOpExporterFEMCommon");
+	albaOpExporterFEMCommon(const albaString &label = "albaOpExporterFEMCommon");
 	~albaOpExporterFEMCommon();
 
 	/** Apply vme abs matrix to data geometry */

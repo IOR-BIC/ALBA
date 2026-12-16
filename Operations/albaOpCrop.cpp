@@ -48,7 +48,7 @@ albaCxxTypeMacro(albaOpCrop);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCrop::albaOpCrop(const wxString &label, bool showShadingPlane)
+albaOpCrop::albaOpCrop(const albaString &label, bool showShadingPlane)
 : albaOp(label)
 //----------------------------------------------------------------------------
 {

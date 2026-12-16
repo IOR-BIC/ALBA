@@ -55,7 +55,7 @@
 albaCxxTypeMacro(albaOpSegmentationRegionGrowingLocalAndGlobalThreshold);
 
 //----------------------------------------------------------------------------
-albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::albaOpSegmentationRegionGrowingLocalAndGlobalThreshold(wxString label) :
+albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::albaOpSegmentationRegionGrowingLocalAndGlobalThreshold(albaString label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_OP;
@@ -406,7 +406,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::WriteHistogramFiles
   accumulate->SetComponentSpacing(1,0,0); // bins maps all the Scalars Range
   accumulate->Update();
 
-  wxString newDir = (albaGetApplicationDirectory()).ToAscii();
+  wxString newDir = (albaGetApplicationDirectory()).GetCStr();
   wxString oldDir = wxGetCwd();
   wxSetWorkingDirectory(newDir);
 

@@ -36,7 +36,7 @@ albaCxxTypeMacro(albaOpCreateAveragePlane);
 albaVME *glo_CurrentVME = NULL;
 
 //----------------------------------------------------------------------------
-albaOpCreateAveragePlane::albaOpCreateAveragePlane(const wxString &label) :
+albaOpCreateAveragePlane::albaOpCreateAveragePlane(const albaString &label) :
 albaOp(label)
 {
   m_OpType	= OPTYPE_OP;

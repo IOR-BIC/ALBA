@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaOpESPCalibration.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaGUI.h"
 #include "albaHTMLTemplateParser.h"
@@ -100,7 +101,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpESPCalibration);
 
 //----------------------------------------------------------------------------
-albaOpESPCalibration::albaOpESPCalibration(wxString label, bool enable) :albaOp(label)
+albaOpESPCalibration::albaOpESPCalibration(albaString label, bool enable) :albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_Canundo = true;

@@ -16,7 +16,6 @@ SET(PROJECT_SRCS
 	albaVMETest.h albaVMETest.cpp
 	albaTimeMapTest.h albaTimeMapTest.cpp
 	albaVMEFactoryTest.h albaVMEFactoryTest.cpp
-	mmaApplicationLayoutTest.h mmaApplicationLayoutTest.cpp
 	albaVMETest.h albaVMETest.cpp
 	albaOpTest.h albaOpTest.cpp
 	albaUserTest.h albaUserTest.cpp
@@ -41,7 +40,7 @@ SET(PROJECT_SRCS
 	albaVMEOutputNULLTest.h albaVMEOutputNULLTest.cpp
 	albaVMEStorageTest.h albaVMEStorageTest.cpp
 	albaVMEStorageTest2.h albaVMEStorageTest2.cpp
-	albaGUITreeContextualMenuTest.h albaGUITreeContextualMenuTest.cpp
+	albaTreeContextualMenuTest.h albaTreeContextualMenuTest.cpp
 	albaAttributeTraceabilityTest.h albaAttributeTraceabilityTest.cpp
 	albaAxesTest.h albaAxesTest.cpp
 	albaCoreFactoryTest.h albaCoreFactoryTest.cpp
@@ -54,7 +53,6 @@ SET(PROJECT_SRCS
 	albaViewPlotTest.h albaViewPlotTest.cpp
 	TimeSetTest.h TimeSetTest.cpp
 	VMEPoseTest.h VMEPoseTest.cpp
-	albaProgressBarHelperTest.h albaProgressBarHelperTest.cpp
 )
 #-----------------------------------------------------------------------------
 # tests using cppunit testing framework

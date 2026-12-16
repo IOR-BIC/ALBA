@@ -37,7 +37,7 @@ PURPOSE. See the above copyright notice for more information.
 class ALBA_EXPORT albaOpExporterAbaqusFile : public albaOpExporterFEMCommon
 {
 public:
-	albaOpExporterAbaqusFile(const wxString &label = "albaOpExporterAbaqusFile");
+	albaOpExporterAbaqusFile(const albaString &label = "albaOpExporterAbaqusFile");
 	~albaOpExporterAbaqusFile(); 
 	
   albaTypeMacro(albaOpExporterAbaqusFile, albaOpExporterFEMCommon);

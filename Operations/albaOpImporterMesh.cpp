@@ -45,7 +45,7 @@ albaCxxTypeMacro(albaOpImporterMesh);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterMesh::albaOpImporterMesh(const wxString &label) :
+albaOpImporterMesh::albaOpImporterMesh(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_IMPORTER;

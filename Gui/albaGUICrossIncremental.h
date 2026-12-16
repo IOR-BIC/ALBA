@@ -28,7 +28,7 @@
 // Forward refs:
 //----------------------------------------------------------------------------
 class albaGUIButton;
-class albaGUIComboBox;
+class wxComboBox;
 
 //----------------------------------------------------------------------------
 // constant
@@ -108,7 +108,7 @@ public:
 
 
   void SetStepVariable(double step);
-  void SetComboBoxItems(wxArrayString &array, int selected = 0);
+  void SetComboBoxItems(int count, const albaString items[], int selected = 0);
 
   void LayoutStyle(const char *label);
 
@@ -117,7 +117,6 @@ public:
   void SetTextButtonLeft(const char *text);
   void SetTextButtonRight(const char *text);
 
-  albaGUIComboBox *GetComboBox(){return m_StepComboBox;}
 
   void SetComboValue(int index);
 
@@ -133,7 +132,8 @@ private:
   albaGUIButton    *m_ButtonLeft;
   albaGUIButton    *m_ButtonRight;
   wxTextCtrl   *m_StepText;
-  albaGUIComboBox *m_StepComboBox;
+  wxComboBox *m_StepComboBox;
+  int m_StepIndex; ///< index of the step chosen in the combo
 
 	wxBoxSizer      *m_Sizer;
 

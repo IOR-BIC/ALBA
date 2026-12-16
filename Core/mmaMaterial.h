@@ -55,9 +55,6 @@ public:
     SPHERE_MAPPING
   };
 
-	/** Build the material icon. */
-  wxBitmap *MakeIcon();
-  
   /** print a dump of this object */
   virtual void Print(std::ostream& os, const int tabs=0) const;
 
@@ -89,7 +86,6 @@ public:
   vtkLookupTable     *m_ColorLut;
 
   albaString m_MaterialName;
-  wxBitmap *m_Icon;
   double    m_Value;
   double    m_Ambient[3];
   double    m_AmbientIntensity;

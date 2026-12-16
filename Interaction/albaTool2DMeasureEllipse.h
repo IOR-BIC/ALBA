@@ -64,8 +64,8 @@ public:
 
 	void GetCenter(int index, double *center);
 	
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 	/** CTRL switches from editing to rotating the ellipse, without moving the mouse */
 	virtual void SetModifierKeys(bool ctrlDown, bool altDown, bool shiftDown);

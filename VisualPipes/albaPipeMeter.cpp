@@ -168,9 +168,9 @@ void albaPipeMeter::Create(albaSceneNode *n/*, bool use_axes*/)
   m_Caption->SetHeight(0.05);
   m_Caption->SetWidth(0.35);
   m_Caption->BorderOff();
-  wxString dis;
+  albaString dis;
   dis = albaString::Format("%.2f",m_MeterVME->GetDistance());
-  m_Caption->SetCaption(dis.ToAscii());
+  m_Caption->SetCaption(dis.GetCStr());
 
   if(m_MeterVME->GetMeterMode() == albaVMEMeter::LINE_ANGLE)
     m_Caption->SetVisibility((m_MeterVME->GetAngle() != 0) && m_MeterVME->GetMeterAttributes()->m_LabelVisibility);
@@ -222,9 +222,9 @@ albaPipeMeter::~albaPipeMeter()
 albaGUI *albaPipeMeter::CreateGui()
 //----------------------------------------------------------------------------
 {
-  const wxString type_measure_string[] = {"absolute", "relative"};
-  const wxString representation_string[] = {"line", "tube"};
-  const wxString color_string[] = {"one", "range"};
+  const albaString type_measure_string[] = {"absolute", "relative"};
+  const albaString representation_string[] = {"line", "tube"};
+  const albaString color_string[] = {"one", "range"};
   int num_choices = 2;
 
   mmaMeter *meter_attrib = m_MeterVME->GetMeterAttributes();
@@ -365,9 +365,9 @@ void albaPipeMeter::UpdateProperty(bool fromTag)
   double distance_value = m_MeterVME->GetDistance();
   if(m_MeterVME->GetMeterMode() == albaVMEMeter::LINE_ANGLE) distance_value = m_MeterVME->GetAngle();
   distance_value = RoundValue(distance_value);
-  wxString dis;
+  albaString dis;
   dis = albaString::Format("%.2f",distance_value);
-  m_Caption->SetCaption(dis.ToAscii());
+  m_Caption->SetCaption(dis.GetCStr());
   m_Caption->SetVisibility(m_MeterVME->GetMeterAttributes()->m_LabelVisibility);
 
   double rgb[3];

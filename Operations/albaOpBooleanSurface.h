@@ -46,7 +46,7 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,vtkPolyData*);
 class ALBA_EXPORT albaOpBooleanSurface: public albaOp
 {
 public:
-	albaOpBooleanSurface(const wxString &label = "FilterSurface");
+	albaOpBooleanSurface(const albaString &label = "FilterSurface");
 	~albaOpBooleanSurface(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 

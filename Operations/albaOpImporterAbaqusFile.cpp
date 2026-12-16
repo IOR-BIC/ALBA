@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaOpImporterAbaqusFile.h"
 
@@ -57,7 +58,7 @@ albaCxxTypeMacro(albaOpImporterAbaqusFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterAbaqusFile::albaOpImporterAbaqusFile(const wxString &label) : albaOpImporterFile(label)
+albaOpImporterAbaqusFile::albaOpImporterAbaqusFile(const albaString &label) : albaOpImporterFile(label)
 {
 	SetWildc("Inp Files (*.inp)|*.inp|All Files (*.*)|*.*");
   m_OpType  = OPTYPE_IMPORTER;
@@ -877,7 +878,7 @@ int albaOpImporterAbaqusFile::WriteElements()
 
     if (!elementsPartFile)
     {
-      albaLogMessage("Cannot Open: %s",elementsfileName);
+      albaLogMessage("Cannot Open: %s",elementsfileName.GetCStr());
       return ALBA_ERROR;
     }
 

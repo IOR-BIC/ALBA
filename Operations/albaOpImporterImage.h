@@ -44,7 +44,7 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,std::string);
 class ALBA_EXPORT albaOpImporterImage: public albaOpImporterFile
 {
 public:
-  albaOpImporterImage(const wxString &label = "ImageImporter");
+  albaOpImporterImage(const albaString &label = "ImageImporter");
  ~albaOpImporterImage(); 
 	virtual void OnEvent(albaEventBase *alba_event);
   

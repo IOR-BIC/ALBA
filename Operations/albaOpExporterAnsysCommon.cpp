@@ -26,6 +26,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpImporterAnsysCommon.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaSmartPointer.h"
@@ -58,7 +59,7 @@ PURPOSE.  See the above copyright notice for more information.
 albaCxxAbstractTypeMacro(albaOpExporterAnsysCommon); 
 
 //----------------------------------------------------------------------------
-albaOpExporterAnsysCommon::albaOpExporterAnsysCommon(const wxString &label) :
+albaOpExporterAnsysCommon::albaOpExporterAnsysCommon(const albaString &label) :
 albaOpExporterFEMCommon(label)
 {
   m_AnsysOutputFileNameFullPath		= "";

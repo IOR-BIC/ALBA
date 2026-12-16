@@ -25,6 +25,7 @@
 
 #include "albaGUIHistogramWidget.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaRWI.h"
 #include "albaGUI.h"
 #include "albaVME.h"
@@ -165,6 +166,11 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /
 //  CreateGui();
 
   SetMinSize(size);
+}
+//----------------------------------------------------------------------------
+albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, int id, int width, int height, bool showThresholds)
+:albaGUIHistogramWidget(parent, id, wxDefaultPosition, wxSize(width, height), wxTAB_TRAVERSAL, showThresholds)
+{
 }
 //----------------------------------------------------------------------------
 albaGUIHistogramWidget::~albaGUIHistogramWidget() 

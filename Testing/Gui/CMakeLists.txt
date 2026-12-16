@@ -17,6 +17,8 @@ SET(PROJECT_SRCS
 	albaGUIWizardTest.h 				albaGUIWizardTest.cpp
 	albaGUIWizardPageTest.h 			albaGUIWizardPageTest.cpp
 	albaGUIWizardPageNewTest.h 		albaGUIWizardPageNewTest.cpp
+	albaZipArchiveTest.h 		albaZipArchiveTest.cpp
+	albaProgressBarHelperTest.h 	albaProgressBarHelperTest.cpp
 )
 
 ADD_EXECUTABLE(${PROJECT_NAME} ${PROJECT_SRCS})

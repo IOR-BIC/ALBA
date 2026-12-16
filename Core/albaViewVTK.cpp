@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,7 +25,6 @@
 //----------------------------------------------------------------------------
 
 #include "albaViewVTK.h"
-#include <wx/dc.h>
 
 #include "albaIndent.h"
 
@@ -56,7 +56,7 @@ albaCxxTypeMacro(albaViewVTK);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewVTK::albaViewVTK(const wxString &label, int camera_position, bool show_axes, bool show_grid,  int stereo, bool show_orientator, int axesType)
+albaViewVTK::albaViewVTK(const albaString &label, int camera_position, bool show_axes, bool show_grid,  int stereo, bool show_orientator, int axesType)
 :albaView(label)
 {
   m_CameraPositionId= camera_position;
@@ -288,7 +288,7 @@ void albaViewVTK::VmeCreatePipe(albaVME *vme)
     }
     else
     {
-      albaErrorMessage(_("Cannot create visual pipe object of type \"%s\"!"),pipe_name.GetCStr());
+      albaErrorMessage("Cannot create visual pipe object of type \"%s\"!",pipe_name.GetCStr());
     }
   }
 }
@@ -373,11 +373,9 @@ bool albaViewVTK::Pick(int x, int y)
   return false;
 }
 //----------------------------------------------------------------------------
-void albaViewVTK::GetImage(wxBitmap &bmp, int magnification)
+void albaViewVTK::GetImage(vtkImageData *image, int magnification)
 {
-	wxBitmap* imgPtr = m_Rwi->m_RwiBase->GetImage(magnification);
-  bmp = *imgPtr;
-	cppDEL(imgPtr);
+	m_Rwi->m_RwiBase->GetImage(image, magnification);
 }
 
 //-------------------------------------------------------------------------
@@ -403,7 +401,7 @@ int albaViewVTK::GetCameraPosition()
 }
 
 //-------------------------------------------------------------------------
-void albaViewVTK::SetBackgroundColor(wxColor color)
+void albaViewVTK::SetBackgroundColor(albaColor color)
 {
 	assert(m_Rwi);
 

@@ -96,7 +96,7 @@ enum TEXT_KIT_WIDGET_ID
 void albaTextKit::CreateGui()
 //----------------------------------------------------------------------------
 {
-  wxString align[9] = {"Upper left","Upper center","Upper right",
+  albaString align[9] = {"Upper left","Upper center","Upper right",
                        "Center left","Center","Center right",
                        "Lower left","Lower center","Lower right"};
 
@@ -126,10 +126,11 @@ void albaTextKit::OnEvent(albaEventBase *alba_event)
 			albaGUIDialog dlg("Edit text", albaCLOSEWINDOW | albaRESIZABLE | albaOK | albaCANCEL);
 			wxTextCtrl *text = new wxTextCtrl(&dlg, -1, wxString(m_TextInView.GetCStr()), wxDefaultPosition, wxSize(200, 200), wxTE_MULTILINE);
 			dlg.Add(text, 1);
-			int answer = dlg.ShowModal();
-			wxString s = text->GetValue();
-			m_TextInView = s;
-			m_TextMapper->SetInput(m_TextInView.GetCStr());
+			if (dlg.ShowModal() == albaDIALOG_OK)
+			{
+				m_TextInView = text->GetValue();
+				m_TextMapper->SetInput(m_TextInView.GetCStr());
+			}
 		}
 		break;
 		case ID_TEXT_IN_VIEW:
@@ -139,7 +140,7 @@ void albaTextKit::OnEvent(albaEventBase *alba_event)
 			m_TextActor->SetVisibility(m_ShowText);
 			break;
 		case ID_TEXT_COLOR:
-			SetTextColor(m_TextColor.Red(), m_TextColor.Green(), m_TextColor.Blue());
+			SetTextColor(m_TextColor.GetRed(), m_TextColor.GetGreen(), m_TextColor.GetBlue());
 			break;
 		case ID_TEXT_ALIGN:
 			SetTextAlignment(m_TextAlign);
@@ -168,8 +169,8 @@ void albaTextKit::SetTextColor(int textColor[3])
 void albaTextKit::SetTextColor(int textColorRed,int textColorGreen,int textColorBlue )
 //----------------------------------------------------------------------------
 {
-  m_TextColor.Set(textColorRed,textColorGreen,textColorBlue);
-  m_TextMapper->GetTextProperty()->SetColor(m_TextColor.Red()/255.0,m_TextColor.Green()/255.0,m_TextColor.Blue()/255.0);
+  m_TextColor.SetRGB(textColorRed,textColorGreen,textColorBlue);
+  m_TextMapper->GetTextProperty()->SetColor(m_TextColor.GetRed()/255.0,m_TextColor.GetGreen()/255.0,m_TextColor.GetBlue()/255.0);
 }
 //----------------------------------------------------------------------------
 void albaTextKit::SetTextPosition(double nv_x, double nv_y)

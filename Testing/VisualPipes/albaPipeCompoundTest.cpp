@@ -25,96 +25,120 @@
 #include <cppunit/config/SourcePrefix.h>
 #include "albaPipeCompoundTest.h"
 #include "albaPipeCompound.h"
+#include "albaPipeFactoryVME.h"
 #include "albaSceneNode.h"
-#include "albaGUIDynamicVP.h"
-
 #include "albaVMEVolumeGray.h"
+#include "vtkALBASmartPointer.h"
+#include "vtkImageData.h"
+#include "vtkPointData.h"
+#include "vtkFloatArray.h"
 
-
-#include <iostream>
-
+//----------------------------------------------------------------------------
+// Compound pipe with two pipes, whose GUI can be driven by the test
 class DummyPipeCompound : public albaPipeCompound
 {
 public:
-  albaTypeMacro(DummyPipeCompound,albaPipeCompound);
-  DummyPipeCompound(){}
-  /*virtual*/ void Create(albaSceneNode *n);
-  int GetEnumTABCTRL() {return ID_TABCTRL;}
-protected:
-  // redefinition for avoiding gui components
-  /*virtual*/ albaGUI *CreateGui() {return NULL;}
-  /*virtual*/ void    CreatePageGroups(){}
-  /*virtual*/ void    UpdateGUILayout(bool bForce){}
-  /*virtual*/ void    OnChangeName(){printf("\nID_NAME\n");}
-  /*virtual*/ void    OnCreateVP(){printf("\nID_CREATE_VP\n");}
-  /*virtual*/ void    OnCloseVP(){printf("\nID_CLOSE_VP\n");}
+  albaTypeMacro(DummyPipeCompound, albaPipeCompound);
+  DummyPipeCompound() { AddPipe("albaPipeVolumeMIP", "MIP"); AddPipe("albaPipeVolumeDRR", "DRR"); }
+  /** Selects a pipe as the radio of the GUI does */
+  void ChooseInGui(int index) { m_SelectedPipe = index; OnEvent(&albaEvent(this, ID_PIPE)); }
 };
-
-//----------------------------------------------------------------------------
-void DummyPipeCompound::Create(albaSceneNode *n)
-//----------------------------------------------------------------------------
-{
-  //remove wxCursor busy;
-
-  albaPipe::Create(n);
-  m_SceneNode = n; 
-
-  //remove GetGui();, used the same code for Create SceneNode
-
-  //creates description of groups
-  CreatePageGroups();
-
-  //creates initial pages for each group
-  CreatePages();
-
-  //AddActor();
-}
-
-//----------------------------------------------------------------------------
 albaCxxTypeMacro(DummyPipeCompound);
+
 //----------------------------------------------------------------------------
+static albaVMEVolumeGray *CreateVolume()
+{
+  vtkALBASmartPointer<vtkFloatArray> scalars;
+  scalars->SetName("Scalars");
+  for (int i = 0; i < 125; i++)
+    scalars->InsertNextTuple1(i);
+
+  vtkALBASmartPointer<vtkImageData> image;
+  image->SetDimensions(5, 5, 5);
+  image->SetSpacing(1., 1., 1.);
+  image->GetPointData()->SetScalars(scalars);
+
+  albaVMEVolumeGray *volume = albaVMEVolumeGray::New();
+  volume->Register(NULL);
+  volume->SetDataByReference(image, 0.);
+  volume->Update();
+  return volume;
+}
+//----------------------------------------------------------------------------
+static bool IsPipe(albaPipe *pipe, const char *className)
+{
+  return pipe != NULL && strcmp(pipe->GetTypeName(), className) == 0;
+}
 
 //----------------------------------------------------------------------------
 void albaPipeCompoundTest::TestFixture()
-//----------------------------------------------------------------------------
 {
 }
-
 //----------------------------------------------------------------------------
 void albaPipeCompoundTest::TestAllocation()
-//----------------------------------------------------------------------------
 {
   DummyPipeCompound *pipe = new DummyPipeCompound;
+  CPPUNIT_ASSERT(pipe->GetNumberOfPipes() == 2);
+  CPPUNIT_ASSERT(pipe->GetCurrentPipe() == NULL);
   albaDEL(pipe);
 }
 //----------------------------------------------------------------------------
-void albaPipeCompoundTest::TestCreateSceneNode()
-//----------------------------------------------------------------------------
+void albaPipeCompoundTest::TestCreate()
 {
-  albaVMEVolumeGray *volume;
-  albaNEW(volume);
+  CPPUNIT_ASSERT(albaPipeFactoryVME::Initialize() == ALBA_OK);
+  InitializeRenderWindow();
+  albaVMEVolumeGray *volume = CreateVolume();
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, volume, m_Renderer);
 
-  //Assembly will be create when instancing albaSceneNode
-  albaSceneNode *sceneNode;
-  sceneNode = new albaSceneNode(NULL,NULL,volume, NULL);
-
-  /////////// Pipe Instance and Creation ///////////
   DummyPipeCompound *pipe = new DummyPipeCompound;
   pipe->Create(sceneNode);
-  
-  delete sceneNode;
+  CPPUNIT_ASSERT(pipe->GetSelectedPipe() == 0);
+  CPPUNIT_ASSERT(IsPipe(pipe->GetCurrentPipe(), "albaPipeVolumeMIP"));
+
+  delete sceneNode; // deletes the pipe too
+  albaDEL(volume);
+}
+//----------------------------------------------------------------------------
+void albaPipeCompoundTest::TestSelectPipe()
+{
+  CPPUNIT_ASSERT(albaPipeFactoryVME::Initialize() == ALBA_OK);
+  InitializeRenderWindow();
+  albaVMEVolumeGray *volume = CreateVolume();
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, volume, m_Renderer);
+
+  DummyPipeCompound *pipe = new DummyPipeCompound;
+  pipe->Create(sceneNode);
+
+  pipe->SelectPipe(1);
+  CPPUNIT_ASSERT(pipe->GetSelectedPipe() == 1);
+  CPPUNIT_ASSERT(IsPipe(pipe->GetCurrentPipe(), "albaPipeVolumeDRR"));
+
+  // An index out of the list changes nothing
+  pipe->SelectPipe(2);
+  pipe->SelectPipe(-1);
+  CPPUNIT_ASSERT(pipe->GetSelectedPipe() == 1);
+  CPPUNIT_ASSERT(IsPipe(pipe->GetCurrentPipe(), "albaPipeVolumeDRR"));
+
+  pipe->SelectPipe(0);
+  CPPUNIT_ASSERT(IsPipe(pipe->GetCurrentPipe(), "albaPipeVolumeMIP"));
+
+  delete sceneNode; // deletes the pipe too
   albaDEL(volume);
 }
 //----------------------------------------------------------------------------
 void albaPipeCompoundTest::TestOnEvent()
-//----------------------------------------------------------------------------
 {
-  
-  /////////// Pipe Instance and Creation ///////////
+  CPPUNIT_ASSERT(albaPipeFactoryVME::Initialize() == ALBA_OK);
+  InitializeRenderWindow();
+  albaVMEVolumeGray *volume = CreateVolume();
+  albaSceneNode *sceneNode = new albaSceneNode(NULL, NULL, volume, m_Renderer);
+
   DummyPipeCompound *pipe = new DummyPipeCompound;
-  pipe->OnEvent(&albaEvent(this, pipe->GetEnumTABCTRL(), (long) albaGUIDynamicVP::ID_NAME));
-  pipe->OnEvent(&albaEvent(this, pipe->GetEnumTABCTRL(), (long) albaGUIDynamicVP::ID_CREATE_VP));
-  pipe->OnEvent(&albaEvent(this, pipe->GetEnumTABCTRL(), (long) albaGUIDynamicVP::ID_CLOSE_VP));
-  
-  delete pipe;
+  pipe->Create(sceneNode);
+
+  pipe->ChooseInGui(1);
+  CPPUNIT_ASSERT(IsPipe(pipe->GetCurrentPipe(), "albaPipeVolumeDRR"));
+
+  delete sceneNode; // deletes the pipe too
+  albaDEL(volume);
 }

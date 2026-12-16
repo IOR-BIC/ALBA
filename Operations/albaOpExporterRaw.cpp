@@ -27,6 +27,7 @@
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaString.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -54,7 +55,7 @@
 albaCxxTypeMacro(albaOpExporterRAW);
 
 //----------------------------------------------------------------------------
-albaOpExporterRAW::albaOpExporterRAW(const wxString &label) :
+albaOpExporterRAW::albaOpExporterRAW(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

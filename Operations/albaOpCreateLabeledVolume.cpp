@@ -39,7 +39,7 @@ albaCxxTypeMacro(albaOpCreateLabeledVolume);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateLabeledVolume::albaOpCreateLabeledVolume(const wxString &label) :
+albaOpCreateLabeledVolume::albaOpCreateLabeledVolume(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

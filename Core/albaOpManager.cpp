@@ -25,8 +25,8 @@
 
 
 #include "albaOpManager.h"
-#include <wx/tokenzr.h>
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaOp.h"
 #include "albaUser.h"
 #include "albaGUI.h"
@@ -48,6 +48,8 @@
 #include "albaOpShowHistory.h"
 #include "albaOpImporterFile.h"
 #include "albaGUIDialogAskAndRemember.h"
+#include "albaGUIMainFrame.h"
+#include "albaGUIContextualMenu.h"
 
 /**
 There are 4 paths in OpProcessor
@@ -85,10 +87,6 @@ albaOpManager::albaOpManager()
 
 	m_OpParameters = NULL;
 
-	m_Menu[OPTYPE_IMPORTER] = NULL;
-	m_Menu[OPTYPE_EXPORTER] = NULL;
-	m_Menu[OPTYPE_OP] = NULL;
-
 	m_OpSelect = new albaOpSelect();
 	m_OpCut = new albaOpCut();
 	m_OpCopy = new albaOpCopy();
@@ -99,10 +97,7 @@ albaOpManager::albaOpManager()
 	m_OpAddGroup = new albaOpCreateGroup();
 	//m_optransform = new albaOpTransform();
 
-	m_ToolBar = NULL;
-	m_MenuBar = NULL;
-
-	m_NumOfAccelerators = 0;
+	m_Frame = NULL;
 	m_NumOp = 0;
 	m_OpList.clear();
 }
@@ -146,7 +141,7 @@ void albaOpManager::OnEvent(albaEventBase *alba_event)
 	// the events of the operations are not forwarded: the logic handles only the menu commands
 }
 //----------------------------------------------------------------------------
-void albaOpManager::OpAdd(albaOp *op, wxString menuPath, bool can_undo, albaGUISettings *setting)
+void albaOpManager::OpAdd(albaOp *op, albaString menuPath, bool can_undo, albaGUISettings *setting)
 {
   m_OpList.push_back(op);
   if(op->IsA("albaOpImporterFile"))
@@ -175,113 +170,36 @@ void albaOpManager::FillSettingDialog(albaGUISettingsDialog *settingDialog)
   }
 }
 //----------------------------------------------------------------------------
-// Return the direct submenu of menu with the given label, NULL if not present.
-// wxMenu::FindItem(label) is not used because it also searches inside the submenus and can return
-// an operation item with the same label of the submenu (e.g. the "Segmentation" operation inside the "Segmentation" menu)
-static wxMenu *FindSubMenu(wxMenu *menu, wxString label)
+void albaOpManager::FillMenu(albaGUIMainFrame *frame)
 {
-	wxMenuItemList &items = menu->GetMenuItems();
-	for (wxMenuItemList::iterator it = items.begin(); it != items.end(); ++it)
-		if ((*it)->IsSubMenu() && (*it)->GetItemLabelText() == label)
-			return (*it)->GetSubMenu();
-	return NULL;
-}
-//----------------------------------------------------------------------------
-void albaOpManager::FillMenu(wxMenu* import, wxMenu* mexport, wxMenu* operations)
-{
-  int submenu_id = 1;
+	m_Frame = frame;
+	if (m_Frame == NULL)
+		return;
 
-  m_Menu[OPTYPE_IMPORTER] = import;
-  m_Menu[OPTYPE_EXPORTER] = mexport;
-  m_Menu[OPTYPE_OP] = operations;
+	// the operations are added only to the menus present in the application
+	albaString rootPath[3];
+	rootPath[OPTYPE_OP] = "Operations";
+	rootPath[OPTYPE_IMPORTER] = "File/Import";
+	rootPath[OPTYPE_EXPORTER] = "File/Export";
 
-  for(int i=0; i<m_NumOp; i++)
-  {
-    albaOp *o = m_OpList[i];
-    if (o->m_OpMenuPath != "")
-    {
-      wxMenu *sub_menu = NULL;
-      wxMenu *path_menu = m_Menu[o->GetType()];
-      wxString op_path = "";
-      wxStringTokenizer path_tkz(o->m_OpMenuPath, "/");
-      while ( path_tkz.HasMoreTokens() )
-      {
-        op_path = path_tkz.GetNextToken();
-        // Each token of the path is a submenu of the previous one
-        if (sub_menu)
-          path_menu = sub_menu;
-        sub_menu = FindSubMenu(path_menu, _(op_path));
-        if (sub_menu == NULL)
-        {
-          sub_menu = new wxMenu;
-          path_menu->Append(submenu_id++,_(op_path),sub_menu);
-        }
-      }
+	for (int i = 0; i < m_NumOp; i++)
+	{
+		albaOp *o = m_OpList[i];
+		if (o->GetType() > OPTYPE_EXPORTER || !m_Frame->HasMenu(rootPath[o->GetType()]))
+			continue;
 
-      if(sub_menu)
-				albaGUI::AddMenuItem(sub_menu, o->m_Id, _(o->m_Label), o->GetIcon());
-      else
-        albaLogMessage(_("error in FillMenu"));
-    }
-    else
-    {
-			albaGUI::AddMenuItem(m_Menu[o->GetType()], o->m_Id, _(o->m_Label), o->GetIcon());
-    }
-    SetAccelerator(o);
-  }
-  wxAcceleratorTable accel(MAXOP, m_OpAccelEntries);
-  if (accel.Ok())
-    albaGetFrame()->SetAcceleratorTable(accel);
-}
-//----------------------------------------------------------------------------
-void albaOpManager::SetAccelerator(albaOp *op)
-{
-  wxString accelerator, flag = "", extra_flag = "", key_code = "";
-  int flag_num;
-  accelerator = op->m_Label;
-  wxStringTokenizer tkz(accelerator, "\t");
-  int token = tkz.CountTokens();
-
-  if (token > 1)
-  {
-    accelerator  = tkz.GetNextToken();
-    accelerator  = tkz.GetNextToken();
-    wxStringTokenizer tkz2(accelerator, "+");
-    token = tkz2.CountTokens();
-    if (token == 2)
-    {
-      flag = tkz2.GetNextToken();
-      key_code = tkz2.GetNextToken();
-    }
-    else
-    {
-      flag = tkz2.GetNextToken();
-      extra_flag = tkz2.GetNextToken();
-      key_code = tkz2.GetNextToken();
-    }
-    if (flag == "Ctrl")
-      flag_num = wxACCEL_CTRL;
-    else if(flag == "Alt")
-      flag_num = wxACCEL_ALT;
-    else if(flag == "Shift")
-      flag_num = wxACCEL_SHIFT;
-
-    if (extra_flag == "Ctrl")
-      flag_num |= wxACCEL_CTRL;
-    else if(extra_flag == "Alt")
-      flag_num |= wxACCEL_ALT;
-    else if(extra_flag == "Shift")
-      flag_num |= wxACCEL_SHIFT;
-
-    m_OpAccelEntries[m_NumOfAccelerators++].Set(flag_num,  (int) key_code.ToAscii()[0], op->m_Id);
-  }
+		albaString path = rootPath[o->GetType()];
+		if (o->m_OpMenuPath != "")
+			path << "/" << o->m_OpMenuPath;
+		m_Frame->AddMenuItem(path, o->m_Id, o->m_Label.GetCStr(), o->GetIcon());
+	}
 }
 
 //----------------------------------------------------------------------------
 albaOpImporterFile *albaOpManager::SelectOpFromList(std::vector<albaOpImporterFile *> opList)
 {
-	wxString title = "Different Importer can manage this file type";
-	wxString message = "There are more importer that can import this type of file\nPlease select the right one:";
+	albaString title = "Different Importer can manage this file type";
+	albaString message = "There are more importer that can import this type of file\nPlease select the right one:";
 
 	// If no importers available, return NULL.
 	size_t n = opList.size();
@@ -289,12 +207,12 @@ albaOpImporterFile *albaOpManager::SelectOpFromList(std::vector<albaOpImporterFi
 		return NULL;
 
 	// Allocate choices array and fill with importer names.
-	wxString *choices = new wxString[n];
+	albaString *choices = new albaString[n];
 	for (size_t i = 0; i < n; ++i)
 			choices[i] = opList[i]->m_Label;
 
 	int choice = 0;
-	// Show dialog (choices is a C-style array of wxString)
+	// Show dialog (choices is a C-style array of albaString)
 	albaGUIDialogAskAndRemember *askAndRemember = new albaGUIDialogAskAndRemember(title, message, choices, (int)n, &choice, NULL);
 	askAndRemember->ShowModal();
 
@@ -356,71 +274,24 @@ void albaOpManager::ClearUndoStack()
 	 EnableOp();
 }
 //----------------------------------------------------------------------------
-void albaOpManager::EnableToolbar(bool CanEnable) 
-{
-	if(!CanEnable)
-	{
-		m_ToolBar->EnableTool(OP_UNDO,false);
-		m_ToolBar->EnableTool(OP_REDO,false);
-		m_ToolBar->EnableTool(OP_CUT,false);
-		m_ToolBar->EnableTool(OP_COPY,false);
-		m_ToolBar->EnableTool(OP_PASTE,false);
-		m_ToolBar->EnableTool(OP_RENAME, false);
-	}
-	else
-	{
-		m_ToolBar->EnableTool(OP_UNDO,	!m_Context.Undo_IsEmpty());
-		m_ToolBar->EnableTool(OP_REDO,	!m_Context.Redo_IsEmpty());
-		m_ToolBar->EnableTool(OP_CUT,		m_OpCut->Accept(m_Selected) );
-		m_ToolBar->EnableTool(OP_COPY,	m_OpCopy->Accept(m_Selected) );
-		m_ToolBar->EnableTool(OP_PASTE,	m_OpPaste->Accept(m_Selected) );
-		m_ToolBar->EnableTool(OP_RENAME, m_OpRename->Accept(m_Selected));
-	}
-}
-//----------------------------------------------------------------------------
 void albaOpManager::EnableOp(bool CanEnable)
 {
-	albaOp *o = NULL;
-	if (m_MenuBar)
-	{
-		if (!CanEnable)
-		{
-			if (m_MenuBar->FindItem(OP_DELETE))	m_MenuBar->Enable(OP_DELETE, false);
-			if (m_MenuBar->FindItem(OP_CUT))			m_MenuBar->Enable(OP_CUT, false);
-			if (m_MenuBar->FindItem(OP_COPY))		m_MenuBar->Enable(OP_COPY, false);
-			if (m_MenuBar->FindItem(OP_PASTE))		m_MenuBar->Enable(OP_PASTE, false);
-			if (m_MenuBar->FindItem(OP_RENAME))		m_MenuBar->Enable(OP_RENAME, false);
-			if (m_MenuBar->FindItem(OP_REPARENT))		m_MenuBar->Enable(OP_REPARENT, false);
-			if (m_MenuBar->FindItem(OP_UNDO))		m_MenuBar->Enable(OP_UNDO, false);
-			if (m_MenuBar->FindItem(OP_REDO))		m_MenuBar->Enable(OP_REDO, false);
+	if (m_Frame == NULL)
+		return;
 
-			for (int i = 0; i < m_NumOp; i++)
-			{
-				albaOp *o = m_OpList[i];
-				if (m_MenuBar->FindItem(o->m_Id))
-					m_MenuBar->Enable(o->m_Id, false);
-			}
-		}
-		else
-		{
-			if (m_MenuBar->FindItem(OP_UNDO))		m_MenuBar->Enable(OP_UNDO, !m_Context.Undo_IsEmpty());
-			if (m_MenuBar->FindItem(OP_REDO))		m_MenuBar->Enable(OP_REDO, !m_Context.Redo_IsEmpty());
-			if (m_MenuBar->FindItem(OP_DELETE))	m_MenuBar->Enable(OP_DELETE, m_Selected && m_OpCut->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_CUT))			m_MenuBar->Enable(OP_CUT, m_Selected &&  m_OpCut->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_COPY))		m_MenuBar->Enable(OP_COPY, m_Selected &&  m_OpCopy->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_PASTE))		m_MenuBar->Enable(OP_PASTE, m_Selected &&   m_OpPaste->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_RENAME))		m_MenuBar->Enable(OP_RENAME, m_Selected &&  m_OpRename->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_REPARENT))		m_MenuBar->Enable(OP_REPARENT, m_Selected &&  m_OpReparent->Accept(m_Selected));
+	// m_Selected is checked first: the operations do not accept a NULL node
+	bool enable = CanEnable && m_Selected != NULL;
+	m_Frame->EnableCommand(OP_UNDO, CanEnable && !m_Context.Undo_IsEmpty());
+	m_Frame->EnableCommand(OP_REDO, CanEnable && !m_Context.Redo_IsEmpty());
+	m_Frame->EnableCommand(OP_DELETE, enable && m_OpCut->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_CUT, enable && m_OpCut->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_COPY, enable && m_OpCopy->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_PASTE, enable && m_OpPaste->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_RENAME, enable && m_OpRename->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_REPARENT, enable && m_OpReparent->Accept(m_Selected));
 
-			for (int i = 0; i < m_NumOp; i++)
-			{
-				albaOp *o = m_OpList[i];
-				if (m_MenuBar->FindItem(o->m_Id))
-					m_MenuBar->Enable(o->m_Id, m_Selected && o->Accept(m_Selected));
-			}
-		}
-	}
-	if (m_ToolBar) EnableToolbar(CanEnable);
+	for (int i = 0; i < m_NumOp; i++)
+		m_Frame->EnableCommand(m_OpList[i]->m_Id, enable && m_OpList[i]->Accept(m_Selected));
 }
 
 //----------------------------------------------------------------------------
@@ -464,35 +335,19 @@ int albaOpManager::ImportFile(albaString filename)
 }
 
 //----------------------------------------------------------------------------
-void albaOpManager::EnableContextualMenu(albaGUITreeContextualMenu *contextualMenu, albaVME *node, bool CanEnable)
+void albaOpManager::EnableContextualMenu(albaGUIContextualMenu *contextualMenu, albaVME *node, bool CanEnable)
 {
-	if(contextualMenu)
-	{
-		if (!CanEnable)
-		{
-			contextualMenu->FindItem(RMENU_ADD_GROUP)->Enable(false);
-
-			contextualMenu->FindItem(RMENU_CUT)->Enable(false);
-			contextualMenu->FindItem(RMENU_COPY)->Enable(false);
-			contextualMenu->FindItem(RMENU_PASTE)->Enable(false);
-			contextualMenu->FindItem(RMENU_DELETE)->Enable(false);
-			contextualMenu->FindItem(RMENU_RENAME)->Enable(false);
-			contextualMenu->FindItem(RMENU_REPARENT)->Enable(false);
-			contextualMenu->FindItem(RMENU_SHOW_HISTORY)->Enable(false);
-		}
-		else
-		{
-      bool enableOperations = m_RunningOp == NULL;
-			contextualMenu->FindItem(RMENU_ADD_GROUP)->Enable(enableOperations && m_OpAddGroup->Accept(node));
-			contextualMenu->FindItem(RMENU_CUT)->Enable(enableOperations && m_OpCut->Accept(node));
-			contextualMenu->FindItem(RMENU_COPY)->Enable(enableOperations && m_OpCopy->Accept(node));
-			contextualMenu->FindItem(RMENU_PASTE)->Enable(enableOperations && m_OpPaste->Accept(node));
-			contextualMenu->FindItem(RMENU_DELETE)->Enable(enableOperations && m_OpCut->Accept(node));
-			contextualMenu->FindItem(RMENU_RENAME)->Enable(enableOperations && m_OpRename->Accept(node));
-			contextualMenu->FindItem(RMENU_REPARENT)->Enable(enableOperations && m_OpReparent->Accept(node));
-			contextualMenu->FindItem(RMENU_SHOW_HISTORY)->Enable(enableOperations && m_OpShowHistory->Accept(node));
-		}
-	}
+	if (contextualMenu == NULL)
+		return;
+	bool enable = CanEnable && m_RunningOp == NULL;
+	contextualMenu->Enable(RMENU_ADD_GROUP, enable && m_OpAddGroup->Accept(node));
+	contextualMenu->Enable(RMENU_CUT, enable && m_OpCut->Accept(node));
+	contextualMenu->Enable(RMENU_COPY, enable && m_OpCopy->Accept(node));
+	contextualMenu->Enable(RMENU_PASTE, enable && m_OpPaste->Accept(node));
+	contextualMenu->Enable(RMENU_DELETE, enable && m_OpCut->Accept(node));
+	contextualMenu->Enable(RMENU_RENAME, enable && m_OpRename->Accept(node));
+	contextualMenu->Enable(RMENU_REPARENT, enable && m_OpReparent->Accept(node));
+	contextualMenu->Enable(RMENU_SHOW_HISTORY, enable && m_OpShowHistory->Accept(node));
 }
 //----------------------------------------------------------------------------
 bool albaOpManager::WarnUser(albaOp *op)
@@ -503,13 +358,7 @@ bool albaOpManager::WarnUser(albaOp *op)
     bool show_message = (op == NULL) || !op->CanUndo();
     if (show_message)
     {
-      wxMessageDialog dialog(
-        albaGetFrame(),
-        _("This operation can not UnDo. Continue?"),
-        _("Warning"),
-        wxYES_NO|wxYES_DEFAULT
-        );
-      if(dialog.ShowModal() == wxID_NO) go = false;
+      go = albaAskYesNo("This operation can not UnDo. Continue?", "Warning");
     }
 	}
   return go;
@@ -527,7 +376,7 @@ void albaOpManager::OpRun(albaString &op_type, void *op_param)
     }
   }
   if (i==m_NumOp)
-    albaLogMessage("Error Op:\"%s\" not found",op_type);
+    albaLogMessage("Error Op:\"%s\" not found",op_type.GetCStr());
 }
 //----------------------------------------------------------------------------
 void albaOpManager::OpRun(int op_id)
@@ -588,14 +437,13 @@ void albaOpManager::OpRun(albaOp *op, void *op_param)
   
 	if(!tag_nature.IsEmpty() && tag_nature.Equals("NATURAL") && !op->IsInputPreserving())
 	{
-		wxString warning_msg = _("The operation do not preserve input VME integrity, a copy is required! \nThis should require a lot of memory and time depending on data dimension. \nDo you want to continue?");
-		wxMessageDialog dialog(albaGetFrame(),warning_msg, _("Warning"), wxYES_NO | wxYES_DEFAULT);
-		if(dialog.ShowModal() == wxID_YES)
+		albaString warning_msg = "The operation do not preserve input VME integrity, a copy is required! \nThis should require a lot of memory and time depending on data dimension. \nDo you want to continue?";
+		if (albaAskYesNo(warning_msg, "Warning"))
     {
-      wxString synthetic_name = "Copied ";
+      albaString synthetic_name = "Copied ";
       albaAutoPointer<albaVME> synthetic_vme = m_Selected->MakeCopy();
       synthetic_vme->ReparentTo(m_Selected->GetParent());
-      synthetic_name.Append(m_Selected->GetName());
+      synthetic_name << m_Selected->GetName();
       synthetic_vme->SetName(synthetic_name);
       ti = synthetic_vme->GetTagArray()->GetTag("VME_NATURE");
       ti->SetValue("SYNTHETIC");
@@ -678,7 +526,7 @@ void albaOpManager::RunOpDelete()
 		//Ask user for Removing 
 		if (!dependenciesVMEs.empty())
 		{
-			wxString message;
+			albaString message;
 			message << "There are some VME dependent on the current VME. \n";
 			message << "The following VME (and relative sub-tree) will be PERMANENTLY removed:\n";
 
@@ -690,9 +538,7 @@ void albaOpManager::RunOpDelete()
 
 			message << "\nDo you want to continue?";
 
-			int answer = wxMessageBox(message, "alert", wxYES_NO | wxICON_WARNING| wxCENTRE | wxSTAY_ON_TOP);
-
-			if (answer == wxNO)
+			if (!albaAskYesNo(message, "alert"))
 				return;
 			else 
 				m_Selected->RemoveDependenciesVMEs();
@@ -813,11 +659,11 @@ void albaOpManager::OpDo(albaOp *op)
 
 	if (in_node != NULL)
 	{
-    albaLogMessage("executing operation '%s' on input data: %s",op->m_Label.ToAscii(), in_node->GetName());
+    albaLogMessage("executing operation '%s' on input data: %s",op->m_Label.GetCStr(), in_node->GetName());
 	}
 	else
 	{
-    albaLogMessage("executing operation '%s'",op->m_Label.ToAscii());
+    albaLogMessage("executing operation '%s'",op->m_Label.GetCStr());
 	}
 
 	if (op->GetType() != OPTYPE_EDIT)
@@ -832,7 +678,7 @@ void albaOpManager::OpDo(albaOp *op)
 		if (op->GetType() != OPTYPE_EDIT)
 		FillTraceabilityAttribute(op, NULL, out_node);
 
-		albaLogMessage("operation '%s' generate %s as output", op->m_Label.ToAscii(), out_node->GetName());
+		albaLogMessage("operation '%s' generate %s as output", op->m_Label.GetCStr(), out_node->GetName());
 	}
 
 	if (op->CanUndo())
@@ -860,8 +706,7 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
 	albaString appStamp;
 	albaString userID;
 	albaString isNatural = "false";
-	wxString revision;
-	wxString dateAndTime;
+	albaString dateAndTime;
 
 	operationName = op->GetTypeName();
 	parameters = op->GetParameters();
@@ -883,8 +728,9 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
 		}
 	}
 
-  wxDateTime time = wxDateTime::UNow();
-  dateAndTime  = albaString::Format("%02d/%02d/%02d %02d:%02d:%02d",time.GetDay(), time.GetMonth()+1, time.GetYear(), time.GetHour(), time.GetMinute(),time.GetSecond());
+  time_t now = time(NULL);
+  tm *t = localtime(&now);
+  dateAndTime.Printf("%02d/%02d/%02d %02d:%02d:%02d", t->tm_mday, t->tm_mon + 1, t->tm_year + 1900, t->tm_hour, t->tm_min, t->tm_sec);
 
   if (m_User != NULL && m_User->IsAuthenticated())
       userID = m_User->GetName();
@@ -916,7 +762,7 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
   if (out_node != NULL)
   {
     int c = 0; //counter not to write single parameter on first VME which is a group
-    wxString singleParameter = parameters.GetCStr();
+    std::string singleParameter = parameters.GetCStr();
     albaVMEIterator *iter = out_node->NewIterator();
     for (albaVME *node = iter->GetFirstNode(); node; node = iter->GetNextNode())
     {
@@ -956,14 +802,13 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
         }
         else
         {
-          int count = singleParameter.find_first_of('=');
-          wxString par = singleParameter.Mid(0, count);
-          singleParameter = singleParameter.AfterFirst('=');
-          count = singleParameter.Find(par.ToAscii());
-          par.Append("=");
-          par.Append(singleParameter.substr(0, count-2));
-          singleParameter = singleParameter.Mid(count);
-          traceability->AddTraceabilityEvent(trialEvent, operationName, par, dateAndTime, appStamp,m_BuildNum, userID, isNatural);
+          size_t count = singleParameter.find('=');
+          std::string par = singleParameter.substr(0, count);
+          singleParameter = count == std::string::npos ? "" : singleParameter.substr(count + 1);
+          count = singleParameter.find(par);
+          par += "=" + singleParameter.substr(0, count == std::string::npos ? count : (count >= 2 ? count - 2 : 0));
+          singleParameter = count == std::string::npos ? "" : singleParameter.substr(count);
+          traceability->AddTraceabilityEvent(trialEvent, operationName, par.c_str(), dateAndTime, appStamp,m_BuildNum, userID, isNatural);
         }
       }
     }
@@ -975,7 +820,7 @@ void albaOpManager::OpUndo()
 {
   if( m_Context.Undo_IsEmpty()) 
   {
-    albaLogMessage(_("empty undo stack"));
+    albaLogMessage("empty undo stack");
     return;
   }
 	EnableOp(false);
@@ -985,7 +830,7 @@ void albaOpManager::OpUndo()
   albaVME *out_node = op->GetOutput();
   if (in_node != NULL)
   {
-    albaLogMessage("undo = %s on input data: %s",op->m_Label.ToAscii(), in_node->GetName());
+    albaLogMessage("undo = %s on input data: %s",op->m_Label.GetCStr(), in_node->GetName());
     albaAttributeTraceability *traceability = (albaAttributeTraceability *)in_node->GetAttribute("TrialAttribute");
     if (traceability != NULL)
     {
@@ -997,7 +842,7 @@ void albaOpManager::OpUndo()
   }
   else
   {
-    albaLogMessage("undo = %s",op->m_Label.ToAscii());
+    albaLogMessage("undo = %s",op->m_Label.GetCStr());
   }
 
   if (out_node != NULL)
@@ -1038,11 +883,11 @@ void albaOpManager::OpRedo()
   albaString parameters = op->GetParameters();
   if (in_node != NULL)
   {
-    albaLogMessage("redo = %s on input data: %s",op->m_Label.ToAscii(), in_node->GetName());
+    albaLogMessage("redo = %s on input data: %s",op->m_Label.GetCStr(), in_node->GetName());
   }
   else
   {
-    albaLogMessage("redo = %s",op->m_Label.ToAscii());
+    albaLogMessage("redo = %s",op->m_Label.GetCStr());
   }
 	op->OpDo();
   

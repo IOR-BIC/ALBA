@@ -23,17 +23,17 @@
 #include "albaOp.h"
 #include "albaAbsOpManager.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaSmartPointer.h"
 #include "albaGUI.h"
 #include "albaGUIHolder.h"
 #include "albaVME.h"
-#include "albaGUIPicButton.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOp);
 
 //----------------------------------------------------------------------------
-albaOp::albaOp(const wxString &label)
+albaOp::albaOp(const albaString &label)
 {
 	m_Gui       = NULL;
 	m_Listener  = NULL;
@@ -45,7 +45,6 @@ albaOp::albaOp(const wxString &label)
   m_Guih      = NULL;
 	m_Input     = NULL;
   m_Output    = NULL;
-  m_MenuItem  = NULL;
   m_SettingPanel = NULL;
   m_Compatibility     = 0xFFFF;
   m_InputPreserving = true;
@@ -101,7 +100,7 @@ void albaOp::OpRun()
 //----------------------------------------------------------------------------
 void albaOp::OpDo()
 {
-	albaLogMessage("Op Do :%s", m_Label.ToAscii());
+	albaLogMessage("Op Do :%s", m_Label.GetCStr());
 
   if (m_Output)
   {
@@ -145,24 +144,14 @@ void albaOp::ShowGui()
   assert(m_Gui); 
 
   m_Guih = new albaGUIHolder(albaGetFrame(),-1);
-	wxBoxSizer * topSizer = m_Guih->GetTopSizer();
-	wxPanel * topPanel = m_Guih->GetTopPanel();
-
 	if (GetHelpManager() && GetHelpManager()->HasHelpEntry(GetTypeName()))
-	{
-		albaGUIPicButton *b = new albaGUIPicButton(topPanel, "OP_HELP", ID_HELP);
-		b->SetEventId(ID_HELP);  //SIL. 7-4-2005: 
-		b->SetMinSize(wxSize(16, 16));
-		b->SetListener(this);
-		topSizer->Add(b, 0, wxRIGHT, 2);
-	}
+		m_Guih->AddHelpButton(this, ID_HELP);
 
   m_Guih->Put(m_Gui);
 	
-  wxString menu_codes=wxStripMenuCodes(m_Label);
-	wxString title=" ";
-	title	+= menu_codes +" parameters:";
-  m_Guih->SetTitle(title);
+  albaString title = " ";
+  title << albaStripMenuCodes(m_Label) << " parameters:";
+  m_Guih->SetTitle(title.GetCStr());
   if (GetLogicManager())
     GetLogicManager()->OpShowGui(m_Guih);
 }
@@ -181,10 +170,7 @@ void albaOp::HideGui()
 //----------------------------------------------------------------------------
 bool albaOp::OkEnabled()
 {
-  if(!m_Gui) return false;
-  wxWindow* win = m_Gui->FindWindow(wxOK);
-  if (!win) return false;
-  return win->IsEnabled();
+  return m_Gui && m_Gui->IsOkEnabled();
 }
 //----------------------------------------------------------------------------
 void albaOp::ForceStopWithOk()
@@ -199,7 +185,7 @@ void albaOp::ForceStopWithCancel()
 //----------------------------------------------------------------------------
 void albaOp::OpStop(int result)
 {
-	albaLogMessage("Stopping Op :%s\n", m_Label.ToAscii());
+	albaLogMessage("Stopping Op :%s\n", m_Label.GetCStr());
 	HideGui();
 	NotifyOpEnd(result);
 }

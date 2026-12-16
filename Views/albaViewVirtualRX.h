@@ -38,7 +38,7 @@ class vtkLookupTable;
 class ALBA_EXPORT albaViewVirtualRX : public albaViewCompound
 {
 public:
-	albaViewVirtualRX(wxString label = "View Virtual RX");
+	albaViewVirtualRX(albaString label = "View Virtual RX");
 	virtual ~albaViewVirtualRX();
 
 	albaTypeMacro(albaViewVirtualRX, albaViewCompound);

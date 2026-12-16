@@ -28,7 +28,7 @@ class albaVME;
 class ALBA_EXPORT albaOpCreateAveragePlane: public albaOp
 {
 public:
-  albaOpCreateAveragePlane(const wxString &label = "CreateGroup");
+  albaOpCreateAveragePlane(const albaString &label = "CreateGroup");
   ~albaOpCreateAveragePlane(); 
 
   albaTypeMacro(albaOpCreateAveragePlane, albaOp);

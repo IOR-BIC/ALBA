@@ -100,6 +100,9 @@ public:
 	int GetImagesNum() { return m_ImagesList.size(); };
 
 protected:
+	/** Fit the camera to the image shown */
+	void ResetImageCamera();
+
 
 	void FillImageList();
 	

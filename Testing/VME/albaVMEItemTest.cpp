@@ -48,7 +48,7 @@ public:
   void UpdateBounds(){return;};
   void UpdateData(){return;};
   int ReadData(albaString &filename, int resolvedURL = ALBA_OK){return ALBA_ERROR;};
-  bool StoreToArchive(wxZipOutputStream &zip){return false;};
+  bool StoreToArchive(albaZipArchive &zip){return false;};
 
   int GetIOMode(){return m_IOMode;}; // Redefined in order to test SetIOMode()
 

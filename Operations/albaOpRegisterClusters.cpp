@@ -25,6 +25,7 @@
 #include "albaOpRegisterClusters.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include <albaGUIBusyInfo.h>
 
 #include "albaEvent.h"
@@ -56,7 +57,7 @@
 albaCxxTypeMacro(albaOpRegisterClusters);
 
 //----------------------------------------------------------------------------
-albaOpRegisterClusters::albaOpRegisterClusters(wxString label) :
+albaOpRegisterClusters::albaOpRegisterClusters(albaString label) :
 albaOp(label)
 {
 	m_OpType	= OPTYPE_OP;
@@ -542,7 +543,7 @@ void albaOpRegisterClusters::OpRun()
 	if (!m_TestMode)
 	{
 		int num_choices = 3;
-		const wxString choices_string[] = { _("Rigid"), _("Similarity"), _("Affine") };
+		const albaString choices_string[] = { _("Rigid"), _("Similarity"), _("Affine") };
 		albaString wildcard = "Dictionary (*.txt)|*.txt|All Files (*.*)|*.*";
 
 		m_Gui = new albaGUI(this);

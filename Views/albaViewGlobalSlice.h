@@ -51,7 +51,7 @@ class ALBA_EXPORT albaViewGlobalSlice: public albaViewVTK
 {
 public:
   /** constructor. */
-  albaViewGlobalSlice(wxString label = "Global Slice", int camera_position = CAMERA_PERSPECTIVE, bool show_axes = false, bool show_grid = false, int stereo = 0);
+  albaViewGlobalSlice(albaString label = "Global Slice", int camera_position = CAMERA_PERSPECTIVE, bool show_axes = false, bool show_grid = false, int stereo = 0);
   /** destructor. */
   virtual ~albaViewGlobalSlice(); 
 

@@ -41,7 +41,7 @@ class ALBA_EXPORT albaOpSurfaceMirror: public albaOp
 {
 public:
   /** constructor */
-	albaOpSurfaceMirror(wxString label = "Surface Mirror");
+	albaOpSurfaceMirror(albaString label = "Surface Mirror");
   /** destructor */
 	~albaOpSurfaceMirror();
   /** handle events which becomes from other classes */

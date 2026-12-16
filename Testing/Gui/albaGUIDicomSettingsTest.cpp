@@ -26,6 +26,7 @@
 #include <cppunit/config/SourcePrefix.h>
 #include "albaGUIDicomSettingsTest.h"
 #include "albaGUIDicomSettings.h"
+#include <wx/config.h>
 
 
 

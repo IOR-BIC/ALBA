@@ -23,6 +23,7 @@ PURPOSE. See the above copyright notice for more information.
 
 #include "albaRWIBase.h"
 #include "albaViewRXCT.h"
+#include "albaGUIDecl.h"
 #include "albaViewVTK.h"
 #include "albaViewRX.h"
 #include "albaViewSlice.h"
@@ -59,7 +60,7 @@ albaCxxTypeMacro(albaViewRXCT);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewRXCT::albaViewRXCT(wxString label)
+albaViewRXCT::albaViewRXCT(albaString label)
 : albaViewCompound(label, 1, 3)
 {
   m_BorderColor[0][0] = 1; m_BorderColor[0][1] = 0; m_BorderColor[0][2] = 0;
@@ -558,7 +559,7 @@ void albaViewRXCT::OnEventMouseMove( albaEvent *e )
 	BoundsValidate(newSliceLocalOrigin);
 
 
-	bool altPressed = wxGetKeyState(WXK_ALT);
+	bool altPressed = albaIsAltKeyDown();
 
 	if (altPressed)
 	{
@@ -787,14 +788,14 @@ void albaViewRXCT::SetSideOnVolume()
 }
 
 //-------------------------------------------------------------------------
-void albaViewRXCT::OnSize(wxSizeEvent &size_event)
+void albaViewRXCT::OnSize(int width, int height)
 {
-	albaViewCompound::OnSize(size_event);
+	albaViewCompound::OnSize(width, height);
 
 	if (m_IsSubViewMaximized)
 		for (int i = 0; i < CT_CHILD_VIEWS_NUMBER; i++)
 		{
-			((albaViewSlice *)((albaViewCompound *)m_ChildViewList[CT_COMPOUND_VIEW])->GetSubView(i))->SetWindowSize(size_event.GetSize().GetX(), size_event.GetSize().GetY());
+			((albaViewSlice *)((albaViewCompound *)m_ChildViewList[CT_COMPOUND_VIEW])->GetSubView(i))->SetWindowSize(width, height);
 			((albaViewSlice *)((albaViewCompound *)m_ChildViewList[CT_COMPOUND_VIEW])->GetSubView(i))->BorderUpdate();
 		}
 }
@@ -805,10 +806,10 @@ albaGUI* albaViewRXCT::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = albaView::CreateGui();
 
-	wxString povChoices[2]{ "Right","Left" };
+	albaString povChoices[2]{ "Right","Left" };
 	m_Gui->Radio(ID_RIGHT_OR_LEFT, "POV", &m_RightOrLeft, 2, povChoices, 2, "Point Of View");
 
-	wxString sideChoices[3]{ "All", "Left", "Right" };
+	albaString sideChoices[3]{ "All", "Left", "Right" };
 	m_Gui->Radio(ID_SIDE, "Side", &m_Side, 3, sideChoices, 1, "Side");
 
   m_Gui->Bool(ID_SNAP,"Snap on grid",&m_Snap,1);
@@ -865,18 +866,16 @@ albaGUI* albaViewRXCT::CreateGui()
 void albaViewRXCT::CreateGuiView()
 {
   m_GuiView = new albaGUI(this);
-  wxBoxSizer *lutsSizer = new wxBoxSizer(wxHORIZONTAL);
+  m_GuiView->BeginRow();
 
   // create three windowing widgets
   for (int i = RX_FRONT_VIEW; i < VIEWS_NUMBER; i++)
   {
-    m_LutSliders[i] = new albaGUILutSlider(m_GuiView,-1,wxPoint(0,0),wxSize(10,24));
+    m_LutSliders[i] = new albaGUILutSlider(m_GuiView, -1, 10, 24, true);
     m_LutSliders[i]->SetListener(this);
-		m_LutSliders[i]->SetSize(10,24);
-    m_LutSliders[i]->SetMinSize(wxSize(10,24));
-    lutsSizer->Add(m_LutSliders[i],wxALIGN_CENTER|wxRIGHT);
+    m_GuiView->Add(m_LutSliders[i], 1);
   }
-  m_GuiView->Add(lutsSizer);
+  m_GuiView->EndRow();
 	m_GuiView->FitGui();
 	m_GuiView->Update();
   m_GuiView->Reparent(m_Win);
@@ -905,12 +904,12 @@ void albaViewRXCT::LayoutSubView(int width, int height)
   for (c = 0; c < m_NumOfChildView; c++)
   {
     x_pos = c*(step_width + border);
-    m_ChildViewList[i]->GetWindow()->SetSize(x_pos, 0, step_width, height);
+    m_ChildViewList[i]->SetSize(step_width, height, x_pos, 0);
     i++;
   }
-  wxSize sizeToSend = m_ChildViewList[i-1]->GetWindow()->GetSize();
-  wxSizeEvent event(sizeToSend);
-  ((albaViewCompound *)m_ChildViewList[i-1])->OnSize(event);
+  int childWidth, childHeight;
+  m_ChildViewList[i-1]->GetSize(childWidth, childHeight);
+  ((albaViewCompound *)m_ChildViewList[i-1])->OnSize(childWidth, childHeight);
   //((albaViewCompound *)m_ChildViewList[i-1])->OnLayout();
 
   for(int i=0; i<CT_CHILD_VIEWS_NUMBER; i++)

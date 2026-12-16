@@ -25,13 +25,8 @@
 
 
 #include "albaDataVector.h"
-#include <wx/zipstrm.h>
-#include <wx/zstream.h>
-#include <wx/sstream.h>
-#include <wx/wfstream.h>
-#include <wx/fs_zip.h>
-
-#include "albaZipUtility.h"
+#include "albaDecl.h"
+#include "albaZipArchive.h"
 #include "mmuTimeSet.h"
 #include "albaStorageElement.h"
 #include "albaVMEStorage.h"
@@ -247,13 +242,13 @@ int albaDataVector::InternalStore(albaStorageElement *parent)
         albaString filename;
         resolvedURL = storage->ResolveInputURL(m_ArchiveName, filename);
 
-        if (resolvedURL == ALBA_OK && wxFileExists(filename.GetCStr()))//Only if exist an archive where it is possible read the vtk data
+        if (resolvedURL == ALBA_OK && albaFileExists(filename))//Only if exist an archive where it is possible read the vtk data
         {
           albaProgressBarHelper progressHelper;
 					progressHelper.InitProgressBar("",false);
 
 
-          std::vector<albaString> filesExtracted = ZIPOpen(filename);
+          std::vector<albaString> filesExtracted = albaZipArchive::ExtractAll(filename);
 
           DataMap::iterator itTmp;
           albaVMEItem *itemTmp = NULL;
@@ -293,9 +288,8 @@ int albaDataVector::InternalStore(albaStorageElement *parent)
         m_ArchiveName << item->GetDataFileExtension();
         albaString tmp_archive;
         storage->GetTmpFile(tmp_archive);
-        wxFileOutputStream out(tmp_archive.GetCStr());
-        wxZipOutputStream zip(out);
-        if (!out || !zip)
+        albaZipArchive zip;
+        if (!zip.Create(tmp_archive))
           return ALBA_ERROR;
 
         for (it = Begin(), i = 0; it != End(); it++, i++)
@@ -334,7 +328,7 @@ int albaDataVector::InternalStore(albaStorageElement *parent)
           item->SetArchiveFileName(m_ArchiveName);
           if (!item->StoreToArchive(zip))
           {
-            albaMessage(_("Unable to write %s into archive file %s"), data_file_url, m_ArchiveName.GetCStr());
+            albaMessage("Unable to write %s into archive file %s", data_file_url.GetCStr(), m_ArchiveName.GetCStr());
             ret = ALBA_ERROR;
           }
 
@@ -351,7 +345,7 @@ int albaDataVector::InternalStore(albaStorageElement *parent)
           }
         }
 
-        if (!zip.Close() || !out.Close())
+        if (!zip.Close())
         {
           return ALBA_ERROR;
         }

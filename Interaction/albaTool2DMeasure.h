@@ -120,8 +120,8 @@ public:
 	virtual void Update(int index = -1 /*Update All*/) {};
 
 	/// LOAD/SAVE
-	virtual bool Load(albaVME *input, wxString tag) { return true; };
-	virtual bool Save(albaVME *input, wxString tag) { return true; };
+	virtual bool Load(albaVME *input, albaString tag) { return true; };
+	virtual bool Save(albaVME *input, albaString tag) { return true; };
 
 	/// GET
 	/** Get Measure Value*/

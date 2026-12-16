@@ -29,7 +29,6 @@ SET(PROJECT_SRCS
   albaWizardSettings.cpp  												albaWizardSettings.h  
   albaHelpManager.cpp  													albaHelpManager.h  
 	albaSnapshotManager.cpp  											albaSnapshotManager.h
-	albaLicenceManager.cpp 												albaLicenceManager.h  
 	albaTextFileReaderHelper.cpp										albaTextFileReaderHelper.h
 	albaProsthesesDBManager.cpp albaProsthesesDBManager.h
 	albaGeometryUtils.cpp		albaGeometryUtils.h

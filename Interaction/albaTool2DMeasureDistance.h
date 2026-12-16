@@ -65,8 +65,8 @@ public:
 	/** Get the i-th Distance*/
 	double GetDistance(int index);
 
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 	/** Getter for GetConstraint */
 	int GetConstraint() const { return m_Constraint; }

@@ -25,6 +25,7 @@
 #include "albaOpMakeVMETimevarying.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaVME.h"
 #include "albaVMEItemVTK.h"
 #include "albaDataVector.h"
@@ -85,7 +86,7 @@ enum MAKE_VME_TIMEVARYING_ID
 };
 
 //----------------------------------------------------------------------------
-albaOpMakeVMETimevarying::albaOpMakeVMETimevarying(const wxString &label /* = "Make Timevariyng VME" */,bool showShadingPlane /* = false */) : albaOp(label)
+albaOpMakeVMETimevarying::albaOpMakeVMETimevarying(const albaString &label /* = "Make Timevariyng VME" */,bool showShadingPlane /* = false */) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType	= OPTYPE_OP;
@@ -172,7 +173,7 @@ void albaOpMakeVMETimevarying::CreateGui()
 
   //------Add VME panel------//
   m_Gui->Label(&m_CurrentVMEName,true);
-  wxString radioChoice[2];
+  albaString radioChoice[2];
   radioChoice[0] = _("User input");
   radioChoice[1] = _("From VME");
   m_Gui->Radio(ID_TIMESTAMP_MODALITY_RADIO,_("Timestamp Modality"),&m_CurrentVMETimestampModality,2,radioChoice);

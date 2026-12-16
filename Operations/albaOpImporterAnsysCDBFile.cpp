@@ -25,6 +25,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpImporterAnsysCDBFile.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaSmartPointer.h"
 #include "albaTagItem.h"
@@ -45,7 +46,7 @@ albaCxxTypeMacro(albaOpImporterAnsysCDBFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterAnsysCDBFile::albaOpImporterAnsysCDBFile(const wxString &label) :
+albaOpImporterAnsysCDBFile::albaOpImporterAnsysCDBFile(const albaString &label) :
 albaOpImporterAnsysCommon(label)
 {
 	SetWildc("Cdb Files (*.cdb)|*.cdb|All Files (*.*)|*.*"); 

@@ -11,6 +11,7 @@
  =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
@@ -24,6 +25,7 @@
 #include "albaAbsLogicManager.h"
 #include "albaAbsMatrixPipe.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaGUIButton.h"
 #include "albaGUIDialog.h"
 #include "albaGUIDockManager.h"
@@ -116,7 +118,7 @@ static albaVME *glo_CurrSeg = NULL;
 albaCxxTypeMacro(albaOpSegmentation);
 
 //----------------------------------------------------------------------------
-albaOpSegmentation::albaOpSegmentation(const wxString &label, int disableInit) : albaOp(label)
+albaOpSegmentation::albaOpSegmentation(const albaString &label, int disableInit) : albaOp(label)
 {
   m_OpType	= OPTYPE_OP;
   m_Canundo	= true;  
@@ -250,7 +252,7 @@ void albaOpSegmentation::OpRun()
   
   Init();
 
-  int result = m_Dialog->ShowModal() == wxID_OK ? OP_RUN_OK : OP_RUN_CANCEL;
+  int result = m_Dialog->ShowModal() == albaDIALOG_OK ? OP_RUN_OK : OP_RUN_CANCEL;
 
   DeleteOpDialog();
   m_Volume->SetPickable(volumePickable);
@@ -498,7 +500,7 @@ void albaOpSegmentation::CreateOpDialog()
 	wxPoint defPos = wxDefaultPosition;
 	wxSize defSize = wxDefaultSize;
 
-	m_Dialog = new albaGUIDialog(m_Label, albaCLOSEWINDOW);
+	m_Dialog = new albaGUIDialog(m_Label.GetCStr(), albaCLOSEWINDOW);
 	m_Dialog->SetListener(this);
 
 	m_GuiDialog = new albaGUI(this);
@@ -662,7 +664,7 @@ void albaOpSegmentation::CreateOpDialog()
 	// Segmentation Operations Phase Buttons
 	if (!m_DisableInit)
 	{
-		m_GuiDialog->TwoButtons(ID_BUTTON_INIT, ID_BUTTON_EDIT, _("Init"), _("Edit"), wxEXPAND | wxALL);
+		m_GuiDialog->TwoButtons(ID_BUTTON_INIT, ID_BUTTON_EDIT, _("Init"), _("Edit"), GUI_EXPAND_WIDTH);
 		m_GuiDialog->Enable(ID_BUTTON_INIT, false);
 		m_GuiDialog->Enable(ID_BUTTON_EDIT, true);
 		m_GuiDialog->Divider(1);
@@ -742,7 +744,7 @@ void albaOpSegmentation::CreateSliceNavigationGui()
 	//////////////////////////////////////////////////////////////////////////
 	// SLICE PLANES
 
-	wxString planes[3]{ "YZ","XZ","XY" };
+	albaString planes[3]{ "YZ","XZ","XY" };
 
 	m_GuiDialog->Radio(ID_SLICE_PLANE, "Plane: ", &m_GUISlicePlane, 3, planes, 3, "Slice Plane");
 
@@ -858,7 +860,7 @@ void albaOpSegmentation::CreateEditSegmentationGui()
 	std::vector<const char*> toolImageNames = { "TOOL_PEN" , "TOOL_FILL", "TOOL_CONNECTIVITY" };
 	std::vector<int> toolIds = { ID_MANUAL_TOOLS_BRUSH, ID_MANUAL_TOOLS_FILL, ID_MANUAL_TOOLS_3D_CONNECTIVITY };
 
-	currentGui->MultipleImageButtons(3, 3, toolIds, toolLabels, toolImageNames, 0);
+	currentGui->MultipleImageButtons(3, 3, toolIds, toolLabels, toolImageNames);
 	currentGui->Divider(1);
 
 	//////////////////////////////////////////////////////////////////////////
@@ -2217,10 +2219,7 @@ void albaOpSegmentation::SetRangeListSelection(int index)
 	m_IgnoreRangeSelEvent = true;
 	m_RangesGuiList->SetSelection(index);
 	m_RangesGuiList->Update();
-	wxCommandEvent event(wxEVT_COMMAND_LISTBOX_SELECTED, m_RangesGuiList->GetId());
-	event.SetEventObject(m_RangesGuiList);
-	event.SetInt(index);
-	m_RangesGuiList->GetEventHandler()->ProcessEvent(event);
+	m_RangesGuiList->NotifySelection();
 	m_IgnoreRangeSelEvent = false;
 }
 //----------------------------------------------------------------------------

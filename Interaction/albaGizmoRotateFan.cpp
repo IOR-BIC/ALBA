@@ -25,8 +25,6 @@
 
 
 #include "albaGizmoRotateFan.h"
-// wxwin stuff
-#include "wx/string.h"
 
 #include "albaDecl.h"
 

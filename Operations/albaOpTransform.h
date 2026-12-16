@@ -42,7 +42,7 @@ class albaVMESurface;
 class ALBA_EXPORT albaOpTransform: public albaOpTransformInterface
 {
 public:
-	albaOpTransform(const wxString &label = "Transform  \tCtrl+T");
+	albaOpTransform(const albaString &label = "Transform  \tCtrl+T");
   ~albaOpTransform();
 
   albaTypeMacro(albaOpTransform, albaOpTransformInterface);

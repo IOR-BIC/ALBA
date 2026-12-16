@@ -36,7 +36,7 @@ class ALBA_EXPORT albaOpPolylineFromLandmarkCloud : public albaOp
 {
 public:
 	/** Constructor. */
-	albaOpPolylineFromLandmarkCloud(const wxString &label = "Polyline From Landmark Cloud");
+	albaOpPolylineFromLandmarkCloud(const albaString &label = "Polyline From Landmark Cloud");
 
 	/** Destructor. */
 	~albaOpPolylineFromLandmarkCloud();

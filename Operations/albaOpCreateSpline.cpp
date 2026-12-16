@@ -38,7 +38,7 @@ albaCxxTypeMacro(albaOpCreateSpline);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateSpline::albaOpCreateSpline(const wxString &label) :
+albaOpCreateSpline::albaOpCreateSpline(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

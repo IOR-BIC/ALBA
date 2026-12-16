@@ -35,7 +35,7 @@ class albaVMEMesh;
 class ALBA_EXPORT albaOpExporterMesh: public albaOpExporterFEMCommon
 {
 public:
-	albaOpExporterMesh(const wxString &label = "MeshExporter");
+	albaOpExporterMesh(const albaString &label = "MeshExporter");
 	~albaOpExporterMesh(); 
 	
   albaTypeMacro(albaOpExporterMesh, albaOpExporterFEMCommon);

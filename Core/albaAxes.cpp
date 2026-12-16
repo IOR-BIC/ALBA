@@ -20,6 +20,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaAxes.h"
+#include "albaDecl.h"
 
 #include "albaVME.h"
 #include "albaAbsMatrixPipe.h"
@@ -120,9 +121,9 @@ albaAxes::albaAxes(vtkRenderer *ren, albaVME* vme, int axesType)
     if(m_Vme)
       m_GlobalAxesPolydataActor->SetInitialPose(m_Vme->GetAbsMatrixPipe()->GetMatrix().GetVTKMatrix());
 
-		wxString headABSFileName = m_GlobalAxesPolydataActor->GetABSFileName().c_str();
+		albaString headABSFileName = m_GlobalAxesPolydataActor->GetABSFileName().c_str();
 
-		bool exists = wxFileExists(headABSFileName.ToAscii());
+		bool exists = albaFileExists(headABSFileName);
 		assert(exists);
 
 		if (exists)
@@ -131,10 +132,7 @@ albaAxes::albaAxes(vtkRenderer *ren, albaVME* vme, int axesType)
 		}
 		else
 		{
-			wxString tmp = "Head VTK file not found: ";
-			tmp.Append(headABSFileName.ToAscii());
-			tmp.Append(" cannot create 3d head marker");
-			wxMessageBox(tmp);
+			albaErrorMessage("Head VTK file not found: %s cannot create 3d head marker", headABSFileName.GetCStr());
 			return;
 		}
 
@@ -154,9 +152,9 @@ albaAxes::albaAxes(vtkRenderer *ren, albaVME* vme, int axesType)
 		if (m_Vme)
 			m_GlobalAxesPolydataActor->SetInitialPose(m_Vme->GetAbsMatrixPipe()->GetMatrix().GetVTKMatrix());
 
-		wxString bodyABSFileName = m_GlobalAxesPolydataActor->GetABSFileName().c_str();
+		albaString bodyABSFileName = m_GlobalAxesPolydataActor->GetABSFileName().c_str();
 
-		bool exists = wxFileExists(bodyABSFileName.ToAscii());
+		bool exists = albaFileExists(bodyABSFileName);
 		assert(exists);
 
 		if (exists)
@@ -165,10 +163,7 @@ albaAxes::albaAxes(vtkRenderer *ren, albaVME* vme, int axesType)
 		}
 		else
 		{
-			wxString tmp = "Body VTK file not found: ";
-			tmp.Append(bodyABSFileName.ToAscii());
-			tmp.Append(" cannot create 3d body marker");
-			wxMessageBox(tmp);
+			albaErrorMessage("Body VTK file not found: %s cannot create 3d body marker", bodyABSFileName.GetCStr());
 			return;
 		}
 

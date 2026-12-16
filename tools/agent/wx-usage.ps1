@@ -19,8 +19,12 @@ param(
 
 . "$PSScriptRoot\common.ps1"
 
+# With -File, "-Module A,B" arrives as one string
+$Module = @($Module | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
 $srcExt = @('.h', '.hpp', '.hxx', '.txx', '.inl', '.c', '.cpp', '.cxx')
-$symbolRegex = [regex]'\bwx[A-Z_][A-Za-z0-9_]*'
+# wx symbols, and the wx translation macro _()
+$symbolRegex = [regex]'\bwx[A-Z_][A-Za-z0-9_]*|(?<![\w.>:])_\((?=\s*["\w])'
 $includeRegex = [regex]'^\s*#\s*include\s*[<"]wx/'
 
 # Removes the comments of a source, keeping the line structure.

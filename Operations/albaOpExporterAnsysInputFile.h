@@ -29,7 +29,7 @@ PURPOSE.  See the above copyright notice for more information.
 class ALBA_EXPORT albaOpExporterAnsysInputFile : public albaOpExporterAnsysCommon
 {
 public:
-	albaOpExporterAnsysInputFile(const wxString &label = "albaOpExporterAnsysInputFile");
+	albaOpExporterAnsysInputFile(const albaString &label = "albaOpExporterAnsysInputFile");
 	~albaOpExporterAnsysInputFile(); 
 
 	enum EXPORTER_FEM_ID

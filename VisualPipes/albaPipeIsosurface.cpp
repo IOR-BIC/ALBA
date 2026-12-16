@@ -173,7 +173,7 @@ albaGUI* albaPipeIsosurface::CreateGui()
 	m_Vme->GetOutput()->GetVTKData()->GetScalarRange(range);
 
 
-	m_Gui->FloatSlider(ID_CONTOUR_VALUE, _("Contour"), &m_ContourValue, range[0], range[1]);
+	m_Gui->FloatSlider(ID_CONTOUR_VALUE, "Contour", &m_ContourValue, range[0], range[1]);
 
 	CreateGenericPolydataGui(m_Gui);
 	

@@ -26,6 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaVMEPointCloud.h"
@@ -43,7 +44,7 @@ albaCxxTypeMacro(albaOpImporterDicFile);
 
 #define EPSILON 1e-3
 //----------------------------------------------------------------------------
-albaOpImporterDicFile::albaOpImporterDicFile(const wxString &label) :
+albaOpImporterDicFile::albaOpImporterDicFile(const albaString &label) :
 albaOpImporterFile(label)
 {
 	SetWildc("Digital Image Correlation files (*.dat)|*.dat|All Files (*.*)|*.*");
