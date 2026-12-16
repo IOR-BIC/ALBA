@@ -205,7 +205,7 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 
 	if (m_Dialog == NULL)
 	{
-		m_Dialog = new albaGUIDialog(title, albaCLOSEWINDOW);
+		m_Dialog = new albaGUIDialog(title, albaCLOSEWINDOW | albaRESIZABLE);
 
 		// Images
 		//////////////////////////////////////////////////////////////////////////
@@ -300,10 +300,20 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 			buttonBoxSizer->Add(okBtn, 0, wxALIGN_RIGHT, 0);
 		}
 
-		m_Dialog->Add(m_RwiSizer, 0, wxALL);
+		m_Dialog->Add(m_RwiSizer, 1, wxEXPAND);
 		m_Dialog->Add(buttonBoxSizer, 0, wxALL, 5);
 		m_Dialog->Fit();
 
+		// the dialog opens at the default size and can then be made smaller, but not narrower than the buttons row
+		m_Rwi->m_RwiBase->SetMinSize(wxSize(530, DIALOG_H / 2));
+		m_Dialog->SetMinClientSize(m_Dialog->GetSizer()->GetMinSize());
+
+		// fit the image again when the dialog is resized
+		m_Dialog->Bind(wxEVT_SIZE, [this](wxSizeEvent &event)
+		{
+			event.Skip();
+			m_Dialog->CallAfter([this]() { ResetImageCamera(); });
+		});
 	}
 
 	if (m_IsDialogOpened)
@@ -414,8 +424,7 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 			m_PlaneSource->SetPoint1(b[1], 0, 0);
 			m_PlaneSource->SetPoint2(0, b[3], 0);
 
-			m_Rwi->CameraReset(vmeImage);
-			m_Rwi->CameraUpdate();
+			ResetImageCamera();
 
 			m_Rwi->Show(true);
 		}
@@ -423,8 +432,22 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 		if (m_CheckBtn)
 			m_CheckBtn->SetValue(m_ImageCheck);
 
-		m_Dialog->Fit();
+		m_Dialog->Layout();
 		m_Dialog->Update();
+	}
+}
+
+//----------------------------------------------------------------------------
+void albaGUIImageViewer::ResetImageCamera()
+{
+	if (m_Rwi == NULL || m_ImagesGroup == NULL || m_ImageSelection < 0 || m_ImageSelection >= m_ImagesList.size())
+		return;
+
+	albaVMEImage *vmeImage = albaVMEImage::SafeDownCast(m_ImagesGroup->FindInTreeByName(m_ImagesList[m_ImageSelection]));
+	if (vmeImage)
+	{
+		m_Rwi->CameraReset(vmeImage);
+		m_Rwi->CameraUpdate();
 	}
 }
 

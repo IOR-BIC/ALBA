@@ -164,7 +164,7 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 	int count = 1;
 	do
 	{
-		sprintf(tmp, "%s_%d", imageName, count);
+		sprintf(tmp, "%s_%d", imageName.GetCStr(), count);
 		count++;
 	} 
 	while (m_SnapshotsGroup->FindInTreeByName(tmp) != NULL);

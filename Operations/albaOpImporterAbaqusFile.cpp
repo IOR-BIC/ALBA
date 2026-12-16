@@ -878,7 +878,7 @@ int albaOpImporterAbaqusFile::WriteElements()
 
     if (!elementsPartFile)
     {
-      albaLogMessage("Cannot Open: %s",elementsfileName);
+      albaLogMessage("Cannot Open: %s",elementsfileName.GetCStr());
       return ALBA_ERROR;
     }
 

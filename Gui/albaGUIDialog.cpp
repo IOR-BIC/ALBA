@@ -167,8 +167,9 @@ void albaGUIDialog::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 void albaGUIDialog::WXSetInitialFittingClientSize(int flags, wxSizer* sizer /*= NULL*/)
 {
-	wxSize curSize = GetSize();
-	wxSize minSize = GetMinSize();
+	// compare client sizes: the window size includes borders and caption
+	wxSize curSize = GetClientSize();
+	wxSize minSize = GetMinClientSize();
 	
 
 	// Use the window sizer by default.

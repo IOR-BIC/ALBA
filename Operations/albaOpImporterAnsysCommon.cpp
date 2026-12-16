@@ -441,7 +441,7 @@ int albaOpImporterAnsysCommon::WriteElements(int comp)
   FILE* elementsFile = albaTryOpenFile(elementsfileName, "w");
   if (!elementsFile)
   {
-    albaLogMessage("Cannot Open: %s",elementsfileName);
+    albaLogMessage("Cannot Open: %s",elementsfileName.GetCStr());
     return ALBA_ERROR;
   }
 

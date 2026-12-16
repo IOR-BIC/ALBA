@@ -347,7 +347,7 @@ int albaOpDecomposeTimeVarVME::UpdateFrames()
           if (timeSt < kframes[0] || timeSt > kframes[kframes.size()-1])
           {
             char errorMessage[50];
-            sprintf(errorMessage, "Frame %s is outside timestamps bounds!", frame);
+            sprintf(errorMessage, "Frame %s is outside timestamps bounds!", frame.GetCStr());
             wxMessageBox( errorMessage, _("Warning"), wxOK | wxICON_ERROR  ); 
           }
           CreateStaticVME(timeSt);

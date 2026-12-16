@@ -528,7 +528,7 @@ void albaOpManager::OpRun(albaString &op_type, void *op_param)
     }
   }
   if (i==m_NumOp)
-    albaLogMessage("Error Op:\"%s\" not found",op_type);
+    albaLogMessage("Error Op:\"%s\" not found",op_type.GetCStr());
 }
 //----------------------------------------------------------------------------
 void albaOpManager::OpRun(int op_id)

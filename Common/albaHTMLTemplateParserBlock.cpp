@@ -1208,7 +1208,7 @@ albaString albaHTMLTemplateParserBlock::CalculateImageRTF(albaString imagePath, 
 	}
 
 	albaString mpic;
-	mpic.Printf("\n\\qc{\\pict\\jpegblip\\picwgoal%d\\pichgoal%d\\bin\n%s\n}", widthGoal, heightGoal, imageStr);
+	mpic.Printf("\n\\qc{\\pict\\jpegblip\\picwgoal%d\\pichgoal%d\\bin\n%s\n}", widthGoal, heightGoal, imageStr.GetCStr());
 
 	return mpic;
 }
