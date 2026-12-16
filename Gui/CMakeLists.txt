@@ -26,6 +26,7 @@ SET(PROJECT_SRCS
   albaZipArchive.cpp  					albaZipArchive.h
   albaImageFile.cpp  					albaImageFile.h
   albaGUIProgressBar.cpp  				albaGUIProgressBar.h
+  albaLicenceManager.cpp  				albaLicenceManager.h
   albaGUIListBox.cpp  					albaGUIListBox.h
   albaGUICheckListBox.cpp  			albaGUICheckListBox.h
   albaGUIVMETree.cpp  				albaGUIVMETree.h
@@ -110,6 +111,14 @@ IF (ALBA_USE_VTK)
   )
 ENDIF (ALBA_USE_VTK)
 
+IF (ALBA_USE_CRYPTO)
+SET(PROJECT_SRCS  ${PROJECT_SRCS}
+  albaCrypt.cpp  						albaCrypt.h
+  )
+
+	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
+ENDIF (ALBA_USE_CRYPTO)
+
 IF (WITH_OPENSSL)
 
 ENDIF(WITH_OPENSSL)
@@ -117,6 +126,10 @@ ENDIF(WITH_OPENSSL)
 
 # List the kits from VTK that are needed by this project.
 SET(PROJECT_LIBS albaBase XercesC ${wxWidgets_LIBRARIES} GPUAPI)
+
+IF (ALBA_USE_CRYPTO)
+  SET(PROJECT_LIBS ${PROJECT_LIBS} Crypto)
+ENDIF (ALBA_USE_CRYPTO)
 
 # Need to include class headers and the configuration header.
 INCLUDE_DIRECTORIES(${PROJECT_SOURCE_DIR})

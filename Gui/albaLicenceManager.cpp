@@ -33,7 +33,7 @@ CINECA - Interuniversity Consortium (www.cineca.it)
 
 
 //----------------------------------------------------------------------------
-albaLicenceManager::albaLicenceManager(wxString appName)
+albaLicenceManager::albaLicenceManager(albaString appName)
 {
 	m_AppName = appName;
 
@@ -70,7 +70,7 @@ albaLicenceManager::licenceStatuses albaLicenceManager::GetCurrentMode()
 		wxString localKey;
 		regKey.QueryValue("LocalKey", localKey);
 		//If the CryptKey is changed the Decription of the string will fail and a new Local Key should be created
-		ValidKey = !DecryptStr(localKey.ToAscii()).empty();
+		ValidKey = !DecryptStr(localKey.ToAscii()).IsEmpty();
 		
 
 		wxString registredStr;
@@ -96,9 +96,9 @@ albaLicenceManager::licenceStatuses albaLicenceManager::GetCurrentMode()
 		//use first run time to obtain an value that bind licence to the current user
 		unsigned long secs = SecondsInThisMillennium();
 
-		sprintf(tmp, "%s-code:%lu", m_AppName.ToAscii(), secs);
+		sprintf(tmp, "%s-code:%lu", m_AppName.GetCStr(), secs);
 					
-		wxString cryptedCode = EncryptStr(tmp);
+		wxString cryptedCode = EncryptStr(tmp).GetCStr();
 		
 		//create a new regkey to store the encrypted string
 		wxLog::EnableLogging(false);
@@ -114,7 +114,7 @@ albaLicenceManager::licenceStatuses albaLicenceManager::GetCurrentMode()
 		if (m_LicModality == TIME_LICENCE)
 		{
 			wxDateTime currentDate, dateExpire;
-			bool hasExpire = GetExpireDate(dateExpire);
+			bool hasExpire = ReadExpireDate(dateExpire);
 
 			if (!hasExpire)
 				return TRIAL_MODE;
@@ -135,7 +135,20 @@ albaLicenceManager::licenceStatuses albaLicenceManager::GetCurrentMode()
 }
 
 //----------------------------------------------------------------------------
-bool albaLicenceManager::GetExpireDate( wxDateTime &dateExpire)
+bool albaLicenceManager::GetExpireDate(int &day, int &month, int &year)
+{
+	wxDateTime dateExpire;
+	if (!ReadExpireDate(dateExpire))
+		return false;
+
+	day = dateExpire.GetDay();
+	month = dateExpire.GetMonth() + 1;
+	year = dateExpire.GetYear();
+	return true;
+}
+
+//----------------------------------------------------------------------------
+bool albaLicenceManager::ReadExpireDate(wxDateTime &dateExpire)
 {
 	wxString regKeyStr = wxString(m_RegistryBaseKey + m_AppName + "-lic");
 	wxRegKey regKey(regKeyStr);
@@ -145,7 +158,7 @@ bool albaLicenceManager::GetExpireDate( wxDateTime &dateExpire)
 
 	wxString encriptedExpire;
 	regKey.QueryValue("Registered", encriptedExpire);
-	wxString decriptedExpire = DecryptStr(encriptedExpire);
+	wxString decriptedExpire = DecryptStr(encriptedExpire.ToAscii()).GetCStr();
 
 	//if decriptedExpire is empty there can be a rewriting tentative so we set an earlier date to
 	//return expired licence status
@@ -169,7 +182,7 @@ bool albaLicenceManager::IsRegistred()
 
 	wxString encriptedRegistered;
 	regKey.QueryValue("Registered", encriptedRegistered);
-	wxString decriptedRegistered = DecryptStr(encriptedRegistered);
+	wxString decriptedRegistered = DecryptStr(encriptedRegistered.ToAscii()).GetCStr();
 
 	if (decriptedRegistered.empty())
 		return false;
@@ -192,9 +205,9 @@ unsigned long albaLicenceManager::SecondsInThisMillennium()
 }
 
 //----------------------------------------------------------------------------
-void albaLicenceManager::AddTimeLicence(wxDateTime expireDate)
+void albaLicenceManager::AddTimeLicence(const wxDateTime &expireDate)
 {
-	wxString cryptedDate = EncryptStr(expireDate.FormatISODate());
+	wxString cryptedDate = EncryptStr(expireDate.FormatISODate().ToAscii()).GetCStr();
 	
 	wxString regKeyStr = wxString(m_RegistryBaseKey + m_AppName + "-lic");
 	wxRegKey regKey(regKeyStr);
@@ -205,7 +218,7 @@ void albaLicenceManager::AddTimeLicence(wxDateTime expireDate)
 //----------------------------------------------------------------------------
 void albaLicenceManager::AddBinaryLicence()
 {
-	wxString criptedReg = EncryptStr("REGISTERED");
+	wxString criptedReg = EncryptStr("REGISTERED").GetCStr();
 
 	wxString regKeyStr = wxString(m_RegistryBaseKey + m_AppName + "-lic");
 	wxRegKey regKey(regKeyStr);
@@ -214,7 +227,7 @@ void albaLicenceManager::AddBinaryLicence()
 }
 
 //----------------------------------------------------------------------------
-albaLicenceManager::addLicenceStatuses albaLicenceManager::CheckCreateLicence(wxString registrationString)
+albaLicenceManager::addLicenceStatuses albaLicenceManager::CheckCreateLicence(albaString registrationString)
 {
 	wxString decriptedExpire,decriptedKey;
 	wxString regKeyStr = wxString(m_RegistryBaseKey + m_AppName + "-lic");
@@ -222,7 +235,7 @@ albaLicenceManager::addLicenceStatuses albaLicenceManager::CheckCreateLicence(wx
 	wxRegKey regKey(regKeyStr);
 
 	//if decrypt function return an empty string the registration string is wrong
-	wxString decripRegString = DecryptStr(registrationString);
+	wxString decripRegString = DecryptStr(registrationString).GetCStr();
 	if (decripRegString.empty())
 	{
 		return WRONG_LICENCE;
@@ -231,7 +244,7 @@ albaLicenceManager::addLicenceStatuses albaLicenceManager::CheckCreateLicence(wx
 	regKey.QueryValue("LocalKey", localKey);
 
 	//if the decrypted key is empty is possible to have a manumission and we must return wrong licence
-	decriptedKey = DecryptStr(localKey.ToAscii());
+	decriptedKey = DecryptStr(localKey.ToAscii()).GetCStr();
 	if (decriptedKey.empty())
 	{
 		return WRONG_LICENCE;
@@ -265,7 +278,7 @@ albaLicenceManager::addLicenceStatuses albaLicenceManager::CheckCreateLicence(wx
 			return BAD_DATE;
 
 		//check if the licence was already registered, current expire date >= licence expire date
-		bool hasExpire = GetExpireDate(currentExpDate);
+		bool hasExpire = ReadExpireDate(currentExpDate);
 		if (hasExpire && (RegDate.IsEarlierThan(currentExpDate) || RegDate.IsEqualTo(currentExpDate)))
 			return ALREADY_REGISTERED;
 		AddTimeLicence(RegDate);
@@ -282,45 +295,45 @@ albaLicenceManager::addLicenceStatuses albaLicenceManager::CheckCreateLicence(wx
 }
 
 //----------------------------------------------------------------------------
-wxString albaLicenceManager::EncryptStr(wxString plainStr)
+albaString albaLicenceManager::EncryptStr(const char *plainStr)
 {
 	std::string encStr;
 
 	if (m_CryptKey == "")
-		albaDefaultEncryptFromMemory(plainStr.ToAscii(), encStr);
+		albaDefaultEncryptFromMemory(plainStr, encStr);
 	else
-		albaEncryptFromMemory(plainStr.ToAscii(), encStr, m_CryptKey.ToAscii());
+		albaEncryptFromMemory(plainStr, encStr, m_CryptKey.GetCStr());
 
 	return encStr.c_str();
 }
 
 //----------------------------------------------------------------------------
-wxString albaLicenceManager::DecryptStr(wxString plainStr)
+albaString albaLicenceManager::DecryptStr(const char *plainStr)
 {
 	std::string decStr;
 
 	if (m_CryptKey == "")
-		albaDefaultDecryptInMemory(plainStr.ToAscii(), decStr);
+		albaDefaultDecryptInMemory(plainStr, decStr);
 	else
-		albaDecryptInMemory(plainStr.ToAscii(), decStr, m_CryptKey.ToAscii());
+		albaDecryptInMemory(plainStr, decStr, m_CryptKey.GetCStr());
 
 	return decStr.c_str();
 }
 
 
 //----------------------------------------------------------------------------
-albaLicenceManager::CreateNewLicenceStatuses albaLicenceManager::CreateNewTimeLicence(wxString RegCode, wxDateTime expirationDate, wxString &newLicence)
+albaLicenceManager::CreateNewLicenceStatuses albaLicenceManager::CreateNewTimeLicence(albaString regCode, const wxDateTime &expirationDate, albaString &newLicence)
 {
 	wxString decriptedRegCode, encLicence;
 	
-	decriptedRegCode=DecryptStr(RegCode);
+	decriptedRegCode = DecryptStr(regCode).GetCStr();
 	if (decriptedRegCode.empty())
 	{
 		return WRONG_BASE_STRING;
 	}
 		
 	char tmp[255];
-	sprintf(tmp, "%s-code:", m_AppName.ToAscii());
+	sprintf(tmp, "%s-code:", m_AppName.GetCStr());
 	int baseRegLen = strlen(tmp);
 	
 	wxString baseRegCode = decriptedRegCode.substr(0, baseRegLen);
@@ -350,18 +363,18 @@ albaLicenceManager::CreateNewLicenceStatuses albaLicenceManager::CreateNewTimeLi
 }
 
 //----------------------------------------------------------------------------
-albaLicenceManager::CreateNewLicenceStatuses albaLicenceManager::CreateNewBinaryLicence(wxString RegCode, wxString &newLicence)
+albaLicenceManager::CreateNewLicenceStatuses albaLicenceManager::CreateNewBinaryLicence(albaString regCode, albaString &newLicence)
 {
 	wxString decriptedRegCode, encLicence;
 
-	decriptedRegCode = DecryptStr(RegCode);
+	decriptedRegCode = DecryptStr(regCode).GetCStr();
 	if (decriptedRegCode.empty())
 	{
 		return WRONG_BASE_STRING;
 	}
 
 	char tmp[255];
-	sprintf(tmp, "%s-code:", m_AppName.ToAscii());
+	sprintf(tmp, "%s-code:", m_AppName.GetCStr());
 	int baseRegLen = strlen(tmp);
 
 	wxString baseRegCode = decriptedRegCode.substr(0, baseRegLen);
@@ -402,15 +415,17 @@ void albaLicenceManager::ShowRegistrationDialog()
 	wxRegKey regKey(regKeyStr);
 	if (regKey.Exists())
 	{
-		regKey.QueryValue("LocalKey", m_FirstKey);
+		wxString localKey;
+		regKey.QueryValue("LocalKey", localKey);
+		m_FirstKey = localKey.ToAscii();
 	}
 
 	wxString registrationString;
 	
 	if (m_ReadUserData == FALSE)
-		registrationString = m_FirstKey;
+		registrationString = m_FirstKey.GetCStr();
 
-	wxString imgPath = m_RegImagePath;
+	wxString imgPath = m_RegImagePath.GetCStr();
 	wxString title = "Register Product";
 
 	// Create Dialog
@@ -562,7 +577,7 @@ void albaLicenceManager::ShowRegistrationDialog()
 		mainVertSizer->Add(staticText2, 0, wxALL | wxALIGN_LEFT | wxEXPAND, borderSize);
 
 		// TEXT CTRL - SECOND KEY
-		wxTextCtrl *secondKey_textCtrl = new wxTextCtrl(m_RegistrationDialog, NULL, m_SecondKey, wxPoint(-1, -1), wxSize(vertPanelWidth, 100), wxALL | wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+		wxTextCtrl *secondKey_textCtrl = new wxTextCtrl(m_RegistrationDialog, NULL, m_SecondKey.GetCStr(), wxPoint(-1, -1), wxSize(vertPanelWidth, 100), wxALL | wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 		secondKey_textCtrl->SetValidator(albaGUIValidator(this, NULL, secondKey_textCtrl, &m_SecondKey));
 		secondKey_textCtrl->SetEditable(true);
 		secondKey_textCtrl->Enable(true);
@@ -628,7 +643,7 @@ void albaLicenceManager::ShowGenerateLicenceDialog()
 		int borderSize = 0;
 
 		// TEXT CTRL - FIRST KEY
-		wxTextCtrl *firstKey_textCtrl = new wxTextCtrl(m_GenerateLicenceDialog, NULL, m_FirstKey, wxPoint(-1, -1), wxSize(panelWidth, 100), wxALL | wxEXPAND);
+		wxTextCtrl *firstKey_textCtrl = new wxTextCtrl(m_GenerateLicenceDialog, NULL, m_FirstKey.GetCStr(), wxPoint(-1, -1), wxSize(panelWidth, 100), wxALL | wxEXPAND);
 		firstKey_textCtrl->SetValidator(albaGUIValidator(this, -1, firstKey_textCtrl, &m_FirstKey));
 		firstKey_textCtrl->SetEditable(true);
 		firstKey_textCtrl->Enable(true);
@@ -721,7 +736,7 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 					{
 						// Show Expiration Date and Calculate days left
 						wxDateTime exDate;
-						GetExpireDate(exDate);
+						ReadExpireDate(exDate);
 
 						char temp[20];
 						sprintf(temp, "%02d-%02d-%d", exDate.GetDay(), exDate.GetMonth() + 1, exDate.GetYear());
@@ -779,7 +794,7 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 			else //BINARY_LICENCE
 				result = CreateNewBinaryLicence(m_FirstKey, m_SecondKey);
 
-			m_Result_textCtrl->SetValue(m_SecondKey);
+			m_Result_textCtrl->SetValue(m_SecondKey.GetCStr());
 			m_Result_textCtrl->SelectAll();
 
 			wxString resutlMessage = "";
@@ -800,7 +815,7 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 			wxString intendedUse = m_IntendedUse_textCtrl->GetValue();
 
 			// Create a readable registration data string with clear field labels
-			wxString registrationData = wxString::Format("Name:\n%s\n\nSurname:\n%s\n\nAffiliation:\n%s\n\nInstitutional Email:\n%s\n\nIntended Use:\n%s\n\nRegistration Key:\n%s\n", name.ToAscii(), surname.ToAscii(), affiliation.ToAscii(), institutionalEmail.ToAscii(), intendedUse.ToAscii(), m_FirstKey.ToAscii());
+			wxString registrationData = wxString::Format("Name:\n%s\n\nSurname:\n%s\n\nAffiliation:\n%s\n\nInstitutional Email:\n%s\n\nIntended Use:\n%s\n\nRegistration Key:\n%s\n", name.ToAscii(), surname.ToAscii(), affiliation.ToAscii(), institutionalEmail.ToAscii(), intendedUse.ToAscii(), m_FirstKey.GetCStr());
 
 			m_FirstKey_textCtrl->SetValue(registrationData);
 			m_FirstKey_textCtrl->SelectAll();

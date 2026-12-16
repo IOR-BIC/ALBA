@@ -12,6 +12,7 @@ CINECA - Interuniversity Consortium (www.cineca.it)
 
 #include "albaDefines.h"
 #include "albaObserver.h"
+#include "albaString.h"
 
 #ifndef __albaLicenceManager_H__
 #define __albaLicenceManager_H__
@@ -23,12 +24,14 @@ class albaGUIValidator;
 class wxDateTime;
 class wxImage;
 class wxCalendarCtrl;
+class wxEvent;
+class wxTextCtrl;
 
 class ALBA_EXPORT albaLicenceManager : public albaObserver
 {
 public:
 
-	albaLicenceManager(wxString appName);
+	albaLicenceManager(albaString appName);
 	~albaLicenceManager();
 
 	enum licenceStatuses {
@@ -93,20 +96,20 @@ public:
 	/** on event function */
 	virtual void OnEvent(albaEventBase *alba_event);
 
-	/** set expire date to the argument, return false if there is no expire date */
-	bool albaLicenceManager::GetExpireDate(wxDateTime &dateExpire);
+	/** Set the expire date (month from 1 to 12), return false if there is no expire date */
+	bool GetExpireDate(int &day, int &month, int &year);
 
-	/** set expire date to the argument, return false if there is no expire date */
-	bool albaLicenceManager::IsRegistred();
+	/** Return true if a binary licence is registered */
+	bool IsRegistred();
 
 	/** Sets CryptKey, if not set the alba default key will be used for enc/decryption */
-	void SetCryptKey(wxString cryptKey) { m_CryptKey = cryptKey; }
+	void SetCryptKey(albaString cryptKey) { m_CryptKey = cryptKey; }
 
 	/*Set mail to send the registration key. This is showed in RegistrationDialog*/
-	void SetRegistrationMail(wxString mail) { m_RegMail = mail; };
+	void SetRegistrationMail(albaString mail) { m_RegMail = mail; };
 
 	/*Set the image path. This is showed in RegistrationDialog*/
-	void SetImagePath(wxString path) { m_RegImagePath = path; };
+	void SetImagePath(albaString path) { m_RegImagePath = path; };
 
 
 	/** Returns LicModality */
@@ -122,27 +125,30 @@ public:
 protected:
 
 	/** encrypts the input string */
-	wxString EncryptStr(wxString plainStr);
+	albaString EncryptStr(const char *plainStr);
 
 	/** decrypts the input string, return empty string if the input is not correctly encrypted */
-	wxString DecryptStr(wxString plainStr);
+	albaString DecryptStr(const char *plainStr);
 
 
 
 	/** creates a new licence string */
-	CreateNewLicenceStatuses CreateNewTimeLicence(wxString RegCode, wxDateTime expirationDate, wxString &newLicence);
+	CreateNewLicenceStatuses CreateNewTimeLicence(albaString regCode, const wxDateTime &expirationDate, albaString &newLicence);
 
 	/** creates a new licence string */
-	CreateNewLicenceStatuses CreateNewBinaryLicence(wxString RegCode, wxString &newLicence);
+	CreateNewLicenceStatuses CreateNewBinaryLicence(albaString regCode, albaString &newLicence);
 	
 	/** check a new licence and add is to the current user */
-	addLicenceStatuses CheckCreateLicence(wxString registrationString);
+	addLicenceStatuses CheckCreateLicence(albaString registrationString);
 
 	/** returns the number of seconds from 1/1/2000 00:00 to now*/
 	unsigned long SecondsInThisMillennium();
 
 	/** license the software to expireDate*/
-	void AddTimeLicence(wxDateTime expireDate);
+	void AddTimeLicence(const wxDateTime &expireDate);
+
+	/** Read the expire date from the registry, return false if there is no expire date */
+	bool ReadExpireDate(wxDateTime &dateExpire);
 
 	/** license the software to expireDate*/
 	void AddBinaryLicence();
@@ -150,11 +156,11 @@ protected:
 	/** handle text field changes */
 	void OnTextFieldChanged(wxEvent &event);
 
-	wxString m_AppName;
-	wxString m_CryptKey;
-	wxString m_RegistryBaseKey;
-	wxString m_RegMail;
-	wxString m_RegImagePath;
+	albaString m_AppName;
+	albaString m_CryptKey;
+	albaString m_RegistryBaseKey;
+	albaString m_RegMail;
+	albaString m_RegImagePath;
 
 	//GUI
 
@@ -163,8 +169,8 @@ protected:
 	/*Copy string to clipboard*/
 	void ToClipboard(HWND hwnd, const std::string &s);
 
-	wxString				m_FirstKey;
-	wxString				m_SecondKey;
+	albaString				m_FirstKey;
+	albaString				m_SecondKey;
 
 	bool m_ReadUserData;
 

@@ -167,7 +167,6 @@ SET(COMMON_SRCS
   ../Common/albaWizardSettings.cpp  												../Common/albaWizardSettings.h  
   ../Common/albaHelpManager.cpp  													../Common/albaHelpManager.h  
 	../Common/albaSnapshotManager.cpp  											../Common/albaSnapshotManager.h
-	../Common/albaLicenceManager.cpp 												../Common/albaLicenceManager.h  
 	../Common/albaTextFileReaderHelper.cpp										../Common/albaTextFileReaderHelper.h
 )
 
@@ -204,6 +203,7 @@ SET(GUI_SRCS
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
   ../Gui/albaGUIProgressBar.cpp  				../Gui/albaGUIProgressBar.h
+  ../Gui/albaLicenceManager.cpp  				../Gui/albaLicenceManager.h
   ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h
   ../Gui/albaGUICheckListBox.cpp  			../Gui/albaGUICheckListBox.h
   ../Gui/albaGUIVMETree.cpp  				../Gui/albaGUIVMETree.h
@@ -284,6 +284,14 @@ ENDIF (ALBA_USE_VTK)
 ###############################################
 #INTERACTION
 ###############################################
+IF (ALBA_USE_CRYPTO)
+SET(GUI_SRCS  ${GUI_SRCS}
+  ../Gui/albaCrypt.cpp  						../Gui/albaCrypt.h
+  )
+
+	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
+ENDIF (ALBA_USE_CRYPTO)
+
 SET(INTERACTION_SRCS
   ../Interaction/albaGizmoAutoscaleHelper.cpp  				../Interaction/albaGizmoAutoscaleHelper.h
   ../Interaction/albaGizmoBoundingBox.cpp  					../Interaction/albaGizmoBoundingBox.h
@@ -400,14 +408,6 @@ SET(VME_SRCS
   ../VME/albaVisualPipeVolumeRayCasting.cpp
   ../VME/albaVisualPipeVolumeRayCasting.h
 )
-
-IF (ALBA_USE_CRYPTO)
-  SET(VME_SRCS
-    ${VME_SRCS}
-    ../VME/albaCrypt.cpp
-    ../VME/albaCrypt.h
-  )
-ENDIF (ALBA_USE_CRYPTO)
 
   SET(VME_SRCS
     ${VME_SRCS}
@@ -538,14 +538,6 @@ SET(VME_SRCS
 	../VME/albaDataPipeCustomSegmentationVolume.cpp  	../VME/albaDataPipeCustomSegmentationVolume.h
 	../VME/albaVMEPointCloud.cpp 					../VME/albaVMEPointCloud.h
 )
-
-IF (ALBA_USE_CRYPTO)
-SET(VME_SRCS  ${VME_SRCS}
-  ../VME/albaCrypt.cpp  							../VME/albaCrypt.h
-  )
-
-	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
-ENDIF (ALBA_USE_CRYPTO)
 
 IF (ALBA_USE_ITK)
 SET(VME_SRCS  ${VME_SRCS}
