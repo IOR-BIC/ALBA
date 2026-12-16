@@ -18,6 +18,9 @@
 #include "albaGUIDecl.h"
 #include "albaGUIBusyInfo.h"
 #include "albaColor.h"
+#include "albaGUI.h"
+#include "albaGUIDialog.h"
+#include <wx/textdlg.h>
 
 #include "wx/filename.h"
 #include "wx/stdpaths.h"
@@ -272,6 +275,26 @@ albaString albaGetTextFromUser(const char *message, const char *title, const cha
 albaString albaStripMenuCodes(const char *label)
 {
 	return wxStripMenuCodes(label).ToAscii();
+}
+//----------------------------------------------------------------------------
+bool albaAskText(const char *message, const char *title, albaString &value)
+{
+	wxTextEntryDialog dlg(albaGetFrame(), message, title, value.GetCStr());
+	if (dlg.ShowModal() != wxID_OK)
+		return false;
+	value = dlg.GetValue().ToAscii();
+	return true;
+}
+//----------------------------------------------------------------------------
+void albaShowGuiDialog(albaGUI *gui, const char *title)
+{
+	albaGUIDialog dlg(title, albaCLOSEWINDOW);
+	wxWindow *oldParent = gui->GetParent();
+	dlg.Add(gui, 1, wxEXPAND);
+	dlg.ShowModal();
+	gui->Reparent(oldParent);
+	if (oldParent == albaGetFrame())
+		gui->Show(false);
 }
 
 //----------------------------------------------------------------------------

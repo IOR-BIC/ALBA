@@ -28,7 +28,6 @@
 #include "albaGUI.h"
 #include "albaGUIHolder.h"
 #include "albaVME.h"
-#include "albaGUIPicButton.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOp);
@@ -145,17 +144,8 @@ void albaOp::ShowGui()
   assert(m_Gui); 
 
   m_Guih = new albaGUIHolder(albaGetFrame(),-1);
-	wxBoxSizer * topSizer = m_Guih->GetTopSizer();
-	wxPanel * topPanel = m_Guih->GetTopPanel();
-
 	if (GetHelpManager() && GetHelpManager()->HasHelpEntry(GetTypeName()))
-	{
-		albaGUIPicButton *b = new albaGUIPicButton(topPanel, "OP_HELP", ID_HELP);
-		b->SetEventId(ID_HELP);  //SIL. 7-4-2005: 
-		b->SetMinSize(wxSize(16, 16));
-		b->SetListener(this);
-		topSizer->Add(b, 0, wxRIGHT, 2);
-	}
+		m_Guih->AddHelpButton(this, ID_HELP);
 
   m_Guih->Put(m_Gui);
 	
@@ -180,10 +170,7 @@ void albaOp::HideGui()
 //----------------------------------------------------------------------------
 bool albaOp::OkEnabled()
 {
-  if(!m_Gui) return false;
-  wxWindow* win = m_Gui->FindWindow(wxOK);
-  if (!win) return false;
-  return win->IsEnabled();
+  return m_Gui && m_Gui->IsOkEnabled();
 }
 //----------------------------------------------------------------------------
 void albaOp::ForceStopWithOk()

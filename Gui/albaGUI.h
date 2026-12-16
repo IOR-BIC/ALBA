@@ -319,6 +319,9 @@ public:
   
 	/** Enable/Disable gui widget. */
   void Enable(int mod_id, bool enable);
+
+  /** Return true if the Ok button of the gui exists and is enabled */
+  bool IsOkEnabled();
   
 	/** Return the font used for bold label. */
   wxFont GetBoldFont() {return m_BoldFont;}; 

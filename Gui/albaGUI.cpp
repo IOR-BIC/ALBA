@@ -286,6 +286,12 @@ void albaGUI::Update()
   TransferDataToWindow();
 }
 //----------------------------------------------------------------------------
+bool albaGUI::IsOkEnabled()
+{
+	wxWindow *win = FindWindow(wxOK);
+	return win && win->IsEnabled();
+}
+//----------------------------------------------------------------------------
 void albaGUI::Enable(int mod_id, bool enable)
 {
 	if (mod_id == wxOK || mod_id == wxCANCEL)

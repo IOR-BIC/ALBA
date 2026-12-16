@@ -22,6 +22,7 @@
 #include <vector>
 
 class albaColor;
+class albaGUI;
 
 /*
   albaGui and wxWidgets
@@ -109,6 +110,12 @@ ALBA_EXPORT albaString albaGetTextFromUser(const char *message, const char *titl
 
 /** Return the menu label without the mnemonic '&' and the shortcut after the tab */
 ALBA_EXPORT albaString albaStripMenuCodes(const char *label);
+
+/** Ask a text to the user, starting from value: return false if the dialog is cancelled, then value is not changed */
+ALBA_EXPORT bool albaAskText(const char *message, const char *title, albaString &value);
+
+/** Show the gui in a modal dialog with the given title; the gui is then given back to its previous parent */
+ALBA_EXPORT void albaShowGuiDialog(albaGUI *gui, const char *title);
 
 /** Return true if the Alt key is pressed now */
 ALBA_EXPORT bool albaIsAltKeyDown();

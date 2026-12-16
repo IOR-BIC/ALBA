@@ -184,23 +184,12 @@ void albaViewContextualMenu::OnContextualViewMenu(int id)
           albaPipe *p = sn->GetPipe();
           if (p)
           {
-            wxString t = vme->GetName();
-            t += " pipe gui";
-            albaGUIDialog dlg(t,albaCLOSEWINDOW);
-            albaGUI *gui = p->GetGui();
-            wxWindow *old_parent = gui->GetParent();
-            dlg.Add(gui,1,wxEXPAND);
-            dlg.ShowModal();
-            gui->Reparent(old_parent);
-            if (old_parent == albaGetFrame())
-            {
-              gui->Show(false);
-            }
+            albaString title = vme->GetName();
+            title << " Visual Pipe";
+            albaShowGuiDialog(p->GetGui(), title);
           }
           else
-          {
-            wxMessageBox("Visual pipe has no gui!!", "Warning");
-          }
+            albaWarningMessage("Visual pipe has no gui!!");
         }
       }
     }
@@ -291,16 +280,13 @@ void albaViewContextualMenu::OnContextualViewMenu(int id)
     break;
 		case CONTEXTUAL_MENU_RENAME_VIEW:
 		{
-			wxTextEntryDialog *dlg = new wxTextEntryDialog(m_ChildViewActive,"please enter a name", "VIEW NAME", m_ViewActive->GetName().GetCStr());
-			int result = dlg->ShowModal(); 
-			wxString name = dlg->GetValue();
-			cppDEL(dlg);
-			if(result != wxID_OK) return;
+			albaString name = m_ViewActive->GetName();
+			if (!albaAskText("please enter a name", "VIEW NAME", name))
+				return;
 			m_ViewActive->SetName(name);
-			if(name == "")
-        m_ChildViewActive->GetViewArea()->SetViewCaption(m_ChildViewActive, wxStripMenuCodes(m_ViewActive->GetLabel().GetCStr()));
-			else
-				m_ChildViewActive->GetViewArea()->SetViewCaption(m_ChildViewActive, name);
+			if (name.IsEmpty())
+				name = albaStripMenuCodes(m_ViewActive->GetLabel());
+			m_ChildViewActive->GetViewArea()->SetViewCaption(m_ChildViewActive, name.GetCStr());
 		}
 		break;
 	}
