@@ -103,8 +103,6 @@ SET(CORE_SRCS
   ../Core/albaVMERoot.cpp  				../Core/albaVMERoot.h
   ../Core/albaVMEStorage.cpp  			../Core/albaVMEStorage.h
   ../Core/mmaApplicationLayout.cpp  	../Core/mmaApplicationLayout.h
-  ../Core/albaGUIVMEChooser.cpp  		../Core/albaGUIVMEChooser.h
-  ../Core/albaGUIVMEChooserTree.cpp  	../Core/albaGUIVMEChooserTree.h
   ../Core/mmuTimeSet.cpp  				../Core/mmuTimeSet.h
 )
 
@@ -203,6 +201,8 @@ SET(GUI_SRCS
   ../Gui/albaPrintManager.cpp  			../Gui/albaPrintManager.h
   ../Gui/albaRWIBase.cpp  			../Gui/albaRWIBase.h
   ../Gui/albaRWI.cpp  			../Gui/albaRWI.h
+  ../Gui/albaGUIVMEChooser.cpp  			../Gui/albaGUIVMEChooser.h
+  ../Gui/albaGUIVMEChooserTree.cpp  			../Gui/albaGUIVMEChooserTree.h
   ../Gui/albaGUIImage.cpp  					../Gui/albaGUIImage.h
   ../Gui/albaLicenceManager.cpp  				../Gui/albaLicenceManager.h
   ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h

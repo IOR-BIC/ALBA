@@ -31,6 +31,8 @@ SET(PROJECT_SRCS
   albaPrintManager.cpp  			albaPrintManager.h
   albaRWIBase.cpp  			albaRWIBase.h
   albaRWI.cpp  			albaRWI.h
+  albaGUIVMEChooser.cpp  			albaGUIVMEChooser.h
+  albaGUIVMEChooserTree.cpp  			albaGUIVMEChooserTree.h
   albaGUIImage.cpp  					albaGUIImage.h
   albaLicenceManager.cpp  				albaLicenceManager.h
   albaGUIListBox.cpp  					albaGUIListBox.h

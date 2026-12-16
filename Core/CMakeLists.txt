@@ -31,8 +31,6 @@ SET(PROJECT_SRCS
   albaVMERoot.cpp  				albaVMERoot.h
   albaVMEStorage.cpp  			albaVMEStorage.h
   mmaApplicationLayout.cpp  	mmaApplicationLayout.h
-  albaGUIVMEChooser.cpp  		albaGUIVMEChooser.h
-  albaGUIVMEChooserTree.cpp  	albaGUIVMEChooserTree.h
   mmuTimeSet.cpp  				mmuTimeSet.h
 )
 

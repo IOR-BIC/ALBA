@@ -33,13 +33,11 @@
 #include "albaDecl.h"
 
 #include "albaVME.h"
-#include "albaServiceClient.h"
-#include "albaLogicWithManagers.h"
-#include "mmaApplicationLayout.h"
+#include <wx/config.h>
 
 //----------------------------------------------------------------------------
-albaGUIVMEChooser::albaGUIVMEChooser(albaGUIVMETree *tree, wxString dialog_title, albaVMEAcceptFunction vme_accept_function, long style, bool multiSelect, albaVME *subTree)
-: albaGUIDialog(dialog_title,albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE | albaOK )
+albaGUIVMEChooser::albaGUIVMEChooser(albaGUIVMETree *tree, albaString dialog_title, albaVMEAcceptFunction vme_accept_function, long style, bool multiSelect, albaVME *subTree)
+: albaGUIDialog(dialog_title.GetCStr(),albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE | albaOK )
 //----------------------------------------------------------------------------
 {
   m_ChooserTree = new albaGUIVMEChooserTree(this,tree,vme_accept_function,-1,false,true,style, multiSelect,subTree);
@@ -98,32 +96,22 @@ void albaGUIVMEChooser::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 void albaGUIVMEChooser::LoadLayout()
 {
-	mmaApplicationLayout* layout = ((albaLogicWithManagers*)GetLogicManager())->GetLayout();
+	// the size of the last chooser is a user setting
+	wxConfig config(wxEmptyString);
+	int width = MAX(150, config.ReadLong("VMEChooserWidth", 550));
+	int height = MAX(250, config.ReadLong("VMEChooserHeight", 450));
 
-	if (layout)
-	{
-		int pos[2], size[2];
-		layout->GetVMEChooserInfo(pos, size);
-
-		m_ChooserTree->SetSize(wxSize(MAX(150, size[0]), MAX(250, size[1])));
-		SetSize(wxSize(MAX(150,size[0]), MAX(250,size[1])));
-		SetMinSize(wxSize(150,250));
-
-		if (pos[0] > 0 && pos[1] > 0) // else centered
-			SetPosition(wxPoint(pos[0], pos[1]));
-	}
+	m_ChooserTree->SetSize(wxSize(width, height));
+	SetSize(wxSize(width, height));
+	SetMinSize(wxSize(150, 250));
 }
 //----------------------------------------------------------------------------
 void albaGUIVMEChooser::SaveLayout()
 {
-	mmaApplicationLayout* layout = ((albaLogicWithManagers*)GetLogicManager())->GetLayout();
+	int width, height;
+	m_ChooserTree->GetSize(&width, &height);
 
-	if (layout)
-	{
-		int pos[2], size[2];
-
-		m_ChooserTree->GetSize(&size[0], &size[1]);
-		GetPosition(&pos[0], &pos[1]);
-		layout->SetVMEChooserInfo(pos, size);
-	}
+	wxConfig config(wxEmptyString);
+	config.Write("VMEChooserWidth", width);
+	config.Write("VMEChooserHeight", height);
 }
