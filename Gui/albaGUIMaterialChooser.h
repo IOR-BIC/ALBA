@@ -45,6 +45,7 @@ class albaGUIBitmaps;
 class vtkImageData;
 class mmaMaterial;
 class vtkActor;
+class wxBitmap;
 class albaVME;
 
 //----------------------------------------------------------------------------
@@ -70,6 +71,11 @@ public:
   void CreateDefaultLibrary();
 
 protected:  
+	friend class albaGUIMaterialButton;
+
+	/** Render a small sphere with the material and return it as the icon shown in the material lists and buttons */
+	static wxBitmap MakeMaterialIcon(mmaMaterial *material);
+
   /** Create the dialog that show the interface for materials. */
   void CreateGUI();
 

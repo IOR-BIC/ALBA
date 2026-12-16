@@ -21,6 +21,8 @@
 
 #include <vector>
 
+class albaColor;
+
 /*
   albaGui and wxWidgets
   ---------------------
@@ -73,7 +75,7 @@ ALBA_EXPORT wxString  albaGetSaveFile(const char * initial, const char * wildcar
 ALBA_EXPORT void albaResetRandomColor();
 
 /** return a random wxColour from a palette of 16 */
-ALBA_EXPORT wxColour  albaRandomColor();
+ALBA_EXPORT albaColor albaRandomColor();
 
 /** Used to generate gray scale bitmap given a colored one.*/
 ALBA_EXPORT wxBitmap albaWhiteFade(wxBitmap bmp, double level = 0.5);

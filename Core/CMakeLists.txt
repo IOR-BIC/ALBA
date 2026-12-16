@@ -52,8 +52,6 @@ IF (ALBA_USE_VTK)
   mmaMaterial.cpp  				mmaMaterial.h
   mmaVolumeMaterial.cpp  		mmaVolumeMaterial.h
   albaGUIContextualMenu.cpp  	albaGUIContextualMenu.h
-  albaGUIMaterialButton.cpp  	albaGUIMaterialButton.h
-  albaGUIMaterialChooser.cpp  	albaGUIMaterialChooser.h
   albaGUITreeContextualMenu.cpp  albaGUITreeContextualMenu.h
   vtkALBAAssembly.cpp  vtkALBAAssembly.h
   )

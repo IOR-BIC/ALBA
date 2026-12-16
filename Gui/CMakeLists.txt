@@ -33,6 +33,8 @@ SET(PROJECT_SRCS
   albaRWI.cpp  			albaRWI.h
   albaGUIVMEChooser.cpp  			albaGUIVMEChooser.h
   albaGUIVMEChooserTree.cpp  			albaGUIVMEChooserTree.h
+  albaGUIMaterialButton.cpp  			albaGUIMaterialButton.h
+  albaGUIMaterialChooser.cpp  			albaGUIMaterialChooser.h
   albaGUIImage.cpp  					albaGUIImage.h
   albaLicenceManager.cpp  				albaLicenceManager.h
   albaGUIListBox.cpp  					albaGUIListBox.h

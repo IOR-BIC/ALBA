@@ -92,8 +92,8 @@ void albaGUIMaterialButton::CreateGui()
 
 	wxStaticText *lab = new wxStaticText(m_Gui, -1, "Material", wxDefaultPosition, wxSize(60, 16), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
   
-  m_Material->MakeIcon();
-  m_MaterialButton = new albaGUIPicButton(m_Gui, m_Material->m_Icon, ID_MATERIAL, this);
+  wxBitmap icon = albaGUIMaterialChooser::MakeMaterialIcon(m_Material);
+  m_MaterialButton = new albaGUIPicButton(m_Gui, &icon, ID_MATERIAL, this);
 
   //m_MaterialLabel = new wxStaticText(m_Gui,ID_MATERIAL,"",wxDefaultPosition, wxSize(100,16), wxST_NO_AUTORESIZE );
   m_MaterialLabel = new wxStaticText(m_Gui,-1,"",wxDefaultPosition, wxSize(100,16), wxST_NO_AUTORESIZE );
@@ -148,10 +148,7 @@ void albaGUIMaterialButton::OnEvent(albaEventBase *alba_event)
 void albaGUIMaterialButton::UpdateMaterialIcon() 
 //----------------------------------------------------------------------------
 {
-	cppDEL(m_Material->m_Icon);
-	
-	m_Material->MakeIcon();
-	m_MaterialButton->SetBitmapLabel(*m_Material->m_Icon);
+	m_MaterialButton->SetBitmapLabel(albaGUIMaterialChooser::MakeMaterialIcon(m_Material));
   m_MaterialButton->Refresh();
 
   m_Gui->Update();

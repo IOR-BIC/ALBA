@@ -23,14 +23,11 @@
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
 
-#include <wx/image.h>
-#include <wx/bitmap.h>
-#include <wx/event.h>
-#include <wx/settings.h>
 
 #include "mmaMaterial.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaColor.h"
 #include "albaEvent.h"
 #include "albaGUILutPreset.h"
 
@@ -69,7 +66,6 @@ mmaMaterial::mmaMaterial()
   vtkNEW(m_ColorLut);
   vtkNEW(m_Prop);
   lutPreset(4,m_ColorLut);
-  m_Icon        = NULL;
   m_TextureImage= NULL;
 
   m_TextureMappingMode = PLANE_MAPPING;
@@ -79,10 +75,10 @@ mmaMaterial::mmaMaterial()
   m_Ambient[1]       = 1.0;
   m_Ambient[2]       = 1.0;
   m_AmbientIntensity = 0.0;
-  wxColour color = albaRandomColor();
-  m_Diffuse[0]       = color.Red()   /255.0;
-  m_Diffuse[1]       = color.Green() /255.0;
-  m_Diffuse[2]       = color.Blue()  /255.0;
+  albaColor color = albaRandomColor();
+  m_Diffuse[0]       = color.GetRed()   /255.0;
+  m_Diffuse[1]       = color.GetGreen() /255.0;
+  m_Diffuse[2]       = color.GetBlue()  /255.0;
   m_DiffuseIntensity = 1.0;
   m_Specular[0]      = 1.0;
   m_Specular[1]      = 1.0;
@@ -110,107 +106,6 @@ mmaMaterial::~mmaMaterial()
 {
   vtkDEL(m_ColorLut);
 	vtkDEL(m_Prop); 
-	cppDEL(m_Icon);
-}
-//----------------------------------------------------------------------------
-wxBitmap *mmaMaterial::MakeIcon()
-//----------------------------------------------------------------------------
-{
-  //UpdateProp();
-
-	vtkALBASmartPointer<vtkCamera> camera;
-  camera->ParallelProjectionOff();
-  camera->SetViewAngle(30);
-  camera->SetFocalPoint(0,0,0);
-  camera->SetPosition(0,0,2);
-  camera->SetViewUp(0,1,0);
-
-	vtkALBASmartPointer<vtkLight> light;
-  light->SetPosition(-1,1,1);
-
-  wxColour col = wxSystemSettings::GetColour(wxSYS_COLOUR_3DLIGHT);
-  float r = col.Red()  / 255.0;
-  float g = col.Green()/ 255.0;
-  float b = col.Blue() / 255.0;
-  
-	vtkALBASmartPointer<vtkRenderer> ren;
-  ren->SetBackground(r,g,b);
-	ren->AddLight(light);
-	ren->LightFollowCameraOff();
-	ren->SetActiveCamera(camera);
-	
-  vtkALBASmartPointer<vtkRenderWindow> renwin;
-  renwin->AddRenderer(ren);
-  renwin->OffScreenRenderingOn(); 
-	renwin->SetSize(25, 25);
-
-	vtkALBASmartPointer<vtkTexturedSphereSource> ss;
-	ss->SetPhiResolution(20);
-	ss->SetThetaResolution(20);
-	if (this->m_Prop->GetRepresentation() == 1)
-	{
-		ss->SetThetaResolution(10);
-		ss->SetPhiResolution(3);
-	}
-	else 
-	{
-		ss->SetThetaResolution(20);
-		ss->SetPhiResolution(20);
-  } 
-	
-	vtkALBASmartPointer<vtkTexture> texture;
-  if (m_MaterialType == USE_TEXTURE)
-  {
-    texture->SetInputData(m_TextureImage);
-  }
-  
-  vtkALBASmartPointer<vtkPolyDataMapper> pdm;
-	pdm->SetInputConnection(ss->GetOutputPort());
-	
-	vtkALBASmartPointer<vtkActor> actor;
-  actor->SetMapper(pdm);
-  if (m_MaterialType == USE_VTK_PROPERTY)
-  {
-    actor->SetProperty(this->m_Prop);
-  }
-  else if (m_MaterialType == USE_TEXTURE)
-  {
-    actor->SetTexture(texture);
-  }
-  actor->SetPickable(1);
-  actor->SetVisibility(1);
-  actor->SetPosition(0,0,0); 
-  actor->SetScale(1,1,1); 
-	ren->AddActor(actor);
-	
-  renwin->Render();
-
-  //capture image from renderer
-	vtkALBASmartPointer<vtkWindowToImageFilter> w2i;
-	w2i->SetInput(renwin);
-	w2i->Update();
-
-  int dim[3];
-	w2i->GetOutput()->GetDimensions(dim);
-  assert( dim[0]==25 && dim[1]==25 );
-	unsigned char buffer[25*25*3];
-
-  //flip it - windows Bitmap are upside-down
-  vtkALBASmartPointer<vtkImageExport> ie;
-	ie->SetInputConnection(w2i->GetOutputPort());
-  ie->ImageLowerLeftOff();
-  ie->SetExportVoidPointer(buffer);
-	ie->Export();
-
-	//translate to a wxBitmap
-	wxImage  *img = new wxImage(dim[0],dim[1],buffer,true);
-	wxBitmap *bmp = new wxBitmap(*img);
-  delete img;
-
-  cppDEL(m_Icon);
-
-	m_Icon = bmp;
-	return bmp;
 }
 //-------------------------------------------------------------------------
 void mmaMaterial::DeepCopy(const albaAttribute *a)

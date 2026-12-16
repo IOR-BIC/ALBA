@@ -64,6 +64,10 @@
 #include "vtkImageShrink3D.h"
 #include "vtkLight.h"
 #include "vtkImageExport.h"
+#include "vtkTexturedSphereSource.h"
+#include "vtkTexture.h"
+#include "vtkALBASmartPointer.h"
+#include <wx/image.h>
 
 //----------------------------------------------------------------------------
 albaGUIMaterialChooser::albaGUIMaterialChooser(wxString dialog_title)
@@ -145,7 +149,8 @@ bool albaGUIMaterialChooser::ShowChooserDialog(albaVME *vme, bool remember_last_
 	m_ChoosedMaterialId = -1;
   SetFromMat(m_VmeMaterial);
 
-
+	// render the preview again once the dialog is shown, at its final size
+	m_Dialog->CallAfter([this]() { m_RWI->CameraUpdate(); });
 
   bool res = m_Dialog->ShowModal() != 0;
   m_VmeMaterial	= NULL;
@@ -484,7 +489,8 @@ void albaGUIMaterialChooser::LoadLibraryFromFile()
 		for (int m = 0; m < m_List.size(); m++)
 		{
 			mat = m_List[m];
-			this->m_ListCtrlMaterial->AddItem(m,mat->m_MaterialName.GetCStr(),mat->MakeIcon());
+			wxBitmap icon = MakeMaterialIcon(mat);
+			this->m_ListCtrlMaterial->AddItem(m,mat->m_MaterialName.GetCStr(),&icon);
 		}
 
 		mat_lib->Delete();
@@ -605,7 +611,8 @@ void albaGUIMaterialChooser::AddMaterial()
 		{
 			m_List[i]->DeepCopy(m_ChoosedMaterial);
 			m_ChoosedMaterial->UpdateProp();
-			m_ListCtrlMaterial->SetItemIcon(i,m_ChoosedMaterial->MakeIcon());
+			wxBitmap icon = MakeMaterialIcon(m_ChoosedMaterial);
+			m_ListCtrlMaterial->SetItemIcon(i,&icon);
 			m_ListCtrlMaterial->SelectItem(i);
 			m_ListCtrlMaterial->Update();
 			m_Gui->Update();
@@ -622,7 +629,8 @@ void albaGUIMaterialChooser::AddMaterial()
   m_List.push_back(mat);
 
 	// insert mat in the tree
-	m_ListCtrlMaterial->AddItem(m_ChoosedMaterialId, mat->m_MaterialName.GetCStr(), mat->MakeIcon());
+	wxBitmap icon = MakeMaterialIcon(mat);
+	m_ListCtrlMaterial->AddItem(m_ChoosedMaterialId, mat->m_MaterialName.GetCStr(), &icon);
   m_ListCtrlMaterial->SelectItem(m_ChoosedMaterialId);
 	SelectMaterial(m_ChoosedMaterialId);
 }
@@ -708,7 +716,10 @@ void albaGUIMaterialChooser::CreateDefaultLibrary()
 
 		// insert mat in the tree
 		if(m_ListCtrlMaterial)
-			m_ListCtrlMaterial->AddItem(i,mat->m_MaterialName.GetCStr(),mat->MakeIcon());
+		{
+			wxBitmap icon = MakeMaterialIcon(mat);
+			m_ListCtrlMaterial->AddItem(i,mat->m_MaterialName.GetCStr(),&icon);
+		}
   }
 }
 //------------------------------------------------------------------------------
@@ -745,4 +756,98 @@ int albaStorableMaterialLibrary::InternalStore( albaStorageElement *parent )
   }
 
   return parent->StoreObjectVector("MaterialLib", attrs);
+}
+//----------------------------------------------------------------------------
+wxBitmap albaGUIMaterialChooser::MakeMaterialIcon(mmaMaterial *material)
+//----------------------------------------------------------------------------
+{
+  //UpdateProp();
+
+	vtkALBASmartPointer<vtkCamera> camera;
+  camera->ParallelProjectionOff();
+  camera->SetViewAngle(30);
+  camera->SetFocalPoint(0,0,0);
+  camera->SetPosition(0,0,2);
+  camera->SetViewUp(0,1,0);
+
+	vtkALBASmartPointer<vtkLight> light;
+  light->SetPosition(-1,1,1);
+
+  wxColour col = wxSystemSettings::GetColour(wxSYS_COLOUR_3DLIGHT);
+  float r = col.Red()  / 255.0;
+  float g = col.Green()/ 255.0;
+  float b = col.Blue() / 255.0;
+  
+	vtkALBASmartPointer<vtkRenderer> ren;
+  ren->SetBackground(r,g,b);
+	ren->AddLight(light);
+	ren->LightFollowCameraOff();
+	ren->SetActiveCamera(camera);
+	
+  vtkALBASmartPointer<vtkRenderWindow> renwin;
+  renwin->AddRenderer(ren);
+  renwin->OffScreenRenderingOn(); 
+	renwin->SetSize(25, 25);
+
+	vtkALBASmartPointer<vtkTexturedSphereSource> ss;
+	ss->SetPhiResolution(20);
+	ss->SetThetaResolution(20);
+	if (material->m_Prop->GetRepresentation() == 1)
+	{
+		ss->SetThetaResolution(10);
+		ss->SetPhiResolution(3);
+	}
+	else 
+	{
+		ss->SetThetaResolution(20);
+		ss->SetPhiResolution(20);
+  } 
+	
+	vtkALBASmartPointer<vtkTexture> texture;
+  if (material->m_MaterialType == mmaMaterial::USE_TEXTURE)
+  {
+    texture->SetInputData(material->GetMaterialTexture());
+  }
+  
+  vtkALBASmartPointer<vtkPolyDataMapper> pdm;
+	pdm->SetInputConnection(ss->GetOutputPort());
+	
+	vtkALBASmartPointer<vtkActor> actor;
+  actor->SetMapper(pdm);
+  if (material->m_MaterialType == mmaMaterial::USE_VTK_PROPERTY)
+  {
+    actor->SetProperty(material->m_Prop);
+  }
+  else if (material->m_MaterialType == mmaMaterial::USE_TEXTURE)
+  {
+    actor->SetTexture(texture);
+  }
+  actor->SetPickable(1);
+  actor->SetVisibility(1);
+  actor->SetPosition(0,0,0); 
+  actor->SetScale(1,1,1); 
+	ren->AddActor(actor);
+	
+  renwin->Render();
+
+  //capture image from renderer
+	vtkALBASmartPointer<vtkWindowToImageFilter> w2i;
+	w2i->SetInput(renwin);
+	w2i->Update();
+
+  int dim[3];
+	w2i->GetOutput()->GetDimensions(dim);
+  assert( dim[0]==25 && dim[1]==25 );
+	unsigned char buffer[25*25*3];
+
+  //flip it - windows Bitmap are upside-down
+  vtkALBASmartPointer<vtkImageExport> ie;
+	ie->SetInputConnection(w2i->GetOutputPort());
+  ie->ImageLowerLeftOff();
+  ie->SetExportVoidPointer(buffer);
+	ie->Export();
+
+	//translate to a wxBitmap
+	wxImage img(dim[0], dim[1], buffer, true);
+	return wxBitmap(img);
 }

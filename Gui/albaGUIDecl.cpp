@@ -356,27 +356,27 @@ void albaResetRandomColor()
 	GLO_randCol = 117;
 }
 //----------------------------------------------------------------------------
-wxColour albaRandomColor()
+albaColor albaRandomColor()
 {
 	GLO_randCol = (GLO_randCol*13)%16+1;
   switch( GLO_randCol )
   {
-    case 1:  return wxColour(229,166,215); break;
-    case 2:  return wxColour(224,86 ,86 ); break;
-    case 3:  return wxColour(224,143,87 ); break;
-    case 4:  return wxColour(224,198,87 ); break;
-    case 5:  return wxColour(198,224,87 ); break;
-    case 6:  return wxColour(143,224,87 ); break;
-    case 7:  return wxColour(87 ,224,87 ); break;
-    case 8:  return wxColour(87 ,224,143); break;
-    case 9:  return wxColour(87 ,224,198); break;
-    case 10: return wxColour(88 ,199,195); break;
-    case 11: return wxColour(87 ,224,198); break;
-    case 12: return wxColour(88 ,88 ,225); break;
-    case 13: return wxColour(140,88 ,225); break;
-    case 14: return wxColour(196,88 ,225); break;
-    case 15: return wxColour(225,188,199); break;
-    default: return wxColour(224,87 ,143); break;
+    case 1:  return albaColor(229,166,215); break;
+    case 2:  return albaColor(224,86 ,86 ); break;
+    case 3:  return albaColor(224,143,87 ); break;
+    case 4:  return albaColor(224,198,87 ); break;
+    case 5:  return albaColor(198,224,87 ); break;
+    case 6:  return albaColor(143,224,87 ); break;
+    case 7:  return albaColor(87 ,224,87 ); break;
+    case 8:  return albaColor(87 ,224,143); break;
+    case 9:  return albaColor(87 ,224,198); break;
+    case 10: return albaColor(88 ,199,195); break;
+    case 11: return albaColor(87 ,224,198); break;
+    case 12: return albaColor(88 ,88 ,225); break;
+    case 13: return albaColor(140,88 ,225); break;
+    case 14: return albaColor(196,88 ,225); break;
+    case 15: return albaColor(225,188,199); break;
+    default: return albaColor(224,87 ,143); break;
   };
 }
 //----------------------------------------------------------------------------

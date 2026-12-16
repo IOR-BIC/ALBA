@@ -125,8 +125,6 @@ IF (ALBA_USE_VTK)
   ../Core/mmaMaterial.cpp  				../Core/mmaMaterial.h
   ../Core/mmaVolumeMaterial.cpp  		../Core/mmaVolumeMaterial.h
   ../Core/albaGUIContextualMenu.cpp  	../Core/albaGUIContextualMenu.h
-  ../Core/albaGUIMaterialButton.cpp  	../Core/albaGUIMaterialButton.h
-  ../Core/albaGUIMaterialChooser.cpp  	../Core/albaGUIMaterialChooser.h
   ../Core/albaGUITreeContextualMenu.cpp  ../Core/albaGUITreeContextualMenu.h
   ../Core/vtkALBAAssembly.cpp  ../Core/vtkALBAAssembly.h
   )
@@ -203,6 +201,8 @@ SET(GUI_SRCS
   ../Gui/albaRWI.cpp  			../Gui/albaRWI.h
   ../Gui/albaGUIVMEChooser.cpp  			../Gui/albaGUIVMEChooser.h
   ../Gui/albaGUIVMEChooserTree.cpp  			../Gui/albaGUIVMEChooserTree.h
+  ../Gui/albaGUIMaterialButton.cpp  			../Gui/albaGUIMaterialButton.h
+  ../Gui/albaGUIMaterialChooser.cpp  			../Gui/albaGUIMaterialChooser.h
   ../Gui/albaGUIImage.cpp  					../Gui/albaGUIImage.h
   ../Gui/albaLicenceManager.cpp  				../Gui/albaLicenceManager.h
   ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h
