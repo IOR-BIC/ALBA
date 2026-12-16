@@ -122,6 +122,14 @@ void albaView::GetSize(int &width, int &height)
     m_Win->GetSize(&width, &height);
 }
 
+//----------------------------------------------------------------------------
+void albaView::GetPosition(int &x, int &y)
+{
+  x = y = 0;
+  if (m_Win)
+    m_Win->GetPosition(&x, &y);
+}
+
 //-------------------------------------------------------------------------
 void albaView::DeleteGui()
 {

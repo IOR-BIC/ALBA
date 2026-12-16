@@ -47,6 +47,7 @@
 
 #include "albaSceneGraph.h"
 #include "albaVMEImage.h"
+#include "vtkALBASmartPointer.h"
 #include "vtkImageData.h"
 #include "vtkPointData.h"
 #include "vtkDataArray.h"
@@ -132,70 +133,65 @@ bool albaPrintout::HasPage(int pageNum)
 }
 
 //----------------------------------------------------------------------------
+// Convert an RGB or gray image to a bitmap. bottomRowFirst is true for images
+// that follow the VTK convention (as the view images), false for images stored
+// with the top row first (as the snapshots)
+static wxBitmap albaImageDataToBitmap(vtkImageData *imgData, bool bottomRowFirst)
+{
+	if (imgData == NULL || imgData->GetPointData()->GetScalars() == NULL)
+		return wxBitmap();
+
+	int *dims = imgData->GetDimensions();
+	if (dims[0] <= 0 || dims[1] <= 0 || dims[2] != 1)
+		return wxBitmap();
+
+	wxImage img(dims[0], dims[1]);
+	unsigned char *data = img.GetData();
+
+	vtkDataArray* scalars = imgData->GetPointData()->GetScalars();
+	int numberOfComponents = scalars->GetNumberOfComponents();
+
+	for (int y = 0; y < dims[1]; y++)
+	{
+		int sourceRow = bottomRowFirst ? dims[1] - y - 1 : y;
+		for (int x = 0; x < dims[0]; x++)
+		{
+			int i = y * dims[0] + x;
+			int source = sourceRow * dims[0] + x;
+			if (numberOfComponents >= 3)
+			{
+				double *values = scalars->GetTuple(source);
+				data[i * 3] = values[0];
+				data[i * 3 + 1] = values[1];
+				data[i * 3 + 2] = values[2];
+			}
+			else
+				data[i * 3] = data[i * 3 + 1] = data[i * 3 + 2] = scalars->GetTuple1(source);
+		}
+	}
+
+	return wxBitmap(img);
+}
+
+//----------------------------------------------------------------------------
 bool  albaPrintout::Print(albaView *view)
 {
-	wxBitmap image;
+	vtkALBASmartPointer<vtkImageData> image;
 
 	albaColor color = view->GetBackgroundColor();
 	view->SetBackgroundColor(albaColor(255, 255, 255));
 	view->GetImage(image/*, 2*/);
 	view->SetBackgroundColor(color);
 
-
-	return PrintBitmap(&image);
+	wxBitmap bitmap = albaImageDataToBitmap(image, true);
+	return PrintBitmap(&bitmap);
 }
 
-//----------------------------------------------------------------------------
-static wxBitmap albaGetImageAsBitmap(albaVMEImage *vmeImage)
-{
-
-	vtkImageData *imgData= vtkImageData::SafeDownCast(vmeImage->GetOutput()->GetVTKData());
-	if (imgData)
-	{
-
-		int *dims = imgData->GetDimensions();
-
-		if (dims[0] > 0 && dims[1] > 0 && dims[2] == 1)
-		{
-
-			wxImage img(dims[0], dims[1]);
-			unsigned char *data = img.GetData();
-
-			vtkDataArray* scalars = imgData->GetPointData()->GetScalars();
-			int numberOfComponents = scalars->GetNumberOfComponents();
-
-			for (int i = 0; i < dims[0] * dims[1]; i++)
-			{
-				if (numberOfComponents == 3)
-				{
-					double *values;
-					values = scalars->GetTuple3(i);
-					data[i * 3] = values[0];
-					data[i * 3 + 1] = values[1];
-					data[i * 3 + 2] = values[2];
-				}
-				else
-				{
-					double value;
-					value = scalars->GetTuple1(i);
-					data[i * 3] = data[i * 3 + 1] = data[i * 3 + 2] = value;
-				}
-			}
-
-			wxBitmap bpm(img);
-
-			return bpm;
-		}
-	}
-
-	//return empty bitmap
-	return wxBitmap();
-}
 
 //----------------------------------------------------------------------------
 bool albaPrintout::Print(albaVMEImage *vmeImage)
 {
-	wxBitmap image = albaGetImageAsBitmap(vmeImage);
+	wxBitmap image = albaImageDataToBitmap(vtkImageData::SafeDownCast(vmeImage->GetOutput()->GetVTKData()), false);
 	return PrintBitmap(&image);
 }
 

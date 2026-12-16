@@ -142,7 +142,7 @@ public:
 
   /** 
   Return a pointer to the image of all sub-views.*/
-  void GetImage(wxBitmap &bmp, int magnification = 1);
+  void GetImage(vtkImageData *image, int magnification = 1);
 
 
   /** 

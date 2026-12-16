@@ -37,6 +37,7 @@ class albaRWIBase;
 class vtkRenderer;
 class vtkCellPicker;
 class vtkAssemblyPath;
+class vtkImageData;
 
 //----------------------------------------------------------------------------
 // const :
@@ -103,7 +104,8 @@ public:
   virtual albaRWIBase *GetRWI()                                              {return NULL;};
   virtual vtkRenderer *GetFrontRenderer()                                    {return NULL;};
   virtual albaSceneGraph *GetSceneGraph()                                    {return NULL;};
-  virtual void      GetImage(wxBitmap &bmp, int magnification = 1)          {};
+  /** Fill image with the RGB picture of the view (unsigned char, first row at the bottom) */
+  virtual void      GetImage(vtkImageData *image, int magnification = 1)    {};
 
   /** Called to update all components that depends on Application Options.*/
   virtual void      OptionsUpdate()                                         {};
@@ -139,6 +141,9 @@ public:
 
   /** Return the size of the view window */
   void GetSize(int &width, int &height);
+
+  /** Return the position of the view window inside its parent */
+  void GetPosition(int &x, int &y);
 	    
   /** Set the vtk RenderWindow size. Used only for Linux (not necessary for Windows) */
   virtual void SetWindowSize(int w, int h) {};

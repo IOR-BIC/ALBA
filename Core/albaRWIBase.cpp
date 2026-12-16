@@ -650,10 +650,9 @@ void albaRWIBase::OnSize(wxSizeEvent &event)
   }
 }
 //----------------------------------------------------------------------------
-wxBitmap *albaRWIBase::GetImage(int magnification)
+void albaRWIBase::GetImage(vtkImageData *image, int magnification)
 //----------------------------------------------------------------------------
 {
-	int dim[3];
 	vtkRendererCollection * renderers = GetRenderWindow()->GetRenderers();
 
   GetRenderWindow()->OffScreenRenderingOn();
@@ -661,7 +660,6 @@ wxBitmap *albaRWIBase::GetImage(int magnification)
 	  w2i->SetInput(GetRenderWindow());
     w2i->SetScale(magnification, magnification);
 	  w2i->Update();
-    w2i->GetOutput()->GetDimensions(dim);
   GetRenderWindow()->OffScreenRenderingOff();
 
 	vtkRenderer * renderer;
@@ -674,22 +672,7 @@ wxBitmap *albaRWIBase::GetImage(int magnification)
 		renderer = renderers->GetNextRenderer(rsit);
 	}
 
-  assert( dim[0]>0 && dim[1]>0 );
-  unsigned char *buffer = new unsigned char [dim[0]*dim[1]*3];
-
-  //flip it - windows Bitmap are upside-down
-  vtkALBASmartPointer<vtkImageExport> ie;
-  ie->SetInputConnection(w2i->GetOutputPort());
-  ie->ImageLowerLeftOff();
-  ie->SetExportVoidPointer(buffer);
-  ie->Export();
-
-  //translate to a wxBitmap
-  wxImage  *img = new wxImage(dim[0],dim[1],buffer,true);
-  wxBitmap *bmp = new wxBitmap(*img,24);
-  delete img;
-  delete buffer;
-  return bmp;
+	image->DeepCopy(w2i->GetOutput());
 }
 //----------------------------------------------------------------------------
 void albaRWIBase::SaveImage(albaString filename)
@@ -825,34 +808,12 @@ void albaRWIBase::SaveAllImages(albaString filename, albaViewCompound *v)
 {
 	if (v == NULL) return;
 
-	wxBitmap imageBitmap;
-	v->GetImage(imageBitmap);
-
-	if (!imageBitmap.IsOk()) return;
-
-	wxImage bitmapImage = imageBitmap.ConvertToImage();
-	if (!bitmapImage.IsOk()) return;
-
-	const int width = bitmapImage.GetWidth();
-	const int height = bitmapImage.GetHeight();
-	unsigned char *bitmapData = bitmapImage.GetData();
-	if (bitmapData == NULL) return;
-
 	vtkALBASmartPointer<vtkImageData> imageData;
-	imageData->SetDimensions(width, height, 1);
-	imageData->AllocateScalars(VTK_UNSIGNED_CHAR, 3);
+	v->GetImage(imageData);
 
-	for (int y = 0; y < height; ++y)
-	{
-		for (int x = 0; x < width; ++x)
-		{
-			const int sourceIndex = (y * width + x) * 3;
-			unsigned char *pixel = (unsigned char *)imageData->GetScalarPointer(x, height - y - 1, 0);
-			pixel[0] = bitmapData[sourceIndex];
-			pixel[1] = bitmapData[sourceIndex + 1];
-			pixel[2] = bitmapData[sourceIndex + 2];
-		}
-	}
+	int dims[3];
+	imageData->GetDimensions(dims);
+	if (dims[0] <= 0 || dims[1] <= 0) return;
 
 	SaveImageFromImageData(filename, imageData);
 }

@@ -37,6 +37,7 @@
 #include "albaViewCompound.h"
 #include "albaViewManager.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkDataSet.h"
 #include "vtkImageData.h"
 #include "vtkPointData.h"
@@ -120,37 +121,36 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 		
 	//////////////////////////////////////////////////////////////////////////
 
-	wxImage img;
+	vtkALBASmartPointer<vtkImageData> viewImage;
 
 	if (selectedView)
 	{
 		albaColor color = selectedView->GetBackgroundColor();
 		selectedView->SetBackgroundColor(m_ColorBackground);
 
-		wxBitmap btmComp;
-		wxSize wSize = selectedView->GetWindow()->GetSize();
+		int width, height;
+		selectedView->GetSize(width, height);
 
-		float w = wSize.x;
-		float h = wSize.y;
+		float w = width;
+		float h = height;
 
 		if (m_SnapshotsCustomResoluzion)
 		{
-			w = MAX(wSize.x, m_SnapshotsWidth);
-			h = (w == wSize.x) ? wSize.y : w * wSize.y / wSize.x;
+			w = MAX(width, m_SnapshotsWidth);
+			h = (w == width) ? height : w * height / width;
 
 			if(h<m_SnapshotsHeight)
 			{
-				h = MAX(wSize.y, m_SnapshotsHeight);
-				w = (h == wSize.y) ? wSize.x : h * wSize.x / wSize.y;
+				h = MAX(height, m_SnapshotsHeight);
+				w = (h == height) ? width : h * width / height;
 			}
 		}
 
 		selectedView->SetWindowSize(w, h);
 		selectedView->CameraUpdate();
-		selectedView->GetImage(btmComp);
-		selectedView->SetWindowSize(wSize.x, wSize.y);;
+		selectedView->GetImage(viewImage);
+		selectedView->SetWindowSize(width, height);
 		selectedView->SetBackgroundColor(color);
-		img = btmComp.ConvertToImage();
 	}
 	else
 	{
@@ -173,26 +173,28 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 
 	//////////////////////////////////////////////////////////////////////////
 	
+	int dims[3];
+	viewImage->GetDimensions(dims);
+	if (dims[0] <= 0 || dims[1] <= 0 || viewImage->GetNumberOfScalarComponents() != 3)
+		return;
+
+	// snapshots are stored with the top row first
 	int NumberOfComponents = 3;
 	vtkUnsignedCharArray *buffer;
 	vtkNEW(buffer);
 	buffer->SetNumberOfComponents(NumberOfComponents);
 
-	unsigned char *p = img.GetData();
-	assert(p);
-	for (int i = 0; i < img.GetWidth() * img.GetHeight(); i++)
-	{
-		unsigned char r = *p++;
-		unsigned char g = *p++;
-		unsigned char b = *p++;
-
-		buffer->InsertNextTuple3(r, g, b);
-	}
+	unsigned char *data = (unsigned char *)viewImage->GetScalarPointer();
+	for (int y = dims[1] - 1; y >= 0; y--)
+		for (int x = 0; x < dims[0]; x++)
+		{
+			unsigned char *p = data + (y * dims[0] + x) * 3;
+			buffer->InsertNextTuple3(p[0], p[1], p[2]);
+		}
 
 	vtkImageData *vtkimg;
 	vtkNEW(vtkimg);
-	vtkimg->AllocateScalars(VTK_UNSIGNED_CHAR, NumberOfComponents);
-	vtkimg->SetDimensions(img.GetWidth(), img.GetHeight(), 1);
+	vtkimg->SetDimensions(dims[0], dims[1], 1);
 	assert(vtkimg->GetPointData());
 	vtkimg->GetPointData()->SetScalars(buffer);
 
@@ -317,7 +319,7 @@ void albaSnapshotManager::InitializeSettings()
 	if (!m_Config->Read("Snapshot_ColorBackgroundG", &m_Color[2]))
 		m_Config->Write("Snapshot_ColorBackgroundG", m_Color[2]); // So i will save default value
 	
-	m_ColorBackground = wxColor(m_Color[0], m_Color[1], m_Color[2]);
+	m_ColorBackground = albaColor(m_Color[0], m_Color[1], m_Color[2]);
 
 	m_Config->Flush();
 }

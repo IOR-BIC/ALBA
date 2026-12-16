@@ -117,7 +117,7 @@ public:
   virtual albaRWIBase    *GetRWI()           {return m_Rwi->m_RwiBase;};
 
   /** Return a pointer to the image of the renderwindow.*/
-  void GetImage(wxBitmap &bmp, int magnification = 1);
+  void GetImage(vtkImageData *image, int magnification = 1);
 
   virtual vtkRenderer     *GetFrontRenderer();
   virtual vtkRenderer     *GetBackRenderer();

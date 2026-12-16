@@ -34,6 +34,9 @@
 #include "albaGUI.h"
 #include "albaInteractionBehavior.h"
 
+#include "vtkALBASmartPointer.h"
+#include "vtkImageData.h"
+
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaViewCompound);
 //----------------------------------------------------------------------------
@@ -528,33 +531,52 @@ albaVME *albaViewCompound::GetPickedVme()
   return NULL;
 }
 //----------------------------------------------------------------------------
-void albaViewCompound::GetImage(wxBitmap &bmp, int magnification)
+void albaViewCompound::GetImage(vtkImageData *image, int magnification)
 //----------------------------------------------------------------------------
 {
-  wxSize vsz = this->GetWindow()->GetSize();
-  bmp = wxBitmap(magnification*vsz.GetWidth(),magnification*vsz.GetHeight(),24);
-  wxMemoryDC compoundDC;
-  compoundDC.SelectObject(bmp);
-  compoundDC.SetBackground(*wxGREY_BRUSH);
-  compoundDC.Clear();
-  // this implement the Fixed SubViews Print
+  int width, height;
+  GetSize(width, height);
+  width *= magnification;
+  height *= magnification;
 
-  int x_pos, y_pos;
-  wxMemoryDC subViewDC;
+  image->SetDimensions(width, height, 1);
+  image->AllocateScalars(VTK_UNSIGNED_CHAR, 3);
+  if (width <= 0 || height <= 0)
+    return;
+
+  // grey background where no sub view is drawn
+  unsigned char *data = (unsigned char *)image->GetScalarPointer();
+  memset(data, 128, width * height * 3);
+
+  // this implement the Fixed SubViews Print
   for (int i=0; i<m_NumOfChildView; i++)
   {
-    wxSize win_size = m_ChildViewList[i]->GetWindow()->GetSize();
-    if (win_size.GetWidth() == 0 || win_size.GetHeight() == 0) continue;
-    wxBitmap image;
-    m_ChildViewList[i]->GetImage(image, magnification);
-    float iw = image.GetWidth();
-    float ih = image.GetHeight();
-    m_ChildViewList[i]->GetWindow()->GetPosition(&x_pos,&y_pos);
-    subViewDC.SelectObject(image);
-    compoundDC.Blit(magnification * x_pos,magnification * y_pos,iw,ih,&subViewDC,0,0);
-  }
+    int childWidth, childHeight;
+    m_ChildViewList[i]->GetSize(childWidth, childHeight);
+    if (childWidth == 0 || childHeight == 0) continue;
 
-  compoundDC.SelectObject(wxNullBitmap);
+    vtkALBASmartPointer<vtkImageData> childImage;
+    m_ChildViewList[i]->GetImage(childImage, magnification);
+    int dims[3];
+    childImage->GetDimensions(dims);
+    if (dims[0] <= 0 || dims[1] <= 0 || childImage->GetNumberOfScalarComponents() != 3) continue;
+
+    int x, y;
+    m_ChildViewList[i]->GetPosition(x, y);
+    x *= magnification;
+    y *= magnification;
+    int columns = MIN(dims[0], width - x);
+    if (x < 0 || columns <= 0) continue;
+
+    // window positions start from the top, image rows start from the bottom
+    unsigned char *childData = (unsigned char *)childImage->GetScalarPointer();
+    for (int row = 0; row < dims[1]; row++)
+    {
+      int targetRow = height - y - dims[1] + row;
+      if (targetRow >= 0 && targetRow < height)
+        memcpy(data + (targetRow * width + x) * 3, childData + row * dims[0] * 3, columns * 3);
+    }
+  }
 }
 
 //----------------------------------------------------------------------------

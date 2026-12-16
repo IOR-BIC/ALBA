@@ -374,11 +374,9 @@ bool albaViewVTK::Pick(int x, int y)
   return false;
 }
 //----------------------------------------------------------------------------
-void albaViewVTK::GetImage(wxBitmap &bmp, int magnification)
+void albaViewVTK::GetImage(vtkImageData *image, int magnification)
 {
-	wxBitmap* imgPtr = m_Rwi->m_RwiBase->GetImage(magnification);
-  bmp = *imgPtr;
-	cppDEL(imgPtr);
+	m_Rwi->m_RwiBase->GetImage(image, magnification);
 }
 
 //-------------------------------------------------------------------------

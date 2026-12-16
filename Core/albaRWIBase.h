@@ -125,7 +125,7 @@ public:
   void TerminateApp();
 	/** 
   Return an image of the render window. */
-  wxBitmap* GetImage(int magnification = 1);
+  void GetImage(vtkImageData *image, int magnification = 1);
 	/** 
   Save an image of the render window. */
   void SaveImage(albaString filename = "");
