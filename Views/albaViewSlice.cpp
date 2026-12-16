@@ -635,7 +635,7 @@ void albaViewSlice::BorderCreate(double col[3])
 
   if(m_Border) BorderDelete();
   int size[2];
-  this->GetWindow()->GetSize(&size[0],&size[1]);
+  this->GetSize(size[0], size[1]);
   vtkPlaneSource *ps = vtkPlaneSource::New();
   ps->SetOrigin(0, 0, 0);
   ps->SetPoint1(size[0]-1, 0, 0);

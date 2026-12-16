@@ -372,7 +372,7 @@ albaGUI* albaViewSliceOnCurve::CreateGui()
   {
     int step_width  = (width-border)  / (m_NumOfChildView - 1);
     int step_height = (height-2*border)/ 3*2;
-    m_ChildViewList[SLICE_VIEW]->GetWindow()->SetSize(0,0,width,step_height);
+    m_ChildViewList[SLICE_VIEW]->SetSize(width, step_height, 0, 0);
 #ifndef WIN32
     m_ChildViewList[SLICE_VIEW]->SetWindowSize(width,step_height);
 #endif
@@ -384,7 +384,7 @@ albaGUI* albaViewSliceOnCurve::CreateGui()
 
       x_pos = r*(step_width + border);
       y_pos = step_height;
-      m_ChildViewList[r]->GetWindow()->SetSize(x_pos,y_pos,step_width,height - step_height);
+      m_ChildViewList[r]->SetSize(step_width, height - step_height, x_pos, y_pos);
 #ifndef WIN32
       m_ChildViewList[r]->SetWindowSize(step_width,height - step_height);
 #endif    
@@ -396,7 +396,7 @@ albaGUI* albaViewSliceOnCurve::CreateGui()
 
     int step_width  = (width-border)  / 3*2;
     int step_height = (height-2*border)/ (m_NumOfChildView - 1);
-    m_ChildViewList[SLICE_VIEW]->GetWindow()->SetSize(0,0,step_width, height);
+    m_ChildViewList[SLICE_VIEW]->SetSize(step_width, height, 0, 0);
 #ifndef WIN32
     m_ChildViewList[SLICE_VIEW]->SetWindowSize(step_width,height);
 #endif
@@ -408,7 +408,7 @@ albaGUI* albaViewSliceOnCurve::CreateGui()
 
       x_pos = step_width;
       y_pos = r*(step_height + border);
-      m_ChildViewList[r]->GetWindow()->SetSize(x_pos,y_pos,width - step_width,step_height);
+      m_ChildViewList[r]->SetSize(width - step_width, step_height, x_pos, y_pos);
 #ifndef WIN32
       m_ChildViewList[r]->SetWindowSize(width - step_width,step_height);
 #endif    

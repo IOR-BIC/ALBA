@@ -114,7 +114,7 @@ public:
 	virtual void SetWindowSize(int w, int h);;
 
 	/** On size event*/
-  virtual void OnSize(wxSizeEvent &event);
+  virtual void OnSize(int width, int height);
 
   /** IDs for the GUI */
   enum VIEWCOMPOUND_WIDGET_ID

@@ -131,7 +131,14 @@ public:
 
   virtual void		  SetFrame(wxWindow* f) {m_Frame = f;};
 
-  virtual void			OnSize(wxSizeEvent &size_event)	{};
+  /** Called when the view window changes size */
+  virtual void OnSize(int width, int height) {};
+
+  /** Resize the view window; when x and y are given, also move it inside its parent */
+  void SetSize(int width, int height, int x = -1, int y = -1);
+
+  /** Return the size of the view window */
+  void GetSize(int &width, int &height);
 	    
   /** Set the vtk RenderWindow size. Used only for Linux (not necessary for Windows) */
   virtual void SetWindowSize(int w, int h) {};

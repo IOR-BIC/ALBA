@@ -105,7 +105,7 @@ public:
   bool IsPickedSliceView();
 
   /** catch on size event and modify layout*/
-  virtual void			OnSize(wxSizeEvent &size_event);
+  virtual void OnSize(int width, int height);
 
 	/** return an xpm-icon that can be used to represent this view */
 	char ** GetIcon();
@@ -189,7 +189,6 @@ protected:
 	int m_Side;
 	int m_Snap;
   int m_AllSurface;
-  wxSize m_Size;
   double m_Border;
 
   std::vector<albaSceneNode*> m_CurrentSurface;

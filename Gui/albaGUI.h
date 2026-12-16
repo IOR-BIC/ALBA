@@ -137,6 +137,9 @@ public:
   /** Empty space that takes the free width of a row, to push the next widgets to the right */
   void FlexibleSpace();
 
+  /** Empty space of the given size: horizontal inside a row, vertical otherwise */
+  void FixedSpace(int size);
+
   /** The widgets created between BeginGroup and EndGroup are placed, one under the other, in a box with a title.
     Groups can be nested and placed in a row. The id is needed only to change the title with SetGroupTitle. */
   void BeginGroup(albaString title, int id = -1);

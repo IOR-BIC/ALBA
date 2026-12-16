@@ -8,3 +8,4 @@ GPUAPI
 VME
 VisualPipes
 Interaction
+Views

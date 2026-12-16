@@ -646,11 +646,9 @@ void albaViewArbitrarySlice::CreateGuiView()
 {
 	m_GuiView = new albaGUI(this);
 
-	wxBoxSizer *mainVertSizer = new wxBoxSizer(wxHORIZONTAL);
 	m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
 	m_LutSlider->SetListener(this);
 	m_LutSlider->SetSize(500, 24);
-	m_LutSlider->SetMinSize(wxSize(500, 24));
 	EnableWidgets(m_InputVolume != NULL);
 
 	//
@@ -662,11 +660,11 @@ void albaViewArbitrarySlice::CreateGuiView()
 	button2->SetListener(this);
 	button2->SetToolTip("Rotate");
 
-	mainVertSizer->Add(button1);
-	mainVertSizer->Add(button2);
-	mainVertSizer->Add(m_LutSlider, wxEXPAND);
-
-	m_GuiView->Add(mainVertSizer, 1, wxEXPAND);
+	m_GuiView->BeginRow();
+	m_GuiView->Add(button1);
+	m_GuiView->Add(button2);
+	m_GuiView->Add(m_LutSlider, 1);
+	m_GuiView->EndRow();
 	m_GuiView->Reparent(m_Win);
 }
 //----------------------------------------------------------------------------

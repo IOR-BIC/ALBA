@@ -103,6 +103,25 @@ void albaView::OnEvent(albaEventBase *alba_event)
   }
 }
 
+//----------------------------------------------------------------------------
+void albaView::SetSize(int width, int height, int x, int y)
+{
+  if (m_Win == NULL)
+    return;
+  if (x == -1 || y == -1)
+    m_Win->SetSize(width, height);
+  else
+    m_Win->SetSize(x, y, width, height);
+}
+
+//----------------------------------------------------------------------------
+void albaView::GetSize(int &width, int &height)
+{
+  width = height = 0;
+  if (m_Win)
+    m_Win->GetSize(&width, &height);
+}
+
 //-------------------------------------------------------------------------
 void albaView::DeleteGui()
 {

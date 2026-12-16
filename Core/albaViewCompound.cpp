@@ -276,10 +276,11 @@ void albaViewCompound::SetWindowSize(int w, int h)
 }
 
 //----------------------------------------------------------------------------
-void albaViewCompound::OnSize(wxSizeEvent &event)
+void albaViewCompound::OnSize(int width, int height)
 //----------------------------------------------------------------------------
 {
-  m_Size = event.GetSize();
+  m_Size.SetWidth(width);
+  m_Size.SetHeight(height);
   OnLayout();
 }
 //----------------------------------------------------------------------------

@@ -69,7 +69,6 @@ void albaViewCompoundWindowing::CreateGuiView()
   m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
   m_LutSlider->SetListener(this);
   m_LutSlider->SetSize(500,24);
-  m_LutSlider->SetMinSize(wxSize(500,24));
   
 	UpdateWindowing(false,NULL);
   

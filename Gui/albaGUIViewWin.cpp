@@ -44,5 +44,5 @@ void albaGUIViewWin::OnSize(wxSizeEvent &event)
 //----------------------------------------------------------------------------
 {
   if(m_Owner) 
-    m_Owner->OnSize(event);
+    m_Owner->OnSize(event.GetSize().GetWidth(), event.GetSize().GetHeight());
 }

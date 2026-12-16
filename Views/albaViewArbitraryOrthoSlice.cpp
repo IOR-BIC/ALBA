@@ -758,7 +758,6 @@ void albaViewArbitraryOrthoSlice::CreateGuiView()
 	m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
 	m_LutSlider->SetListener(this);
 	m_LutSlider->SetSize(500, 24);
-	m_LutSlider->SetMinSize(wxSize(500, 24));
 	EnableWidgets(m_InputVolume != NULL);
 	m_GuiView->Add(m_LutSlider);
 	m_GuiView->Reparent(m_Win);
@@ -1156,7 +1155,7 @@ void albaViewArbitraryOrthoSlice::CreateViewCameraNormalFeedbackActors()
 	for (int i = X; i <= Z; i++)
 	{
 		int size[2];
-		this->GetWindow()->GetSize(&size[0], &size[1]);
+		this->GetSize(size[0], size[1]);
 		vtkSphereSource *ss = vtkSphereSource::New();
 
 		ss->SetRadius(size[0] / 20.0);

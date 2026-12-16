@@ -337,6 +337,11 @@ void albaGUI::FlexibleSpace()
 	CurrentSizer()->AddStretchSpacer(1);
 }
 //----------------------------------------------------------------------------
+void albaGUI::FixedSpace(int size)
+{
+	CurrentSizer()->AddSpacer(size);
+}
+//----------------------------------------------------------------------------
 // When no control of a line says that it grows, its controls share the width: labels keep theirs, and buttons too unless the line has only buttons
 static void albaGUIShareWidth(wxSizer *line)
 {
