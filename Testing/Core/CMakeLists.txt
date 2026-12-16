@@ -16,7 +16,6 @@ SET(PROJECT_SRCS
 	albaVMETest.h albaVMETest.cpp
 	albaTimeMapTest.h albaTimeMapTest.cpp
 	albaVMEFactoryTest.h albaVMEFactoryTest.cpp
-	mmaApplicationLayoutTest.h mmaApplicationLayoutTest.cpp
 	albaVMETest.h albaVMETest.cpp
 	albaOpTest.h albaOpTest.cpp
 	albaUserTest.h albaUserTest.cpp

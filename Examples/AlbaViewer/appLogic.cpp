@@ -92,7 +92,7 @@ void appLogic::Init(int argc, char **argv)
 void appLogic::InitAboutDialog()
 {
 	// Init About Dialog
-	m_AboutDialog->SetTitle(m_AppTitle);
+	m_AboutDialog->SetTitle(m_AppTitle.GetCStr());
 	m_AboutDialog->SetAppBuildNum(m_AppBuildNum.GetCStr());
 	m_AboutDialog->SetAlbaBuildNum(m_AlbaBuildNum.GetCStr());
 	m_AboutDialog->SetWebSite("https://github.com/IOR-BIC");
@@ -194,7 +194,7 @@ void appLogic::OnQuit()
 		return;
 	}
 	
-	StoreLayout();
+	m_Win->SaveLayout();
 
 	albaGUIViewFrame::OnQuit();
 	albaGUIViewPage::OnQuit();
@@ -236,7 +236,7 @@ int appLogic::FileNew()
 			m_VMEManager->MSFNew();
 	}
 
-	m_Win->SetTitle(m_AppTitle);
+	m_Win->SetTitle(m_AppTitle.GetCStr());
 	return m_VMEManager ? ALBA_OK : ALBA_ERROR;
 }
 //----------------------------------------------------------------------------

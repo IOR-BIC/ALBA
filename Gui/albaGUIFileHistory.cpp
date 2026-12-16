@@ -170,6 +170,21 @@ int albaGUIFileHistory::GetIndexFromMenuId(int id)
 	return id - wxID_FILE1;
 }
 //----------------------------------------------------------------------------
+int albaGUIFileHistory::GetMenuId(int index)
+{
+	return wxID_FILE1 + index;
+}
+//----------------------------------------------------------------------------
+bool albaGUIFileHistory::IsMenuId(int id)
+{
+	return id >= wxID_FILE1 && id < wxID_FILE1 + NUMBER_OF_RECENT_FILE;
+}
+//----------------------------------------------------------------------------
+int albaGUIFileHistory::GetMaxFiles()
+{
+	return NUMBER_OF_RECENT_FILE;
+}
+//----------------------------------------------------------------------------
 void albaGUIFileHistory::UseMenu(wxMenu *menu)
 {
 	m_History->UseMenu(menu);

@@ -64,7 +64,6 @@
 #include "albaViewManagerTest.h"
 #include "albaViewPlotTest.h"
 #include "albaViewVTKTest.h"
-#include "mmaApplicationLayoutTest.h"
 #include "mmaMaterialTest.h"
 #include "mmaVolumeMaterialTest.h"
 #include "albaVMEOutputNULL.h"
@@ -181,7 +180,6 @@ int main(int argc, char* argv[])
 	runner.addTest(albaAbsMatrixPipeTest::suite());
 	runner.addTest(mmaVolumeMaterialTest::suite());
 	runner.addTest(mmaMaterialTest::suite());
-	runner.addTest(mmaApplicationLayoutTest::suite());
 	runner.addTest(albaVMEStorageTest::suite());
 	runner.addTest(albaVMEStorageTest2::suite());
 	runner.addTest(albaVMETest::suite());

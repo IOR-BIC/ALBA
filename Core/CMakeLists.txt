@@ -30,7 +30,6 @@ SET(PROJECT_SRCS
   albaVMEOutputNULL.cpp  		albaVMEOutputNULL.h
   albaVMERoot.cpp  				albaVMERoot.h
   albaVMEStorage.cpp  			albaVMEStorage.h
-  mmaApplicationLayout.cpp  	mmaApplicationLayout.h
   mmuTimeSet.cpp  				mmuTimeSet.h
 )
 

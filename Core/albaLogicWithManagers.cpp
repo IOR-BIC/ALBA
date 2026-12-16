@@ -24,9 +24,9 @@
 //----------------------------------------------------------------------------
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaGUIFileHistory.h"
 
 #include "albaLogicWithManagers.h"
-#include <wx/config.h>
 
 #include "albaView.h"
 #include "albaViewCompound.h"
@@ -62,13 +62,11 @@
 #include "albaGUISettingsDialog.h"
 #include "albaGUIAboutDialog.h""
 
-#include "mmaApplicationLayout.h"
 #include "albaDataVector.h"
 #include "albaVMEStorage.h"
 #include "albaWizardManager.h"
 #include "albaGUIProgressBar.h"
 #include "albaRWIBase.h"
-#include <wx/dir.h>
 #include "wx/splash.h"
 #include "albaVTKLog.h"
 #include "vtkTimerLog.h"
@@ -170,7 +168,6 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 
 	m_OpeningMSF = false;
 
-	m_AppLayout = NULL;
 
 	m_AboutImage = "AlbaMasterAbout.bmp";
 }
@@ -193,7 +190,6 @@ albaLogicWithManagers::~albaLogicWithManagers()
 	cppDEL(m_AboutDialog);
 	cppDEL(m_ApplicationSettings);
 	cppDEL(m_TimeBarSettings);
-	albaDEL(m_AppLayout);
 }
 
 // APPLICATION ///////////////////////////////////////////////////////////////
@@ -211,8 +207,8 @@ void albaLogicWithManagers::Init(int argc, char **argv)
 	{
 		if (argc > 1)
 		{
-			wxString file = argv[1];
-			if (wxFileExists(file))
+			albaString file = argv[1];
+			if (albaFileExists(file))
 			{
 				m_VMEManager->MSFOpen(file);
 				UpdateFrameTitle();
@@ -248,15 +244,15 @@ void albaLogicWithManagers::Init(int argc, char **argv)
 	
 
 	// Init About Dialog
-	m_AboutDialog->SetTitle(m_AppTitle);
+	m_AboutDialog->SetTitle(m_AppTitle.GetCStr());
 	m_AboutDialog->SetAppBuildNum(m_AppBuildNum.GetCStr());
 	m_AboutDialog->SetAlbaBuildNum(m_AlbaBuildNum.GetCStr());
 	m_AboutDialog->SetWebSite("https://github.com/IOR-BIC/ALBA");
 	m_AboutDialog->SetCitationPaper(m_CitationPaper.GetCStr());
 
-	wxString imagePath = albaGetConfigDirectory().GetCStr();
-	imagePath += "\\" + m_AboutImage;
-	m_AboutDialog->SetImagePath(imagePath);
+	albaString imagePath = albaGetConfigDirectory();
+	imagePath << "\\" << m_AboutImage;
+	m_AboutDialog->SetImagePath(imagePath.GetCStr());
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::Configure()
@@ -319,17 +315,17 @@ void albaLogicWithManagers::Configure()
 void albaLogicWithManagers::UpdateFrameTitle()
 {
 	//Special Window title management during wizards
-	wxString title(m_AppTitle);
+	albaString title = m_AppTitle;
 	if (m_WizardRunning)
-		title += "   " + m_WizardManager->GetDescription();
+		title << "   " << m_WizardManager->GetDescription();
 	else if (m_VMEManager && !m_VMEManager->GetFileName().IsEmpty())
-		title += "   " + m_VMEManager->GetFileName();
+		title << "   " << m_VMEManager->GetFileName();
 
 	// the name of the active view, as the MDI frame did with a maximized view
 	albaGUIViewPage *page = GetActiveViewPage();
 	if (page)
-		title += " - [" + m_Win->GetViewArea()->GetViewCaption(page) + "]";
-	m_Win->SetTitle(title);
+		title << " - [" << m_Win->GetViewArea()->GetViewCaption(page).ToAscii() << "]";
+	m_Win->SetTitle(title.GetCStr());
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::SetApplicationStamp(albaString &app_stamp)
@@ -351,7 +347,7 @@ void albaLogicWithManagers::Show()
 
 	m_AppTitle = m_Win->GetTitle().ToAscii();
 
-	RestoreLayout();
+	m_Win->RestoreLayout();
 	UpdateViewAreaMenu();
 
 	m_Win->Show(true);
@@ -371,7 +367,6 @@ void albaLogicWithManagers::PlugProsthesisDBManager(albaString passPhrase /*= ""
 
 	m_ProsthesisDBManager->LoadDB();
 
-	wxString imagesPath = albaGetConfigDirectory().GetCStr();
 }
 
 // Plug
@@ -382,7 +377,7 @@ void albaLogicWithManagers::Plug(albaView* view, bool visibleInMenu)
     m_ViewManager->ViewAdd(view, visibleInMenu);
 }
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::Plug(albaOp *op, wxString menuPath, bool canUndo, albaGUISettings *setting)
+void albaLogicWithManagers::Plug(albaOp *op, albaString menuPath, bool canUndo, albaGUISettings *setting)
 {
   if(m_OpManager) 
   {
@@ -390,7 +385,7 @@ void albaLogicWithManagers::Plug(albaOp *op, wxString menuPath, bool canUndo, al
   }
 }
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::Plug( albaWizard *wizard, wxString menuPath /*= ""*/ )
+void albaLogicWithManagers::Plug( albaWizard *wizard, albaString menuPath /*= ""*/ )
 {
 	//Plugging the wizard    
 	if(m_WizardManager)
@@ -409,12 +404,12 @@ void albaLogicWithManagers::OnQuit()
 {
 	if (!m_FatalExptionOccurred && m_WizardManager && m_WizardRunning)
 	{
-		wxMessageBox("Please exit wizard before quit.", "Wizard running", wxOK | wxCENTER | wxICON_STOP);
+		albaWarningMessage("Please exit wizard before quit.");
 		return;
 	}
 	if (!m_FatalExptionOccurred &&  m_OpManager && m_OpManager->Running())
 	{
-		wxMessageBox("Please exit operation before quit.", "Operation running", wxOK | wxCENTER | wxICON_STOP);
+		albaWarningMessage("Please exit operation before quit.");
 		return;
 	}
 
@@ -428,10 +423,10 @@ void albaLogicWithManagers::OnQuit()
 		m_Quitting = false;
 		if (m_VMEManager->MSFIsModified())
 		{
-			int answer = wxMessageBox("Would you like to save your work before quitting ?", "Confirm", 	wxYES_NO | wxCANCEL | wxICON_QUESTION, m_Win);
-			if (answer == wxYES)
+			albaAnswer answer = albaAskYesNoCancel("Would you like to save your work before quitting ?", "Confirm");
+			if (answer == ALBA_ANSWER_YES)
 				m_VMEManager->MSFSave();
-			m_Quitting = answer != wxCANCEL;
+			m_Quitting = answer != ALBA_ANSWER_CANCEL;
 		}
 		else
 		{
@@ -441,7 +436,7 @@ void albaLogicWithManagers::OnQuit()
 			return;
 	}
 
-	StoreLayout();
+	m_Win->SaveLayout();
 
 	albaGUIViewFrame::OnQuit();
 	albaGUIViewPage::OnQuit();
@@ -536,17 +531,6 @@ void albaLogicWithManagers::OnEvent(albaEventBase *alba_event)
 			}
 		}
 		break;
-		case wxID_FILE1:
-		case wxID_FILE2:
-		case wxID_FILE3:
-		case wxID_FILE4:
-		case wxID_FILE5:
-		case wxID_FILE6:
-		case wxID_FILE7:
-		case wxID_FILE8:
-		case wxID_FILE9:
-			OnFileHistory(e->GetId());
-			break;
 		case MENU_FILE_SAVE:
 			FileSave();
 			break;
@@ -643,6 +627,11 @@ void albaLogicWithManagers::OnEvent(albaEventBase *alba_event)
 			break;
 
 		default:
+			if (albaGUIFileHistory::IsMenuId(e->GetId()))
+			{
+				OnFileHistory(e->GetId());
+				break;
+			}
 			if (e->GetId() >= MENU_VIEW_AREA_LIST_FIRST && e->GetId() <= MENU_VIEW_AREA_LIST_LAST)
 			{
 				std::vector<albaGUIViewPage *> pages = m_Win->GetViewArea()->GetPages();
@@ -677,7 +666,7 @@ int albaLogicWithManagers::FileNew()
 	  }
   }
 
-	m_Win->SetTitle(m_AppTitle);
+	m_Win->SetTitle(m_AppTitle.GetCStr());
 	return result;
 }
 //----------------------------------------------------------------------------
@@ -690,7 +679,7 @@ int albaLogicWithManagers::FileOpen(const char *file_to_open)
 		m_OpeningMSF = true;
 		if (m_VMEManager->AskConfirmAndSave())
 		{
-			wxString file;
+			albaString file;
 
 			albaString wildc;
 			const	char *ext = m_Extension;
@@ -706,8 +695,7 @@ int albaLogicWithManagers::FileOpen(const char *file_to_open)
 			}
 			else
 			{
-				wxString lastFolder = albaGetLastUserFolder().ToAscii();
-				file = albaGetOpenFile(lastFolder, wildc).ToAscii();
+				file = albaGetOpenFile(albaGetLastUserFolder(), wildc);
 			}
 			
 			if (!file.IsEmpty())
@@ -767,7 +755,7 @@ int albaLogicWithManagers::FileReload()
 	if (m_VMEManager == NULL)
 		return ALBA_ERROR;
 
-	wxString file = m_VMEManager->GetFileName().GetCStr();
+	albaString file = m_VMEManager->GetFileName();
 	if (file.IsEmpty())
 	{
 		albaLogMessage("Reload requested whitout opened MSF");
@@ -1627,15 +1615,8 @@ void albaLogicWithManagers::EnableMenuAndToolbar()
 	EnableItem(MENU_FILE_SAVEAS, enable);
 	EnableItem(MENU_FILE_SAVEAS_LEGACY, enable);
 	EnableItem(MENU_FILE_QUIT, enable);
-	EnableItem(wxID_FILE1, enable);
-	EnableItem(wxID_FILE2, enable);
-	EnableItem(wxID_FILE3, enable);
-	EnableItem(wxID_FILE4, enable);
-	EnableItem(wxID_FILE5, enable);
-	EnableItem(wxID_FILE6, enable);
-	EnableItem(wxID_FILE7, enable);
-	EnableItem(wxID_FILE8, enable);
-	EnableItem(wxID_FILE9, enable);
+	for (int i = 0; i < albaGUIFileHistory::GetMaxFiles(); i++)
+		EnableItem(albaGUIFileHistory::GetMenuId(i), enable);
 
 	EnableItem(CAMERA_RESET, selectedView != NULL);
 	EnableItem(CAMERA_FIT, selectedView != NULL);
@@ -1754,16 +1735,14 @@ void albaLogicWithManagers::CreateLogPanel()
 	m_Logger->LogToFile(m_LogToFile);
 	if (m_LogToFile)
 	{
-		wxString s = m_ApplicationSettings->GetLogFolder().GetCStr();
-		wxDateTime log_time = wxDateTime::Now();
-		s += "\\";
-		s += m_Win->GetTitle();
-		s += albaString::Format("_%02d_%02d_%d_%02d_%2d", log_time.GetYear(), log_time.GetMonth() + 1, log_time.GetDay(), log_time.GetHour(), log_time.GetMinute());
-		s += ".log";
-		if (m_Logger->SetFileName(s) == ALBA_ERROR)
-		{
-			wxMessageBox(albaString::Format("Unable to create log file %s!!", s.ToAscii()), "Warning", wxOK | wxICON_WARNING);
-		}
+		time_t now = time(NULL);
+		tm *logTime = localtime(&now);
+		albaString s = m_ApplicationSettings->GetLogFolder();
+		s << "\\" << m_Win->GetTitle().ToAscii();
+		s << albaString::Format("_%02d_%02d_%d_%02d_%2d", logTime->tm_year + 1900, logTime->tm_mon + 1, logTime->tm_mday, logTime->tm_hour, logTime->tm_min);
+		s << ".log";
+		if (m_Logger->SetFileName(s.GetCStr()) == ALBA_ERROR)
+			albaWarningMessage("Unable to create log file %s!!", s.GetCStr());
 	}
 
 	wxLog *old_log = wxLog::SetActiveTarget(m_Logger);
@@ -1779,98 +1758,6 @@ void albaLogicWithManagers::CreateLogPanel()
 	);
 
 	albaLogMessage("Welcome");
-}
-
-// Layout
-//----------------------------------------------------------------------------
-void albaLogicWithManagers::StoreLayout()
-{
-	if (m_AppLayout)
-	{
-		int pos[2], size[2];
-
-		albaXMLStorage *xmlStorage = albaXMLStorage::New();
-		xmlStorage->SetFileType("MLY");
-		xmlStorage->SetVersion("2.0");
-		albaVMERoot *root;
-		albaNEW(root);
-		root->Initialize();
-		xmlStorage->SetDocument(root);
-
-		wxString layout_file = albaGetAppDataDirectory().GetCStr();
-		layout_file << "\\layout.mly";
-
-		wxFrame *frame = (wxFrame *)albaGetFrame();
-		wxRect rect;
-		rect = frame->GetRect();
-		pos[0] = rect.GetPosition().x;
-		pos[1] = rect.GetPosition().y;
-		size[0] = rect.GetSize().GetWidth();
-		size[1] = rect.GetSize().GetHeight();
-
-	
-		m_AppLayout->SetApplicationInfo(m_Win->IsMaximized(), pos, size);
-		bool toolbar_vis = m_Win->GetDockManager().GetPane("toolbar").IsShown();
-		m_AppLayout->SetInterfaceElementVisibility("toolbar", toolbar_vis);
-		bool sidebar_vis = m_Win->GetDockManager().GetPane("sidebar").IsShown();
-		m_AppLayout->SetInterfaceElementVisibility("sidebar", sidebar_vis);
-		bool logbar_vis = m_Win->GetDockManager().GetPane("logbar").IsShown();
-		m_AppLayout->SetInterfaceElementVisibility("logbar", logbar_vis);
-
-
-		root->SetAttribute("ApplicationLayout", m_AppLayout);
-
-		xmlStorage->SetURL(layout_file);
-		xmlStorage->Store();
-
-		cppDEL(xmlStorage);
-		albaDEL(root);
-	}
-} 
-//----------------------------------------------------------------------------
-void albaLogicWithManagers::RestoreLayout()
-{
-	albaXMLStorage *xmlStorage = albaXMLStorage::New();
-	xmlStorage->SetFileType("MLY");
-	xmlStorage->SetVersion("2.0");
-
-	albaVMERoot *root;
-	albaNEW(root);
-	albaNEW(m_AppLayout);
-	root->Initialize();
-	xmlStorage->SetDocument(root);
-
-	wxString layout_file  = albaGetAppDataDirectory().GetCStr();
-	layout_file << "\\layout.mly";
-	xmlStorage->SetURL(layout_file);
-	if(wxFileExists(layout_file) && xmlStorage->Restore()==ALBA_OK)
-	{
-		albaVME *root = (albaVME *)xmlStorage->GetDocument();
-
-		mmaApplicationLayout * app_layout = (mmaApplicationLayout *)root->GetAttribute("ApplicationLayout");
-
-		int maximized, pos[2], size[2];
-		app_layout->GetApplicationInfo(maximized, pos, size);
-
-		pos[0]=MAX(0,pos[0]);
-		pos[1]=MAX(0,pos[1]);
-
-		wxRect rect(pos[0],pos[1],size[0],size[1]);
-		m_Win->SetMinSize(wxSize(800, 580));
-		m_Win->SetSize(rect);
-		
-		if (maximized != 0)
-			m_Win->Maximize();
-		
-		m_Win->ShowDockPane("toolbar", app_layout->GetToolBarVisibility());
-		m_Win->ShowDockPane("logbar", app_layout->GetLogBarVisibility());
-		m_Win->ShowDockPane("sidebar",  app_layout->GetSideBarVisibility());
-
-		m_AppLayout->DeepCopy(app_layout);
-	}
-
-	cppDEL(xmlStorage);
-	albaDEL(root);
 }
 
 // OTHER /////////////////////////////////////////////////////////////////////
@@ -1932,8 +1819,7 @@ void albaLogicWithManagers::HandleException()
 	{
 		m_FatalExptionOccurred = true;
 
-		int answare = wxMessageBox("An Excpetion has occurred and this application must be closed.\nYou can make a attempt to save your work.\nDo You want to proceed?", "Fatal Exception!", wxYES_NO | wxCENTER | wxICON_ERROR | wxYES_DEFAULT);
-		if (answare == wxYES)
+		if (albaAskYesNo("An Excpetion has occurred and this application must be closed.\nYou can make a attempt to save your work.\nDo You want to proceed?", "Fatal Exception!"))
 		{
 			FileSaveAs();
 

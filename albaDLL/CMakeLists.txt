@@ -102,7 +102,6 @@ SET(CORE_SRCS
   ../Core/albaVMEOutputNULL.cpp  		../Core/albaVMEOutputNULL.h
   ../Core/albaVMERoot.cpp  				../Core/albaVMERoot.h
   ../Core/albaVMEStorage.cpp  			../Core/albaVMEStorage.h
-  ../Core/mmaApplicationLayout.cpp  	../Core/mmaApplicationLayout.h
   ../Core/mmuTimeSet.cpp  				../Core/mmuTimeSet.h
 )
 

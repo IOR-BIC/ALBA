@@ -84,7 +84,7 @@ public:
 private:
 
   /** Add the Wizard 'op' to the list of available operations. */
-  virtual void WizardAdd(albaWizard *wizard, wxString menuPath = "");
+  virtual void WizardAdd(albaWizard *wizard, albaString menuPath = "");
 
   std::vector<albaWizard *> GetWizardList(){return m_WizardList;};
 

@@ -74,7 +74,7 @@ void albaWizardManager::FillSettingDialog(albaGUISettingsDialog *settingDialog)
 }
 
 //----------------------------------------------------------------------------
-void albaWizardManager::WizardAdd( albaWizard *wizard, wxString menuPath /*= ""*/ )
+void albaWizardManager::WizardAdd( albaWizard *wizard, albaString menuPath /*= ""*/ )
 //----------------------------------------------------------------------------
 {
   //Add a new wizard

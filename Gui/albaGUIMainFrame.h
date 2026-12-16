@@ -134,6 +134,12 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
   /** Dock the toolbar at the top of the frame: call it after the buttons are added */
   void PlugToolbar();
 
+  /** Save the position and size of the frame and the layout of the dock panes in the user settings */
+  void SaveLayout();
+
+  /** Restore the layout saved by SaveLayout(); call it after all the dock panes are created */
+  void RestoreLayout();
+
   /** Add the view area commands at the end of the Window menu: maximize the view and close the view */
   void CreateViewAreaMenu();
 

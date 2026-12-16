@@ -54,6 +54,15 @@ public:
 	/** Return the index of the file of the menu item with the given id */
 	static int GetIndexFromMenuId(int id);
 
+	/** Return the id of the menu item of the file with the given index */
+	static int GetMenuId(int index);
+
+	/** Return true if the id is the one of a menu item of the history */
+	static bool IsMenuId(int id);
+
+	/** Return the maximum number of files in the history */
+	static int GetMaxFiles();
+
 protected:
 	friend class albaGUIMainFrame;
 

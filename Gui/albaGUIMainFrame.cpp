@@ -25,6 +25,7 @@
 
 
 #include "albaGUIMainFrame.h"
+#include <wx/config.h>
 #include "albaGUIViewArea.h"
 #include <wx/icon.h>
 #include "albaDecl.h"
@@ -678,4 +679,58 @@ void albaGUIMainFrame::UpdateViewAreaMenu()
 		wxString label = i < 9 ? wxString::Format("&%d %s", i + 1, caption) : caption;
 		windowMenu->InsertCheckItem(pos + 1 + i, MENU_VIEW_AREA_LIST_FIRST + i, label)->Check(pages[i] == active);
 	}
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::SaveLayout()
+{
+	wxConfig config(wxEmptyString);
+	wxRect rect = IsMaximized() ? wxRect(GetPosition(), GetSize()) : GetRect();
+	config.Write("Layout_Maximized", IsMaximized());
+	config.Write("Layout_X", rect.x);
+	config.Write("Layout_Y", rect.y);
+	config.Write("Layout_Width", rect.width);
+	config.Write("Layout_Height", rect.height);
+	config.Write("Layout_Panes", m_DockManager.SavePerspective());
+	config.Flush();
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::RestoreLayout()
+{
+	wxConfig config(wxEmptyString);
+	SetMinSize(wxSize(800, 580));
+
+	int x, y, width, height;
+	if (config.Read("Layout_X", &x) && config.Read("Layout_Y", &y) && config.Read("Layout_Width", &width) && config.Read("Layout_Height", &height))
+		SetSize(wxMax(0, x), wxMax(0, y), width, height);
+
+	wxString perspective;
+	if (config.Read("Layout_Panes", &perspective))
+	{
+		// the panes missing in the saved layout (added in a newer version) keep their visibility
+		wxPaneInfoArray &panes = m_DockManager.GetAllPanes();
+		std::vector<bool> shown;
+		for (int i = 0; i < panes.GetCount(); i++)
+			shown.push_back(panes[i].IsShown());
+
+		m_DockManager.LoadPerspective(perspective, false);
+
+		for (int i = 0; i < panes.GetCount(); i++)
+		{
+			wxPaneInfo &pane = panes[i];
+			if (!perspective.Contains("name=" + pane.m_Name + ";"))
+				pane.Show(shown[i]);
+			// the toolbars get the size of their current buttons
+			if (pane.IsToolbar() && pane.m_Window)
+				pane.BestSize(pane.m_Window->GetBestSize());
+		}
+		// the time bar is shown only when the data change in time
+		wxPaneInfo &timeBar = m_DockManager.GetPane("timebar");
+		if (timeBar.IsOk())
+			timeBar.Hide();
+		m_DockManager.Update();
+	}
+
+	bool maximized;
+	if (config.Read("Layout_Maximized", &maximized) && maximized)
+		Maximize();
 }
