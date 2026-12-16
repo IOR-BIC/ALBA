@@ -124,8 +124,8 @@ IF (ALBA_USE_VTK)
   ../Core/albaViewVTK.cpp  				../Core/albaViewVTK.h
   ../Core/mmaMaterial.cpp  				../Core/mmaMaterial.h
   ../Core/mmaVolumeMaterial.cpp  		../Core/mmaVolumeMaterial.h
-  ../Core/albaGUIContextualMenu.cpp  	../Core/albaGUIContextualMenu.h
-  ../Core/albaGUITreeContextualMenu.cpp  ../Core/albaGUITreeContextualMenu.h
+  ../Core/albaViewContextualMenu.cpp  	../Core/albaViewContextualMenu.h
+  ../Core/albaTreeContextualMenu.cpp  ../Core/albaTreeContextualMenu.h
   ../Core/vtkALBAAssembly.cpp  ../Core/vtkALBAAssembly.h
   )
 ENDIF (ALBA_USE_VTK)
@@ -243,6 +243,7 @@ SET(GUI_SRCS
   ../Gui/albaGUIViewWin.cpp  				../Gui/albaGUIViewWin.h
   ../Gui/albaGUICrossIncremental.cpp  		../Gui/albaGUICrossIncremental.h
   ../Gui/albaGUIComboBox.cpp  				../Gui/albaGUIComboBox.h
+  ../Gui/albaGUIContextualMenu.cpp  	../Gui/albaGUIContextualMenu.h
   ../Gui/albaGUIWizard.cpp  				../Gui/albaGUIWizard.h
   ../Gui/albaGUIWizardPage.cpp  			../Gui/albaGUIWizardPage.h
   ../Gui/albaGUIWizardPageNew.cpp  			../Gui/albaGUIWizardPageNew.h

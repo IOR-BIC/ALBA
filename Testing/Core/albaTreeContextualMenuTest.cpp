@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUITreeContextualMenuTest
+ Module: albaTreeContextualMenuTest
  Authors: Paolo Quadrani
  
  Copyright (c) BIC
@@ -24,8 +24,9 @@
 //----------------------------------------------------------------------------
 
 #include <cppunit/config/SourcePrefix.h>
-#include "albaGUITreeContextualMenuTest.h"
-#include "albaGUITreeContextualMenu.h"
+#include "albaTreeContextualMenuTest.h"
+#include "albaTreeContextualMenu.h"
+#include "albaGUIContextualMenu.h"
 
 #include "albaViewVTK.h"
 
@@ -35,28 +36,28 @@
 #define TEST_RESULT CPPUNIT_ASSERT(result);
 
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenuTest::TestFixture()
+void albaTreeContextualMenuTest::TestFixture()
 //----------------------------------------------------------------------------
 {
 }
 
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenuTest::TestStaticAllocation()
+void albaTreeContextualMenuTest::TestStaticAllocation()
 //----------------------------------------------------------------------------
 {
-  albaGUITreeContextualMenu menu;
+  albaTreeContextualMenu menu;
 }
 
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenuTest::TestDynamicAllocation()
+void albaTreeContextualMenuTest::TestDynamicAllocation()
 //----------------------------------------------------------------------------
 {
-  albaGUITreeContextualMenu *menu = new albaGUITreeContextualMenu();
+  albaTreeContextualMenu *menu = new albaTreeContextualMenu();
   delete menu;
 }
 
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenuTest::TestCreateContextualMenu()
+void albaTreeContextualMenuTest::TestCreateContextualMenu()
 //----------------------------------------------------------------------------
 {
   albaViewVTK *view = new albaViewVTK();
@@ -65,31 +66,31 @@ void albaGUITreeContextualMenuTest::TestCreateContextualMenu()
 	albaOpManager *opManager = new albaOpManager();
 
   // create contextual menu for VME with one existing view.
-  albaGUITreeContextualMenu *menu1 = new albaGUITreeContextualMenu();
+  albaTreeContextualMenu *menu1 = new albaTreeContextualMenu();
 	menu1->SetOpManager(opManager);
   menu1->CreateContextualMenu(NULL, view, vme, true);
 
  
-  // Exists one active view.
-//  result = menu1->FindItem("Hide/Show") != wxNOT_FOUND;
-//  TEST_RESULT;
+  // The edit commands are present
+  CPPUNIT_ASSERT(menu1->m_Menu->HasItem(RMENU_CUT));
 
   // Contextual menu with view active, but no one VME selected.
   // Should contain only the "Keep tree nodes sorted" menu item.
-  albaGUITreeContextualMenu *menu2 = new albaGUITreeContextualMenu();
+  albaTreeContextualMenu *menu2 = new albaTreeContextualMenu();
 	menu2->SetOpManager(opManager);
   menu2->CreateContextualMenu(NULL, view, vme, false);
+  CPPUNIT_ASSERT(!menu2->m_Menu->HasItem(RMENU_CUT));
 	
 
   // Contextual menu for VME with no one view created.
-  albaGUITreeContextualMenu *menu3 = new albaGUITreeContextualMenu();
+  albaTreeContextualMenu *menu3 = new albaTreeContextualMenu();
 	menu3->SetOpManager(opManager);
   menu3->CreateContextualMenu(NULL, NULL, vme, true);
 	
 
-  // No one view created.
-  result = menu3->FindItem("Hide/Show") == wxNOT_FOUND;
-  TEST_RESULT;
+  // No view: no display commands
+  CPPUNIT_ASSERT(!menu3->m_Menu->HasItem(RMENU_SHOW_VME));
+  CPPUNIT_ASSERT(menu3->m_Menu->HasItem(RMENU_CUT));
 
   delete view;
   albaDEL(vme);

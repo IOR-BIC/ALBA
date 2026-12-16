@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUITreeContextualMenuTest
+ Module: albaTreeContextualMenuTest
  Authors: Paolo Quadrani
  
  Copyright (c) BIC
@@ -14,18 +14,18 @@
 
 =========================================================================*/
 
-#ifndef __CPP_UNIT_albaGUITreeContextualMenuTest_H__
-#define __CPP_UNIT_albaGUITreeContextualMenuTest_H__
+#ifndef __CPP_UNIT_albaTreeContextualMenuTest_H__
+#define __CPP_UNIT_albaTreeContextualMenuTest_H__
 
 #include "albaTest.h"
 
-/** Test for albaGUITreeContextualMenu; Use this suite to trace memory problems */
-class albaGUITreeContextualMenuTest : public albaTest
+/** Test for albaTreeContextualMenu; Use this suite to trace memory problems */
+class albaTreeContextualMenuTest : public albaTest
 {
 public: 
 
   // CPPUNIT test suite
-  CPPUNIT_TEST_SUITE( albaGUITreeContextualMenuTest );
+  CPPUNIT_TEST_SUITE( albaTreeContextualMenuTest );
   CPPUNIT_TEST(TestFixture); // just to test that the fixture has no leaks
   CPPUNIT_TEST(TestStaticAllocation);
   CPPUNIT_TEST(TestDynamicAllocation);

@@ -41,7 +41,7 @@ SET(PROJECT_SRCS
 	albaVMEOutputNULLTest.h albaVMEOutputNULLTest.cpp
 	albaVMEStorageTest.h albaVMEStorageTest.cpp
 	albaVMEStorageTest2.h albaVMEStorageTest2.cpp
-	albaGUITreeContextualMenuTest.h albaGUITreeContextualMenuTest.cpp
+	albaTreeContextualMenuTest.h albaTreeContextualMenuTest.cpp
 	albaAttributeTraceabilityTest.h albaAttributeTraceabilityTest.cpp
 	albaAxesTest.h albaAxesTest.cpp
 	albaCoreFactoryTest.h albaCoreFactoryTest.cpp

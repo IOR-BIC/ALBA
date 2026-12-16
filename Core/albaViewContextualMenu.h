@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUIContextualMenu
+ Module: albaViewContextualMenu
  Authors: Paolo Quadrani
  
  Copyright (c) BIC
@@ -14,8 +14,8 @@
 
 =========================================================================*/
 
-#ifndef __albaGUIContextualMenu_H__
-#define __albaGUIContextualMenu_H__
+#ifndef __albaViewContextualMenu_H__
+#define __albaViewContextualMenu_H__
 
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
@@ -29,16 +29,16 @@ class albaEvent;
 class albaObserver;
 
 /**
-  class name: albaGUIContextualMenu
+  class name: albaViewContextualMenu
   Class that handle menu' opened with right button click of the mouse over the view.
 */
-class ALBA_EXPORT albaGUIContextualMenu : public wxMenu, public albaServiceClient
+class ALBA_EXPORT albaViewContextualMenu : public albaServiceClient
 {
 public:
   /** constructor  */
-  albaGUIContextualMenu();
+  albaViewContextualMenu();
   /** destructor  */
-  virtual ~albaGUIContextualMenu();
+  virtual ~albaViewContextualMenu();
   /** function for setting the listener of events coming from another object*/
 
 	/**  Visualize the contextual menu of the selected view and of its page in the view area. */
@@ -48,9 +48,7 @@ protected:
   albaGUIViewPage *m_ChildViewActive;
   albaView     *m_ViewActive;
 
-	/**  Answer contextual menù's selection. */
-	void OnContextualViewMenu(wxCommandEvent& event);
-  /** declaring event table macro */
-  DECLARE_EVENT_TABLE()
+	/** Execute the command chosen in the contextual menu */
+	void OnContextualViewMenu(int id);
 };
 #endif

@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUIContextualMenu
+ Module: albaViewContextualMenu
  Authors: Paolo Quadrani
  
  Copyright (c) BIC
@@ -24,9 +24,8 @@
 //----------------------------------------------------------------------------
 
 
+#include "albaViewContextualMenu.h"
 #include "albaGUIContextualMenu.h"
-#include "wx/utils.h"
-#include <wx/laywin.h>
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaEvent.h"
@@ -76,27 +75,19 @@ enum VIEW_CONTEXTUAL_MENU_ID
 };
 
 //----------------------------------------------------------------------------
-// Event Table:
-//----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaGUIContextualMenu,wxMenu)
-  EVT_MENU_RANGE(CONTEXTUAL_VIEW_MENU_START, CONTEXTUAL_VIEW_MENU_STOP, albaGUIContextualMenu::OnContextualViewMenu)
-END_EVENT_TABLE()
-
-//----------------------------------------------------------------------------
-albaGUIContextualMenu::albaGUIContextualMenu()
-:wxMenu()
+albaViewContextualMenu::albaViewContextualMenu()
 //----------------------------------------------------------------------------
 {
 	m_ChildViewActive = NULL;
 	m_ViewActive      = NULL;
 }
 //----------------------------------------------------------------------------
-albaGUIContextualMenu::~albaGUIContextualMenu()
+albaViewContextualMenu::~albaViewContextualMenu()
 //----------------------------------------------------------------------------
 {
 }
 //----------------------------------------------------------------------------
-void albaGUIContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView *view, bool vme_menu)
+void albaViewContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView *view, bool vme_menu)
 //----------------------------------------------------------------------------
 {
 	m_ChildViewActive = child;
@@ -109,65 +100,50 @@ void albaGUIContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView 
 
 	m_ChildViewActive->SetFocus();
 
-	if(vme_menu)
+	albaGUIContextualMenu menu;
+	if (vme_menu)
 	{
-		this->Append(CONTEXTUAL_MENU_HIDE_VME, "Hide");
-    this->AppendSeparator();
-    this->Append(CONTEXTUAL_MENU_VME_PIPE,"Visual Props");
-    this->AppendSeparator();
-  }
-	this->Append(CONTEXTUAL_MENU_RENAME_VIEW, "Rename View");
-	this->AppendSeparator();
-  if (m_ChildViewActive->GetViewArea()->IsMaximized())
-  {
-    this->Append(CONTEXTUAL_MENU_NORMAL_SIZE_CHILD_VIEW, "Show all views");
-  }
-  else
-  {
-    this->Append(CONTEXTUAL_MENU_MAXIMIZE_CHILD_VIEW, "Maximize");
-  }
-  if (viewCopound)
-  {
-    if (viewCopound->IsSubViewMaximized())
-    {
-      this->Append(CONTEXTUAL_MENU_NORMAL_SIZE_CHILD_SUB_VIEW, "Show all subviews");
-    }
-    else
-    {
-      this->Append(CONTEXTUAL_MENU_MAXIMIZE_CHILD_SUB_VIEW, "Maximize SubView");
-    }
-  }
+		menu.AddItem(CONTEXTUAL_MENU_HIDE_VME, "Hide");
+		menu.AddSeparator();
+		menu.AddItem(CONTEXTUAL_MENU_VME_PIPE, "Visual Props");
+		menu.AddSeparator();
+	}
+	menu.AddItem(CONTEXTUAL_MENU_RENAME_VIEW, "Rename View");
+	menu.AddSeparator();
+	if (m_ChildViewActive->GetViewArea()->IsMaximized())
+		menu.AddItem(CONTEXTUAL_MENU_NORMAL_SIZE_CHILD_VIEW, "Show all views");
+	else
+		menu.AddItem(CONTEXTUAL_MENU_MAXIMIZE_CHILD_VIEW, "Maximize");
+	if (viewCopound)
+	{
+		if (viewCopound->IsSubViewMaximized())
+			menu.AddItem(CONTEXTUAL_MENU_NORMAL_SIZE_CHILD_SUB_VIEW, "Show all subviews");
+		else
+			menu.AddItem(CONTEXTUAL_MENU_MAXIMIZE_CHILD_SUB_VIEW, "Maximize SubView");
+	}
 
-  if (viewSlice && !opRunning && viewSlice->IsSliceExtractionEnabled() && viewSlice->IsVolumeVisible())
-  {
-    this->AppendSeparator();
-    this->Append(CONTEXTUAL_MENU_EXTRACT_SLICE, "Extract Slice");
-  }
+	if (viewSlice && !opRunning && viewSlice->IsSliceExtractionEnabled() && viewSlice->IsVolumeVisible())
+	{
+		menu.AddSeparator();
+		menu.AddItem(CONTEXTUAL_MENU_EXTRACT_SLICE, "Extract Slice");
+	}
 
-  this->AppendSeparator();
-	this->Append(CONTEXTUAL_MENU_SAVE_AS_IMAGE, "Save as Image");
+	menu.AddSeparator();
+	menu.AddItem(CONTEXTUAL_MENU_SAVE_AS_IMAGE, "Save as Image");
+	if (viewCopound)
+		menu.AddItem(CONTEXTUAL_MENU_SAVE_ALL_AS_IMAGE, "Save All as Image");
+	menu.AddItem(CONTEXTUAL_MENU_EXPORT_AS_VRML, "Export as VRML");
 
-  if (viewCopound)
-  {
-    this->Append(CONTEXTUAL_MENU_SAVE_ALL_AS_IMAGE, "Save All as Image");
-  }  
-  
-  
-  this->Append(CONTEXTUAL_MENU_EXPORT_AS_VRML, "Export as VRML");
+	int id = menu.Popup(m_ViewActive);
+	if (id >= 0)
+		OnContextualViewMenu(id);
 
-	int x,y;
-	::wxGetMousePosition(&x, &y);
-	m_ChildViewActive->ScreenToClient(&x, &y);
-
-	m_ViewActive->GetWindow()->PopupMenu(this, wxPoint(x, y));
-		
 	m_ChildViewActive->Refresh();
 }
 //----------------------------------------------------------------------------
-void albaGUIContextualMenu::OnContextualViewMenu(wxCommandEvent& event)
-//----------------------------------------------------------------------------
+void albaViewContextualMenu::OnContextualViewMenu(int id)
 {
-	switch(event.GetId())
+	switch(id)
 	{
 		case CONTEXTUAL_MENU_HIDE_VME:
 		{

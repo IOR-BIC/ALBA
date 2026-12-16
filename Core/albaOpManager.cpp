@@ -49,6 +49,7 @@
 #include "albaOpImporterFile.h"
 #include "albaGUIDialogAskAndRemember.h"
 #include "albaGUIMainFrame.h"
+#include "albaGUIContextualMenu.h"
 
 /**
 There are 4 paths in OpProcessor
@@ -334,35 +335,19 @@ int albaOpManager::ImportFile(albaString filename)
 }
 
 //----------------------------------------------------------------------------
-void albaOpManager::EnableContextualMenu(albaGUITreeContextualMenu *contextualMenu, albaVME *node, bool CanEnable)
+void albaOpManager::EnableContextualMenu(albaGUIContextualMenu *contextualMenu, albaVME *node, bool CanEnable)
 {
-	if(contextualMenu)
-	{
-		if (!CanEnable)
-		{
-			contextualMenu->FindItem(RMENU_ADD_GROUP)->Enable(false);
-
-			contextualMenu->FindItem(RMENU_CUT)->Enable(false);
-			contextualMenu->FindItem(RMENU_COPY)->Enable(false);
-			contextualMenu->FindItem(RMENU_PASTE)->Enable(false);
-			contextualMenu->FindItem(RMENU_DELETE)->Enable(false);
-			contextualMenu->FindItem(RMENU_RENAME)->Enable(false);
-			contextualMenu->FindItem(RMENU_REPARENT)->Enable(false);
-			contextualMenu->FindItem(RMENU_SHOW_HISTORY)->Enable(false);
-		}
-		else
-		{
-      bool enableOperations = m_RunningOp == NULL;
-			contextualMenu->FindItem(RMENU_ADD_GROUP)->Enable(enableOperations && m_OpAddGroup->Accept(node));
-			contextualMenu->FindItem(RMENU_CUT)->Enable(enableOperations && m_OpCut->Accept(node));
-			contextualMenu->FindItem(RMENU_COPY)->Enable(enableOperations && m_OpCopy->Accept(node));
-			contextualMenu->FindItem(RMENU_PASTE)->Enable(enableOperations && m_OpPaste->Accept(node));
-			contextualMenu->FindItem(RMENU_DELETE)->Enable(enableOperations && m_OpCut->Accept(node));
-			contextualMenu->FindItem(RMENU_RENAME)->Enable(enableOperations && m_OpRename->Accept(node));
-			contextualMenu->FindItem(RMENU_REPARENT)->Enable(enableOperations && m_OpReparent->Accept(node));
-			contextualMenu->FindItem(RMENU_SHOW_HISTORY)->Enable(enableOperations && m_OpShowHistory->Accept(node));
-		}
-	}
+	if (contextualMenu == NULL)
+		return;
+	bool enable = CanEnable && m_RunningOp == NULL;
+	contextualMenu->Enable(RMENU_ADD_GROUP, enable && m_OpAddGroup->Accept(node));
+	contextualMenu->Enable(RMENU_CUT, enable && m_OpCut->Accept(node));
+	contextualMenu->Enable(RMENU_COPY, enable && m_OpCopy->Accept(node));
+	contextualMenu->Enable(RMENU_PASTE, enable && m_OpPaste->Accept(node));
+	contextualMenu->Enable(RMENU_DELETE, enable && m_OpCut->Accept(node));
+	contextualMenu->Enable(RMENU_RENAME, enable && m_OpRename->Accept(node));
+	contextualMenu->Enable(RMENU_REPARENT, enable && m_OpReparent->Accept(node));
+	contextualMenu->Enable(RMENU_SHOW_HISTORY, enable && m_OpShowHistory->Accept(node));
 }
 //----------------------------------------------------------------------------
 bool albaOpManager::WarnUser(albaOp *op)

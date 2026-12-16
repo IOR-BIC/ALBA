@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUITreeContextualMenu
+ Module: albaTreeContextualMenu
  Authors: Paolo Quadrani
  
  Copyright (c) BIC
@@ -29,10 +29,9 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include "albaGUITreeContextualMenu.h" 
+#include "albaTreeContextualMenu.h"
+#include "albaGUIContextualMenu.h"
 
-#include "wx/utils.h"
-#include <wx/laywin.h>
 
 #include "albaDecl.h"
 #include "albaEvent.h"
@@ -69,15 +68,7 @@
 
 
 //----------------------------------------------------------------------------
-// Event Table:
-//----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaGUITreeContextualMenu,wxMenu)
-  EVT_MENU_RANGE(CONTEXTUAL_TREE_MENU_START, CONTEXTUAL_TREE_MENU_STOP, albaGUITreeContextualMenu::OnContextualMenu)
-END_EVENT_TABLE()
-
-//----------------------------------------------------------------------------
-albaGUITreeContextualMenu::albaGUITreeContextualMenu()
-:wxMenu()
+albaTreeContextualMenu::albaTreeContextualMenu()
 //----------------------------------------------------------------------------
 {
 	m_ViewActive  = NULL;
@@ -90,15 +81,16 @@ albaGUITreeContextualMenu::albaGUITreeContextualMenu()
   m_Autosort    = false;
   m_CryptoCheck = false;
 
-	m_DisplaySubMenu = NULL;
+	m_Menu = new albaGUIContextualMenu;
 }
 //----------------------------------------------------------------------------
-albaGUITreeContextualMenu::~albaGUITreeContextualMenu()
+albaTreeContextualMenu::~albaTreeContextualMenu()
 //----------------------------------------------------------------------------
 {
+	delete m_Menu;
 }
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaView *view, albaVME *vme, bool vme_menu)
+void albaTreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaView *view, albaVME *vme, bool vme_menu)
 //----------------------------------------------------------------------------
 {
   m_ViewActive  = view;
@@ -143,36 +135,34 @@ void albaGUITreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaV
 					show = !m_SceneGraph->Vme2Node(m_VmeActive)->IsVisible();
 				}
 
-				m_DisplaySubMenu = new wxMenu();
-
+				m_Menu->BeginSubMenu("Display");
 				if (show)
-					albaGUI::AddMenuItem(m_DisplaySubMenu, RMENU_SHOW_VME, "Show", SHOW_xpm);
+					m_Menu->AddItem(RMENU_SHOW_VME, "Show", SHOW_xpm);
 				else
-					albaGUI::AddMenuItem(m_DisplaySubMenu, RMENU_SHOW_VME, "Hide", HIDE_xpm);
+					m_Menu->AddItem(RMENU_SHOW_VME, "Hide", HIDE_xpm);
 
-				//m_DisplaySubMenu->Append(RMENU_SHOW_VME, text, "");
-				m_DisplaySubMenu->AppendSeparator();
-				m_DisplaySubMenu->Append(RMENU_SHOW_SUBTREE, "Show sub-tree");
-				m_DisplaySubMenu->Append(RMENU_SHOW_SAMETYPE, "Show same type");
-				m_DisplaySubMenu->AppendSeparator();
-				m_DisplaySubMenu->Append(RMENU_HIDE_SUBTREE, "Hide sub-tree");
-				m_DisplaySubMenu->Append(RMENU_HIDE_SAMETYPE, "Hide same type");
+				m_Menu->AddSeparator();
+				m_Menu->AddItem(RMENU_SHOW_SUBTREE, "Show sub-tree");
+				m_Menu->AddItem(RMENU_SHOW_SAMETYPE, "Show same type");
+				m_Menu->AddSeparator();
+				m_Menu->AddItem(RMENU_HIDE_SUBTREE, "Hide sub-tree");
+				m_Menu->AddItem(RMENU_HIDE_SAMETYPE, "Hide same type");
+				m_Menu->EndSubMenu();
 
 				// check visibility 
-				m_DisplaySubMenu->FindItem(RMENU_SHOW_VME)->Enable(n->GetPipeCreatable());
+				m_Menu->Enable(RMENU_SHOW_VME, n->GetPipeCreatable());
 
 				// enable show/hide subtree 
 				enable = (m_VmeActive->GetNumberOfChildren() > 0);
-				m_DisplaySubMenu->FindItem(RMENU_SHOW_SUBTREE)->Enable(enable);
-				m_DisplaySubMenu->FindItem(RMENU_HIDE_SUBTREE)->Enable(enable);
+				m_Menu->Enable(RMENU_SHOW_SUBTREE, enable);
+				m_Menu->Enable(RMENU_HIDE_SUBTREE, enable);
 
 				// enable show/hide same type - must be visualized and not mutex
 				enable = n->GetPipeCreatable() && !n->GetMutex();
-				m_DisplaySubMenu->FindItem(RMENU_SHOW_SAMETYPE)->Enable(enable);
-				m_DisplaySubMenu->FindItem(RMENU_HIDE_SAMETYPE)->Enable(enable);
+				m_Menu->Enable(RMENU_SHOW_SAMETYPE, enable);
+				m_Menu->Enable(RMENU_HIDE_SAMETYPE, enable);
 
-				this->Append(RMENU_DISPLAY_SUBMENU, "Display", m_DisplaySubMenu, wxT(""));
-				this->AppendSeparator();
+				m_Menu->AddSeparator();
 			}
 		}
 
@@ -183,81 +173,71 @@ void albaGUITreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaV
 		{
 			if (m_VmeActive && m_VmeActive->Equals(m_VmeActive->GetRoot()))
 			{
-				albaGUI::AddMenuItem(this, RMENU_COLLAPSE_SUBTREE, "Collapse All", EDIT_COLLAPSE_TREE_xpm);
-				albaGUI::AddMenuItem(this, RMENU_EXPAND_SUBTREE, "Expand All", EDIT_EXPAND_TREE_xpm);
-				this->AppendSeparator();
+				m_Menu->AddItem(RMENU_COLLAPSE_SUBTREE, "Collapse All", EDIT_COLLAPSE_TREE_xpm);
+				m_Menu->AddItem(RMENU_EXPAND_SUBTREE, "Expand All", EDIT_EXPAND_TREE_xpm);
+				m_Menu->AddSeparator();
 			}
 			else
 			{
 				if (m_NodeTree->IsNodeExpanded((long long)m_NodeActive))
-					albaGUI::AddMenuItem(this, RMENU_COLLAPSE_SUBTREE, "Collapse", EDIT_COLLAPSE_TREE_xpm);
+					m_Menu->AddItem(RMENU_COLLAPSE_SUBTREE, "Collapse", EDIT_COLLAPSE_TREE_xpm);
 				else
-					albaGUI::AddMenuItem(this, RMENU_EXPAND_SUBTREE, "Expand", EDIT_EXPAND_TREE_xpm);
+					m_Menu->AddItem(RMENU_EXPAND_SUBTREE, "Expand", EDIT_EXPAND_TREE_xpm);
 
-				this->AppendSeparator();
+				m_Menu->AddSeparator();
 			}
 		}
 
-		albaGUI::AddMenuItem(this, RMENU_ADD_GROUP, "Add Group", EDIT_ADD_GROUP_xpm);
-		this->AppendSeparator();
-		albaGUI::AddMenuItem(this, RMENU_CUT, "Cut", EDIT_CUT_xpm);
-		albaGUI::AddMenuItem(this, RMENU_COPY, "Copy", EDIT_COPY_xpm);
-		albaGUI::AddMenuItem(this, RMENU_PASTE, "Paste", EDIT_PASTE_xpm);
-		albaGUI::AddMenuItem(this, RMENU_DELETE, "Delete", EDIT_DELETE_xpm);
-		albaGUI::AddMenuItem(this, RMENU_RENAME, "Rename", EDIT_RENAME_xpm);
-		albaGUI::AddMenuItem(this, RMENU_REPARENT, "Reparent to...", EDIT_REPARENT_xpm);
-		albaGUI::AddMenuItem(this, RMENU_SHOW_HISTORY, "History", EDIT_SHOW_HISTORY_xpm);
+		m_Menu->AddItem(RMENU_ADD_GROUP, "Add Group", EDIT_ADD_GROUP_xpm);
+		m_Menu->AddSeparator();
+		m_Menu->AddItem(RMENU_CUT, "Cut", EDIT_CUT_xpm);
+		m_Menu->AddItem(RMENU_COPY, "Copy", EDIT_COPY_xpm);
+		m_Menu->AddItem(RMENU_PASTE, "Paste", EDIT_PASTE_xpm);
+		m_Menu->AddItem(RMENU_DELETE, "Delete", EDIT_DELETE_xpm);
+		m_Menu->AddItem(RMENU_RENAME, "Rename", EDIT_RENAME_xpm);
+		m_Menu->AddItem(RMENU_REPARENT, "Reparent to...", EDIT_REPARENT_xpm);
+		m_Menu->AddItem(RMENU_SHOW_HISTORY, "History", EDIT_SHOW_HISTORY_xpm);
 
-		m_OpManager->EnableContextualMenu(this, m_NodeActive);
+		m_OpManager->EnableContextualMenu(m_Menu, m_NodeActive);
 
 		//////////////////////////////////////////////////////////////////////////
-		this->AppendSeparator();
-		this->Append(RMENU_SORT_TREE, "Sort children nodes");
+		m_Menu->AddSeparator();
+		m_Menu->AddItem(RMENU_SORT_TREE, "Sort children nodes");
 
 		if (m_NodeTree != NULL)
 		{
 			// m_NodeTree == NULL should be only in test mode.
 			m_Autosort = m_NodeTree->GetAutoSort();
 
-			this->Append(RMENU_AUTO_SORT, "Keep tree nodes sorted", "", true);
-			this->FindItem(RMENU_AUTO_SORT)->Check(m_Autosort);
+			m_Menu->AddCheckItem(RMENU_AUTO_SORT, "Keep tree nodes sorted", m_Autosort);
 		}
 
 		//////////////////////////////////////////////////////////////////////////
-		this->AppendSeparator();
+		m_Menu->AddSeparator();
 
-		wxMenu *cryptSubMenu = new wxMenu();
-		cryptSubMenu->Append(RMENU_CRYPT_VME, "Crypt VME", "", true);
-		cryptSubMenu->Append(RMENU_ENABLE_CRYPT_SUBTREE, "Enable crypt sub-tree");
-		cryptSubMenu->Append(RMENU_DISABLE_CRYPT_SUBTREE, "Disable crypt sub-tree");
-		this->Append(RMENU_CRYPT_SUBMENU, "Crypt", cryptSubMenu, wxT(""));
+		m_CryptoCheck = m_VmeActive != NULL && m_VmeActive->GetCrypting() != 0;
 
-		if (m_VmeActive != NULL)
-		{
-			m_CryptoCheck = m_VmeActive->GetCrypting() != 0;
-		}
-		else
-		{
-			m_CryptoCheck = false;
-		}
+		m_Menu->BeginSubMenu("Crypt");
+		m_Menu->AddCheckItem(RMENU_CRYPT_VME, "Crypt VME", m_CryptoCheck);
+		m_Menu->AddItem(RMENU_ENABLE_CRYPT_SUBTREE, "Enable crypt sub-tree");
+		m_Menu->AddItem(RMENU_DISABLE_CRYPT_SUBTREE, "Disable crypt sub-tree");
+		m_Menu->EndSubMenu();
 
-		this->FindItem(RMENU_CRYPT_VME)->Check(m_CryptoCheck);
-		this->FindItem(RMENU_CRYPT_VME)->Enable(m_VmeActive != NULL);
+		m_Menu->Enable(RMENU_CRYPT_VME, m_VmeActive != NULL);
 		enable = (m_NodeActive->GetNumberOfChildren() > 0);
-		this->FindItem(RMENU_ENABLE_CRYPT_SUBTREE)->Enable(enable);
-		this->FindItem(RMENU_DISABLE_CRYPT_SUBTREE)->Enable(enable);
+		m_Menu->Enable(RMENU_ENABLE_CRYPT_SUBTREE, enable);
+		m_Menu->Enable(RMENU_DISABLE_CRYPT_SUBTREE, enable);
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenu::ShowContextualMenu()
+void albaTreeContextualMenu::ShowContextualMenu()
 //----------------------------------------------------------------------------
 {
 	if (m_NodeTree != NULL)
 	{
-    int x,y;
-    ::wxGetMousePosition(&x, &y);
-    m_NodeTree->ScreenToClient(&x, &y);
-    m_NodeTree->PopupMenu(this, wxPoint(x, y));
+		int id = m_Menu->Popup(m_NodeTree);
+		if (id >= 0)
+			OnContextualMenu(id);
 	}
   else
   {
@@ -265,20 +245,19 @@ void albaGUITreeContextualMenu::ShowContextualMenu()
   }
 }
 
-void albaGUITreeContextualMenu::SetOpManager(albaOpManager *opManager)
+void albaTreeContextualMenu::SetOpManager(albaOpManager *opManager)
 {
 	m_OpManager = opManager;
 }
 
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenu::OnContextualMenu(wxCommandEvent &event)
-//----------------------------------------------------------------------------
+void albaTreeContextualMenu::OnContextualMenu(int id)
 {
 	/*albaSceneGraph *sg = NULL;
   if(m_ViewActive != NULL && albaViewVTK::SafeDownCast(m_ViewActive))
 		sg = ((albaViewVTK *)m_ViewActive)->GetSceneGraph();*/
 	
-	switch(event.GetId())
+	switch(id)
 	{
 	case RMENU_ADD_GROUP:
 		m_OpManager->RunOpAddGroup();
@@ -315,10 +294,6 @@ void albaGUITreeContextualMenu::OnContextualMenu(wxCommandEvent &event)
       bool show = true;
       if(n)
         show = !n->IsVisible();
-			
-			wxString text = "Show";
-			if (!show) text = "Hide";
-			m_DisplaySubMenu->FindItem(RMENU_SHOW_VME)->SetItemLabel(text);
 
 			GetLogicManager()->VmeShow(m_VmeActive, show);
     }
@@ -373,7 +348,7 @@ void albaGUITreeContextualMenu::OnContextualMenu(wxCommandEvent &event)
 		GetViewManager()->CameraUpdate();
 }
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenu::CryptSubTree(bool crypt)
+void albaTreeContextualMenu::CryptSubTree(bool crypt)
 //----------------------------------------------------------------------------
 {
   albaVMEIterator *iter = m_NodeActive->NewIterator();
@@ -388,7 +363,7 @@ void albaGUITreeContextualMenu::CryptSubTree(bool crypt)
 }
 
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenu::ExpandSubTree(albaVME *node)
+void albaTreeContextualMenu::ExpandSubTree(albaVME *node)
 {
 	m_NodeTree->ExpandNode((long long)node); // Expand first node
 
@@ -400,7 +375,7 @@ void albaGUITreeContextualMenu::ExpandSubTree(albaVME *node)
 }
 
 //----------------------------------------------------------------------------
-void albaGUITreeContextualMenu::CollapseSubTree(albaVME *node)
+void albaTreeContextualMenu::CollapseSubTree(albaVME *node)
 {
 	if(node != node->GetRoot())
 		m_NodeTree->CollapseNode((long long)node); // Collapse first node

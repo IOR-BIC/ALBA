@@ -2,7 +2,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUITreeContextualMenu
+ Module: albaTreeContextualMenu
  Authors: Paolo Quadrani
  
  Copyright (c) BIC
@@ -14,8 +14,8 @@
  PURPOSE.  See the above copyright notice for more information.
 
 =========================================================================*/
-#ifndef __albaGUITreeContextualMenu_H__
-#define __albaGUITreeContextualMenu_H__
+#ifndef __albaTreeContextualMenu_H__
+#define __albaTreeContextualMenu_H__
 
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
@@ -31,6 +31,7 @@ class albaVME;
 class albaSceneGraph;
 class albaVME;
 class albaOpManager;
+class albaGUIContextualMenu;
 
 //----------------------------------------------------------------------------
 // const
@@ -64,17 +65,17 @@ enum TREE_CONTEXTUAL_MENU_ID
 };
 
 //----------------------------------------------------------------------------
-// albaGUITreeContextualMenu :
+// albaTreeContextualMenu :
 //----------------------------------------------------------------------------
 /** Used to create and manage contextual menu' for tree widget used in side bar
-@sa albaGUIContextualMenu
+@sa albaViewContextualMenu
 */
-class ALBA_EXPORT albaGUITreeContextualMenu : public wxMenu, public albaServiceClient
+class ALBA_EXPORT albaTreeContextualMenu : public albaServiceClient
 {
 
 public:
-  albaGUITreeContextualMenu();
-  virtual ~albaGUITreeContextualMenu();
+  albaTreeContextualMenu();
+  virtual ~albaTreeContextualMenu();
   void SetListener(albaObserver *Listener) {m_Listener = Listener;};
 
   /** Create a contextual menu*/
@@ -96,7 +97,7 @@ protected:
 
   albaSceneGraph *m_SceneGraph;
 
-	wxMenu *m_DisplaySubMenu;
+	albaGUIContextualMenu *m_Menu;
 
   bool m_Autosort;
   bool m_CryptoCheck;
@@ -107,8 +108,9 @@ protected:
 	void ExpandSubTree(albaVME *vme);
 	void CollapseSubTree(albaVME *vme);
 
-	/** Answer contextual men's selection. */
-	virtual void OnContextualMenu(wxCommandEvent& event);
-  DECLARE_EVENT_TABLE()
+	/** Execute the command chosen in the contextual menu */
+	virtual void OnContextualMenu(int id);
+
+	friend class albaTreeContextualMenuTest;
 };
 #endif

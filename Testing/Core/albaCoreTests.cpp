@@ -29,7 +29,7 @@
 #include "albaDataPipeTest.h"
 #include "albaFakeLogicForTest.h"
 #include "albaFakeViewManagerForTest.h"
-#include "albaGUITreeContextualMenuTest.h"
+#include "albaTreeContextualMenuTest.h"
 #include "albaMatrixPipeTest.h"
 #include "albaOpContextStackTest.h"
 #include "albaOpCopyTest.h"
@@ -215,7 +215,7 @@ int main(int argc, char* argv[])
 	runner.addTest(albaVMEIteratorTest::suite());
 	runner.addTest(albaVMEFactoryTest::suite());
 	runner.addTest(albaMatrixPipeTest::suite());
-	runner.addTest(albaGUITreeContextualMenuTest::suite());
+	runner.addTest(albaTreeContextualMenuTest::suite());
 	runner.addTest(albaDataPipeTest::suite());
 	runner.addTest(albaAxesTest::suite());
 	runner.addTest(albaAttributeTraceabilityTest::suite());

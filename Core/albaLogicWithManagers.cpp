@@ -44,8 +44,8 @@
   #include "albaInteractionManager.h"
   #include "albaInteractionBehavior.h"
   #include "albaPositionalEventRouter.h"
-  #include "albaGUITreeContextualMenu.h"
-  #include "albaGUIContextualMenu.h"
+  #include "albaTreeContextualMenu.h"
+  #include "albaViewContextualMenu.h"
   #include "vtkCamera.h"
 #endif
 
@@ -1237,7 +1237,7 @@ void albaLogicWithManagers::SelectView(albaView *view)
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::ShowViewContextualMenu(bool vmeMenu)
 {
-	albaGUIContextualMenu *contextMenu = new albaGUIContextualMenu();
+	albaViewContextualMenu *contextMenu = new albaViewContextualMenu();
 	albaView *v = m_ViewManager->GetSelectedView();
 	albaGUIViewPage *page = GetActiveViewPage();
 	if (page != NULL && v != NULL)
@@ -1662,7 +1662,7 @@ void albaLogicWithManagers::EnableItem(int item, bool enable)
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu)
 {
-	albaGUITreeContextualMenu *contextMenu = new albaGUITreeContextualMenu();
+	albaTreeContextualMenu *contextMenu = new albaTreeContextualMenu();
 	contextMenu->SetListener(this);
 	contextMenu->SetOpManager(m_OpManager);
 

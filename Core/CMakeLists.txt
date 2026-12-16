@@ -51,8 +51,8 @@ IF (ALBA_USE_VTK)
   albaViewVTK.cpp  				albaViewVTK.h
   mmaMaterial.cpp  				mmaMaterial.h
   mmaVolumeMaterial.cpp  		mmaVolumeMaterial.h
-  albaGUIContextualMenu.cpp  	albaGUIContextualMenu.h
-  albaGUITreeContextualMenu.cpp  albaGUITreeContextualMenu.h
+  albaViewContextualMenu.cpp  	albaViewContextualMenu.h
+  albaTreeContextualMenu.cpp  albaTreeContextualMenu.h
   vtkALBAAssembly.cpp  vtkALBAAssembly.h
   )
 ENDIF (ALBA_USE_VTK)

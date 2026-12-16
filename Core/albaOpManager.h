@@ -46,12 +46,13 @@ class albaGUISettings;
 class albaGUISettingsDialog;
 class albaUser;
 class albaGUIMainFrame;
+class albaGUIContextualMenu;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
 EXPORT_STL_VECTOR(ALBA_EXPORT,albaOp*);
 #endif
-#include "albaGUITreeContextualMenu.h"
+#include "albaTreeContextualMenu.h"
 
 //----------------------------------------------------------------------------
 // albaOpManager :
@@ -128,7 +129,7 @@ public:
 	/** Stop the current operation in any case - to be used as last resort. */
   virtual bool StopCurrentOperation();
 
-	void EnableContextualMenu(albaGUITreeContextualMenu *contextualMenu, albaVME *node, bool CanEnable = true);
+	void EnableContextualMenu(albaGUIContextualMenu *contextualMenu, albaVME *node, bool CanEnable = true);
 
   /** Return the current running operation. Return NULL if no operation is running.*/
   albaOp *GetRunningOperation();
