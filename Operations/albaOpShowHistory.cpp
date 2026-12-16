@@ -237,12 +237,6 @@ void albaOpShowHistory::OpRun()
 
 	m_ListCtrl->Bind(wxEVT_SIZE, &albaOpShowHistory::OnResize, this);
 
-	// Show dialog
-	wxSize s = albaGetFrame()->GetSize();
-	wxPoint p = albaGetFrame()->GetPosition();
-	int posX = p.x + s.GetWidth() * .5 - 700 * .5;
-	int posY = p.y + s.GetHeight() * .5 - 300 * .5;
-	m_Dialog->SetPosition(wxPoint(posX, posY));
 	m_Dialog->SetSize(700, 300);
 	m_Dialog->ShowModal();
 

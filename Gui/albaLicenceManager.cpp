@@ -605,12 +605,6 @@ void albaLicenceManager::ShowRegistrationDialog()
 		m_RegistrationDialog->Fit();
 	}
 
-	// Show dialog
-	wxSize s = albaGetFrame()->GetSize();
-	wxPoint p = albaGetFrame()->GetPosition();
-	int posX = p.x + s.GetWidth() * .5 - m_RegistrationDialog->GetSize().GetWidth() * .5;
-	int posY = p.y + s.GetHeight() * .5 - m_RegistrationDialog->GetSize().GetHeight() * .5;
-	m_RegistrationDialog->SetPosition(wxPoint(posX, posY));
 	m_RegistrationDialog->ShowModal();
 
 	m_RegistrationDialogIsOpened = true;
@@ -691,12 +685,6 @@ void albaLicenceManager::ShowGenerateLicenceDialog()
 		m_GenerateLicenceDialog->Fit();
 	}
 
-	// Show dialog
-	wxSize s = albaGetFrame()->GetSize();
-	wxPoint p = albaGetFrame()->GetPosition();
-	int posX = p.x + s.GetWidth() * .5 - m_GenerateLicenceDialog->GetSize().GetWidth() * .5;
-	int posY = p.y + s.GetHeight() * .5 - m_GenerateLicenceDialog->GetSize().GetHeight() * .5;
-	m_GenerateLicenceDialog->SetPosition(wxPoint(posX, posY));
 	m_GenerateLicenceDialog->ShowModal();
 }
 

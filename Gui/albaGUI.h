@@ -37,6 +37,7 @@ class albaGUIFloatSlider;
 class albaGUICheckListBox;
 class albaGUIListBox;
 class albaGUIComboBox;
+class albaGUIImage;
 class albaGUICrossIncremental;
 class albaGUILutSwatch;
 class albaColor;
@@ -135,6 +136,17 @@ public:
 
   /** Empty space that takes the free width of a row, to push the next widgets to the right */
   void FlexibleSpace();
+
+  /** The widgets created between BeginGroup and EndGroup are placed, one under the other, in a box with a title.
+    Groups can be nested and placed in a row. The id is needed only to change the title with SetGroupTitle. */
+  void BeginGroup(albaString title, int id = -1);
+  void EndGroup();
+
+  /** Change the title of the group created with that id */
+  void SetGroupTitle(int id, albaString title);
+
+  /** Image read from a file, mirrored left to right if mirror is true; the gui deletes it */
+  albaGUIImage *Image(albaString fileName, bool mirror = false);
 
   /** Separator widget. */
 	void Divider(bool showLine = false);
@@ -338,13 +350,19 @@ public:
 protected:
   std::vector<albaGUIListBox *> m_ListBoxes; ///< lists created by ListBox(), deleted with the GUI
   std::vector<albaGUIComboBox *> m_ComboBoxes; ///< combos created by Combo(), deleted with the GUI
+  std::vector<albaGUIImage *> m_Images; ///< images created by Image(), deleted with the GUI
+  std::vector<wxSizer *> m_GroupSizers; ///< open groups, the innermost last
+  std::vector<wxBoxSizer *> m_GroupRowSizers; ///< row open when each group began
 
   albaObserver  *m_Listener;     
   wxBoxSizer   *m_Sizer;
   wxBoxSizer   *m_RowSizer; ///< sizer of the row between BeginRow and EndRow, NULL outside a row
 
+  /** Sizer that receives the next line: the innermost open group, or the gui */
+  wxSizer *LineSizer() { return m_GroupSizers.empty() ? (wxSizer *)m_Sizer : m_GroupSizers.back(); }
+
   /** Sizer that receives the next widget: the row, if one is open */
-  wxSizer *CurrentSizer() { return m_RowSizer ? (wxSizer *)m_RowSizer : (wxSizer *)m_Sizer; }
+  wxSizer *CurrentSizer() { return m_RowSizer ? (wxSizer *)m_RowSizer : LineSizer(); }
 
   /** Add the line of a widget, expanding it in GUI_EXPAND_WIDTH */
   /** Add a line of controls to the current row or to the gui: in GUI_EXPAND_WIDTH its controls grow. A border of -1 is the standard margin. */

@@ -203,6 +203,7 @@ SET(GUI_SRCS
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
   ../Gui/albaGUIProgressBar.cpp  				../Gui/albaGUIProgressBar.h
+  ../Gui/albaGUIImage.cpp  					../Gui/albaGUIImage.h
   ../Gui/albaLicenceManager.cpp  				../Gui/albaLicenceManager.h
   ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h
   ../Gui/albaGUICheckListBox.cpp  			../Gui/albaGUICheckListBox.h

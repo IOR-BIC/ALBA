@@ -295,12 +295,6 @@ void albaGUIAboutDialog::CreateDialog()
 		m_AboutDialog->FitInside();
 		m_AboutDialog->Fit();
 
-		// Show dialog
-		wxSize s = albaGetFrame()->GetSize();
-		wxPoint p = albaGetFrame()->GetPosition();
-		int posX = p.x + s.GetWidth() * .5 - m_AboutDialog->GetSize().GetWidth() * .5;
-		int posY = p.y + s.GetHeight() * .5 - m_AboutDialog->GetSize().GetHeight() * .5;
-		m_AboutDialog->SetPosition(wxPoint(posX, posY));
 	}
 }
 //----------------------------------------------------------------------------

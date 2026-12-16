@@ -257,16 +257,7 @@ void albaGUIDialogProsthesisSelection::CreateDialog()
 
 		m_Gui->Fit();
 
-		// Show dialog
-		wxSize s = albaGetFrame()->GetSize();
-		wxPoint p = albaGetFrame()->GetPosition();
-
 		SetSize(430, 355);
-
-		int posX = p.x + s.GetWidth() * .5 - this->GetSize().GetWidth() * .5;
-		int posY = p.y + s.GetHeight() * .5 - this->GetSize().GetHeight() * .5;
-
-		this->SetPosition(wxPoint(posX, posY));
 
 		Add(m_Gui, 1);
 		Add(m_MainBoxSizer, 0);

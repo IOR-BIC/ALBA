@@ -304,13 +304,6 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 		m_Dialog->Add(buttonBoxSizer, 0, wxALL, 5);
 		m_Dialog->Fit();
 
-		// Show dialog
-		wxSize s = albaGetFrame()->GetSize();
-		wxPoint p = albaGetFrame()->GetPosition();
-		int posX = p.x + s.GetWidth() * .5 - m_Dialog->GetSize().GetWidth() * .5;
-		int posY = p.y + s.GetHeight() * .5 - m_Dialog->GetSize().GetHeight() * .5;
-
-		m_Dialog->SetPosition(wxPoint(posX, posY));
 	}
 
 	if (m_IsDialogOpened)

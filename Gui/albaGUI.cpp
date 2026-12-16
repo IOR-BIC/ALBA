@@ -32,6 +32,8 @@
 
 #include "albaGUIValidator.h"
 #include "albaGUI.h"
+#include "albaGUIImage.h"
+#include "wx/statbmp.h"
 #include "albaGUIListBox.h"
 #include "albaGUIComboBox.h"
 #include "albaGUIButton.h"
@@ -199,12 +201,17 @@ albaGUI::~albaGUI()
 		delete m_ListBoxes[i];
 	for (int i = 0; i < m_ComboBoxes.size(); i++)
 		delete m_ComboBoxes[i];
+	for (int i = 0; i < m_Images.size(); i++)
+		delete m_Images[i];
 }
 //----------------------------------------------------------------------------
 void albaGUI::FitGui()
 {
-	this->SetMinSize(wxSize(FW + M + M, m_Sizer->GetMinSize().GetHeight()));  //SIL. 22-may-2006 : 
-	this->SetSize(wxSize(FW + M + M, m_Sizer->GetMinSize().GetHeight()));
+	// the standard width, or more if the contents need it (e.g. an image beside a group)
+	wxSize minSize = m_Sizer->GetMinSize();
+	int width = MAX(FW + M + M, minSize.GetWidth());
+	this->SetMinSize(wxSize(width, minSize.GetHeight()));
+	this->SetSize(wxSize(width, minSize.GetHeight()));
 }
 //----------------------------------------------------------------------------
 int albaGUI::GetMetrics(int id)
@@ -322,7 +329,7 @@ void albaGUI::EndRow()
 		return;
 	wxBoxSizer *row = m_RowSizer;
 	m_RowSizer = NULL;
-	m_Sizer->Add(row, 0, wxEXPAND);
+	LineSizer()->Add(row, 0, wxEXPAND);
 }
 //----------------------------------------------------------------------------
 void albaGUI::FlexibleSpace()
@@ -350,6 +357,47 @@ static void albaGUIShareWidth(wxSizer *line)
 }
 
 //----------------------------------------------------------------------------
+void albaGUI::BeginGroup(albaString title, int id)
+{
+	wxStaticBox *box = new wxStaticBox(this, id == -1 ? -1 : GetWidgetId(id), title.GetCStr());
+	m_GroupRowSizers.push_back(m_RowSizer);
+	m_GroupSizers.push_back(new wxStaticBoxSizer(box, wxVERTICAL));
+	m_RowSizer = NULL;
+}
+
+//----------------------------------------------------------------------------
+void albaGUI::EndGroup()
+{
+	if (m_GroupSizers.empty())
+		return;
+	EndRow();
+	wxSizer *group = m_GroupSizers.back();
+	m_GroupSizers.pop_back();
+	m_RowSizer = m_GroupRowSizers.back();
+	m_GroupRowSizers.pop_back();
+	CurrentSizer()->Add(group, 0, m_RowSizer ? wxALL : wxALL | wxEXPAND, M);
+}
+
+//----------------------------------------------------------------------------
+void albaGUI::SetGroupTitle(int id, albaString title)
+{
+	wxWindow *box = FindWindow(GetWidgetId(id));
+	if (box)
+		box->SetLabel(title.GetCStr());
+}
+
+//----------------------------------------------------------------------------
+albaGUIImage *albaGUI::Image(albaString fileName, bool mirror)
+{
+	wxStaticBitmap *bitmap = new wxStaticBitmap(this, -1, wxNullBitmap);
+	albaGUIImage *image = new albaGUIImage(this, bitmap);
+	m_Images.push_back(image);
+	image->SetImage(fileName, mirror);
+	CurrentSizer()->Add(bitmap, 0, wxALL | wxALIGN_CENTER, M);
+	return image;
+}
+
+//----------------------------------------------------------------------------
 void albaGUI::AddLine(wxSizer *line, GUI_WIDTH_MODE widthMode, int flag, int border)
 {
 	if (border < 0)
@@ -359,7 +407,7 @@ void albaGUI::AddLine(wxSizer *line, GUI_WIDTH_MODE widthMode, int flag, int bor
 	if (m_RowSizer)
 		m_RowSizer->Add(line, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, wxALL | wxALIGN_CENTER_VERTICAL, M);
 	else
-		m_Sizer->Add(line, 0, widthMode == GUI_EXPAND_WIDTH ? flag | wxEXPAND : flag, border);
+		LineSizer()->Add(line, 0, widthMode == GUI_EXPAND_WIDTH ? flag | wxEXPAND : flag, border);
 }
 
 //----------------------------------------------------------------------------

@@ -126,6 +126,7 @@ int albaGUIDialog::ShowModal()
     m_DialogSizer->Layout();           // resize & fit the contents
 		m_DialogSizer->SetSizeHints(this); // resize the dialog accordingly
     }
+  CentreOnParent(); // dialogs are always shown at the center of the main frame
   int retValue = wxDialog::ShowModal();
   albaGUIBusyInfo::ShowAll();
   return retValue;
