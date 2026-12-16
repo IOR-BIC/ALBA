@@ -28,6 +28,10 @@
 #include "albaMatrix.h"
 #include "albaVME.h"
 #include "albaGUI.h"
+#include "albaGUIViewWin.h"
+#include "albaGUIViewPage.h"
+#include "albaGUIViewArea.h"
+#include "albaColor.h"
 
 #include "vtkALBAAssembly.h"
 #include "vtkCellPicker.h"
@@ -112,6 +116,53 @@ void albaView::SetSize(int width, int height, int x, int y)
     m_Win->SetSize(width, height);
   else
     m_Win->SetSize(x, y, width, height);
+}
+//----------------------------------------------------------------------------
+void albaView::ShowInsideView(albaView *container)
+{
+  if (m_Win == NULL || container->m_Win == NULL)
+    return;
+  m_Win->Reparent(container->m_Win);
+  m_Win->Show(true);
+}
+//----------------------------------------------------------------------------
+bool albaView::ClosePage(bool force)
+{
+  albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(m_Frame);
+  if (page == NULL)
+    return false;
+  page->Close(force);
+  return true;
+}
+//----------------------------------------------------------------------------
+void albaView::ActivatePage()
+{
+  albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(m_Frame);
+  if (page)
+    page->GetViewArea()->ActivateView(page);
+}
+//----------------------------------------------------------------------------
+void albaView::CloseFrame()
+{
+  if (m_Frame == NULL)
+    return;
+  m_Frame->Show(false);
+  m_Frame->Close();
+}
+//----------------------------------------------------------------------------
+void albaView::DestroyFrame()
+{
+  if (m_Frame)
+    m_Frame->Destroy();
+}
+//----------------------------------------------------------------------------
+void albaView::CreateContainerWindow(const albaColor &background)
+{
+  albaGUIViewWin *w = new albaGUIViewWin(albaGetFrame(), -1);
+  w->SetBackgroundColour(wxColour(background.GetRed(), background.GetGreen(), background.GetBlue()));
+  w->m_Owner = this;
+  w->Show(false);
+  m_Win = w;
 }
 
 //----------------------------------------------------------------------------

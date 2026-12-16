@@ -292,6 +292,17 @@ bool albaGUI::IsOkEnabled()
 	return win && win->IsEnabled();
 }
 //----------------------------------------------------------------------------
+int albaGUI::GetBestHeight()
+{
+  return GetBestSize().GetHeight();
+}
+//----------------------------------------------------------------------------
+void albaGUI::PlaceAt(int x, int y, int width, int height)
+{
+  SetMinSize(wxSize(width, height));
+  SetSize(x, y, width, height);
+}
+//----------------------------------------------------------------------------
 void albaGUI::Enable(int mod_id, bool enable)
 {
 	if (mod_id == wxOK || mod_id == wxCANCEL)

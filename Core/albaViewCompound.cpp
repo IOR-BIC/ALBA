@@ -30,7 +30,6 @@
 #include "albaRWI.h"
 #include "albaSceneGraph.h"
 #include "albaSceneNode.h"
-#include "albaGUIViewWin.h"
 #include "albaGUI.h"
 #include "albaInteractionBehavior.h"
 
@@ -55,7 +54,8 @@ albaViewCompound::albaViewCompound(const albaString &label, int num_row, int num
   m_ChildViewList.clear();
   m_PluggedChildViewList.clear();
   m_GuiView = NULL;
-  m_GuiViewWindow = NULL;
+  m_Width = 0;
+  m_Height = 0;
   m_SubViewMaximized = -1;
   m_LayoutConfiguration = GRID_LAYOUT;
 }
@@ -104,27 +104,17 @@ void albaViewCompound::PlugChildView(albaView *child)
 void albaViewCompound::Create()
 //----------------------------------------------------------------------------
 {
-  albaGUIViewWin *w = new albaGUIViewWin(albaGetFrame(),-1);
-  w->SetBackgroundColour(wxColour(102,102,102));
-  w->m_Owner = this;
-  w->Show(false);
-  m_Win = w;
+  CreateContainerWindow(albaColor(102, 102, 102));
 
   for(int i=0; i<m_NumOfPluggedChildren; i++)
   {
     m_ChildViewList.push_back(m_PluggedChildViewList[i]->Copy(m_LightCopyEnabled));
-    if(m_ChildViewList[i]->GetWindow()) {//MOD_DAN_LIGHT
-      m_ChildViewList[i]->GetWindow()->Reparent(m_Win);
-      m_ChildViewList[i]->GetWindow()->Show(true);
-    }
+    m_ChildViewList[i]->ShowInsideView(this);
   }
   for (int f=m_NumOfPluggedChildren; f < m_ViewColNum * m_ViewRowNum; f++)
   {
     m_ChildViewList.push_back(m_PluggedChildViewList[m_NumOfPluggedChildren-1]->Copy(m_LightCopyEnabled));
-    if(m_ChildViewList[f]->GetWindow()) {//MOD_DAN_LIGHT
-        m_ChildViewList[f]->GetWindow()->Reparent(m_Win);
-        m_ChildViewList[f]->GetWindow()->Show(true);
-    }
+    m_ChildViewList[f]->ShowInsideView(this);
   }
   m_NumOfChildView = m_ChildViewList.size();
 
@@ -272,9 +262,9 @@ albaGUI* albaViewCompound::CreateGui()
 //----------------------------------------------------------------------------
 void albaViewCompound::SetWindowSize(int w, int h)
 {
-	m_Size.SetWidth(w);
-	m_Size.SetHeight(h);
-	m_Win->SetSize(w, h);
+	m_Width = w;
+	m_Height = h;
+	SetSize(w, h);
 	OnLayout();
 }
 
@@ -282,8 +272,8 @@ void albaViewCompound::SetWindowSize(int w, int h)
 void albaViewCompound::OnSize(int width, int height)
 //----------------------------------------------------------------------------
 {
-  m_Size.SetWidth(width);
-  m_Size.SetHeight(height);
+  m_Width = width;
+  m_Height = height;
   OnLayout();
 }
 //----------------------------------------------------------------------------
@@ -296,28 +286,16 @@ void albaViewCompound::OnLayout()
     return;
   }
 
-  int sw = m_Size.GetWidth();
-  int sh = m_Size.GetHeight();
+  int sw = m_Width;
+  int sh = m_Height;
   int gh = 0;
-
-  if (m_GuiViewWindow)
-  {
-    wxSize gui_size = m_GuiViewWindow->GetBestSize();
-    gh = gui_size.GetHeight();
-    if(sw<gh || sh<gh) return;
-    sh -= gh;
-    m_GuiViewWindow->SetMinSize(wxSize(sw,gh));
-    m_GuiViewWindow->SetSize(0,sh,sw,gh);
-  }
 
   if (m_GuiView)
   {
-    wxSize gui_size = m_GuiView->GetBestSize();
-    gh = gui_size.GetHeight();
+    gh = m_GuiView->GetBestHeight();
     if(sw<gh || sh<gh) return;
     sh -= gh;
-    m_GuiView->SetMinSize(wxSize(sw,gh));
-    m_GuiView->SetSize(0,sh,sw,gh);
+    m_GuiView->PlaceAt(0, sh, sw, gh);
   }
 
   if (m_SubViewMaximized == -1)
@@ -333,14 +311,14 @@ void albaViewCompound::OnLayout()
       {
         if (i == m_SubViewMaximized)
         {
-          m_ChildViewList[m_SubViewMaximized]->GetWindow()->SetSize(0,0,sw,sh);
+          m_ChildViewList[m_SubViewMaximized]->SetSize(sw, sh, 0, 0);
 					#ifndef WIN32
 						m_ChildViewList[m_SubViewMaximized]->SetWindowSize(sw,sh);
 					#endif
         }
         else
         {
-          m_ChildViewList[i]->GetWindow()->SetSize(0,0,0,0);
+          m_ChildViewList[i]->SetSize(0, 0, 0, 0);
 					#ifndef WIN32
 						m_ChildViewList[i]->SetWindowSize(0,0);
 					#endif
@@ -370,7 +348,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
       {
         x_pos = c*(step_width + border);
         y_pos = r*(step_height + border);
-        m_ChildViewList[i]->GetWindow()->SetSize(x_pos,y_pos,step_width,step_height);
+        m_ChildViewList[i]->SetSize(step_width, step_height, x_pos, y_pos);
 				#ifndef WIN32
 					m_ChildViewList[i]->SetWindowSize(step_width,step_height);
 				#endif
@@ -382,7 +360,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
   {
     int step_width  = (width-border)  / (m_NumOfChildView - 1);
     int step_height = (height-2*border)/ 3*2;
-    m_ChildViewList[0]->GetWindow()->SetSize(0,0,width,step_height);
+    m_ChildViewList[0]->SetSize(width, step_height, 0, 0);
 		#ifndef WIN32
 			m_ChildViewList[0]->SetWindowSize(width,step_height);
 		#endif
@@ -391,7 +369,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
     {
       x_pos = c*(step_width + border);
       y_pos = step_height;
-      m_ChildViewList[i]->GetWindow()->SetSize(x_pos,y_pos,step_width,height - step_height);
+      m_ChildViewList[i]->SetSize(step_width, height - step_height, x_pos, y_pos);
 			#ifndef WIN32
 				m_ChildViewList[i]->SetWindowSize(step_width,height - step_height);
 			#endif
@@ -402,7 +380,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
   {
     int step_width  = (width-border)  / 3*2;
     int step_height = (height-2*border)/ (m_NumOfChildView - 1);
-    m_ChildViewList[0]->GetWindow()->SetSize(0,0,step_width, height);
+    m_ChildViewList[0]->SetSize(step_width, height, 0, 0);
 		#ifndef WIN32
 			m_ChildViewList[0]->SetWindowSize(step_width,height);
 		#endif
@@ -411,7 +389,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
     {
       x_pos = step_width;
       y_pos = r*(step_height + border);
-      m_ChildViewList[i]->GetWindow()->SetSize(x_pos,y_pos,width - step_width,step_height);
+      m_ChildViewList[i]->SetSize(width - step_width, step_height, x_pos, y_pos);
 				#ifndef WIN32
 					m_ChildViewList[i]->SetWindowSize(width - step_width,step_height);
 				#endif

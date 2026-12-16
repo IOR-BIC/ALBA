@@ -322,6 +322,12 @@ public:
 
   /** Return true if the Ok button of the gui exists and is enabled */
   bool IsOkEnabled();
+
+  /** Return the height the gui needs to show all its widgets */
+  int GetBestHeight();
+
+  /** Place the gui at the given position and size inside its parent; the size becomes its minimum size */
+  void PlaceAt(int x, int y, int width, int height);
   
 	/** Return the font used for bold label. */
   wxFont GetBoldFont() {return m_BoldFont;}; 

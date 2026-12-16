@@ -23,6 +23,7 @@
 
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include <wx/config.h>
 #include "albaServiceLocator.h"
 #include "albaAbsOpManager.h"
 

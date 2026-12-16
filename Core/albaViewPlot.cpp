@@ -30,7 +30,6 @@
 #include "albaPipeFactory.h"
 #include "albaVME.h"
 
-#include <wx/dc.h>
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaViewPlot);

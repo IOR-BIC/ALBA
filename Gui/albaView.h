@@ -142,6 +142,21 @@ public:
   /** Return the size of the view window */
   void GetSize(int &width, int &height);
 
+  /** Move the view window inside the window of the given view and show it */
+  void ShowInsideView(albaView *container);
+
+  /** Close the view area page of the view, which deletes the view. Return false if the view is not in a page */
+  bool ClosePage(bool force = false);
+
+  /** Make the view area page of the view the active one */
+  void ActivatePage();
+
+  /** Hide and close the frame of the view */
+  void CloseFrame();
+
+  /** Destroy the frame of the view */
+  void DestroyFrame();
+
   /** Return the position of the view window inside its parent */
   void GetPosition(int &x, int &y);
 	    
@@ -191,6 +206,9 @@ public:
 	void SetCanSpin(bool canSpin) { m_CanSpin = canSpin; }
 
 protected:
+  /** Create the view window as an empty container with the given background, hidden */
+  void CreateContainerWindow(const albaColor &background);
+
   albaString       m_Label;
   albaString       m_Name;
   wxWindow			*m_Win;

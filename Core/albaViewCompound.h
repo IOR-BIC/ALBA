@@ -220,9 +220,9 @@ protected:
   int m_SubViewMaximized;  ///< contain the id of the sub-view to be maximized. -1 means that all sub-views are in normal size
   int m_LinkSubView;
 
-  wxSize  m_Size; ///< size of the compound view
+  int m_Width;  ///< width of the compound view
+  int m_Height; ///< height of the compound view
   albaGUI *m_GuiView;
-  wxWindow *m_GuiViewWindow;
 
 
   std::vector<albaView *> m_ChildViewList; ///< Child views vector

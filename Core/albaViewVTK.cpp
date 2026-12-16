@@ -25,7 +25,6 @@
 //----------------------------------------------------------------------------
 
 #include "albaViewVTK.h"
-#include <wx/dc.h>
 
 #include "albaIndent.h"
 

@@ -25,6 +25,7 @@
 #include "albaGUISettingsAdvanced.h"
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include <wx/config.h>
 
 //----------------------------------------------------------------------------
 albaGUISettingsAdvanced::albaGUISettingsAdvanced(const albaString &label):

@@ -87,24 +87,21 @@ void albaSnapshotManager::OnEvent(albaEventBase *alba_event)
 		{
 			m_SettingsGui->Enable(ID_SETTING_RESOLUTION, m_SnapshotsCustomResoluzion);
 			m_SettingsGui->Update();
-			m_Config->Write("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion);
-			m_Config->Flush();
+			WriteSetting("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion);
 		}
 		break;
 		case  ID_SETTING_RESOLUTION:
 		{
-			m_Config->Write("Snapshot_WidthResolution", m_SnapshotsWidth);
-			m_Config->Write("Snapshot_HeightResolution", m_SnapshotsHeight);
-			m_Config->Flush();
+			WriteSetting("Snapshot_WidthResolution", m_SnapshotsWidth);
+			WriteSetting("Snapshot_HeightResolution", m_SnapshotsHeight);
 		}
 		break;
 
 		case ID_SETTING_COLOR:
 		{
-			m_Config->Write("Snapshot_ColorBackgroundR", m_ColorBackground.GetRed());
-			m_Config->Write("Snapshot_ColorBackgroundB", m_ColorBackground.GetBlue());
-			m_Config->Write("Snapshot_ColorBackgroundG", m_ColorBackground.GetGreen());
-			m_Config->Flush();
+			WriteSetting("Snapshot_ColorBackgroundR", m_ColorBackground.GetRed());
+			WriteSetting("Snapshot_ColorBackgroundB", m_ColorBackground.GetBlue());
+			WriteSetting("Snapshot_ColorBackgroundG", m_ColorBackground.GetGreen());
 		}
 		break;
 
@@ -301,25 +298,13 @@ void albaSnapshotManager::InitializeSettings()
 	m_Color[0] = m_Color[1] = m_Color[2] = 255;
 
 	//On first run i cannot read configuration
-	if (!m_Config->Read("Snapshot_CustomResolution", &m_SnapshotsCustomResoluzion))
-		m_Config->Write("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_WidthResolution", &m_SnapshotsWidth))
-		m_Config->Write("Snapshot_WidthResolution", m_SnapshotsWidth); // So i will save default value
-
-	if (!m_Config->Read("SnapshotHeightResolution", &m_SnapshotsHeight))
-		m_Config->Write("Snapshot_HeightResolution", m_SnapshotsHeight); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_ColorBackgroundR", &m_Color[0]))
-		m_Config->Write("Snapshot_ColorBackgroundR", m_Color[0]); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_ColorBackgroundB", &m_Color[1]))
-		m_Config->Write("Snapshot_ColorBackgroundB", m_Color[1]); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_ColorBackgroundG", &m_Color[2]))
-		m_Config->Write("Snapshot_ColorBackgroundG", m_Color[2]); // So i will save default value
+	ReadSetting("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion);
+	ReadSetting("Snapshot_WidthResolution", m_SnapshotsWidth);
+	ReadSetting("Snapshot_HeightResolution", m_SnapshotsHeight);
+	ReadSetting("Snapshot_ColorBackgroundR", m_Color[0]);
+	ReadSetting("Snapshot_ColorBackgroundG", m_Color[1]);
+	ReadSetting("Snapshot_ColorBackgroundB", m_Color[2]);
 	
 	m_ColorBackground = albaColor(m_Color[0], m_Color[1], m_Color[2]);
 
-	m_Config->Flush();
 }
