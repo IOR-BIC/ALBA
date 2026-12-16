@@ -36,7 +36,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpCreateProsthesis);
 
 //----------------------------------------------------------------------------
-albaOpCreateProsthesis::albaOpCreateProsthesis(wxString label) :albaOp(label)
+albaOpCreateProsthesis::albaOpCreateProsthesis(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_Canundo = true;

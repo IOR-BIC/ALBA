@@ -37,6 +37,7 @@
 #include "albaViewCompound.h"
 #include "albaViewManager.h"
 
+#include "vtkALBASmartPointer.h"
 #include "vtkDataSet.h"
 #include "vtkImageData.h"
 #include "vtkPointData.h"
@@ -45,7 +46,7 @@
 
 //----------------------------------------------------------------------------
 albaSnapshotManager::albaSnapshotManager(/*albaObserver *Listener, const albaString &label*/) :
-	albaGUISettings(_("Snapshot Manager"))
+	albaGUISettings("Snapshot Manager")
 {
 	m_SnapshotsGroup = NULL;
 	m_ImageViewer = NULL;
@@ -86,24 +87,21 @@ void albaSnapshotManager::OnEvent(albaEventBase *alba_event)
 		{
 			m_SettingsGui->Enable(ID_SETTING_RESOLUTION, m_SnapshotsCustomResoluzion);
 			m_SettingsGui->Update();
-			m_Config->Write("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion);
-			m_Config->Flush();
+			WriteSetting("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion);
 		}
 		break;
 		case  ID_SETTING_RESOLUTION:
 		{
-			m_Config->Write("Snapshot_WidthResolution", m_SnapshotsWidth);
-			m_Config->Write("Snapshot_HeightResolution", m_SnapshotsHeight);
-			m_Config->Flush();
+			WriteSetting("Snapshot_WidthResolution", m_SnapshotsWidth);
+			WriteSetting("Snapshot_HeightResolution", m_SnapshotsHeight);
 		}
 		break;
 
 		case ID_SETTING_COLOR:
 		{
-			m_Config->Write("Snapshot_ColorBackgroundR", m_ColorBackground.Red());
-			m_Config->Write("Snapshot_ColorBackgroundB", m_ColorBackground.Blue());
-			m_Config->Write("Snapshot_ColorBackgroundG", m_ColorBackground.Green());
-			m_Config->Flush();
+			WriteSetting("Snapshot_ColorBackgroundR", m_ColorBackground.GetRed());
+			WriteSetting("Snapshot_ColorBackgroundB", m_ColorBackground.GetBlue());
+			WriteSetting("Snapshot_ColorBackgroundG", m_ColorBackground.GetGreen());
 		}
 		break;
 
@@ -120,37 +118,36 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 		
 	//////////////////////////////////////////////////////////////////////////
 
-	wxImage img;
+	vtkALBASmartPointer<vtkImageData> viewImage;
 
 	if (selectedView)
 	{
-		wxColor color = selectedView->GetBackgroundColor();
+		albaColor color = selectedView->GetBackgroundColor();
 		selectedView->SetBackgroundColor(m_ColorBackground);
 
-		wxBitmap btmComp;
-		wxSize wSize = selectedView->GetWindow()->GetSize();
+		int width, height;
+		selectedView->GetSize(width, height);
 
-		float w = wSize.x;
-		float h = wSize.y;
+		float w = width;
+		float h = height;
 
 		if (m_SnapshotsCustomResoluzion)
 		{
-			w = MAX(wSize.x, m_SnapshotsWidth);
-			h = (w == wSize.x) ? wSize.y : w * wSize.y / wSize.x;
+			w = MAX(width, m_SnapshotsWidth);
+			h = (w == width) ? height : w * height / width;
 
 			if(h<m_SnapshotsHeight)
 			{
-				h = MAX(wSize.y, m_SnapshotsHeight);
-				w = (h == wSize.y) ? wSize.x : h * wSize.x / wSize.y;
+				h = MAX(height, m_SnapshotsHeight);
+				w = (h == height) ? width : h * width / height;
 			}
 		}
 
 		selectedView->SetWindowSize(w, h);
 		selectedView->CameraUpdate();
-		selectedView->GetImage(btmComp);
-		selectedView->SetWindowSize(wSize.x, wSize.y);;
+		selectedView->GetImage(viewImage);
+		selectedView->SetWindowSize(width, height);
 		selectedView->SetBackgroundColor(color);
-		img = btmComp.ConvertToImage();
 	}
 	else
 	{
@@ -158,13 +155,13 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 	}
 
 	// Generate Snapshot name
-	wxString imageName = "Snapshot";
+	albaString imageName = "Snapshot";
  	
 	char tmp[20];
 	int count = 1;
 	do
 	{
-		sprintf(tmp, "%s_%d", imageName, count);
+		sprintf(tmp, "%s_%d", imageName.GetCStr(), count);
 		count++;
 	} 
 	while (m_SnapshotsGroup->FindInTreeByName(tmp) != NULL);
@@ -173,26 +170,28 @@ void albaSnapshotManager::CreateSnapshot(albaVME *root, albaView *selectedView)
 
 	//////////////////////////////////////////////////////////////////////////
 	
+	int dims[3];
+	viewImage->GetDimensions(dims);
+	if (dims[0] <= 0 || dims[1] <= 0 || viewImage->GetNumberOfScalarComponents() != 3)
+		return;
+
+	// snapshots are stored with the top row first
 	int NumberOfComponents = 3;
 	vtkUnsignedCharArray *buffer;
 	vtkNEW(buffer);
 	buffer->SetNumberOfComponents(NumberOfComponents);
 
-	unsigned char *p = img.GetData();
-	assert(p);
-	for (int i = 0; i < img.GetWidth() * img.GetHeight(); i++)
-	{
-		unsigned char r = *p++;
-		unsigned char g = *p++;
-		unsigned char b = *p++;
-
-		buffer->InsertNextTuple3(r, g, b);
-	}
+	unsigned char *data = (unsigned char *)viewImage->GetScalarPointer();
+	for (int y = dims[1] - 1; y >= 0; y--)
+		for (int x = 0; x < dims[0]; x++)
+		{
+			unsigned char *p = data + (y * dims[0] + x) * 3;
+			buffer->InsertNextTuple3(p[0], p[1], p[2]);
+		}
 
 	vtkImageData *vtkimg;
 	vtkNEW(vtkimg);
-	vtkimg->AllocateScalars(VTK_UNSIGNED_CHAR, NumberOfComponents);
-	vtkimg->SetDimensions(img.GetWidth(), img.GetHeight(), 1);
+	vtkimg->SetDimensions(dims[0], dims[1], 1);
 	assert(vtkimg->GetPointData());
 	vtkimg->GetPointData()->SetScalars(buffer);
 
@@ -299,25 +298,13 @@ void albaSnapshotManager::InitializeSettings()
 	m_Color[0] = m_Color[1] = m_Color[2] = 255;
 
 	//On first run i cannot read configuration
-	if (!m_Config->Read("Snapshot_CustomResolution", &m_SnapshotsCustomResoluzion))
-		m_Config->Write("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_WidthResolution", &m_SnapshotsWidth))
-		m_Config->Write("Snapshot_WidthResolution", m_SnapshotsWidth); // So i will save default value
-
-	if (!m_Config->Read("SnapshotHeightResolution", &m_SnapshotsHeight))
-		m_Config->Write("Snapshot_HeightResolution", m_SnapshotsHeight); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_ColorBackgroundR", &m_Color[0]))
-		m_Config->Write("Snapshot_ColorBackgroundR", m_Color[0]); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_ColorBackgroundB", &m_Color[1]))
-		m_Config->Write("Snapshot_ColorBackgroundB", m_Color[1]); // So i will save default value
-
-	if (!m_Config->Read("Snapshot_ColorBackgroundG", &m_Color[2]))
-		m_Config->Write("Snapshot_ColorBackgroundG", m_Color[2]); // So i will save default value
+	ReadSetting("Snapshot_CustomResolution", m_SnapshotsCustomResoluzion);
+	ReadSetting("Snapshot_WidthResolution", m_SnapshotsWidth);
+	ReadSetting("Snapshot_HeightResolution", m_SnapshotsHeight);
+	ReadSetting("Snapshot_ColorBackgroundR", m_Color[0]);
+	ReadSetting("Snapshot_ColorBackgroundG", m_Color[1]);
+	ReadSetting("Snapshot_ColorBackgroundB", m_Color[2]);
 	
-	m_ColorBackground = wxColor(m_Color[0], m_Color[1], m_Color[2]);
+	m_ColorBackground = albaColor(m_Color[0], m_Color[1], m_Color[2]);
 
-	m_Config->Flush();
 }

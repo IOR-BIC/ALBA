@@ -32,7 +32,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpFilterSurface: public albaOp
 {
 public:
-	albaOpFilterSurface(const wxString &label = "FilterSurface");
+	albaOpFilterSurface(const albaString &label = "FilterSurface");
 	~albaOpFilterSurface(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 

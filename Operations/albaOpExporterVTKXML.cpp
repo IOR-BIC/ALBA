@@ -26,6 +26,7 @@
 #include "albaOpExporterVTKXML.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "vtkALBASmartPointer.h"
 #include "albaVMELandmarkCloud.h"
@@ -50,7 +51,7 @@ albaCxxTypeMacro(albaOpExporterVTKXML);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterVTKXML::albaOpExporterVTKXML(const wxString &label) :
+albaOpExporterVTKXML::albaOpExporterVTKXML(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

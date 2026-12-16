@@ -60,7 +60,7 @@ If the first slice is not 0, the slice offset (m_offset) must be setted. */
 class ALBA_EXPORT albaOpImporterRAWImages: public albaOp
 {
 public:
-  albaOpImporterRAWImages(wxString label="RAWImporterImage");
+  albaOpImporterRAWImages(albaString label="RAWImporterImage");
   virtual     ~albaOpImporterRAWImages();
 
   albaTypeMacro(albaOpImporterRAWImages, albaOp);

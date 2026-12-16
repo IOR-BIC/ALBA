@@ -25,6 +25,7 @@
 #include "albaGUISettingsAdvanced.h"
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include <wx/config.h>
 
 //----------------------------------------------------------------------------
 albaGUISettingsAdvanced::albaGUISettingsAdvanced(const albaString &label):
@@ -41,7 +42,7 @@ void albaGUISettingsAdvanced::CreateGui()
 {
   m_Gui = new albaGUI(this);
 
-  wxString choices_conversion[2] = {"NONE","mm2m"};
+  albaString choices_conversion[2] = {"NONE","mm2m"};
   m_Gui->Label(_("Convert Data in SI units"));
   m_Gui->Combo(ID_CONVERSION_UNITS,"",&m_ConversionUnits,2,choices_conversion);
   

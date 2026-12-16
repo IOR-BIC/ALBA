@@ -127,37 +127,37 @@ public:
 	int GetAcquisitionNumberStrategy();
 
 	/** Return the merge/split strategy for series with the same series ID and different acquisition number*/
-	void SetAcquisitionNumberStrategy(int strategy) { m_AcquisitionNumberStrategy = strategy; m_Config->Write("AcquisitionNumberStrategy", m_AcquisitionNumberStrategy); };
+	void SetAcquisitionNumberStrategy(int strategy) { m_AcquisitionNumberStrategy = strategy; WriteSetting("AcquisitionNumberStrategy", m_AcquisitionNumberStrategy); };
 
   /** Return the DCM_ImagePositionPatient choice */
   int GetDCMImagePositionPatientExceptionHandling();;
 
 	/** Sets the DCM_ImagePositionPatient choice */
-	void SetDCMImagePositionPatientExceptionHandling(int choice) { m_DCM_ImagePositionPatientchoice = choice; m_Config->Write("DCM_ImagePositionPatientchoice", m_DCM_ImagePositionPatientchoice);};
+	void SetDCMImagePositionPatientExceptionHandling(int choice) { m_DCM_ImagePositionPatientchoice = choice; WriteSetting("DCM_ImagePositionPatientchoice", m_DCM_ImagePositionPatientchoice);};
 
 	/** Returns SkipCrop */
 	int GetSkipCrop() const { return m_SkipCrop; }
 
 	/** Sets SkipCrop */
-	void SetSkipCrop(int skipCrop) { m_SkipCrop = skipCrop; m_Config->Write("SkipCrop", m_SkipCrop);}
+	void SetSkipCrop(int skipCrop) { m_SkipCrop = skipCrop; WriteSetting("SkipCrop", m_SkipCrop);}
 
 	/** Returns AutoVMEType */
 	int GetAutoVMEType() const { return m_AutoVMEType; }
 
 	/** Sets AutoVMEType */
-	void SetAutoVMEType(int autoVMEType) { m_AutoVMEType = autoVMEType; m_Config->Write("AutoVMEType", m_AutoVMEType);}
+	void SetAutoVMEType(int autoVMEType) { m_AutoVMEType = autoVMEType; WriteSetting("AutoVMEType", m_AutoVMEType);}
 
 	/** Returns AutoVMEType */
 	int GetAutoResample() const { return m_AutoResample; }
 
 	/** Sets AutoVMEType */
-	void SetAutoResample(int autoResample) { m_AutoResample = autoResample; m_Config->Write("AutoResample", m_AutoResample); }
+	void SetAutoResample(int autoResample) { m_AutoResample = autoResample; WriteSetting("AutoResample", m_AutoResample); }
 
 	/** Returns OutputType */
 	int GetOutputType() const { return m_OutputType; }
 
 	/** Sets OutputType */
-	void SetOutputType(int outputType) { m_OutputType = outputType; m_Config->Write("VMEType", m_OutputType);}
+	void SetOutputType(int outputType) { m_OutputType = outputType; WriteSetting("VMEType", m_OutputType);}
 
 protected:
 	/** Create the GUI for the setting panel.*/

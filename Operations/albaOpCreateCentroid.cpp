@@ -38,7 +38,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpCreateCentroid);
 
 //----------------------------------------------------------------------------
-albaOpCreateCentroid::albaOpCreateCentroid(wxString label) :albaOp(label)
+albaOpCreateCentroid::albaOpCreateCentroid(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_Canundo = true;

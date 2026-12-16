@@ -35,8 +35,8 @@ public:
   albaUser();
   virtual ~albaUser();
 
-  /** Allows to show login dialog and get credentials from the application's user.*/
-  int ShowLoginDialog();
+  /** Allows to show login dialog and get credentials from the application's user; return false if the user cancels.*/
+  bool ShowLoginDialog();
 
   /** Function to be customized at application level.
   By default open Login Dialog if the user did not inserted any information.*/

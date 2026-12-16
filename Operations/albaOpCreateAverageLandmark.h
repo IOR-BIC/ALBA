@@ -28,7 +28,7 @@ class albaVME;
 class ALBA_EXPORT albaOpCreateAverageLandmark: public albaOp
 {
 public:
-  albaOpCreateAverageLandmark(const wxString &label = "CreateGroup");
+  albaOpCreateAverageLandmark(const albaString &label = "CreateGroup");
   ~albaOpCreateAverageLandmark(); 
 
   albaTypeMacro(albaOpCreateAverageLandmark, albaOp);

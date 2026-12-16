@@ -21,7 +21,7 @@ wxString exAppUtils::GetApplicationDirectory()
 {
 #ifndef _DEBUG
 	// RELEASE 
-	wxString applicationDirectory = albaGetApplicationDirectory().ToAscii();
+	wxString applicationDirectory = albaGetApplicationDirectory().GetCStr();
 	return applicationDirectory;
 
 #else
@@ -43,7 +43,7 @@ wxString exAppUtils::GetApplicationDirectory()
 wxString exAppUtils::GetConfigDirectory()
 {
 	//getting the Config directory
-	wxString config_dir = albaGetApplicationDirectory().ToAscii();
+	wxString config_dir = albaGetApplicationDirectory().GetCStr();
 
 #ifdef _DEBUG
 	config_dir = ALBA_SOURCE_DIR;

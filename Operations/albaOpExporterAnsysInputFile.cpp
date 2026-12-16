@@ -25,6 +25,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpExporterAnsysInputFile.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaSmartPointer.h"
 #include "albaTagItem.h"
@@ -56,7 +57,7 @@ albaCxxTypeMacro(albaOpExporterAnsysInputFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterAnsysInputFile::albaOpExporterAnsysInputFile(const wxString &label) :
+albaOpExporterAnsysInputFile::albaOpExporterAnsysInputFile(const albaString &label) :
 albaOpExporterAnsysCommon(label)
 {
 	m_CreateComponents = false;

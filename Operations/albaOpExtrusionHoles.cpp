@@ -14,6 +14,7 @@
 
 =========================================================================*/
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -55,7 +56,7 @@ albaCxxTypeMacro(albaOpExtrusionHoles);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExtrusionHoles::albaOpExtrusionHoles(const wxString &label) :
+albaOpExtrusionHoles::albaOpExtrusionHoles(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -158,7 +159,7 @@ void albaOpExtrusionHoles::OpRun()
 
 		int ret_dlg = m_Dialog->ShowModal();
 		int result = OP_RUN_CANCEL;
-		if( ret_dlg == wxID_OK )
+		if( ret_dlg == albaDIALOG_OK )
 		{
 			result = OP_RUN_OK;
 		}

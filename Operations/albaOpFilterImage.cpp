@@ -51,7 +51,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpFilterImage);
 
 //----------------------------------------------------------------------------
-albaOpFilterImage::albaOpFilterImage(wxString label) :albaOp(label)
+albaOpFilterImage::albaOpFilterImage(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_ImgOut = NULL;

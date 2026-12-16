@@ -45,7 +45,7 @@ Rotated volumes interaction and visualization is supported by this component.
 class ALBA_EXPORT albaViewSliceSegmentation: public albaViewSlice
 {
 public:
-  albaViewSliceSegmentation(wxString label = "SliceSegmentation", int camera_position = CAMERA_CT, bool show_axes = false, bool show_grid = false, int stereo = 0,bool showTICKs=false,bool textureInterpolate=true);
+  albaViewSliceSegmentation(albaString label = "SliceSegmentation", int camera_position = CAMERA_CT, bool show_axes = false, bool show_grid = false, int stereo = 0,bool showTICKs=false,bool textureInterpolate=true);
   virtual ~albaViewSliceSegmentation(); 
 
   albaTypeMacro(albaViewSliceSegmentation, albaViewSlice);

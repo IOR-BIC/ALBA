@@ -23,6 +23,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaLogicWithManagers.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIButton.h"
 #include "albaGUIHyperLink.h"
 #include "albaGUILab.h"
@@ -155,7 +156,7 @@ void albaGUIDialogProsthesisSelection::CreateDialog()
 			m_ProducerImageFullName = DBDir + m_CurrentProducer->GetImgFileName();
 		}
 
-		wxString imagesPath = albaGetConfigDirectory().ToAscii();
+		wxString imagesPath = albaGetConfigDirectory().GetCStr();
 		wxString imgPath = imagesPath + "/Wizard/Producer.bmp"; // Default
 
 		if (wxFileExists(m_ProducerImageFullName))
@@ -256,16 +257,7 @@ void albaGUIDialogProsthesisSelection::CreateDialog()
 
 		m_Gui->Fit();
 
-		// Show dialog
-		wxSize s = albaGetFrame()->GetSize();
-		wxPoint p = albaGetFrame()->GetPosition();
-
 		SetSize(430, 355);
-
-		int posX = p.x + s.GetWidth() * .5 - this->GetSize().GetWidth() * .5;
-		int posY = p.y + s.GetHeight() * .5 - this->GetSize().GetHeight() * .5;
-
-		this->SetPosition(wxPoint(posX, posY));
 
 		Add(m_Gui, 1);
 		Add(m_MainBoxSizer, 0);

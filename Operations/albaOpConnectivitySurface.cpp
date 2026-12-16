@@ -47,7 +47,7 @@ albaCxxTypeMacro(albaOpConnectivitySurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpConnectivitySurface::albaOpConnectivitySurface(const wxString &label) :
+albaOpConnectivitySurface::albaOpConnectivitySurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

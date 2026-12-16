@@ -86,7 +86,7 @@ void albaVMEOutputMesh::Update()
   }
   else
   {
-    m_NumNodes=m_NumCells = _("0");
+    m_NumNodes=m_NumCells = "0";
   }
   if (m_Gui)
   {

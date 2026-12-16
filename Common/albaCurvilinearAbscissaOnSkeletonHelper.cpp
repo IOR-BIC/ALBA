@@ -417,7 +417,7 @@ void albaCurvilinearAbscissaOnSkeletonHelper::SetConstraintPolylineGraph( albaVM
 
   if (isConsistent == false)
   {
-    wxMessageBox("Skeleton not consistent! See log area for more details.","", wxICON_WARNING);
+    albaWarningMessage("Skeleton not consistent! See log area for more details.");
   }
 
   

@@ -18,12 +18,12 @@
 #define __albaGUISettings_H__
 
 #include "albaObserver.h"
-#include <wx/config.h>
 
 //----------------------------------------------------------------------------
 // forward reference
 //----------------------------------------------------------------------------
 class albaGUI;
+class wxConfigBase;
 
 /**
  class name: albaGUISettings
@@ -34,7 +34,7 @@ class ALBA_EXPORT albaGUISettings : public albaObserver
 {
 public:
   /** constructor */
-	albaGUISettings(const albaString &label = _("Settings"));
+	albaGUISettings(const albaString &label = "Settings");
   /** destructor */
 	~albaGUISettings(); 
 
@@ -54,10 +54,17 @@ protected:
   /** Initialize the settings.*/
   virtual void InitializeSettings();
 
+  /** Read the setting with the given key into value; if the key is missing, value is written
+    as its default. Return true if the key was found. */
+  bool ReadSetting(const char *key, int &value);
+
+  /** Write the setting with the given key and save the settings */
+  void WriteSetting(const char *key, int value);
+
   albaGUI *m_Gui;
   albaString m_Label;
 
-  wxConfig *m_Config;
+  wxConfigBase *m_Config; ///< User settings (in the Gui classes only)
 
 };
 #endif

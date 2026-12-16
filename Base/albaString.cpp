@@ -15,11 +15,13 @@
 =========================================================================*/
 
 #include "albaString.h"
+#include "albaDecl.h"
 #include "albaMatrix.h"
 
 #include <stdio.h>
 #include <stdarg.h>
 #include <assert.h>
+#include <ctype.h>
 
 #include "wx/wx.h"
 #include <wx/string.h>
@@ -203,6 +205,40 @@ albaString& albaString::operator+=(const char *s)
   Append(s);
   return *this;
 }
+
+//----------------------------------------------------------------------------
+albaString operator+(const albaString &s1, const albaString &s2)
+{
+  albaString result(s1);
+  result += s2.GetCStr();
+  return result;
+}
+//----------------------------------------------------------------------------
+albaString operator+(const albaString &s1, const char *s2)
+{
+  albaString result(s1);
+  result += s2;
+  return result;
+}
+//----------------------------------------------------------------------------
+albaString operator+(const char *s1, const albaString &s2)
+{
+  albaString result(s1);
+  result += s2.GetCStr();
+  return result;
+}
+#ifdef ALBA_USE_WX
+//----------------------------------------------------------------------------
+wxString operator+(const albaString &s1, const wxString &s2)
+{
+  return wxString(s1.GetCStr()) + s2;
+}
+//----------------------------------------------------------------------------
+wxString operator+(const wxString &s1, const albaString &s2)
+{
+  return s1 + s2.GetCStr();
+}
+#endif
 
 //----------------------------------------------------------------------------
 const char * albaString::GetCStr() const
@@ -645,6 +681,98 @@ void albaString::Erase(int start,int end)
 }
 
 //----------------------------------------------------------------------------
+albaString albaString::SubString(int from, int to) const
+//----------------------------------------------------------------------------
+{
+  int len = Length();
+  if (from < 0)
+    from = 0;
+  if (to >= len)
+    to = len - 1;
+
+  albaString result;
+  if (from <= to)
+    result.NCopy(GetCStr() + from, to - from + 1);
+  return result;
+}
+//----------------------------------------------------------------------------
+void albaString::ToLower()
+//----------------------------------------------------------------------------
+{
+  if (IsEmpty())
+    return;
+  ForceDuplicate();
+  for (char *c = m_CStr; *c; c++)
+    *c = tolower((unsigned char)*c);
+}
+//----------------------------------------------------------------------------
+bool albaString::ToLong(long &value) const
+//----------------------------------------------------------------------------
+{
+  const char *str = GetCStr();
+  if (IsEmpty())
+    return false;
+  char *end;
+  long result = strtol(str, &end, 10);
+  if (*end != '\0')
+    return false;
+  value = result;
+  return true;
+}
+//----------------------------------------------------------------------------
+std::vector<albaString> albaString::Tokenize(const char *delimiters) const
+//----------------------------------------------------------------------------
+{
+  std::vector<albaString> tokens;
+  const char *str = GetCStr();
+  int len = Length();
+
+  bool onlySpaces = true;
+  for (const char *d = delimiters; *d; d++)
+    if (!isspace((unsigned char)*d))
+      onlySpaces = false;
+
+  int start = 0;
+  for (int i = 0; i <= len; i++)
+  {
+    if (i < len && strchr(delimiters, str[i]) == NULL)
+      continue;
+    // the end of the string closes the last token only if it is not empty
+    bool empty = (i == start);
+    if (!(empty && (onlySpaces || i == len)))
+    {
+      albaString token;
+      token.NCopy(str + start, i - start);
+      tokens.push_back(token);
+    }
+    start = i + 1;
+  }
+  return tokens;
+}
+
+//----------------------------------------------------------------------------
+void albaString::Trim(bool fromRight)
+//----------------------------------------------------------------------------
+{
+  int len = Length();
+  if (fromRight)
+  {
+    int end = len;
+    while (end > 0 && isspace((unsigned char)GetCStr()[end - 1]))
+      end--;
+    Erase(end);
+  }
+  else
+  {
+    int start = 0;
+    while (start < len && isspace((unsigned char)GetCStr()[start]))
+      start++;
+    if (start > 0)
+      Erase(0, start - 1);
+  }
+}
+
+//----------------------------------------------------------------------------
 char *albaString::ParsePathName(char *str)
 //----------------------------------------------------------------------------
 {
@@ -719,7 +847,7 @@ const char *albaString::BaseName(const char *filename)
 void albaString::ExtractPathName()
 //----------------------------------------------------------------------------
 {
-  *this = wxPathOnly(GetCStr());
+  *this = albaPathOnly(GetCStr());
 }
 
 //----------------------------------------------------------------------------

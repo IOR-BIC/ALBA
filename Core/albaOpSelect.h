@@ -40,7 +40,7 @@ public:
 		albaTypeMacro(albaOpSelect, albaOp);
 
     /** Constructor. */
-    albaOpSelect(wxString label=_("Select"));
+    albaOpSelect(albaString label="Select");
     /** Destructor. */
    ~albaOpSelect(); 
     /** check if node can be input of the operation. */
@@ -73,7 +73,7 @@ class ALBA_EXPORT albaOpEdit: public albaOp
 {
 public:
     /** Constructor. */
-    albaOpEdit(wxString label="");
+    albaOpEdit(albaString label="");
     /** Destructor. */
     ~albaOpEdit(); 
     /** set input node to the operation. */
@@ -111,7 +111,7 @@ class ALBA_EXPORT albaOpCut: public albaOpEdit
 {
 public:
   /** Constructor. */
-  albaOpCut(wxString label=_("Cut"));
+  albaOpCut(albaString label="Cut");
   /** Destructor. */
   ~albaOpCut();
   /** check if node can be input of the operation. */
@@ -140,7 +140,7 @@ class ALBA_EXPORT albaOpCopy: public albaOpEdit
 {
 public:
     /** Constructor. */
-    albaOpCopy(wxString label=_("Copy"));
+    albaOpCopy(albaString label="Copy");
     /** Destructor. */
     ~albaOpCopy();
     /** check if node can be input of the operation. */
@@ -160,7 +160,7 @@ class ALBA_EXPORT albaOpPaste: public albaOpEdit
 {
 public:
     /** Constructor. */
-    albaOpPaste(wxString label=_("Paste"));
+    albaOpPaste(albaString label="Paste");
     /** check if node can be input of the operation. */
     bool Accept(albaVME* vme);
     /** execute the operation.  */    
@@ -182,7 +182,7 @@ class ALBA_EXPORT albaOpRename : public albaOpEdit
 {
 public:
 	/** Constructor. */
-	albaOpRename(wxString label = _("Rename"));
+	albaOpRename(albaString label = "Rename");
 	/** check if node can be input of the operation. */
 	bool Accept(albaVME* vme);
 	/** execute the operation.  */

@@ -46,13 +46,13 @@ public:
   void SetWindowTitle(const char *Title);
 
   /** Get The title of the selection window */
-  wxString GetWindowTitle(){return m_Title;};
+  albaString GetWindowTitle(){return m_Title;};
 
   /** Set The title of the selection window */
   void SetDescription(const char *description);
 
   /** Get The title of the selection window */
-  wxString GetDescription(){return m_Description;};
+  albaString GetDescription(){return m_Description;};
 
   /** Add a new choice in the selection.
       The choice is composed by the text showed to the user and the correspondent block
@@ -60,10 +60,10 @@ public:
   void AddChoice(const char *label, const char *block);
 
   /** Returns the label of the n-th choice*/
-  wxString GetChoiceLabel(int n);
+  albaString GetChoiceLabel(int n);
 
   /** Returns the Next Block of the n-th choice*/
-  wxString GetChoiceNextBlock(int n);
+  albaString GetChoiceNextBlock(int n);
 
   
   /** This method has no sense in this class, use AddChoice() instead*/
@@ -74,18 +74,18 @@ protected:
   virtual void ExcutionBegin();
 
   /** Return the name of the Block witch will be executed after this */
-  virtual wxString GetNextBlock();
+  virtual albaString GetNextBlock();
 private:
 
   //Choices struct definition
   typedef struct 
   {
-    wxString label;
-    wxString block;
+    albaString label;
+    albaString block;
   } blockChoice;
 
-  wxString m_Title;
-  wxString m_Description;
+  albaString m_Title;
+  albaString m_Description;
   std::vector < blockChoice > m_Choices;
   int m_SelectedChoice;
 };

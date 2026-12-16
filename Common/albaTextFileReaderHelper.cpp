@@ -131,7 +131,7 @@ int albaTextFileReaderHelper::ReadInit(albaString &fileName, int textMode, int s
 	if (m_FilePointer == NULL)
 	{
 		if (textMode == false)
-			albaMessage(_("Error parsing input files! File not found."), _("Error"));
+			albaMessage("Error parsing input files! File not found.", "Error");
 		else
 			printf("Error parsing input files! File not found.\n");
 		return ALBA_ERROR;

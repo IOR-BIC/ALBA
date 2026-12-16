@@ -22,12 +22,12 @@ bool GLO_cursorIniialized = false;
 std::vector<wxCursor *> GLO_Cursors; // Store custom cursor instances.
 
 
-void albaCursor::SetCursor(wxWindow *window, const int cursor)
+void albaCursor::SetCursor(wxWindow *window, albaCursorType cursor)
 {
 	if (!GLO_cursorIniialized)
     InitCursors();
 
-	if (cursor > 0 && cursor < wxCURSOR_MAX + GLO_Cursors.size())
+	if (window && cursor > ALBA_CURSOR_NONE && cursor < ALBA_CURSOR_COUNT)
 	{
 		window->SetCursor(*GLO_Cursors[cursor - 1]);
 		window->Update();
@@ -39,9 +39,10 @@ void albaCursor::InitCursors()
 {
 	DeleteCursors();
 
-	//Init stock cursors
-	for(int i = wxCURSOR_NONE+1; i< wxCURSOR_MAX; i++)
-		GLO_Cursors.push_back(new wxCursor((wxStockCursor)i));
+	// Stock cursors, in the order of albaCursorType (ALBA_CURSOR_NONE excluded)
+	wxStockCursor stockCursors[] = { wxCURSOR_ARROW, wxCURSOR_HAND, wxCURSOR_PENCIL, wxCURSOR_SIZING, wxCURSOR_SIZENS, wxCURSOR_SIZEWE, wxCURSOR_SIZENWSE, wxCURSOR_SIZENESW };
+	for (int i = 0; i < sizeof(stockCursors) / sizeof(stockCursors[0]); i++)
+		GLO_Cursors.push_back(new wxCursor(stockCursors[i]));
 
 	static char *rotation_xpm[] = {
 	"24 24 33 1",
@@ -108,9 +109,8 @@ void albaCursor::InitCursors()
 	rotation_img.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, 15);
 
 
-  // Initialize custom cursors if needed. For example, if CURSOR_ROTATE is defined as a custom cursor:
-  GLO_Cursors.push_back(new wxCursor(rotation_img)); // Placeholder for CURSOR_ROTATE
-  // Add more custom cursors as needed.
+	// Custom cursors, after the stock ones: ALBA_CURSOR_ROTATE
+	GLO_Cursors.push_back(new wxCursor(rotation_img));
 	GLO_cursorIniialized = true;
 }
 
@@ -122,4 +122,5 @@ void albaCursor::DeleteCursors()
 		delete GLO_Cursors[i];
 	}
 	GLO_Cursors.clear();
+	GLO_cursorIniialized = false;
 }

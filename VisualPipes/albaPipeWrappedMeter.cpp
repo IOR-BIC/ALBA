@@ -171,9 +171,9 @@ void albaPipeWrappedMeter::Create(albaSceneNode *n/*, bool use_axes*/)
   m_Caption->SetHeight(0.05);
   m_Caption->SetWidth(0.35);
   m_Caption->BorderOff();
-  wxString dis;
+  albaString dis;
   dis = albaString::Format("%.2f",m_WrappedMeterVME->GetDistance());
-  m_Caption->SetCaption(dis.ToAscii());
+  m_Caption->SetCaption(dis.GetCStr());
 
  /* if(m_WrappedMeterVME->GetMeterMode() == albaVMEWrappedMeter::LINE_ANGLE)
     m_Caption->SetVisibility((m_WrappedMeterVME->GetAngle() != 0) && m_WrappedMeterVME->GetMeterAttributes()->m_LabelVisibility);
@@ -222,9 +222,9 @@ albaPipeWrappedMeter::~albaPipeWrappedMeter()
 albaGUI *albaPipeWrappedMeter::CreateGui()
 //----------------------------------------------------------------------------
 {
-  const wxString type_measure_string[] = {"absolute", "relative"};
-  const wxString representation_string[] = {"line", "tube"};
-  const wxString color_string[] = {"one", "range"};
+  const albaString type_measure_string[] = {"absolute", "relative"};
+  const albaString representation_string[] = {"line", "tube"};
+  const albaString color_string[] = {"one", "range"};
   int num_choices = 2;
 
   mmaMeter *meter_attrib = m_WrappedMeterVME->GetMeterAttributes();
@@ -330,9 +330,9 @@ void albaPipeWrappedMeter::UpdateProperty(bool fromTag)
   double distance_value = m_WrappedMeterVME->GetDistance();
  // if(m_WrappedMeterVME->GetMeterMode() == albaVMEWrappedMeter::LINE_ANGLE) distance_value = m_WrappedMeterVME->GetAngle();
   distance_value = RoundValue(distance_value);
-  wxString dis;
+  albaString dis;
   dis = albaString::Format("%.2f",distance_value);
-  m_Caption->SetCaption(dis.ToAscii());
+  m_Caption->SetCaption(dis.GetCStr());
   m_Caption->SetVisibility(m_WrappedMeterVME->GetMeterAttributes()->m_LabelVisibility);
 
   double rgb[3];

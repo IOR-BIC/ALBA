@@ -42,7 +42,7 @@ class OpMakeVMETimevaryingDerivedTestClass: public albaOpMakeVMETimevarying
 {
 public:
 
-  OpMakeVMETimevaryingDerivedTestClass(const wxString &label = "Make Timevariyng VME",bool showShadingPlane = false){};
+  OpMakeVMETimevaryingDerivedTestClass(const albaString &label = "Make Timevariyng VME",bool showShadingPlane = false){};
   virtual ~OpMakeVMETimevaryingDerivedTestClass(){};
 
   albaTypeMacro(OpMakeVMETimevaryingDerivedTestClass, albaOpMakeVMETimevarying);

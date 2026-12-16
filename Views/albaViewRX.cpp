@@ -17,6 +17,7 @@
 const bool DEBUG_MODE = false;
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -53,7 +54,7 @@ albaCxxTypeMacro(albaViewRX);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewRX::albaViewRX(wxString label, int camera_position, bool show_axes, bool show_grid,  int stereo)
+albaViewRX::albaViewRX(albaString label, int camera_position, bool show_axes, bool show_grid,  int stereo)
 :albaViewVTK(label,camera_position,show_axes,show_grid,stereo)
 {
   m_CurrentVolume = NULL;

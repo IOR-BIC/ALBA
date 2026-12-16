@@ -216,7 +216,7 @@ albaGUI *albaPipeRayCast::CreateGui()
   m_Gui->Label(" Layers ", "", true );
   m_Gui->Divider(2);
   //Set Layer type to visualize
-  wxString layersType[4] = {"Default", "Muscular System", "Circulatory System", "Skeleton"};
+  albaString layersType[4] = {"Default", "Muscular System", "Circulatory System", "Skeleton"};
   m_Gui->Combo(ID_CHANGE_OPACITY, "", &m_Preset, 4, layersType);
 
   //Advanced 
@@ -224,7 +224,7 @@ albaGUI *albaPipeRayCast::CreateGui()
   m_Gui->Label(" Advanced ", "", true );
   m_Gui->Divider(2);
   
-  wxString modalities[2] = {"CT view", "MR view"};
+  albaString modalities[2] = {"CT view", "MR view"};
   m_Gui->Combo(ID_CHANGE_MODALITY, "", &m_Modality, 2, modalities);
 	
 	m_Gui->Label("");
@@ -348,11 +348,7 @@ void albaPipeRayCast::UpdateFromData()
   //If input is a Rectilinear grid this pipe need a Resample
   if (vtkRectilinearGrid *rgrid = vtkRectilinearGrid::SafeDownCast(dataset))
   {
-		albaGUIBusyInfo busy(_("Resampling..."));
-    wxBusyCursor *wait=NULL;
-		if (!m_TestMode)
-      wait = new wxBusyCursor;
-      
+		albaGUIBusyInfo busy("Resampling...");
     
     resampled=true;
     if(m_ResampleFilter == NULL)
@@ -393,15 +389,9 @@ void albaPipeRayCast::UpdateFromData()
     m_ResampleFilter->AutoSpacingOff();
     m_ResampleFilter->Update();
 
-		cppDEL(wait);
   }
  
 
-  wxBusyCursor *wait=NULL;
-
-  if (!m_TestMode)
-    wait = new wxBusyCursor;
-  
   //RayCast Cleaner removes border effects from bones
   //(bone sanding) and produces in output a volume whit unsigned short 
   //scalars shifted by - lower range 
@@ -440,7 +430,6 @@ void albaPipeRayCast::UpdateFromData()
   m_Volume->PickableOff();
   m_AssemblyFront->AddPart(m_Volume);
 
-  cppDEL(wait);
 }
 
 //----------------------------------------------------------------------------
@@ -595,7 +584,7 @@ void albaPipeRayCast::DetectModality()
 {
   
   albaTagItem *item=NULL;
-  wxString tagModality;
+  albaString tagModality;
 
   //getting modality tags
   item = m_Vme->GetTagArray()->GetTag("Modality");

@@ -64,7 +64,7 @@ enum Mesh_Importer_ID
 albaCxxTypeMacro(albaOpInteractionDebugger);
 
 
-albaOpInteractionDebugger::albaOpInteractionDebugger(const wxString &label) :
+albaOpInteractionDebugger::albaOpInteractionDebugger(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_OP;

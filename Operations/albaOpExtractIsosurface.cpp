@@ -27,6 +27,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "wx\statline.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaGUIDialog.h"
@@ -116,7 +117,7 @@ enum EXTRACT_ISOSURFACE_ID
 };
 
 //----------------------------------------------------------------------------
-albaOpExtractIsosurface::albaOpExtractIsosurface(const wxString &label) :
+albaOpExtractIsosurface::albaOpExtractIsosurface(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_OP;
@@ -208,7 +209,7 @@ void albaOpExtractIsosurface::OpRun()
   CreateSlicePipeline();
   
   int ret_dlg = m_Dialog->ShowModal();
-  if( ret_dlg == wxID_OK )
+  if( ret_dlg == albaDIALOG_OK )
   {
     result = OP_RUN_OK;
     ExtractSurface();

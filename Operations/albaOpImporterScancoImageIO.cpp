@@ -45,6 +45,7 @@ This file is an adaption to ALBA/VTK of https://github.com/InsightSoftwareConsor
 
 =========================================================================*/
 
+#include "albaGUIDecl.h"
 #include "albaOpImporterScancoImageIO.h"
 #include "albaProgressBarHelper.h"
 #include "vtkImageData.h"
@@ -73,7 +74,7 @@ This file is an adaption to ALBA/VTK of https://github.com/InsightSoftwareConsor
 albaCxxTypeMacro(albaOpImporterScancoImageIO);
 
 //----------------------------------------------------------------------------
-albaOpImporterScancoImageIO::albaOpImporterScancoImageIO(const wxString &label)
+albaOpImporterScancoImageIO::albaOpImporterScancoImageIO(const albaString &label)
 {
 	m_OpType = OPTYPE_IMPORTER;
 	m_Label = label;

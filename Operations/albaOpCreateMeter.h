@@ -32,7 +32,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpCreateMeter: public albaOp
 {
 public:
-  albaOpCreateMeter(const wxString &label = "CreateMeter");
+  albaOpCreateMeter(const albaString &label = "CreateMeter");
   ~albaOpCreateMeter(); 
 
   albaTypeMacro(albaOpCreateMeter, albaOp);

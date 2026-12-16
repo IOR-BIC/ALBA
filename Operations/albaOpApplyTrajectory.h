@@ -48,7 +48,7 @@ public:
   };
 
   /** Contructor. */
-	albaOpApplyTrajectory(const wxString &label = "Apply trajectory");
+	albaOpApplyTrajectory(const albaString &label = "Apply trajectory");
 
   /** Desctructor. */
 	~albaOpApplyTrajectory(); 

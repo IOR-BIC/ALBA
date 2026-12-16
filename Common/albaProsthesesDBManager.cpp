@@ -24,9 +24,7 @@
 
 #include "albaDecl.h"
 #include "albaProsthesesDBManager.h"
-#include <wx/tokenzr.h>
 #include "albaLogicWithManagers.h"
-#include "wx/dir.h"
 #include "mmuDOMTreeErrorReporter.h"
 #include "albaXMLElement.h"
 #include "mmuXMLDOMElement.h"
@@ -75,8 +73,8 @@ albaProsthesesDBManager::albaProsthesesDBManager()
 	m_DBDir = (albaGetAppDataDirectory());
 	m_DBDir += "\\ProsthesesDB\\";
 
-	if(!wxDir::Exists(m_DBDir.GetCStr()))
-		wxMkdir(m_DBDir.GetCStr());
+	if(!albaDirExists(m_DBDir.GetCStr()))
+		albaMkdir(m_DBDir.GetCStr());
 
 	m_DBFilename = m_DBDir + "ProsthesesDB.xml";
 
@@ -95,7 +93,7 @@ int albaProsthesesDBManager::LoadDB()
 {
 	albaLogMessage("Proshesys File: %s", m_DBFilename.GetCStr());
 	
-	if (!wxFileExists(m_DBFilename.GetCStr()))
+	if (!albaFileExists(m_DBFilename.GetCStr()))
 		return ALBA_OK;
 
 	//Open the file xml with manufacture and model information
@@ -164,7 +162,7 @@ int albaProsthesesDBManager::LoadDB()
 	// terminate the XML library
 	XERCES_CPP_NAMESPACE_QUALIFIER XMLPlatformUtils::Terminate();
 
-	albaLogMessage(_("DB Loaded"));
+	albaLogMessage("DB Loaded");
 
 	return ALBA_OK;
 }
@@ -182,8 +180,8 @@ int albaProsthesesDBManager::SaveDB()
 	}
 
 	//CREATE BACKUP OF THE DB
-	wxString backFile = m_DBFilename + ".bak";
-	wxCopyFile(m_DBFilename.GetCStr(), backFile);
+	albaString backFile = m_DBFilename + ".bak";
+	albaCopyFile(m_DBFilename, backFile);
 
 	XERCES_CPP_NAMESPACE_QUALIFIER DOMDocument *doc;
 	XMLCh tempStr[100];
@@ -385,7 +383,7 @@ void albaProsthesesDBManager::RemoveComponentFile(albaString fileName)
 				albaString fullFileName = GetDBDir();
 				fullFileName+=fileName;
 
-				wxRemoveFile(fullFileName.GetCStr());
+				albaRemoveFile(fullFileName.GetCStr());
 
 				m_ComponentsFiles.erase(m_ComponentsFiles.begin() + i);
 				m_CompFilesNum.erase(m_CompFilesNum.begin() + i);
@@ -561,7 +559,7 @@ vtkPolyData * albaProDBComponent::GetVTKData()
 	if (fileMemory.empty())
 	{
 		//albaLogMessage("Decryption Error! On file:%s", fileData.GetCStr());
-		//wxMessageBox(_("Decryption Error!"));
+		//wxMessageBox("Decryption Error!");
 		return NULL;
 	}
 

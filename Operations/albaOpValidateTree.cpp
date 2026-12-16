@@ -47,7 +47,7 @@ albaCxxTypeMacro(albaOpValidateTree);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpValidateTree::albaOpValidateTree(const wxString &label) :
+albaOpValidateTree::albaOpValidateTree(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

@@ -39,7 +39,7 @@ albaCxxTypeMacro(albaOpCreateRefSysFromViewSlice);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateRefSysFromViewSlice::albaOpCreateRefSysFromViewSlice(const wxString &label) :
+albaOpCreateRefSysFromViewSlice::albaOpCreateRefSysFromViewSlice(const albaString &label) :
 albaOp(label)
 {
   m_OpType	= OPTYPE_OP;

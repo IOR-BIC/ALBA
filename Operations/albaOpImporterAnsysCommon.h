@@ -69,7 +69,7 @@ public:
 	albaAbstractTypeMacro(albaOpImporterAnsysCommon, albaOpImporterFile);
 
 
-	albaOpImporterAnsysCommon(const wxString &label = "MeshImporter");
+	albaOpImporterAnsysCommon(const albaString &label = "MeshImporter");
 	~albaOpImporterAnsysCommon(); 
 
 	virtual void OnEvent(albaEventBase *alba_event);

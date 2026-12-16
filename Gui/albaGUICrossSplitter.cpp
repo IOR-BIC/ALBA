@@ -25,6 +25,7 @@
 
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUICrossSplitter.h"
 
 //----------------------------------------------------------------------------

@@ -366,9 +366,9 @@ void albaGUILutHistogramSwatch::Update()
       albaColor col  = albaColor( m_Lut->GetTableValue(i) );
       albaColor col2 = albaColor::CheckeredColor(col,x,y);
 
-      *p++ = col2.m_Red;
-      *p++ = col2.m_Green;
-      *p++ = col2.m_Blue;
+      *p++ = col2.GetRed();
+      *p++ = col2.GetGreen();
+      *p++ = col2.GetBlue();
     }
   }
   

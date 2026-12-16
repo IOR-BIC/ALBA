@@ -33,6 +33,7 @@ albaWizardBlockYesNoSelection::albaWizardBlockYesNoSelection(const char *name):a
 //----------------------------------------------------------------------------
 {
   m_CancelEnabled=true;
+  m_UserYes = ALBA_ANSWER_NO;
 }
 
 //----------------------------------------------------------------------------
@@ -51,14 +52,14 @@ void albaWizardBlockYesNoSelection::SetWindowTitle( const char *Title )
 
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockYesNoSelection::GetNextBlock()
+albaString albaWizardBlockYesNoSelection::GetNextBlock()
 //----------------------------------------------------------------------------
 {
-  wxString block;
+  albaString block;
   //Return the next block according on user choice
   if (!m_Success)
     block=m_AbortBlock;
-  else if (m_UserYes==wxYES)
+  else if (m_UserYes == ALBA_ANSWER_YES)
     block=m_YesBlock;
   else 
     block=m_NoBlock;
@@ -82,13 +83,10 @@ void albaWizardBlockYesNoSelection::ExcutionBegin()
   albaWizardBlock::ExcutionBegin();
 
   //Show Modal window
-  if (m_CancelEnabled)
-    m_UserYes = wxMessageBox(m_Description,m_Title,wxYES_NO|wxCANCEL|wxYES_DEFAULT|wxICON_QUESTION|wxCENTRE|wxSTAY_ON_TOP);
-  else 
-    m_UserYes = wxMessageBox(m_Description,m_Title,wxYES_NO|wxYES_DEFAULT|wxICON_QUESTION|wxCENTRE|wxSTAY_ON_TOP);
+  m_UserYes = albaAskYesNoCancel(m_Description, m_Title, m_CancelEnabled);
 
   //User has pessed cancel
-  if (m_UserYes==wxCANCEL)
+  if (m_UserYes == ALBA_ANSWER_CANCEL)
     Abort();
 
 }

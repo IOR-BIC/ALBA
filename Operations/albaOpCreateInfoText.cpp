@@ -35,7 +35,7 @@ albaCxxTypeMacro(albaOpCreateInfoText);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateInfoText::albaOpCreateInfoText(const wxString &label) :
+albaOpCreateInfoText::albaOpCreateInfoText(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

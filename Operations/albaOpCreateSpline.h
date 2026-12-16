@@ -32,7 +32,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpCreateSpline: public albaOp
 {
 public:
-  albaOpCreateSpline(const wxString &label = "Create Parametric Surface");
+  albaOpCreateSpline(const albaString &label = "Create Parametric Surface");
   ~albaOpCreateSpline(); 
 
   albaTypeMacro(albaOpCreateSpline, albaOp);

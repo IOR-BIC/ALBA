@@ -319,11 +319,11 @@ albaGUI* albaVMEPolylineSpline::CreateGui()
   m_Gui->SetListener(this);
   m_Gui->Divider();
 
-	m_Gui->Integer(ID_NUMBER_NODES,_("Degree"),&m_SplineCoefficient);
+	m_Gui->Integer(ID_NUMBER_NODES,"Degree",&m_SplineCoefficient);
 
 	albaVME *polyline_vme = GetPolylineLink();
-  m_PolylineLinkName = polyline_vme ? polyline_vme->GetName() : _("none");
-  m_Gui->Button(ID_LINK_POLYLINE,&m_PolylineLinkName,_("Polyline / Landmark Cloud"), _("Select the Polyline or Landmark Cloud to create the Spline"));
+  m_PolylineLinkName = polyline_vme ? polyline_vme->GetName() : "none";
+  m_Gui->Button(ID_LINK_POLYLINE,&m_PolylineLinkName,"Polyline / Landmark Cloud", "Select the Polyline or Landmark Cloud to create the Spline");
 	m_Gui->Bool(ID_CLOSE_POLYLINE, "Close Polyline", &m_ClosePolyline, 1);
 	m_Gui->Update();
 	//this->InternalUpdate();
@@ -342,7 +342,7 @@ void albaVMEPolylineSpline::OnEvent(albaEventBase *alba_event)
       case ID_LINK_POLYLINE:
       {
         albaID button_id = e->GetId();
-        albaVME *n = GetLogicManager()->ChooseVME(_("Choose vme"), &albaVMEPolylineSpline::PolylineAccept);
+        albaVME *n = GetLogicManager()->ChooseVME("Choose vme", &albaVMEPolylineSpline::PolylineAccept);
         if (n != NULL)
         {
 					SetPolylineLink(n);
@@ -417,7 +417,7 @@ void albaVMEPolylineSpline::SplinePolyline(vtkPolyData *polyline)
 
   for(int i=0 ; i<pts->GetNumberOfPoints(); i++)
   {
-    //albaLogMessage(albaString::Format(_("old %d : %f %f %f"), i, pts->GetPoint(i)[0],pts->GetPoint(i)[1],pts->GetPoint(i)[2] ));
+    //albaLogMessage(albaString::Format("old %d : %f %f %f", i, pts->GetPoint(i)[0],pts->GetPoint(i)[1],pts->GetPoint(i)[2] ));
     splineX->AddPoint(i, pts->GetPoint(i)[0]);
     splineY->AddPoint(i, pts->GetPoint(i)[1]);
     splineZ->AddPoint(i, pts->GetPoint(i)[2]);

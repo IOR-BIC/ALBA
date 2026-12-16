@@ -33,7 +33,7 @@ class ALBA_EXPORT albaOpCreateProsthesis : public albaOp
 {
 public:
 	/** Constructor. */
-	albaOpCreateProsthesis(wxString label = "Create Prosthesis");
+	albaOpCreateProsthesis(albaString label = "Create Prosthesis");
 
 	/** Destructor. */
 	~albaOpCreateProsthesis();

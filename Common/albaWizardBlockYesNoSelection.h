@@ -22,6 +22,7 @@
 //----------------------------------------------------------------------------
 #include "albaDefines.h"
 #include "albaWizardBlock.h"
+#include "albaGUIDecl.h"
 #include <vector>
 
 //----------------------------------------------------------------------------
@@ -46,25 +47,25 @@ public:
   void SetWindowTitle(const char *Title);
 
   /** Get The title of the information window */
-  wxString GetWindowTitle() {return m_Title;};
+  albaString GetWindowTitle() {return m_Title;};
 
   /** Set The title of the selection window */
   void SetDescription(const char *description);
 
   /** Get The description */
-  wxString GetDescription() {return m_Description;};
+  albaString GetDescription() {return m_Description;};
 
   /** Set The next block associated to yes user answer */
   void SetNextBlockOnYes(const char *block);
 
   /** Get The next block associated to yes user answer */
-  wxString GetNextBlockOnYes(){return m_YesBlock;};
+  albaString GetNextBlockOnYes(){return m_YesBlock;};
 
   /** Set The next block associated to no user answer */
   void SetNextBlockOnNo(const char *block);
 
   /** Set The next block associated to no user answer */
-  wxString GetNextBlockOnNo(){return m_NoBlock;};
+  albaString GetNextBlockOnNo(){return m_NoBlock;};
 
 
   /** This method has no sense in this class, use AddChoice() instead*/
@@ -81,14 +82,14 @@ protected:
   virtual void ExcutionBegin();
 
   /** Return the name of the Block witch will be executed after this */
-  virtual wxString GetNextBlock();
+  virtual albaString GetNextBlock();
 private:
 
-  wxString m_Title;
-  wxString m_Description;
-  wxString m_YesBlock;
-  wxString m_NoBlock;
+  albaString m_Title;
+  albaString m_Description;
+  albaString m_YesBlock;
+  albaString m_NoBlock;
   bool m_CancelEnabled;
-  int m_UserYes;
+  albaAnswer m_UserYes;
 };
 #endif

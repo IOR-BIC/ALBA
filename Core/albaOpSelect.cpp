@@ -25,6 +25,7 @@
 
 
 #include "albaOpSelect.h"
+#include "albaGUIDecl.h"
 #include "albaVME.h"
 #include "albaVMERoot.h"
 #include "albaString.h"
@@ -44,7 +45,7 @@ static	albaVME *glo_SelectionParent=NULL;
 albaCxxTypeMacro(albaOpSelect);
 
 //----------------------------------------------------------------------------
-albaOpSelect::albaOpSelect(wxString label) 
+albaOpSelect::albaOpSelect(albaString label) 
 //----------------------------------------------------------------------------
 {
   m_Canundo = true; 
@@ -110,7 +111,7 @@ void albaOpSelect::OpUndo()
 // albaOpEdit: //
 ////////////////
 //----------------------------------------------------------------------------
-albaOpEdit::albaOpEdit(wxString label)
+albaOpEdit::albaOpEdit(albaString label)
 : m_Backup(NULL)
 //----------------------------------------------------------------------------
 {
@@ -236,7 +237,7 @@ bool albaOpEdit::CanRestoreBackLinksForTheSubTree(albaVME *vme, albaVME *root)
 // albaOpCut ://
 ///////////////
 //----------------------------------------------------------------------------
-albaOpCut::albaOpCut(wxString label) 
+albaOpCut::albaOpCut(albaString label) 
 //----------------------------------------------------------------------------
 {
   m_Label=label;
@@ -303,10 +304,10 @@ Select the vme parent
 	}
 	else
 	{
-		wxString message;
+		albaString message;
 		message << "You cannot cut this VME. There are some VMEs depending on this.\n";
 		message << "\n\n You can delete or reparent this VME.";
-		wxMessageBox(message, "Cannot Cut", wxOK | wxICON_WARNING | wxCENTRE | wxSTAY_ON_TOP);
+		albaWarningMessage("%s", message.GetCStr());
 
 		m_Cutted = false;
 	}
@@ -382,7 +383,7 @@ Restore the Selection
 // albaOpCopy ://
 ////////////////
 //----------------------------------------------------------------------------
-albaOpCopy::albaOpCopy(wxString label) 
+albaOpCopy::albaOpCopy(albaString label) 
 //----------------------------------------------------------------------------
 {
   m_Label=label;
@@ -441,7 +442,7 @@ restore previous clipboard
 // albaOpPaste ://
 /////////////////
 //----------------------------------------------------------------------------
-albaOpPaste::albaOpPaste(wxString label) 
+albaOpPaste::albaOpPaste(albaString label) 
 //----------------------------------------------------------------------------
 {
   m_Label=label;
@@ -492,10 +493,10 @@ Them a vme is added, selection is not changed
 	}
 	else
 	{
-		wxString message;
+		albaString message;
 		message << "The clipporad contains some VME that depends on deleted VME\n";
 		message << "Paste Operation cannot be executed.";
-		wxMessageBox(message, "Cannot Paste", wxOK | wxICON_WARNING | wxCENTRE | wxSTAY_ON_TOP);
+		albaWarningMessage("%s", message.GetCStr());
 
 		m_Pasted = false;
 	}
@@ -522,7 +523,7 @@ The copy in the clipboard will be automatically deleted
 //////////////////////////////////////////////////////////////////////////
 
 //----------------------------------------------------------------------------
-albaOpRename::albaOpRename(wxString label)
+albaOpRename::albaOpRename(albaString label)
 {
 	m_Label = label;
 	m_OldName = "";
@@ -540,12 +541,10 @@ bool albaOpRename::Accept(albaVME* vme)
 //----------------------------------------------------------------------------
 void albaOpRename::OpDo()
 {
-	wxTextEntryDialog *dlg = new wxTextEntryDialog(NULL, "Name", "Rename", m_Selection->GetName());
-	int result = dlg->ShowModal();
-	wxString stringValue = dlg->GetValue();
-	cppDEL(dlg);
+	// the text is empty if the dialog is cancelled
+	albaString stringValue = albaGetTextFromUser("Name", "Rename", m_Selection->GetName());
 
-	if (result == wxID_OK && !stringValue.IsEmpty())
+	if (!stringValue.IsEmpty())
 	{
 		m_OldName = m_Selection->GetName();
 

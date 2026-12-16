@@ -29,7 +29,7 @@
 #include "albaDataPipeTest.h"
 #include "albaFakeLogicForTest.h"
 #include "albaFakeViewManagerForTest.h"
-#include "albaGUITreeContextualMenuTest.h"
+#include "albaTreeContextualMenuTest.h"
 #include "albaMatrixPipeTest.h"
 #include "albaOpContextStackTest.h"
 #include "albaOpCopyTest.h"
@@ -43,7 +43,6 @@
 #include "albaPipeBoxTest.h"
 #include "albaPipeFactoryTest.h"
 #include "albaPipeTest.h"
-#include "albaProgressBarHelperTest.h"
 #include "albaSceneGraphTest.h"
 #include "albaSceneNodeTest.h"
 #include "albaServiceLocator.h"
@@ -65,7 +64,6 @@
 #include "albaViewManagerTest.h"
 #include "albaViewPlotTest.h"
 #include "albaViewVTKTest.h"
-#include "mmaApplicationLayoutTest.h"
 #include "mmaMaterialTest.h"
 #include "mmaVolumeMaterialTest.h"
 #include "albaVMEOutputNULL.h"
@@ -116,7 +114,7 @@ DummyObserver::~DummyObserver()
 }
 
 //----------------------------------------------------------------------------
-albaOpDummyHelper::albaOpDummyHelper(wxString label,  bool canundo, int opType, bool inputPreserving)
+albaOpDummyHelper::albaOpDummyHelper(albaString label,  bool canundo, int opType, bool inputPreserving)
 {
 	m_Canundo = canundo;
 	m_OpType = opType;
@@ -182,7 +180,6 @@ int main(int argc, char* argv[])
 	runner.addTest(albaAbsMatrixPipeTest::suite());
 	runner.addTest(mmaVolumeMaterialTest::suite());
 	runner.addTest(mmaMaterialTest::suite());
-	runner.addTest(mmaApplicationLayoutTest::suite());
 	runner.addTest(albaVMEStorageTest::suite());
 	runner.addTest(albaVMEStorageTest2::suite());
 	runner.addTest(albaVMETest::suite());
@@ -216,13 +213,12 @@ int main(int argc, char* argv[])
 	runner.addTest(albaVMEIteratorTest::suite());
 	runner.addTest(albaVMEFactoryTest::suite());
 	runner.addTest(albaMatrixPipeTest::suite());
-	runner.addTest(albaGUITreeContextualMenuTest::suite());
+	runner.addTest(albaTreeContextualMenuTest::suite());
 	runner.addTest(albaDataPipeTest::suite());
 	runner.addTest(albaAxesTest::suite());
 	runner.addTest(albaAttributeTraceabilityTest::suite());
 	runner.addTest(albaAttributeTest::suite());
 	runner.addTest(albaViewPlotTest::suite());
-	runner.addTest(albaProgressBarHelperTest::suite());
 
 	runner.run(controller);
 

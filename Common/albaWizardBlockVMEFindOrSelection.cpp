@@ -26,7 +26,7 @@
 #include "albaVME.h"
 #include "albaWizardBlockVMEFindOrSelection.h"
 
-wxString globalVMEAccept;
+albaString globalVMEAccept;
 
 
 //----------------------------------------------------------------------------
@@ -62,7 +62,7 @@ void albaWizardBlockVMEFindOrSelection::ExcutionBegin()
   globalVMEAccept=m_AcceptedVME;
 
   if (m_SelectedVME)
-	  m_SelectedVME=m_SelectedVME->GetByPath(m_VmeParentSelect.ToAscii());
+	  m_SelectedVME=m_SelectedVME->GetByPath(m_VmeParentSelect.GetCStr());
 
   if (m_SelectedVME)
   {

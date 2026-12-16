@@ -33,7 +33,7 @@ class ALBA_EXPORT albaOpImporterAnsysCDBFile : public albaOpImporterAnsysCommon
 {
 public:
 
-	albaOpImporterAnsysCDBFile(const wxString &label = "MeshImporter");
+	albaOpImporterAnsysCDBFile(const albaString &label = "MeshImporter");
 	~albaOpImporterAnsysCDBFile(); 
 
 	albaTypeMacro(albaOpImporterAnsysCDBFile, albaOpImporterAnsysCommon);

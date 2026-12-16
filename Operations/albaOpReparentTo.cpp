@@ -43,7 +43,7 @@ albaCxxTypeMacro(albaOpReparentTo);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpReparentTo::albaOpReparentTo(const wxString &label) : albaOp(label)
+albaOpReparentTo::albaOpReparentTo(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType    = OPTYPE_OP;

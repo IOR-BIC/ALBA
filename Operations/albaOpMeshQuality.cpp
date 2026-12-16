@@ -33,6 +33,7 @@
 #include "albaGUIValidator.h"
 #include "albaVMESurface.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 #include "albaVME.h"
@@ -57,7 +58,7 @@ albaCxxTypeMacro(albaOpMeshQuality);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpMeshQuality::albaOpMeshQuality(const wxString &label) :
+albaOpMeshQuality::albaOpMeshQuality(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -110,7 +111,7 @@ void albaOpMeshQuality::OpRun()
 	int result = OP_RUN_CANCEL;
 	CreateOpDialog();
 	int ret_dlg = m_Dialog->ShowModal();
-	if( ret_dlg == wxID_OK )
+	if( ret_dlg == albaDIALOG_OK )
 	{
 		result = OP_RUN_OK;
 	}

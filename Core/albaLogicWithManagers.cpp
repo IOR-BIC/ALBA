@@ -23,9 +23,10 @@
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
+#include "albaGUIFileHistory.h"
 
 #include "albaLogicWithManagers.h"
-#include <wx/config.h>
 
 #include "albaView.h"
 #include "albaViewCompound.h"
@@ -43,8 +44,8 @@
   #include "albaInteractionManager.h"
   #include "albaInteractionBehavior.h"
   #include "albaPositionalEventRouter.h"
-  #include "albaGUITreeContextualMenu.h"
-  #include "albaGUIContextualMenu.h"
+  #include "albaTreeContextualMenu.h"
+  #include "albaViewContextualMenu.h"
   #include "vtkCamera.h"
 #endif
 
@@ -61,12 +62,11 @@
 #include "albaGUISettingsDialog.h"
 #include "albaGUIAboutDialog.h""
 
-#include "mmaApplicationLayout.h"
 #include "albaDataVector.h"
 #include "albaVMEStorage.h"
 #include "albaWizardManager.h"
+#include "albaGUIProgressBar.h"
 #include "albaRWIBase.h"
-#include <wx/dir.h>
 #include "wx/splash.h"
 #include "albaVTKLog.h"
 #include "vtkTimerLog.h"
@@ -113,12 +113,9 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_Win->GetViewArea()->SetListener(this);
 	albaProgressBarHelper::SetMainWindow(m_Win);
 
-	m_ViewListSeparator = NULL;
 	m_ApplicationSettings = new albaGUIApplicationSettings();
 	m_TimeBarSettings = NULL;
 
-	m_ToolBar = NULL;
-	m_MenuBar = NULL;
 
 	m_LogToFile = m_ApplicationSettings->GetLogToFileStatus();
 	m_Logger = NULL;
@@ -149,12 +146,6 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_InteractionManager = NULL;
 	m_SnapshotManager = NULL;
 	m_ProsthesisDBManager = NULL;
-	m_ImportMenu = NULL;
-	m_ExportMenu = NULL;
-	m_OpMenu = NULL;
-	m_ViewMenu = NULL;
-	m_WindowMenu = NULL;
-	m_RecentFileMenu = NULL;
 
 	m_PrintSupport = new albaPrintManager();
 
@@ -167,6 +158,7 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_WizardRunning = false;
 	m_RunningOperation = false;
 	m_WizardManager = NULL;
+	m_WizardProgressBar = NULL;
 
 	m_User = new albaUser();
 
@@ -176,7 +168,6 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 
 	m_OpeningMSF = false;
 
-	m_AppLayout = NULL;
 
 	m_AboutImage = "AlbaMasterAbout.bmp";
 }
@@ -188,6 +179,7 @@ albaLogicWithManagers::~albaLogicWithManagers()
   //free mem
   if(m_WizardManager)
     delete m_WizardManager;
+  cppDEL(m_WizardProgressBar);
 
 	albaCursor::DeleteCursors();
 	
@@ -198,7 +190,6 @@ albaLogicWithManagers::~albaLogicWithManagers()
 	cppDEL(m_AboutDialog);
 	cppDEL(m_ApplicationSettings);
 	cppDEL(m_TimeBarSettings);
-	albaDEL(m_AppLayout);
 }
 
 // APPLICATION ///////////////////////////////////////////////////////////////
@@ -216,8 +207,8 @@ void albaLogicWithManagers::Init(int argc, char **argv)
 	{
 		if (argc > 1)
 		{
-			wxString file = argv[1];
-			if (wxFileExists(file))
+			albaString file = argv[1];
+			if (albaFileExists(file))
 			{
 				m_VMEManager->MSFOpen(file);
 				UpdateFrameTitle();
@@ -253,15 +244,15 @@ void albaLogicWithManagers::Init(int argc, char **argv)
 	
 
 	// Init About Dialog
-	m_AboutDialog->SetTitle(m_AppTitle);
+	m_AboutDialog->SetTitle(m_AppTitle.GetCStr());
 	m_AboutDialog->SetAppBuildNum(m_AppBuildNum.GetCStr());
 	m_AboutDialog->SetAlbaBuildNum(m_AlbaBuildNum.GetCStr());
 	m_AboutDialog->SetWebSite("https://github.com/IOR-BIC/ALBA");
 	m_AboutDialog->SetCitationPaper(m_CitationPaper.GetCStr());
 
-	wxString imagePath = albaGetConfigDirectory().ToAscii();
-	imagePath += "\\" + m_AboutImage;
-	m_AboutDialog->SetImagePath(imagePath);
+	albaString imagePath = albaGetConfigDirectory();
+	imagePath << "\\" << m_AboutImage;
+	m_AboutDialog->SetImagePath(imagePath.GetCStr());
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::Configure()
@@ -324,17 +315,17 @@ void albaLogicWithManagers::Configure()
 void albaLogicWithManagers::UpdateFrameTitle()
 {
 	//Special Window title management during wizards
-	wxString title(m_AppTitle);
+	albaString title = m_AppTitle;
 	if (m_WizardRunning)
-		title += "   " + m_WizardManager->GetDescription();
+		title << "   " << m_WizardManager->GetDescription();
 	else if (m_VMEManager && !m_VMEManager->GetFileName().IsEmpty())
-		title += "   " + m_VMEManager->GetFileName();
+		title << "   " << m_VMEManager->GetFileName();
 
 	// the name of the active view, as the MDI frame did with a maximized view
 	albaGUIViewPage *page = GetActiveViewPage();
 	if (page)
-		title += " - [" + m_Win->GetViewArea()->GetViewCaption(page) + "]";
-	m_Win->SetTitle(title);
+		title << " - [" << m_Win->GetViewArea()->GetViewCaption(page).ToAscii() << "]";
+	m_Win->SetTitle(title.GetCStr());
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::SetApplicationStamp(albaString &app_stamp)
@@ -356,7 +347,7 @@ void albaLogicWithManagers::Show()
 
 	m_AppTitle = m_Win->GetTitle().ToAscii();
 
-	RestoreLayout();
+	m_Win->RestoreLayout();
 	UpdateViewAreaMenu();
 
 	m_Win->Show(true);
@@ -376,7 +367,6 @@ void albaLogicWithManagers::PlugProsthesisDBManager(albaString passPhrase /*= ""
 
 	m_ProsthesisDBManager->LoadDB();
 
-	wxString imagesPath = albaGetConfigDirectory().ToAscii();
 }
 
 // Plug
@@ -387,7 +377,7 @@ void albaLogicWithManagers::Plug(albaView* view, bool visibleInMenu)
     m_ViewManager->ViewAdd(view, visibleInMenu);
 }
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::Plug(albaOp *op, wxString menuPath, bool canUndo, albaGUISettings *setting)
+void albaLogicWithManagers::Plug(albaOp *op, albaString menuPath, bool canUndo, albaGUISettings *setting)
 {
   if(m_OpManager) 
   {
@@ -395,7 +385,7 @@ void albaLogicWithManagers::Plug(albaOp *op, wxString menuPath, bool canUndo, al
   }
 }
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::Plug( albaWizard *wizard, wxString menuPath /*= ""*/ )
+void albaLogicWithManagers::Plug( albaWizard *wizard, albaString menuPath /*= ""*/ )
 {
 	//Plugging the wizard    
 	if(m_WizardManager)
@@ -414,12 +404,12 @@ void albaLogicWithManagers::OnQuit()
 {
 	if (!m_FatalExptionOccurred && m_WizardManager && m_WizardRunning)
 	{
-		wxMessageBox(_("Please exit wizard before quit."), _("Wizard running"), wxOK | wxCENTER | wxICON_STOP);
+		albaWarningMessage("Please exit wizard before quit.");
 		return;
 	}
 	if (!m_FatalExptionOccurred &&  m_OpManager && m_OpManager->Running())
 	{
-		wxMessageBox(_("Please exit operation before quit."), _("Operation running"), wxOK | wxCENTER | wxICON_STOP);
+		albaWarningMessage("Please exit operation before quit.");
 		return;
 	}
 
@@ -433,15 +423,10 @@ void albaLogicWithManagers::OnQuit()
 		m_Quitting = false;
 		if (m_VMEManager->MSFIsModified())
 		{
-			int answer = wxMessageBox
-			(
-				_("Would you like to save your work before quitting ?"),
-				_("Confirm"),
-				wxYES_NO | wxCANCEL | wxICON_QUESTION, m_Win
-			);
-			if (answer == wxYES)
+			albaAnswer answer = albaAskYesNoCancel("Would you like to save your work before quitting ?", "Confirm");
+			if (answer == ALBA_ANSWER_YES)
 				m_VMEManager->MSFSave();
-			m_Quitting = answer != wxCANCEL;
+			m_Quitting = answer != ALBA_ANSWER_CANCEL;
 		}
 		else
 		{
@@ -451,7 +436,7 @@ void albaLogicWithManagers::OnQuit()
 			return;
 	}
 
-	StoreLayout();
+	m_Win->SaveLayout();
 
 	albaGUIViewFrame::OnQuit();
 	albaGUIViewPage::OnQuit();
@@ -546,17 +531,6 @@ void albaLogicWithManagers::OnEvent(albaEventBase *alba_event)
 			}
 		}
 		break;
-		case wxID_FILE1:
-		case wxID_FILE2:
-		case wxID_FILE3:
-		case wxID_FILE4:
-		case wxID_FILE5:
-		case wxID_FILE6:
-		case wxID_FILE7:
-		case wxID_FILE8:
-		case wxID_FILE9:
-			OnFileHistory(e->GetId());
-			break;
 		case MENU_FILE_SAVE:
 			FileSave();
 			break;
@@ -653,6 +627,11 @@ void albaLogicWithManagers::OnEvent(albaEventBase *alba_event)
 			break;
 
 		default:
+			if (albaGUIFileHistory::IsMenuId(e->GetId()))
+			{
+				OnFileHistory(e->GetId());
+				break;
+			}
 			if (e->GetId() >= MENU_VIEW_AREA_LIST_FIRST && e->GetId() <= MENU_VIEW_AREA_LIST_LAST)
 			{
 				std::vector<albaGUIViewPage *> pages = m_Win->GetViewArea()->GetPages();
@@ -687,7 +666,7 @@ int albaLogicWithManagers::FileNew()
 	  }
   }
 
-	m_Win->SetTitle(m_AppTitle);
+	m_Win->SetTitle(m_AppTitle.GetCStr());
 	return result;
 }
 //----------------------------------------------------------------------------
@@ -700,7 +679,7 @@ int albaLogicWithManagers::FileOpen(const char *file_to_open)
 		m_OpeningMSF = true;
 		if (m_VMEManager->AskConfirmAndSave())
 		{
-			wxString file;
+			albaString file;
 
 			albaString wildc;
 			const	char *ext = m_Extension;
@@ -716,8 +695,7 @@ int albaLogicWithManagers::FileOpen(const char *file_to_open)
 			}
 			else
 			{
-				wxString lastFolder = albaGetLastUserFolder().ToAscii();
-				file = albaGetOpenFile(lastFolder, wildc).ToAscii();
+				file = albaGetOpenFile(albaGetLastUserFolder(), wildc);
 			}
 			
 			if (!file.IsEmpty())
@@ -777,7 +755,7 @@ int albaLogicWithManagers::FileReload()
 	if (m_VMEManager == NULL)
 		return ALBA_ERROR;
 
-	wxString file = m_VMEManager->GetFileName().GetCStr();
+	albaString file = m_VMEManager->GetFileName();
 	if (file.IsEmpty())
 	{
 		albaLogMessage("Reload requested whitout opened MSF");
@@ -1206,12 +1184,7 @@ void albaLogicWithManagers::ViewDeleted(albaView *view)
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateViewAreaMenu()
 {
-	if (!m_WindowMenu)
-		return;
-	if (m_WindowMenu->GetMenuItemCount() > 0)
-		m_WindowMenu->AppendSeparator();
-	m_WindowMenu->AppendCheckItem(MENU_VIEW_AREA_MAXIMIZE, _("Maximized view\tCtrl+M"));
-	m_WindowMenu->Append(MENU_VIEW_AREA_CLOSE, _("Close view\tCtrl+F4"));
+	m_Win->CreateViewAreaMenu();
 }
 //----------------------------------------------------------------------------
 albaGUIViewPage *albaLogicWithManagers::GetActiveViewPage()
@@ -1221,36 +1194,8 @@ albaGUIViewPage *albaLogicWithManagers::GetActiveViewPage()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::UpdateViewAreaMenu()
 {
-	albaGUIViewArea *area = m_Win->GetViewArea();
-	albaGUIViewPage *active = area->GetActivePage();
-	if (m_ToolBar)
-		m_ToolBar->ToggleTool(MENU_VIEW_AREA_MAXIMIZE, area->IsMaximized());
+	m_Win->UpdateViewAreaMenu();
 	UpdateFrameTitle();
-	if (!m_WindowMenu || !m_MenuBar)
-		return;
-	m_MenuBar->Check(MENU_VIEW_AREA_MAXIMIZE, area->IsMaximized());
-	m_MenuBar->Enable(MENU_VIEW_AREA_CLOSE, active != NULL);
-
-	// The list of the open views follows the Close view item, after a separator
-	for (int id = MENU_VIEW_AREA_LIST_FIRST; id <= MENU_VIEW_AREA_LIST_LAST; id++)
-		if (m_WindowMenu->FindChildItem(id))
-			m_WindowMenu->Destroy(id);
-	if (m_ViewListSeparator)
-		m_WindowMenu->Destroy(m_ViewListSeparator);
-	m_ViewListSeparator = NULL;
-
-	size_t pos;
-	std::vector<albaGUIViewPage *> pages = area->GetPages();
-	if (pages.empty() || !m_WindowMenu->FindChildItem(MENU_VIEW_AREA_CLOSE, &pos))
-		return;
-	m_ViewListSeparator = m_WindowMenu->InsertSeparator(++pos);
-	int count = wxMin((int)pages.size(), MENU_VIEW_AREA_LIST_LAST - MENU_VIEW_AREA_LIST_FIRST + 1);
-	for (int i = 0; i < count; i++)
-	{
-		wxString caption = area->GetViewCaption(pages[i]);
-		wxString label = i < 9 ? wxString::Format("&%d %s", i + 1, caption) : caption;
-		m_WindowMenu->InsertCheckItem(pos + 1 + i, MENU_VIEW_AREA_LIST_FIRST + i, label)->Check(pages[i] == active);
-	}
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::SelectView(albaView *view)
@@ -1280,7 +1225,7 @@ void albaLogicWithManagers::SelectView(albaView *view)
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::ShowViewContextualMenu(bool vmeMenu)
 {
-	albaGUIContextualMenu *contextMenu = new albaGUIContextualMenu();
+	albaViewContextualMenu *contextMenu = new albaViewContextualMenu();
 	albaView *v = m_ViewManager->GetSelectedView();
 	albaGUIViewPage *page = GetActiveViewPage();
 	if (page != NULL && v != NULL)
@@ -1300,42 +1245,8 @@ void albaLogicWithManagers::CreateWizardToolbar()
 	serparatorBar->Update();
 	serparatorBar->Realize();
 
-	m_WizardGauge = new wxGauge(m_Win, -1, 100, wxDefaultPosition, wxDefaultSize, wxGA_SMOOTH);
-	m_WizardGauge->SetForegroundColour(*wxBLUE);
-	m_WizardGauge->Disable();
-
-	wxWindow *labelWin = new wxWindow(m_Win, -1, wxDefaultPosition, wxSize(50, 20));
-
-	m_WizardLabel = new wxStaticText(labelWin, -1, " Wizard\n Progress", wxDefaultPosition, wxDefaultSize, wxALIGN_LEFT);
-	//lab->Show(false);
-	m_WizardLabel->Disable();
-	m_WizardManager->SetProgressGauge(m_WizardGauge, m_WizardLabel);
-
-	m_Win->AddDockPane(m_WizardGauge, wxPaneInfo()
-		.Name("wizardgauge")
-		//.Caption(wxT("ToolBar1"))
-		.Top()
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.Floatable(false)
-		.Movable(false)
-		.Gripper(false)
-	);
-
-	m_Win->AddDockPane(labelWin, wxPaneInfo()
-		.Name("wizardlabel")
-		//.Caption(wxT("ToolBar2"))
-		.Top()
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.Floatable(false)
-		.Movable(false)
-		.Gripper(false)
-	);
+	m_WizardProgressBar = new albaGUIProgressBar(m_Win, "wizard", " Wizard\n Progress");
+	m_WizardManager->SetProgressBar(m_WizardProgressBar);
 
 	m_Win->AddDockPane(serparatorBar, wxPaneInfo()
 		.Name("wizardseparator")
@@ -1525,127 +1436,99 @@ void albaLogicWithManagers::CreateMenu()
 #include "pic/menu/HELP_HELP.xpm"
 #include "pic/menu/HELP_LICENCE.xpm"
 
-	m_MenuBar = new wxMenuBar;
-	wxMenu *file_menu = new wxMenu;
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_NEW, _("&New  \tCtrl+N"), FILE_NEW_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_OPEN, _("&Open   \tCtrl+O"), FILE_OPEN_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_SAVE, _("&Save  \tCtrl+S"), FILE_SAVE_xpm);
-	file_menu->Append(MENU_FILE_SAVEAS, _("Save &As  \tCtrl+Shift+S"));
-	file_menu->Append(MENU_FILE_SAVEAS_LEGACY, _("Save &As  (Legacy mode)"));
+	m_Win->AddMenu("&File");
+	m_Win->AddMenuItem("File", MENU_FILE_NEW, "&New  \tCtrl+N", FILE_NEW_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_OPEN, "&Open   \tCtrl+O", FILE_OPEN_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_SAVE, "&Save  \tCtrl+S", FILE_SAVE_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_SAVEAS, "Save &As  \tCtrl+Shift+S");
+	m_Win->AddMenuItem("File", MENU_FILE_SAVEAS_LEGACY, "Save &As  (Legacy mode)");
 
-	m_ImportMenu = new wxMenu;
-	file_menu->AppendSeparator();
-	file_menu->Append(0, _("Import"), m_ImportMenu);
-
-	m_ExportMenu = new wxMenu;
-	file_menu->Append(0, _("Export"), m_ExportMenu);
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenu("File/Import");
+	m_Win->AddMenu("File/Export");
 
 	// Print menu item
-	file_menu->AppendSeparator();
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT, _("&Print  \tCtrl+P"), FILE_PRINT_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT_PREVIEW, _("Print Preview"), FILE_PRINT_PREVIEW_xpm);
-	file_menu->Append(MENU_FILE_PRINT_SETUP, _("Printer Setup"));
-	file_menu->Append(MENU_FILE_PRINT_PAGE_SETUP, _("Page Setup"));
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT, "&Print  \tCtrl+P", FILE_PRINT_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_PREVIEW, "Print Preview", FILE_PRINT_PREVIEW_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_SETUP, "Printer Setup");
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_PAGE_SETUP, "Page Setup");
 
-	m_RecentFileMenu = new wxMenu;
-	file_menu->AppendSeparator();
-	file_menu->Append(0, _("Recent Files"), m_RecentFileMenu);
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenu("File/Recent Files");
 
-	file_menu->AppendSeparator();
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_QUIT, _("&Quit  \tCtrl+Q"), FILE_EXIT_xpm);
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenuItem("File", MENU_FILE_QUIT, "&Quit  \tCtrl+Q", FILE_EXIT_xpm);
 
-	m_MenuBar->Append(file_menu, _("&File"));
+	m_Win->AddMenu("&Edit");
+	m_Win->AddMenuItem("Edit", OP_UNDO, "Undo  \tCtrl+Z", EDIT_UNDO_xpm);
+	m_Win->AddMenuItem("Edit", OP_REDO, "Redo  \tCtrl+Shift+Z", EDIT_REDO_xpm);
 
-	wxMenu    *edit_menu = new wxMenu;
+	m_Win->AddMenuSeparator("Edit");
+	m_Win->AddMenuItem("Edit", OP_CUT, "Cut   \tCtrl+Shift+X", EDIT_CUT_xpm);
+	m_Win->AddMenuItem("Edit", OP_COPY, "Copy  \tCtrl+Shift+C", EDIT_COPY_xpm);
+	m_Win->AddMenuItem("Edit", OP_PASTE, "Paste \tCtrl+Shift+V", EDIT_PASTE_xpm);
+	m_Win->AddMenuItem("Edit", OP_DELETE, "Delete  \tCtrl+Shift+Del", EDIT_DELETE_xpm);
+	m_Win->AddMenuItem("Edit", OP_RENAME, "Rename  \tCtrl+Shift+N", EDIT_RENAME_xpm);
 
-	albaGUI::AddMenuItem(edit_menu, OP_UNDO, _("Undo  \tCtrl+Z"), EDIT_UNDO_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_REDO, _("Redo  \tCtrl+Shift+Z"), EDIT_REDO_xpm);
+	m_Win->AddMenuSeparator("Edit");
+	m_Win->AddMenuItem("Edit", OP_REPARENT, "Reparent to... \tCtrl+Shift+R", EDIT_REPARENT_xpm);
+	m_Win->AddMenuItem("Edit", MENU_EDIT_FIND_VME, "Find VME \tCtrl+Shift+F", EDIT_FIND_xpm);
 
-	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, OP_CUT, _("Cut   \tCtrl+Shift+X"), EDIT_CUT_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_COPY, _("Copy  \tCtrl+Shift+C"), EDIT_COPY_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_PASTE, _("Paste \tCtrl+Shift+V"), EDIT_PASTE_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_DELETE, _("Delete  \tCtrl+Shift+Del"), EDIT_DELETE_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_RENAME, _("Rename  \tCtrl+Shift+N"), EDIT_RENAME_xpm);
+	m_Win->AddMenuSeparator("Edit");
+	m_Win->AddMenuItem("Edit", ID_APP_SETTINGS, "Settings...", EDIT_SETTINGS_xpm);
 
-	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, OP_REPARENT, _("Reparent to... \tCtrl+Shift+R"), EDIT_REPARENT_xpm);
-	albaGUI::AddMenuItem(edit_menu, MENU_EDIT_FIND_VME, _("Find VME \tCtrl+Shift+F"), EDIT_FIND_xpm);
+	m_Win->AddMenu("&Views");
+	m_Win->AddMenu("&Operations");
 
-	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, ID_APP_SETTINGS, _("Settings..."), EDIT_SETTINGS_xpm);
-
-	m_MenuBar->Append(edit_menu, _("&Edit"));
-
-	m_ViewMenu = new wxMenu;
-	m_MenuBar->Append(m_ViewMenu, _("&Views"));
-
-	m_OpMenu = new wxMenu;
-	m_MenuBar->Append(m_OpMenu, _("&Operations"));
+	// the wizard menu is between "Operations" and "Window"
+	if (m_UseWizardManager)
+		m_Win->AddMenu("&Wizard");
 
 	// Window menu: the dockable panes (added with the panes), the view area commands and the list of the open views
-	m_WindowMenu = new wxMenu;
-	m_MenuBar->Append(m_WindowMenu, _("&Window"));
+	m_Win->AddMenu("&Window");
 
-	wxMenu    *help_menu = new wxMenu;
-	albaGUI::AddMenuItem(help_menu, ABOUT_APPLICATION, _("About"), HELP_ABOUT_xpm);
-	albaGUI::AddMenuItem(help_menu, HELP_HOME, _("Help"), HELP_HELP_xpm);
-
-
-	m_MenuBar->Append(help_menu, _("&Help"));
-
-	m_Win->SetMenuBar(m_MenuBar);
+	m_Win->AddMenu("&Help");
+	m_Win->AddMenuItem("Help", ABOUT_APPLICATION, "About", HELP_ABOUT_xpm);
+	m_Win->AddMenuItem("Help", HELP_HOME, "Help", HELP_HELP_xpm);
 
 	EnableItem(MENU_FILE_PRINT, false);
 	EnableItem(MENU_FILE_PRINT_PREVIEW, false);
 	EnableItem(MENU_FILE_PRINT_SETUP, false);
 	EnableItem(MENU_FILE_PRINT_PAGE_SETUP, false);
-
-	//add the wizard menu between "operation" and "settings"
-	if (m_UseWizardManager)
-	{
-		m_WizardMenu = new wxMenu;
-		m_MenuBar->Insert(4, m_WizardMenu, _("&Wizard"));
-	}
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateToolbar()
 {
-	//m_ToolBar = new wxToolBar(m_Win,-1,wxPoint(0,0),wxSize(-1,-1),wxHORIZONTAL|wxNO_BORDER|wxTB_FLAT  );
-	m_ToolBar = new wxToolBar(m_Win, MENU_VIEW_TOOLBAR, wxPoint(0, 0), wxSize(-1, -1), wxTB_FLAT | wxTB_NODIVIDER);
-	m_ToolBar->SetMargins(0, 0);
-	m_ToolBar->SetToolSeparation(2);
-	m_ToolBar->SetToolBitmapSize(wxSize(20, 20));
-	m_ToolBar->AddTool(MENU_FILE_NEW, "New " + m_Extension + " storage file", albaPictureFactory::GetPictureFactory()->GetBmp("FILE_NEW"));
-	m_ToolBar->AddTool(MENU_FILE_OPEN, _("Open " + m_Extension + " storage file"), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_OPEN"));
-	m_ToolBar->AddTool(MENU_FILE_SAVE, _("Save current " + m_Extension + " storage file"), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_SAVE"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(MENU_FILE_NEW, ("New " + m_Extension + " storage file").GetCStr(), "FILE_NEW");
+	m_Win->AddToolbarItem(MENU_FILE_OPEN, ("Open " + m_Extension + " storage file").GetCStr(), "FILE_OPEN");
+	m_Win->AddToolbarItem(MENU_FILE_SAVE, ("Save current " + m_Extension + " storage file").GetCStr(), "FILE_SAVE");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(MENU_FILE_PRINT, _("Print the selected view"), albaPictureFactory::GetPictureFactory()->GetBmp("PRINT"));
-	m_ToolBar->AddTool(MENU_FILE_PRINT_PREVIEW, _("Show the print preview for the selected view"), albaPictureFactory::GetPictureFactory()->GetBmp("PRINT_PREVIEW"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(MENU_FILE_PRINT, "Print the selected view", "PRINT");
+	m_Win->AddToolbarItem(MENU_FILE_PRINT_PREVIEW, "Show the print preview for the selected view", "PRINT_PREVIEW");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(OP_UNDO, _("Undo (ctrl+z)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_UNDO"));
-	m_ToolBar->AddTool(OP_REDO, _("Redo (ctrl+shift+z)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_REDO"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(OP_UNDO, "Undo (ctrl+z)", "OP_UNDO");
+	m_Win->AddToolbarItem(OP_REDO, "Redo (ctrl+shift+z)", "OP_REDO");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(OP_CUT, _("Cut selected vme (ctrl+x)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_CUT"));
-	m_ToolBar->AddTool(OP_COPY, _("Copy selected vme (ctrl+c)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_COPY"));
-	m_ToolBar->AddTool(OP_PASTE, _("Paste vme (ctrl+v)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_PASTE"));
-	//m_ToolBar->AddTool(OP_RENAME, albaPictureFactory::GetPictureFactory()->GetBmp("OP_RENAME"), _("Rename vme (ctrl+n)"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(OP_CUT, "Cut selected vme (ctrl+x)", "OP_CUT");
+	m_Win->AddToolbarItem(OP_COPY, "Copy selected vme (ctrl+c)", "OP_COPY");
+	m_Win->AddToolbarItem(OP_PASTE, "Paste vme (ctrl+v)", "OP_PASTE");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(CAMERA_RESET, _("Reset camera to fit all (ctrl+f)"), albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_ALL"));
-	m_ToolBar->AddTool(CAMERA_FIT, _("Reset camera to fit selected object (ctrl+shift+f)"), albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_SEL"));
-	m_ToolBar->AddTool(CAMERA_FLYTO, _("Fly to object under mouse"), albaPictureFactory::GetPictureFactory()->GetBmp("FLYTO"));
-	m_ToolBar->AddSeparator();
-	m_ToolBar->AddCheckTool(MENU_VIEW_AREA_MAXIMIZE, _("Maximized view"), albaPictureFactory::GetPictureFactory()->GetBmp("VIEW_MAXIMIZE"), wxNullBitmap, _("Maximized view (ctrl+m)"));
+	m_Win->AddToolbarItem(CAMERA_RESET, "Reset camera to fit all (ctrl+f)", "ZOOM_ALL");
+	m_Win->AddToolbarItem(CAMERA_FIT, "Reset camera to fit selected object (ctrl+shift+f)", "ZOOM_SEL");
+	m_Win->AddToolbarItem(CAMERA_FLYTO, "Fly to object under mouse", "FLYTO");
+	m_Win->AddToolbarSeparator();
+	m_Win->AddToolbarItem(MENU_VIEW_AREA_MAXIMIZE, "Maximized view (ctrl+m)", "VIEW_MAXIMIZE", true);
 
 	if (m_UseSnapshotManager)
 	{
-		m_ToolBar->AddSeparator();
-		m_ToolBar->AddTool(MENU_FILE_SNAPSHOT, _("Create Snapshot"), albaPictureFactory::GetPictureFactory()->GetBmp("CAMERA"));
-		m_ToolBar->AddTool(MENU_FILE_MANAGE_SNAPSHOT, _("Manage Snapshots"), albaPictureFactory::GetPictureFactory()->GetBmp("IMAGE_PREVIEW"));
+		m_Win->AddToolbarSeparator();
+		m_Win->AddToolbarItem(MENU_FILE_SNAPSHOT, "Create Snapshot", "CAMERA");
+		m_Win->AddToolbarItem(MENU_FILE_MANAGE_SNAPSHOT, "Manage Snapshots", "IMAGE_PREVIEW");
 	}
 
 	EnableItem(CAMERA_RESET, false);
@@ -1663,33 +1546,12 @@ void albaLogicWithManagers::CreateToolBarsAndPanels()
 	else this->CreateNullLog();
 	if (this->m_PlugControlPanel) CreateControlPanel();
 	if (m_PlugToolbar && m_WizardManager) CreateWizardToolbar();
-
-	if (m_OpManager && m_ToolBar)
-		m_OpManager->SetToolbar(m_ToolBar);
-
-	if (m_WizardManager && m_ToolBar)
-		m_WizardManager->SetToolbar(m_ToolBar);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateAndPlugToolbar()
 {
 	CreateToolbar();
-
-	m_ToolBar->Realize();
-
-	//SIL. 23-may-2006 : 
-	m_Win->AddDockPane(m_ToolBar, wxPaneInfo()
-		.Name("toolbar")
-		.Caption(wxT("Toolbar"))
-		.Top()
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.Floatable(false)
-		.Movable(false)
-		.Gripper(false)
-	);
+	m_Win->PlugToolbar();
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateTimeBar()
@@ -1725,28 +1587,17 @@ void albaLogicWithManagers::CreateControlPanel()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::FillMenus()
 {
-	if (m_VMEManager && m_RecentFileMenu)
-	{
-		m_VMEManager->SetFileHistoryMenu(m_RecentFileMenu);
-	}
+	if (m_VMEManager)
+		m_VMEManager->SetFileHistoryMenu(m_Win, "File/Recent Files");
 
-	if (m_UseViewManager && m_ViewMenu)
-	{
-		m_ViewManager->FillMenu(m_ViewMenu);
-	}
+	if (m_UseViewManager && m_ViewManager)
+		m_ViewManager->FillMenu(m_Win, "Views");
 
-	if (m_OpManager && m_MenuBar && (m_ImportMenu || m_OpMenu || m_ExportMenu))
-	{
-		m_OpManager->FillMenu(m_ImportMenu, m_ExportMenu, m_OpMenu);
-		m_OpManager->SetMenubar(m_MenuBar);
-	}
+	if (m_OpManager)
+		m_OpManager->FillMenu(m_Win);
 
-	//setting gui pointers to the Wizard Manager
-	if (m_WizardManager && m_MenuBar)
-	{
-		m_WizardManager->FillMenu(m_WizardMenu);
-		m_WizardManager->SetMenubar(m_MenuBar);
-	}
+	if (m_WizardManager)
+		m_WizardManager->FillMenu(m_Win, "Wizard");
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::EnableMenuAndToolbar()
@@ -1764,15 +1615,8 @@ void albaLogicWithManagers::EnableMenuAndToolbar()
 	EnableItem(MENU_FILE_SAVEAS, enable);
 	EnableItem(MENU_FILE_SAVEAS_LEGACY, enable);
 	EnableItem(MENU_FILE_QUIT, enable);
-	EnableItem(wxID_FILE1, enable);
-	EnableItem(wxID_FILE2, enable);
-	EnableItem(wxID_FILE3, enable);
-	EnableItem(wxID_FILE4, enable);
-	EnableItem(wxID_FILE5, enable);
-	EnableItem(wxID_FILE6, enable);
-	EnableItem(wxID_FILE7, enable);
-	EnableItem(wxID_FILE8, enable);
-	EnableItem(wxID_FILE9, enable);
+	for (int i = 0; i < albaGUIFileHistory::GetMaxFiles(); i++)
+		EnableItem(albaGUIFileHistory::GetMenuId(i), enable);
 
 	EnableItem(CAMERA_RESET, selectedView != NULL);
 	EnableItem(CAMERA_FIT, selectedView != NULL);
@@ -1792,20 +1636,14 @@ void albaLogicWithManagers::EnableMenuAndToolbar()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::EnableItem(int item, bool enable)
 {
-	if (m_MenuBar)
-		// must always check if a menu item exist because
-		// during application shutdown it is not guaranteed
-		if (m_MenuBar->FindItem(item))
-			m_MenuBar->Enable(item, enable);
-
-	if (m_ToolBar)
-		m_ToolBar->EnableTool(item, enable);
+	if (m_Win)
+		m_Win->EnableCommand(item, enable);
 }
 
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu)
 {
-	albaGUITreeContextualMenu *contextMenu = new albaGUITreeContextualMenu();
+	albaTreeContextualMenu *contextMenu = new albaTreeContextualMenu();
 	contextMenu->SetListener(this);
 	contextMenu->SetOpManager(m_OpManager);
 
@@ -1842,7 +1680,7 @@ void albaLogicWithManagers::ShowWebSite(wxString url)
 	//and open this file
 	if (url.Contains("#"))
 	{
-		wxString tmpHtmlFileName = albaGetAppDataDirectory().ToAscii();
+		wxString tmpHtmlFileName = albaGetAppDataDirectory().GetCStr();
 		tmpHtmlFileName += "/loadPage.html";
 
 		FILE *tmpHtmlFile = fopen(tmpHtmlFileName.ToAscii(), "w");
@@ -1897,16 +1735,14 @@ void albaLogicWithManagers::CreateLogPanel()
 	m_Logger->LogToFile(m_LogToFile);
 	if (m_LogToFile)
 	{
-		wxString s = m_ApplicationSettings->GetLogFolder().GetCStr();
-		wxDateTime log_time = wxDateTime::Now();
-		s += "\\";
-		s += m_Win->GetTitle();
-		s += albaString::Format("_%02d_%02d_%d_%02d_%2d", log_time.GetYear(), log_time.GetMonth() + 1, log_time.GetDay(), log_time.GetHour(), log_time.GetMinute());
-		s += ".log";
-		if (m_Logger->SetFileName(s) == ALBA_ERROR)
-		{
-			wxMessageBox(albaString::Format("Unable to create log file %s!!", s.ToAscii()), "Warning", wxOK | wxICON_WARNING);
-		}
+		time_t now = time(NULL);
+		tm *logTime = localtime(&now);
+		albaString s = m_ApplicationSettings->GetLogFolder();
+		s << "\\" << m_Win->GetTitle().ToAscii();
+		s << albaString::Format("_%02d_%02d_%d_%02d_%2d", logTime->tm_year + 1900, logTime->tm_mon + 1, logTime->tm_mday, logTime->tm_hour, logTime->tm_min);
+		s << ".log";
+		if (m_Logger->SetFileName(s.GetCStr()) == ALBA_ERROR)
+			albaWarningMessage("Unable to create log file %s!!", s.GetCStr());
 	}
 
 	wxLog *old_log = wxLog::SetActiveTarget(m_Logger);
@@ -1921,99 +1757,7 @@ void albaLogicWithManagers::CreateLogPanel()
 		.TopDockable(false) // prevent docking on top side - otherwise may dock also beside the toolbar -- and it's hugely
 	);
 
-	albaLogMessage(_("Welcome"));
-}
-
-// Layout
-//----------------------------------------------------------------------------
-void albaLogicWithManagers::StoreLayout()
-{
-	if (m_AppLayout)
-	{
-		int pos[2], size[2];
-
-		albaXMLStorage *xmlStorage = albaXMLStorage::New();
-		xmlStorage->SetFileType("MLY");
-		xmlStorage->SetVersion("2.0");
-		albaVMERoot *root;
-		albaNEW(root);
-		root->Initialize();
-		xmlStorage->SetDocument(root);
-
-		wxString layout_file = albaGetAppDataDirectory().ToAscii();
-		layout_file << "\\layout.mly";
-
-		wxFrame *frame = (wxFrame *)albaGetFrame();
-		wxRect rect;
-		rect = frame->GetRect();
-		pos[0] = rect.GetPosition().x;
-		pos[1] = rect.GetPosition().y;
-		size[0] = rect.GetSize().GetWidth();
-		size[1] = rect.GetSize().GetHeight();
-
-	
-		m_AppLayout->SetApplicationInfo(m_Win->IsMaximized(), pos, size);
-		bool toolbar_vis = m_Win->GetDockManager().GetPane("toolbar").IsShown();
-		m_AppLayout->SetInterfaceElementVisibility("toolbar", toolbar_vis);
-		bool sidebar_vis = m_Win->GetDockManager().GetPane("sidebar").IsShown();
-		m_AppLayout->SetInterfaceElementVisibility("sidebar", sidebar_vis);
-		bool logbar_vis = m_Win->GetDockManager().GetPane("logbar").IsShown();
-		m_AppLayout->SetInterfaceElementVisibility("logbar", logbar_vis);
-
-
-		root->SetAttribute("ApplicationLayout", m_AppLayout);
-
-		xmlStorage->SetURL(layout_file);
-		xmlStorage->Store();
-
-		cppDEL(xmlStorage);
-		albaDEL(root);
-	}
-} 
-//----------------------------------------------------------------------------
-void albaLogicWithManagers::RestoreLayout()
-{
-	albaXMLStorage *xmlStorage = albaXMLStorage::New();
-	xmlStorage->SetFileType("MLY");
-	xmlStorage->SetVersion("2.0");
-
-	albaVMERoot *root;
-	albaNEW(root);
-	albaNEW(m_AppLayout);
-	root->Initialize();
-	xmlStorage->SetDocument(root);
-
-	wxString layout_file  = albaGetAppDataDirectory().ToAscii();
-	layout_file << "\\layout.mly";
-	xmlStorage->SetURL(layout_file);
-	if(wxFileExists(layout_file) && xmlStorage->Restore()==ALBA_OK)
-	{
-		albaVME *root = (albaVME *)xmlStorage->GetDocument();
-
-		mmaApplicationLayout * app_layout = (mmaApplicationLayout *)root->GetAttribute("ApplicationLayout");
-
-		int maximized, pos[2], size[2];
-		app_layout->GetApplicationInfo(maximized, pos, size);
-
-		pos[0]=MAX(0,pos[0]);
-		pos[1]=MAX(0,pos[1]);
-
-		wxRect rect(pos[0],pos[1],size[0],size[1]);
-		m_Win->SetMinSize(wxSize(800, 580));
-		m_Win->SetSize(rect);
-		
-		if (maximized != 0)
-			m_Win->Maximize();
-		
-		m_Win->ShowDockPane("toolbar", app_layout->GetToolBarVisibility());
-		m_Win->ShowDockPane("logbar", app_layout->GetLogBarVisibility());
-		m_Win->ShowDockPane("sidebar",  app_layout->GetSideBarVisibility());
-
-		m_AppLayout->DeepCopy(app_layout);
-	}
-
-	cppDEL(xmlStorage);
-	albaDEL(root);
+	albaLogMessage("Welcome");
 }
 
 // OTHER /////////////////////////////////////////////////////////////////////
@@ -2075,8 +1819,7 @@ void albaLogicWithManagers::HandleException()
 	{
 		m_FatalExptionOccurred = true;
 
-		int answare = wxMessageBox(_("An Excpetion has occurred and this application must be closed.\nYou can make a attempt to save your work.\nDo You want to proceed?"), _("Fatal Exception!"), wxYES_NO | wxCENTER | wxICON_ERROR | wxYES_DEFAULT);
-		if (answare == wxYES)
+		if (albaAskYesNo("An Excpetion has occurred and this application must be closed.\nYou can make a attempt to save your work.\nDo You want to proceed?", "Fatal Exception!"))
 		{
 			FileSaveAs();
 

@@ -140,4 +140,46 @@ void albaStringTest::Test()
   CPPUNIT_ASSERT(const_str.GetCStr()!=char_str);
   CPPUNIT_ASSERT(const_str=="const ring"); // test contents  
 }
-  
+
+//----------------------------------------------------------------------------
+void albaStringTest::TestToLower()
+{
+  albaString str = "Mixed CASE 12";
+  str.ToLower();
+  CPPUNIT_ASSERT(str == "mixed case 12");
+
+  // a string referencing a constant is copied before the change
+  const char *constStr = "CONST";
+  albaCString cstr(constStr);
+  cstr.ToLower();
+  CPPUNIT_ASSERT(cstr == "const");
+  CPPUNIT_ASSERT(strcmp(constStr, "CONST") == 0);
+
+  albaString empty;
+  empty.ToLower();
+  CPPUNIT_ASSERT(empty.IsEmpty());
+}
+//----------------------------------------------------------------------------
+void albaStringTest::TestTokenize()
+{
+  std::vector<albaString> tokens = albaString("a/bb/c").Tokenize("/");
+  CPPUNIT_ASSERT(tokens.size() == 3);
+  CPPUNIT_ASSERT(tokens[0] == "a" && tokens[1] == "bb" && tokens[2] == "c");
+
+  // empty tokens are returned, except the one at the end
+  tokens = albaString("/a//b/").Tokenize("/");
+  CPPUNIT_ASSERT(tokens.size() == 4);
+  CPPUNIT_ASSERT(tokens[0] == "" && tokens[1] == "a" && tokens[2] == "" && tokens[3] == "b");
+
+  // more delimiters
+  tokens = albaString("a,b;c").Tokenize(",;");
+  CPPUNIT_ASSERT(tokens.size() == 3 && tokens[2] == "c");
+
+  // only white space delimiters: empty tokens are skipped
+  tokens = albaString("  a \t b  ").Tokenize(" \t");
+  CPPUNIT_ASSERT(tokens.size() == 2);
+  CPPUNIT_ASSERT(tokens[0] == "a" && tokens[1] == "b");
+
+  CPPUNIT_ASSERT(albaString("").Tokenize("/").empty());
+  CPPUNIT_ASSERT(albaString("abc").Tokenize("/").size() == 1);
+}

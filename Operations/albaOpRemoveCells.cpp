@@ -27,6 +27,7 @@
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaGUIDialog.h"
@@ -70,7 +71,7 @@ albaCxxTypeMacro(albaOpRemoveCells);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpRemoveCells::albaOpRemoveCells(wxString label) :
+albaOpRemoveCells::albaOpRemoveCells(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -164,7 +165,7 @@ void albaOpRemoveCells::OpRun()
     CreateOpDialog();
 
     int ret_dlg = m_Dialog->ShowModal();
-    if( ret_dlg == wxID_OK )
+    if( ret_dlg == albaDIALOG_OK )
     {
       result = OP_RUN_OK;
 

@@ -25,6 +25,7 @@
 #include "albaOpExporterSTL.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaVME.h"
@@ -42,7 +43,7 @@
 albaCxxTypeMacro(albaOpExporterSTL);
 
 //----------------------------------------------------------------------------
-albaOpExporterSTL::albaOpExporterSTL(const wxString &label) : albaOp(label)
+albaOpExporterSTL::albaOpExporterSTL(const albaString &label) : albaOp(label)
 {
   m_OpType  = OPTYPE_EXPORTER;
   m_Canundo = true;

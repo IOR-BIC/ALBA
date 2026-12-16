@@ -59,10 +59,10 @@ void albaWizardBlockTypeCheck::SetWindowTitle( const char *Title )
 
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockTypeCheck::GetNextBlock()
+albaString albaWizardBlockTypeCheck::GetNextBlock()
 //----------------------------------------------------------------------------
 {
-  wxString block;
+  albaString block;
   //Return the next block according on user choice
   if (m_TestPassed)
     block=m_NextBlock;
@@ -91,19 +91,19 @@ void albaWizardBlockTypeCheck::ExcutionBegin()
 
   //Select the input VME for the operation
   if (m_SelectedVME)
-    m_SelectedVME=m_SelectedVME->GetByPath(m_VmeSelect.ToAscii());
+    m_SelectedVME=m_SelectedVME->GetByPath(m_VmeSelect.GetCStr());
   else
     return;  
 
   GetLogicManager()->VmeSelect(m_SelectedVME);
   
   for (int i=0;i<m_AcceptedVmes.size();i++)
-    if (m_SelectedVME->IsA(m_AcceptedVmes[i].ToAscii()))
+    if (m_SelectedVME->IsA(m_AcceptedVmes[i].GetCStr()))
       m_TestPassed=true;
 
   if (m_ErrorMessageEnabled && !m_TestPassed)
     //Show Modal window
-    wxMessageBox(m_Description,m_Title, wxOK);
+    albaMessage("%s", m_Description.GetCStr());
 }
 
 //----------------------------------------------------------------------------
@@ -119,7 +119,7 @@ void albaWizardBlockTypeCheck::VmeSelect( const char *path )
 void albaWizardBlockTypeCheck::AddAcceptedType( const char *label )
 //----------------------------------------------------------------------------
 {
-  wxString accept=label;
+  albaString accept=label;
   m_AcceptedVmes.push_back(accept);
 }
 

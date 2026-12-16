@@ -27,8 +27,8 @@
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
-#include "albaGUIRollOut.h"
 #include "albaGUIListBox.h"
+#include "albaGUIRollOut.h"
 
 #include "albaVMEIterator.h"
 #include "albaTagArray.h"
@@ -49,7 +49,7 @@
 albaCxxTypeMacro(albaOpDecomposeTimeVarVME);
 
 //----------------------------------------------------------------------------
-albaOpDecomposeTimeVarVME::albaOpDecomposeTimeVarVME(const wxString& label) :
+albaOpDecomposeTimeVarVME::albaOpDecomposeTimeVarVME(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -347,7 +347,7 @@ int albaOpDecomposeTimeVarVME::UpdateFrames()
           if (timeSt < kframes[0] || timeSt > kframes[kframes.size()-1])
           {
             char errorMessage[50];
-            sprintf(errorMessage, "Frame %s is outside timestamps bounds!", frame);
+            sprintf(errorMessage, "Frame %s is outside timestamps bounds!", frame.GetCStr());
             wxMessageBox( errorMessage, _("Warning"), wxOK | wxICON_ERROR  ); 
           }
           CreateStaticVME(timeSt);

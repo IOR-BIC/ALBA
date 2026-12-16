@@ -27,6 +27,7 @@
 #include "albaGUILutSlider.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 
 #define BUTT_H 20
@@ -156,6 +157,11 @@ albaGUILutSlider::albaGUILutSlider(wxWindow *parent, wxWindowID id, const wxPoin
   m_FixedText = false;
 }
 //----------------------------------------------------------------------------
+albaGUILutSlider::albaGUILutSlider(wxWindow *parent, int id, int width, int height, bool border, const char* middleButtonTitle)
+:albaGUILutSlider(parent, id, wxPoint(0, 0), wxSize(width, height), border ? wxBORDER_SIMPLE | wxCLIP_CHILDREN : wxBORDER_NONE, middleButtonTitle)
+{
+}
+//----------------------------------------------------------------------------
 albaGUILutSlider::~albaGUILutSlider()
 {
 }
@@ -245,7 +251,7 @@ void albaGUILutSlider::MoveButton(int id, int pos)
 	albaYield();
 
   albaEvent event;
-  event = albaEvent(this,ID_RANGE_MODIFIED,(wxObject *)this);
+  event = albaEvent(this,ID_RANGE_MODIFIED);
   event.SetArg(ID_MOUSE_MOVE);
   albaEventMacro(event);
 }
@@ -253,7 +259,7 @@ void albaGUILutSlider::MoveButton(int id, int pos)
 void albaGUILutSlider::ReleaseButton()
 {
   albaEvent event;
-  event = albaEvent(this,ID_RANGE_MODIFIED,(wxObject *)this);
+  event = albaEvent(this,ID_RANGE_MODIFIED);
   event.SetArg(ID_MOUSE_RELEASE);
   albaEventMacro(event);
 }
@@ -370,7 +376,7 @@ void albaGUILutSlider::ShowRangeEntry(int id)
 			{
 				SetRange(val, m_MaxValue);
 				SetSubRange(m_LowValue, m_HighValue);
-				albaEvent event = albaEvent(this, ID_RANGE_MODIFIED, this);
+				albaEvent event = albaEvent(this, ID_RANGE_MODIFIED);
 				albaEventMacro(event);
 			}
 		}
@@ -384,7 +390,7 @@ void albaGUILutSlider::ShowRangeEntry(int id)
 			{
 				SetRange(m_MinValue, val);
 				SetSubRange(m_LowValue, m_HighValue);
-				albaEvent event = albaEvent(this, ID_RANGE_MODIFIED, this);
+				albaEvent event = albaEvent(this, ID_RANGE_MODIFIED);
 				albaEventMacro(event);
 			}
 		}
@@ -414,7 +420,7 @@ void albaGUILutSlider::ShowSubRangeEntry(int id)
 				val = (val>=m_MinValue) ? val : m_MinValue;
 				val = (val< m_HighValue)  ? val : m_HighValue;
 				SetSubRange(val,m_HighValue);
-        albaEvent event = albaEvent(this,ID_RANGE_MODIFIED,this);
+        albaEvent event = albaEvent(this,ID_RANGE_MODIFIED);
 		    albaEventMacro(event);
 			}
 		}
@@ -430,7 +436,7 @@ void albaGUILutSlider::ShowSubRangeEntry(int id)
 				val = (val> m_LowValue) ? val : m_LowValue;
 				val = (val<=m_MaxValue) ? val : m_MaxValue;
 				SetSubRange(m_LowValue,val);
-        albaEvent event = albaEvent(this,ID_RANGE_MODIFIED,this);
+        albaEvent event = albaEvent(this,ID_RANGE_MODIFIED);
         albaEventMacro(event);
 			}
 		}

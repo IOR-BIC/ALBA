@@ -115,7 +115,7 @@ public:
   virtual void ReleaseOutputMemory();
 
   /** Serialize the data into the compressed archive.*/
-  bool StoreToArchive(wxZipOutputStream &zip);
+  bool StoreToArchive(albaZipArchive &zip);
 
   /** Get the VTK legacy file version, 0 for default */
   static int GetVTKFileVersion();

@@ -40,7 +40,7 @@ static albaVME *glo_VmeForReparent;
 class ALBA_EXPORT albaOpReparentTo: public albaOp
 {
 public:
-  albaOpReparentTo(const wxString &label = "ReparentTo");
+  albaOpReparentTo(const albaString &label = "ReparentTo");
  ~albaOpReparentTo(); 
   
   albaTypeMacro(albaOpReparentTo, albaOp);

@@ -22,6 +22,7 @@
 #include "wx/listctrl.h"
 #include "albaDecl.h"
 #include "albaString.h"
+#include "albaColor.h"
 
 //-----------------------------------------------------------------------------
 //forward ref
@@ -87,7 +88,7 @@ public:
   albaGUIValidator (albaObserver* listener,int mid,wxButton     *win);
   albaGUIValidator (albaObserver* listener,int mid,wxButton     *win,albaString* var, wxTextCtrl* lab, bool openfile, const albaString wildcard); // FileOpen/Save
   albaGUIValidator (albaObserver* listener,int mid,wxButton     *win,albaString* var, wxTextCtrl* lab); // DirOpen
-  albaGUIValidator (albaObserver* listener,int mid,wxButton     *win,wxColour* var, wxTextCtrl* lab);
+  albaGUIValidator (albaObserver* listener,int mid,wxButton     *win,albaColor* var, wxTextCtrl* lab);
 
   albaGUIValidator(const albaGUIValidator& val) {Copy(val);};
  ~albaGUIValidator() {};
@@ -137,7 +138,7 @@ protected:
   int        *m_IntVar;
   wxString   *m_StringVar;
   albaString  *m_MafStringVar;
-  wxColour   *m_ColorVar;
+  albaColor  *m_ColorVar;
                         // associated valid range (int or float)
   float       m_FloatMax;
   float       m_FloatMin;

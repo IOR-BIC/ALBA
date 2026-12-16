@@ -34,7 +34,7 @@ class ALBA_EXPORT albaOpImporterDicFile : public albaTextFileReaderHelper, publi
 {
 public:
 
-	albaOpImporterDicFile(const wxString &label = "Load DIC file");
+	albaOpImporterDicFile(const albaString &label = "Load DIC file");
 	~albaOpImporterDicFile(); 
 
 	albaTypeMacro(albaOpImporterDicFile, albaOpImporterFile);

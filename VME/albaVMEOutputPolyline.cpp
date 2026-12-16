@@ -74,7 +74,6 @@ albaGUI* albaVMEOutputPolyline::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = albaVMEOutput::CreateGui();
 
-  wxBusyCursor wait;
   
   if (m_VME && m_VME->GetDataPipe() && m_VME->GetDataPipe()->GetVTKData())
   {
@@ -90,13 +89,13 @@ albaGUI* albaVMEOutputPolyline::CreateGui()
 		m_VtkDataType << this->GetVTKData()->GetClassName();
 	}
 
-  m_Gui->Label(_("Vtk type:"), &m_VtkDataType, true, false, false, 0.35);
+  m_Gui->Label("Vtk type:", &m_VtkDataType, true, false, false, 0.35);
   
-  //m_Length = albaString(albaString::Format(_("%.2f"),CalculateLength()));
-  m_Gui->Label(_("Length:"), &m_Length ,true);
+  //m_Length = albaString(albaString::Format("%.2f",CalculateLength()));
+  m_Gui->Label("Length:", &m_Length ,true);
 
   m_NumberOfPoints = albaString(((vtkPolyData *)m_VME->GetOutput()->GetVTKData())->GetNumberOfPoints());
-  m_Gui->Label(_("Points:"), &m_NumberOfPoints ,true);
+  m_Gui->Label("Points:", &m_NumberOfPoints ,true);
 
   return m_Gui;
 }
@@ -119,7 +118,7 @@ void albaVMEOutputPolyline::Update()
   m_VME->Update();
   if (m_VME && m_VME->GetDataPipe() && m_VME->GetDataPipe()->GetVTKData())
   {
-  	m_Length = albaString(albaString::Format(_("%.2f"),CalculateLength()));  
+  	m_Length = albaString(albaString::Format("%.2f",CalculateLength()));  
     m_NumberOfPoints = albaString(((vtkPolyData *)m_VME->GetOutput()->GetVTKData())->GetNumberOfPoints());
   }
   

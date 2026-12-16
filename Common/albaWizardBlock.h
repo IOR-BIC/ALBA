@@ -49,7 +49,7 @@ public:
 
   
   /** Get the name of the block */
-  wxString GetName();
+  albaString GetName();
 
 
   /** Set name of the Block called after operation. 
@@ -61,7 +61,7 @@ public:
   virtual void SetNextBlock(const char *block);
 
   /** Return the name of the Block witch will be executed after this */
-  virtual wxString GetNextBlock();
+  virtual albaString GetNextBlock();
 
   /** Called to clean up memory*/
   virtual void Delete(){delete this;};
@@ -100,12 +100,12 @@ protected:
 
   /** Returns the name of the operation required by this block 
       Return an empty string if no operation is required */
-  virtual wxString GetRequiredOperation();
+  virtual albaString GetRequiredOperation();
 
-  wxString m_Name;
-  wxString m_BlockType;
-  wxString m_AbortBlock;
-  wxString m_NextBlock;
+  albaString m_Name;
+  albaString m_BlockType;
+  albaString m_AbortBlock;
+  albaString m_NextBlock;
   albaVME	*m_SelectedVME; ///< Pointer to the current selected node.
   albaVME *m_InputVME; ///< The vme selected on operation start.
   int m_Success;

@@ -27,6 +27,7 @@
 
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include <wx/config.h>
 
 //----------------------------------------------------------------------------
 albaGUISettingsTimeBar::albaGUISettingsTimeBar(const albaString &label):

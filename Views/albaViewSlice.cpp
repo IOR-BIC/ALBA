@@ -14,6 +14,7 @@
 const bool DEBUG_MODE = false;
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -72,7 +73,7 @@ albaCxxTypeMacro(albaViewSlice);
 const int LAST_SLICE_ORIGIN_VALUE_NOT_INITIALIZED = 0;
 
 //----------------------------------------------------------------------------
-albaViewSlice::albaViewSlice(wxString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */, int axesType /* = albaAxes::TRIAD */)
+albaViewSlice::albaViewSlice(albaString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */, int axesType /* = albaAxes::TRIAD */)
 :albaViewVTK(label,camera_position,show_axes,show_grid, stereo, false, axesType)
 {
   m_CurrentVolume = NULL;
@@ -139,7 +140,7 @@ void albaViewSlice::Create()
   // text stuff
   m_Text = "";
   m_TextMapper = vtkTextMapper::New();
-  m_TextMapper->SetInput(m_Text.ToAscii());
+  m_TextMapper->SetInput(m_Text.GetCStr());
 
   m_TextActor = vtkActor2D::New();
   m_TextActor->SetMapper(m_TextMapper);
@@ -183,13 +184,13 @@ void albaViewSlice::UpdateText(int ID)
 				default:
 					break;
 			}
-			m_TextMapper->SetInput(m_Text.ToAscii());
+			m_TextMapper->SetInput(m_Text.GetCStr());
 			m_TextMapper->Modified();
 		}
 		else
 		{
 			m_Text = "";
-			m_TextMapper->SetInput(m_Text.ToAscii());
+			m_TextMapper->SetInput(m_Text.GetCStr());
 			m_TextMapper->Modified();
 		}
 	}
@@ -281,7 +282,7 @@ void albaViewSlice::SetSliceImageDataToVME(albaVMEImage *vmeImage)
 }
 
 //----------------------------------------------------------------------------
-wxString albaViewSlice::GenerateImageName(albaVME *slicesGroup)
+albaString albaViewSlice::GenerateImageName(albaVME *slicesGroup)
 {
 	char *baseName = "Slice";
 
@@ -634,7 +635,7 @@ void albaViewSlice::BorderCreate(double col[3])
 
   if(m_Border) BorderDelete();
   int size[2];
-  this->GetWindow()->GetSize(&size[0],&size[1]);
+  this->GetSize(size[0], size[1]);
   vtkPlaneSource *ps = vtkPlaneSource::New();
   ps->SetOrigin(0, 0, 0);
   ps->SetPoint1(size[0]-1, 0, 0);

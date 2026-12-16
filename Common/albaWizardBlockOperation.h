@@ -51,7 +51,7 @@ public:
   void SetRequiredView(const char *View);
 
   /** Get The name of the operation required view */
-  wxString GetRequiredView();
+  albaString GetRequiredView();
 
 
   /** Set The name of the required view to delete*/
@@ -61,7 +61,7 @@ public:
   void VmeSelect(const char *path);
 
   /** Get the path for VME selection */
-  wxString GetVmeSelect(){return m_VmeSelect;};
+  albaString GetVmeSelect(){return m_VmeSelect;};
 
   /** Set the path of the VMEs that is need to show for the operation.
       The path starts from the selected vme. 
@@ -69,7 +69,7 @@ public:
   void VmeShowAdd(const char *path);
 
   /** Returns the list of vme to show */
-  std::vector < wxString > *GetVmeShowList(){return &m_VmeShow;};
+  std::vector < albaString > *GetVmeShowList(){return &m_VmeShow;};
 
   /** Set the path of the VMEs that is need to hide after the operation.
       The path starts from the selected vme.
@@ -77,7 +77,7 @@ public:
   void VmeHideAdd(const char *path);
 
   /** Returns the list of vme to Hide */
-  std::vector < wxString > *GetVmeHideList(){return &m_VmeHide;};
+  std::vector < albaString > *GetVmeHideList(){return &m_VmeHide;};
 
   /** Set the name of the operation required by this block 
       Set to an empty string to obtain only show and selections
@@ -93,7 +93,7 @@ public:
 
    /** Returns the name of the operation required by this block 
        Return an empty string if no operation is required */
-   wxString GetRequiredOperation();
+   albaString GetRequiredOperation();
 
 
    /** If Set  Auto Show Selected VME to false the selected vme will not 
@@ -113,12 +113,12 @@ protected:
   
 private:
 
-  wxString m_Operation;
-  wxString m_RequiredView;
-  wxString m_VmeSelect;
+  albaString m_Operation;
+  albaString m_RequiredView;
+  albaString m_VmeSelect;
   bool m_AutoShowSelectedVME;
-  std::vector < wxString > m_VmeShow;
-  std::vector < wxString > m_VmeHide;
+  std::vector < albaString > m_VmeShow;
+  std::vector < albaString > m_VmeHide;
   albaString m_viewtodelete;
   bool m_viewhastobedeleted;
 };

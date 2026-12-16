@@ -29,7 +29,7 @@
 std::vector<albaGUIBusyInfo*> albaGUIBusyInfo::glo_BusyList;
 
 //----------------------------------------------------------------------------
-albaGUIBusyInfo::albaGUIBusyInfo(const wxString& message, bool textMode)
+albaGUIBusyInfo::albaGUIBusyInfo(const albaString &message, bool textMode)
 {
 	glo_BusyList.push_back(this); 
 	m_Message = message;
@@ -60,14 +60,14 @@ void albaGUIBusyInfo::Show()
 		for (int i = 0; i < size + 2; i++)
 			printf("%c", 196);
 		printf("%c\n", 191);
-		printf("%c %s %c\n",179, m_Message.ToAscii(), 179);
+		printf("%c %s %c\n",179, m_Message.GetCStr(), 179);
 		printf("%c",192);
 		for (int i = 0; i < size + 2; i++)
 			printf("%c", 196);
 		printf("%c\n",217);
 	}
 	else if (m_WxBusy == NULL)
-			m_WxBusy = new wxBusyInfo(m_Message);
+			m_WxBusy = new wxBusyInfo(m_Message.GetCStr());
 }
 
 //----------------------------------------------------------------------------
@@ -77,7 +77,7 @@ void albaGUIBusyInfo::Hide()
 }
 
 //----------------------------------------------------------------------------
-void albaGUIBusyInfo::UpdateText(const wxString& message)
+void albaGUIBusyInfo::UpdateText(const albaString &message)
 {
 	m_Message = message;
 

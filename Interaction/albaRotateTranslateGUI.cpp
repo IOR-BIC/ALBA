@@ -62,10 +62,10 @@ void albaRotateTranslateGUI::CreateGui()
   m_Gui->Divider();
 
   // rotation axes
-  wxString rot_axes[5] = {"x", "y", "z", "view","normal view"};
+  albaString rot_axes[5] = {"x", "y", "z", "view","normal view"};
 
   // translation axes
-	wxString translation_type[10] = {"x", "y", "z", "view","normal view", "xy", "xz", "yz", "surface snap","surface snap with normal || x"}; 
+	albaString translation_type[10] = {"x", "y", "z", "view","normal view", "xy", "xz", "yz", "surface snap","surface snap with normal || x"}; 
 
   // rotation constraints
   m_Gui->Label("rotation constraints");

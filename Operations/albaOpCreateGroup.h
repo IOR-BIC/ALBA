@@ -31,7 +31,7 @@ class albaVME;
 class ALBA_EXPORT albaOpCreateGroup: public albaOp
 {
 public:
-  albaOpCreateGroup(const wxString &label = "CreateGroup");
+  albaOpCreateGroup(const albaString &label = "CreateGroup");
   ~albaOpCreateGroup(); 
 
   albaTypeMacro(albaOpCreateGroup, albaOp);

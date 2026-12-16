@@ -43,7 +43,7 @@ class ALBA_EXPORT albaOpVolumeResample: public albaOp
 {
 public:
              
-            	 albaOpVolumeResample(const wxString &label = "VolumeResample",bool showShadingPlane = false);
+            	 albaOpVolumeResample(const albaString &label = "VolumeResample",bool showShadingPlane = false);
 	virtual     ~albaOpVolumeResample();
 	virtual void OnEvent(albaEventBase *alba_event);
 	

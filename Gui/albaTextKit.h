@@ -21,6 +21,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaEvent.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
@@ -90,7 +91,7 @@ protected:
   double m_TextPosition[2]; ///< Position of the text in normalized view coordinate system. (0,0) is the lower left corner.
   albaString m_TextInView; ///< Text visualized inside the view.
   double m_TextOffset; ///< Offset in positioning the text
-  wxColor m_TextColor; ///< Color applied to text.
+  albaColor m_TextColor; ///< Color applied to text.
 
   vtkTextMapper	*m_TextMapper;
   vtkActor2D    *m_TextActor;

@@ -18,6 +18,7 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
@@ -36,6 +37,7 @@ class albaRWIBase;
 class vtkRenderer;
 class vtkCellPicker;
 class vtkAssemblyPath;
+class vtkImageData;
 
 //----------------------------------------------------------------------------
 // const :
@@ -75,7 +77,7 @@ albaView can be the base class for composed Views.
 class ALBA_EXPORT albaView: public albaObserver, public albaServiceClient, public albaObject
 {
 public:
-  albaView(const wxString &label = "View");
+  albaView(const albaString &label = "View");
   virtual ~albaView(); 
 
 	albaAbstractTypeMacro(albaView, albaObject);
@@ -102,7 +104,8 @@ public:
   virtual albaRWIBase *GetRWI()                                              {return NULL;};
   virtual vtkRenderer *GetFrontRenderer()                                    {return NULL;};
   virtual albaSceneGraph *GetSceneGraph()                                    {return NULL;};
-  virtual void      GetImage(wxBitmap &bmp, int magnification = 1)          {};
+  /** Fill image with the RGB picture of the view (unsigned char, first row at the bottom) */
+  virtual void      GetImage(vtkImageData *image, int magnification = 1)    {};
 
   /** Called to update all components that depends on Application Options.*/
   virtual void      OptionsUpdate()                                         {};
@@ -115,10 +118,10 @@ public:
   /** return the current pipe for the specified vme (if any exist at this moment) */
   virtual albaPipe* GetNodePipe(albaVME *vme) {return NULL;};
 
-  wxString  GetLabel() {return m_Label;};
-  wxString  GetName()  {return m_Name;};
-  void      SetLabel(wxString label)  {m_Label = label;};
-  void      SetName(wxString name)    {m_Name = name;};
+  albaString  GetLabel() {return m_Label;};
+  albaString  GetName()  {return m_Name;};
+  void      SetLabel(albaString label)  {m_Label = label;};
+  void      SetName(albaString name)    {m_Name = name;};
 
   virtual wxWindow*	GetWindow(){return m_Win;};
   /** Return the page that shows the view in the view area (albaGUIViewPage) */
@@ -130,7 +133,32 @@ public:
 
   virtual void		  SetFrame(wxWindow* f) {m_Frame = f;};
 
-  virtual void			OnSize(wxSizeEvent &size_event)	{};
+  /** Called when the view window changes size */
+  virtual void OnSize(int width, int height) {};
+
+  /** Resize the view window; when x and y are given, also move it inside its parent */
+  void SetSize(int width, int height, int x = -1, int y = -1);
+
+  /** Return the size of the view window */
+  void GetSize(int &width, int &height);
+
+  /** Move the view window inside the window of the given view and show it */
+  void ShowInsideView(albaView *container);
+
+  /** Close the view area page of the view, which deletes the view. Return false if the view is not in a page */
+  bool ClosePage(bool force = false);
+
+  /** Make the view area page of the view the active one */
+  void ActivatePage();
+
+  /** Hide and close the frame of the view */
+  void CloseFrame();
+
+  /** Destroy the frame of the view */
+  void DestroyFrame();
+
+  /** Return the position of the view window inside its parent */
+  void GetPosition(int &x, int &y);
 	    
   /** Set the vtk RenderWindow size. Used only for Linux (not necessary for Windows) */
   virtual void SetWindowSize(int w, int h) {};
@@ -167,8 +195,8 @@ public:
 	/** return an xpm-icon that can be used to represent this view */
 	virtual char ** GetIcon();
 
-	virtual wxColor GetBackgroundColor() { return m_BackgroundColor; };
-	virtual void SetBackgroundColor(wxColor color) = 0;
+	virtual albaColor GetBackgroundColor() { return m_BackgroundColor; };
+	virtual void SetBackgroundColor(albaColor color) = 0;
 
 
 	/** Returns CanSpin */
@@ -178,8 +206,11 @@ public:
 	void SetCanSpin(bool canSpin) { m_CanSpin = canSpin; }
 
 protected:
-  wxString       m_Label;
-  wxString       m_Name;
+  /** Create the view window as an empty container with the given background, hidden */
+  void CreateContainerWindow(const albaColor &background);
+
+  albaString       m_Label;
+  albaString       m_Name;
   wxWindow			*m_Win;
   wxWindow			*m_Frame;
   albaGUI      	*m_Gui;
@@ -194,7 +225,7 @@ protected:
   wxPrintData   *m_PrintData;
   albaString      m_HTMLText;
 
-	wxColor				m_BackgroundColor;
+	albaColor				m_BackgroundColor;
 
 	bool m_LightCopyEnabled;
 	bool m_CanSpin;

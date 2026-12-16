@@ -60,7 +60,7 @@ albaCxxTypeMacro(albaViewSliceBlendRX);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewSliceBlendRX::albaViewSliceBlendRX(wxString label)
+albaViewSliceBlendRX::albaViewSliceBlendRX(albaString label)
 : albaViewCompound(label, 1, 2)
 {
   //default values
@@ -264,7 +264,7 @@ albaGUI* albaViewSliceBlendRX::CreateGui()
   assert(m_Gui == NULL);
 	m_Gui = albaView::CreateGui();
 	
-  m_Gui->Label(_("Blend View"),true);
+  m_Gui->Label("Blend View",true);
 
   m_BlendGui = m_ChildViewList[BLEND_VIEW]->GetGui();
   m_Gui->AddGui(m_BlendGui);
@@ -290,16 +290,14 @@ void albaViewSliceBlendRX::CreateGuiView()
 {
   m_GuiView = new albaGUI(this);
 	
-  m_LutSliders = new albaGUILutSlider(m_GuiView,-1,wxPoint(0,0),wxSize(10,24));
+  m_LutSliders = new albaGUILutSlider(m_GuiView, -1, 500, 24, true);
   //EnableWidgets(m_CurrentVolume != NULL);
   m_LutSliders->SetListener(this);
-  m_LutSliders->SetMinSize(wxSize(500,24));
 
-	wxBoxSizer *lutsSizer = new wxBoxSizer(wxHORIZONTAL);
-  lutsSizer->Add(m_LutSliders,wxALIGN_CENTER|wxRIGHT);
-  
 	//Add lut slider to the gui view
-  m_GuiView->Add(lutsSizer);
+  m_GuiView->BeginRow();
+  m_GuiView->Add(m_LutSliders, 1);
+  m_GuiView->EndRow();
   m_GuiView->Reparent(m_Win);
   m_GuiView->FitGui();
   m_GuiView->Update();
@@ -351,7 +349,7 @@ void albaViewSliceBlendRX::LayoutSubView(int width, int height)
   for (c = 0; c < m_NumOfChildView; c++)
   {
     x_pos = c*(step_width + border);
-    m_ChildViewList[i]->GetWindow()->SetSize(x_pos, 0, step_width, height);
+    m_ChildViewList[i]->SetSize(step_width, height, x_pos, 0);
     i++;
   }  
 }

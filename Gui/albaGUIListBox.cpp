@@ -2,8 +2,8 @@
 
  Program: ALBA (Agile Library for Biomedical Applications)
  Module: albaGUIListBox
- Authors: Silvano Imboden
- 
+ Authors: Gianluigi Crimi
+
  Copyright (c) BIC
  All rights reserved. See Copyright.txt or
 
@@ -13,134 +13,150 @@
  PURPOSE.  See the above copyright notice for more information.
 
 =========================================================================*/
-
-
-#include "albaDefines.h" 
-//----------------------------------------------------------------------------
-// NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
-// This force to include Window,wxWidgets and VTK exactly in this order.
-// Failing in doing this will result in a run-time error saying:
-// "Failure#0: The value of ESP was not properly saved across a function call"
-//----------------------------------------------------------------------------
-
+#include "albaDefines.h"
 
 #include "albaGUIListBox.h"
+#include "albaGUI.h"
 #include "albaGUIValidator.h"
 
-//----------------------------------------------------------------------------
-// constants :
-//----------------------------------------------------------------------------
-#define ID_CLB 100
-//----------------------------------------------------------------------------
-// albaGUIListBox
-//----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaGUIListBox,albaGUIPanel)
-    EVT_LISTBOX ( ID_CLB, albaGUIListBox::OnSelect)
-    EVT_SIZE(albaGUIListBox::OnSize)
-END_EVENT_TABLE()
+#include <wx/listbox.h>
 
 //----------------------------------------------------------------------------
-albaGUIListBox::albaGUIListBox(wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style)
-:albaGUIPanel(parent,id,pos,size,style) 
-//----------------------------------------------------------------------------
+// The wx list of the gui with the given widget id
+static wxListBox *albaGUIGetListBox(albaGUI *gui, int widgetId)
 {
-  m_Listener = NULL;
-  m_PreventNotify = false;
-  m_ListBox = new wxListBox(this, ID_CLB, wxDefaultPosition, wxDefaultSize, 0,NULL,wxLB_SINGLE | wxLB_HSCROLL | wxLB_OWNERDRAW );
+	return (wxListBox *)wxWindow::FindWindowById(widgetId, gui);
 }
+
 //----------------------------------------------------------------------------
-albaGUIListBox::~albaGUIListBox( ) 
-//----------------------------------------------------------------------------
+albaGUIListBox::albaGUIListBox(albaGUI *gui, int widgetId)
 {
+	m_Gui = gui;
+	m_WidgetId = widgetId;
 }
+
+//----------------------------------------------------------------------------
+int albaGUIListBox::GetCount()
+{
+	return albaGUIGetListBox(m_Gui, m_WidgetId)->GetCount();
+}
+
+//----------------------------------------------------------------------------
+bool albaGUIListBox::IsEmpty()
+{
+	return albaGUIGetListBox(m_Gui, m_WidgetId)->IsEmpty();
+}
+
+//----------------------------------------------------------------------------
+albaString albaGUIListBox::GetString(int n)
+{
+	return albaGUIGetListBox(m_Gui, m_WidgetId)->GetString(n).ToAscii();
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::SetString(int n, const char *text)
+{
+	albaGUIGetListBox(m_Gui, m_WidgetId)->SetString(n, text);
+}
+
+//----------------------------------------------------------------------------
+int albaGUIListBox::FindString(const char *text)
+{
+	int n = albaGUIGetListBox(m_Gui, m_WidgetId)->FindString(text);
+	return n == wxNOT_FOUND ? NOT_FOUND : n;
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::Append(const char *text)
+{
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Append(text);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::Insert(const char *text, int pos)
+{
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Insert(text, pos);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::Append(const char *text, void *clientData)
+{
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Append(text, clientData);
+}
+
+//----------------------------------------------------------------------------
+void *albaGUIListBox::GetClientData(int n)
+{
+	return albaGUIGetListBox(m_Gui, m_WidgetId)->GetClientData(n);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::Delete(int n)
+{
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Delete(n);
+}
+
 //----------------------------------------------------------------------------
 void albaGUIListBox::Clear()
-//----------------------------------------------------------------------------
 {
-   m_ListBox->Clear();
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Clear();
 }
-//----------------------------------------------------------------------------
-void albaGUIListBox::AddItem(wxString label, bool checked)
-//----------------------------------------------------------------------------
-{
-	m_ListBox->Append(label);
-	int id = m_ListBox->GetCount()-1;
-	m_ListBox->SetSelection(id);
 
-	if(checked)
-	{
-		this->CheckItem(id);
-	}
-}
 //----------------------------------------------------------------------------
-void albaGUIListBox::RemoveItem(long id)
-//----------------------------------------------------------------------------
+int albaGUIListBox::GetSelection()
 {
-	m_ListBox->Delete(id);
+	int n = albaGUIGetListBox(m_Gui, m_WidgetId)->GetSelection();
+	return n == wxNOT_FOUND ? NOT_FOUND : n;
 }
-//----------------------------------------------------------------------------
-bool albaGUIListBox::IsChecked()
-//----------------------------------------------------------------------------
-{
-	int id = m_ListBox->GetSelection();
-	//@@@ if (m_ListBox->GetItem(id)->GetBackgroundColour() == wxColour("YELLOW"))
-	//@@@	 return true;
-	return false;
-}
-//----------------------------------------------------------------------------
-void albaGUIListBox::CheckItem(long id)
-//----------------------------------------------------------------------------
-{
-	//@@@ m_ListBox->GetItem(id)->SetBackgroundColour(wxColour("YELLOW"));
-}
-//----------------------------------------------------------------------------
-void albaGUIListBox::CheckSelectedItem()
-//----------------------------------------------------------------------------
-{
-	CheckItem((long)this->m_ListBox->GetSelection());
-}
-//----------------------------------------------------------------------------
-void albaGUIListBox::SetItemLabel(long id, wxString label)
-//----------------------------------------------------------------------------
-{
-	//bool check = this->IsChecked();
-	//m_ListBox->Delete(id);
-	//this->AddItem(label,check);
 
-  int idx = m_ListBox->GetSelection();
-  m_ListBox->SetSelection(idx,false);
-  m_ListBox->SetString(id,label); 
-  m_ListBox->SetSelection(idx,true);
-}
 //----------------------------------------------------------------------------
-void albaGUIListBox::SetItemLabel(wxString label)
-//----------------------------------------------------------------------------
+void albaGUIListBox::SetSelection(int n, bool select)
 {
-  int idx = m_ListBox->GetSelection();
-	SetItemLabel(idx,label);
+	albaGUIGetListBox(m_Gui, m_WidgetId)->SetSelection(n, select);
 }
+
 //----------------------------------------------------------------------------
-void albaGUIListBox::OnSelect(wxCommandEvent &event)
-//----------------------------------------------------------------------------
+void albaGUIListBox::Select(int n)
 {
-   int widget_id = this->GetId();
-   int index = event.GetInt();
-   m_ItemSelected = this->m_ListBox->GetStringSelection();
-   albaEventMacro(albaEvent(this, widget_id, (long)index) );
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Select(n);
 }
+
 //----------------------------------------------------------------------------
-void albaGUIListBox::OnSize(wxSizeEvent& event)
-//----------------------------------------------------------------------------
-{ 
-   m_ListBox->SetSize(event.GetSize());
-}
-//----------------------------------------------------------------------------
-void albaGUIListBox::Select( int id )
-//----------------------------------------------------------------------------
+albaString albaGUIListBox::GetStringSelection()
 {
-  m_ListBox->SetSelection(id);// needed line below because 
-                              // SetSelection doesn't rise event
-                              // wxEVT_COMMAND_LISTBOX_SELECTED
-                              // trapped from albaGUI
-  ((albaGUIValidator *)m_ListBox->GetValidator())->TransferFromWindow();
+	return albaGUIGetListBox(m_Gui, m_WidgetId)->GetStringSelection().ToAscii();
+}
+
+//----------------------------------------------------------------------------
+bool albaGUIListBox::SetStringSelection(const char *text)
+{
+	return albaGUIGetListBox(m_Gui, m_WidgetId)->SetStringSelection(text);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::NotifySelection()
+{
+	wxListBox *listBox = albaGUIGetListBox(m_Gui, m_WidgetId);
+	wxCommandEvent event(wxEVT_COMMAND_LISTBOX_SELECTED, listBox->GetId());
+	event.SetEventObject(listBox);
+	event.SetInt(listBox->GetSelection());
+	listBox->GetEventHandler()->ProcessEvent(event);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::TransferFromWindow()
+{
+	((albaGUIValidator *)albaGUIGetListBox(m_Gui, m_WidgetId)->GetValidator())->TransferFromWindow();
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::Enable(bool enable)
+{
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Enable(enable);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIListBox::Update()
+{
+	albaGUIGetListBox(m_Gui, m_WidgetId)->Update();
 }

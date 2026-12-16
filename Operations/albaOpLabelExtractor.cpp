@@ -59,7 +59,7 @@ albaCxxTypeMacro(albaOpLabelExtractor);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpLabelExtractor::albaOpLabelExtractor(const wxString& label) :
+albaOpLabelExtractor::albaOpLabelExtractor(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

@@ -33,6 +33,7 @@
 // forward declarations :
 //----------------------------------------------------------------------------
 class mmaMeter;
+class albaGUIListBox;
 class mmaMaterial;
 class vtkLineSource;
 class vtkLineSource;
@@ -363,7 +364,7 @@ protected:
   vtkALBASmartPointer<vtkPlane> m_PlaneClip;
   vtkALBASmartPointer<vtkClipPolyData> m_Clip;
 
-  wxListBox *m_ListBox;
+  albaGUIListBox *m_ListBox;
 	int        m_WrappedMode;
   int        m_WrapSide;
   int        m_WrapReverse;

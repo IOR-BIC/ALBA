@@ -32,7 +32,7 @@ class albaVMEVolumeGray;
 class ALBA_EXPORT albaOpFilterVolume: public albaOp
 {
 public:
-	albaOpFilterVolume(const wxString &label = "FilterVolume");
+	albaOpFilterVolume(const albaString &label = "FilterVolume");
 	~albaOpFilterVolume(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 	

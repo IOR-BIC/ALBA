@@ -98,6 +98,21 @@ ALBA_EXPORT void albaWarningMessage(const char *format, ...);
 ALBA_EXPORT void albaErrorMessage(const char *format, ...);
 /** open a message dialog and write a message */
 ALBA_EXPORT void albaMessage(const char *format, ...);
+
+/** Kind of message passed to the message handler */
+enum albaMessageType
+{
+  ALBA_MSG_LOG,         ///< albaLogMessage: write in the log area
+  ALBA_MSG_INFORMATION, ///< albaMessage: information dialog
+  ALBA_MSG_WARNING,     ///< albaWarningMessage: warning dialog
+  ALBA_MSG_ERROR,       ///< albaErrorMessage: error dialog
+};
+
+/** Function that shows or logs the messages of albaLogMessage, albaMessage, albaWarningMessage and albaErrorMessage */
+typedef void (*albaMessageHandler)(albaMessageType type, const char *message);
+
+/** Set the message handler (installed by the GUI library); NULL restores the default one, which writes to the console */
+ALBA_EXPORT void albaSetMessageHandler(albaMessageHandler handler);
 /** 
   reliable comparison test for floating point numbers. Extracted from article:
   "Work Around Floating-Point Accuracy/Comparison Problems" Article ID: Q69333

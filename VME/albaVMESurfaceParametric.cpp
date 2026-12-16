@@ -1012,11 +1012,11 @@ void albaVMESurfaceParametric::CreateGuiPlane()
 {
   m_GuiPlane= new albaGUI(this);
 
-  m_GuiPlane->Double(CHANGE_VALUE_PLANE,_("X Res"), &m_PlaneXRes);
-  m_GuiPlane->Double(CHANGE_VALUE_PLANE,_("Y Res"), &m_PlaneYRes);
-  m_GuiPlane->Vector(CHANGE_VALUE_PLANE,_("Origin"), m_PlaneOrigin);
-  m_GuiPlane->Vector(CHANGE_VALUE_PLANE,_("Point 1"), m_PlanePoint1);
-  m_GuiPlane->Vector(CHANGE_VALUE_PLANE,_("Point 2"), m_PlanePoint2);
+  m_GuiPlane->Double(CHANGE_VALUE_PLANE,"X Res", &m_PlaneXRes);
+  m_GuiPlane->Double(CHANGE_VALUE_PLANE,"Y Res", &m_PlaneYRes);
+  m_GuiPlane->Vector(CHANGE_VALUE_PLANE,"Origin", m_PlaneOrigin);
+  m_GuiPlane->Vector(CHANGE_VALUE_PLANE,"Point 1", m_PlanePoint1);
+  m_GuiPlane->Vector(CHANGE_VALUE_PLANE,"Point 2", m_PlanePoint2);
   assert(m_Gui);
   m_Gui->AddGui(m_GuiPlane);
 }
@@ -1025,9 +1025,9 @@ void albaVMESurfaceParametric::CreateGuiCube()
 {
   m_GuiCube = new albaGUI(this);
 
-  m_GuiCube->Double(CHANGE_VALUE_CUBE,_("X Length"), &m_CubeXLength);
-  m_GuiCube->Double(CHANGE_VALUE_CUBE,_("Y Length"), &m_CubeYLength);
-  m_GuiCube->Double(CHANGE_VALUE_CUBE,_("Z Length"), &m_CubeZLength);
+  m_GuiCube->Double(CHANGE_VALUE_CUBE,"X Length", &m_CubeXLength);
+  m_GuiCube->Double(CHANGE_VALUE_CUBE,"Y Length", &m_CubeYLength);
+  m_GuiCube->Double(CHANGE_VALUE_CUBE,"Z Length", &m_CubeZLength);
   assert(m_Gui);
   m_Gui->AddGui(m_GuiCube);
 }
@@ -1036,10 +1036,10 @@ void albaVMESurfaceParametric::CreateGuiCylinder()
 {
   m_GuiCylinder = new albaGUI(this);
 
-  m_GuiCylinder->Double(CHANGE_VALUE_CYLINDER,_("Height"), &m_CylinderHeight);
-  m_GuiCylinder->Double(CHANGE_VALUE_CYLINDER,_("Radius"), &m_CylinderRadius);
-  m_GuiCylinder->Double(CHANGE_VALUE_CYLINDER,_("Resolution"), &m_CylinderRes);
-  wxString orientationArray[3] = {_("X axis"),_("Y axis"),_("Z axis")};
+  m_GuiCylinder->Double(CHANGE_VALUE_CYLINDER,"Height", &m_CylinderHeight);
+  m_GuiCylinder->Double(CHANGE_VALUE_CYLINDER,"Radius", &m_CylinderRadius);
+  m_GuiCylinder->Double(CHANGE_VALUE_CYLINDER,"Resolution", &m_CylinderRes);
+  albaString orientationArray[3] = {"X axis","Y axis","Z axis"};
   m_GuiCylinder->Radio(CHANGE_VALUE_CYLINDER,"Orientation", &m_CylinderOrientationAxis, 3,orientationArray);
   assert(m_Gui);
   m_Gui->AddGui(m_GuiCylinder);
@@ -1050,11 +1050,11 @@ void albaVMESurfaceParametric::CreateGuiCone()
 {
   m_GuiCone = new albaGUI(this);
 
-  m_GuiCone->Double(CHANGE_VALUE_CONE,_("Height"), &m_ConeHeight);
-  m_GuiCone->Double(CHANGE_VALUE_CONE,_("Radius"), &m_ConeRadius);
-  m_GuiCone->Double(CHANGE_VALUE_CONE,_("Resolution"), &m_ConeRes);
+  m_GuiCone->Double(CHANGE_VALUE_CONE,"Height", &m_ConeHeight);
+  m_GuiCone->Double(CHANGE_VALUE_CONE,"Radius", &m_ConeRadius);
+  m_GuiCone->Double(CHANGE_VALUE_CONE,"Resolution", &m_ConeRes);
   m_GuiCone->Bool(CHANGE_VALUE_CONE,"Cap", &m_ConeCapping); // Open or closed cone
-  wxString orientationArray[3] = {_("X axis"),_("Y axis"),_("Z axis")};
+  albaString orientationArray[3] = {"X axis","Y axis","Z axis"};
   m_GuiCone->Radio(CHANGE_VALUE_CONE,"Orientation", &m_ConeOrientationAxis, 3,orientationArray);
   assert(m_Gui);
   m_Gui->AddGui(m_GuiCone);
@@ -1064,9 +1064,9 @@ void albaVMESurfaceParametric::CreateGuiSphere()
 {
   m_GuiSphere = new albaGUI(this);
 
-  m_GuiSphere->Double(CHANGE_VALUE_SPHERE,_("Radius"), &m_SphereRadius);
-  m_GuiSphere->Double(CHANGE_VALUE_SPHERE,_("Phi res"), &m_SpherePhiRes);
-  m_GuiSphere->Double(CHANGE_VALUE_SPHERE,_("Theta res"), &m_SphereTheRes);
+  m_GuiSphere->Double(CHANGE_VALUE_SPHERE,"Radius", &m_SphereRadius);
+  m_GuiSphere->Double(CHANGE_VALUE_SPHERE,"Phi res", &m_SpherePhiRes);
+  m_GuiSphere->Double(CHANGE_VALUE_SPHERE,"Theta res", &m_SphereTheRes);
   assert(m_Gui);
   m_Gui->AddGui(m_GuiSphere);
 }
@@ -1075,11 +1075,11 @@ void albaVMESurfaceParametric::CreateGuiEllipsoid()
 {
   m_GuiEllipsoid = new albaGUI(this);
 
-  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,_("X Length"), &m_EllipsoidXLenght);
-  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,_("Y Length"), &m_EllipsoidYLenght);
-  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,_("Z Length"), &m_EllipsoidZLenght);
-  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,_("Phi res"), &m_EllipsoidPhiRes);
-  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,_("Theta res"), &m_EllipsoidTheRes);
+  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,"X Length", &m_EllipsoidXLenght);
+  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,"Y Length", &m_EllipsoidYLenght);
+  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,"Z Length", &m_EllipsoidZLenght);
+  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,"Phi res", &m_EllipsoidPhiRes);
+  m_GuiEllipsoid->Double(CHANGE_VALUE_ELLIPSOID,"Theta res", &m_EllipsoidTheRes);
   assert(m_Gui);
   m_Gui->AddGui(m_GuiEllipsoid);
 }
@@ -1088,12 +1088,12 @@ void albaVMESurfaceParametric::CreateGuiTruncatedCone()
 {
 	m_GuiTruncatedCone = new albaGUI(this);
 
-	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, _("Height"), &m_TruncatedConeHeight);
-	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, _("Up Radius"), &m_TruncatedConeUpperDiameter);
-	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, _("Dw Radius"), &m_TruncatedConeLowerDiameter);
-	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, _("Resolution"), &m_TruncatedConeRes);
+	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, "Height", &m_TruncatedConeHeight);
+	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, "Up Radius", &m_TruncatedConeUpperDiameter);
+	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, "Dw Radius", &m_TruncatedConeLowerDiameter);
+	m_GuiTruncatedCone->Double(CHANGE_VALUE_TRUNCATED_CONE, "Resolution", &m_TruncatedConeRes);
 	m_GuiTruncatedCone->Bool(CHANGE_VALUE_TRUNCATED_CONE, "Cap", &m_TruncatedConeCapping); // Open or closed cone
-	wxString orientationArray[3] = { _("X axis"),_("Y axis"),_("Z axis") };
+	albaString orientationArray[3] = { "X axis","Y axis","Z axis" };
 	m_GuiTruncatedCone->Radio(CHANGE_VALUE_TRUNCATED_CONE, "Orientation", &m_TruncatedConeOrientationAxis, 3, orientationArray);
 	assert(m_Gui);
 	m_Gui->AddGui(m_GuiTruncatedCone);
@@ -1103,12 +1103,12 @@ void albaVMESurfaceParametric::CreateGuiEllipticCylinder()
 {
 	m_GuiEllipticCylinder = new albaGUI(this);
 
-	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, _("Height"), &m_EllipticCylinderHeight);
-	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, _("R1"), &m_EllipticCylinderR1);
-	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, _("R2"), &m_EllipticCylinderR2);
-	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, _("Resolution"), &m_EllipticCylinderRes);
+	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, "Height", &m_EllipticCylinderHeight);
+	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, "R1", &m_EllipticCylinderR1);
+	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, "R2", &m_EllipticCylinderR2);
+	m_GuiEllipticCylinder->Double(CHANGE_VALUE_ELLIPTIC_CYLINDER, "Resolution", &m_EllipticCylinderRes);
 	m_GuiEllipticCylinder->Bool(CHANGE_VALUE_ELLIPTIC_CYLINDER, "Cap", &m_EllipticCylinderCapping); // Open or closed cylinder
-	wxString orientationArray[3] = { _("X axis"),_("Y axis"),_("Z axis") };
+	albaString orientationArray[3] = { "X axis","Y axis","Z axis" };
 	m_GuiEllipticCylinder->Radio(CHANGE_VALUE_ELLIPTIC_CYLINDER, "Orientation", &m_EllipticCylinderOrientationAxis, 3, orientationArray);
 	
 	assert(m_Gui);
@@ -1121,7 +1121,7 @@ albaGUI* albaVMESurfaceParametric::CreateGui()
 	albaVME::CreateGui();
 	if (m_Gui)
 	{
-		wxString geometryType[8] = { "Sphere", "Cone", "Cylinder", "Cube", "Plane", "Ellipsoid", "Truncated Cone", "Elliptic Cylinder", };
+		albaString geometryType[8] = { "Sphere", "Cone", "Cylinder", "Cube", "Plane", "Ellipsoid", "Truncated Cone", "Elliptic Cylinder", };
 		m_Gui->Combo(ID_GEOMETRY_TYPE, "", &m_GeometryType, 8, geometryType);
 		m_Gui->Divider();
 		

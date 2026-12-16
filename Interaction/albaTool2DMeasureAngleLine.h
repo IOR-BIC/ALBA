@@ -61,8 +61,8 @@ public:
 	void GetMeasureLinePoints(int index, double *point1, double *point2, double * point3, double * point4);
 	void GetCenter(int index, double *center);
 
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 	double GetMeasureAngle(int idx);
 	double CalculateAngle(double * point1, double * point2, double * point3, double * point4);

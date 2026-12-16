@@ -40,7 +40,7 @@ albaCxxTypeMacro(albaOpSubdivide);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpSubdivide::albaOpSubdivide(const wxString &label) :
+albaOpSubdivide::albaOpSubdivide(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

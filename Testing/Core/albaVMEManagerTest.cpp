@@ -201,12 +201,6 @@ void albaVMEManagerTest::ZIPOpenTest()
   albaString filename = ALBA_DATA_ROOT;
   filename << "\\Test_VMEManager\\test.zmsf";
 
-  if(m_Manager->m_FileSystem == NULL)
-  {
-    m_Manager->m_FileSystem  = new wxFileSystem();
-  }
-  m_Manager->m_FileSystem->AddHandler(new wxLocalFSHandler());
-
   // test open with file name
   // Beware: Error message are not handled so this method must be completed successfully
   albaString msfFile = albaString(m_Manager->ZIPOpen(filename));

@@ -39,7 +39,7 @@ albaCxxTypeMacro(albaOpCleanSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCleanSurface::albaOpCleanSurface(const wxString &label) :
+albaOpCleanSurface::albaOpCleanSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

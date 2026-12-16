@@ -53,7 +53,7 @@ public:
 
 	};
 	/** Constructor. */
-	albaOpFilterImage(wxString label = "Filter Image");
+	albaOpFilterImage(albaString label = "Filter Image");
 
 	/** Destructor. */
 	~albaOpFilterImage();

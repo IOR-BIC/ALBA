@@ -124,7 +124,7 @@ albaGUI *albaPipePointCloudSlice::CreateGui()
 
 	m_Gui->Divider();
 	m_Gui->Double(ID_TOLERANCE, "Tolerance:", &m_Tolerance, 0, 1);
-	m_Gui->FloatSlider(ID_THICKNESS, _("Size:"), &m_Border, 1.0, 10.0);
+	m_Gui->FloatSlider(ID_THICKNESS, "Size:", &m_Border, 1.0, 10.0);
 	SetRepresentation((REPRESENTATIONS)m_Representation);
 	m_Gui->Divider(2);
 	m_Gui->Bool(ID_USE_VTK_PROPERTY, "Property", &m_UseVTKProperty, 1);

@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,7 @@
 
 #include "albaOpVOIDensity.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 
 #include "albaVME.h"
 
@@ -61,7 +63,7 @@
 albaCxxTypeMacro(albaOpVOIDensity);
 
 //----------------------------------------------------------------------------
-albaOpVOIDensity::albaOpVOIDensity(const wxString &label) 
+albaOpVOIDensity::albaOpVOIDensity(const albaString &label) 
 : albaOp(label)
 {
 	m_OpType	= OPTYPE_OP;

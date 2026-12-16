@@ -48,7 +48,7 @@ class ALBA_EXPORT albaViewImageCompound: public albaViewCompound
 {
 public:
   /** constructor. */
-  albaViewImageCompound(wxString label = "View Single Slice Compound", int num_row = 1, int num_col = 1);
+  albaViewImageCompound(albaString label = "View Single Slice Compound", int num_row = 1, int num_col = 1);
   /** destructor. */
   virtual ~albaViewImageCompound(); 
 

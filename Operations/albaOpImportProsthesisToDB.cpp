@@ -14,6 +14,7 @@ PURPOSE. See the above copyright notice for more information.
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the APP must include "appDefines.h" as first.
 // This force to include Window, wxWidgets and VTK exactly in this order.
@@ -40,7 +41,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpImportProsthesisToDB);
 
 //----------------------------------------------------------------------------
-albaOpImportProsthesisToDB::albaOpImportProsthesisToDB(wxString label) :albaOp(label)
+albaOpImportProsthesisToDB::albaOpImportProsthesisToDB(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_IMPORTER;
 	m_Canundo = true;

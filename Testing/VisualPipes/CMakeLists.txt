@@ -34,19 +34,8 @@ SET(PROJECT_SRCS
 	albaPipeWrappedMeterTest.h albaPipeWrappedMeterTest.cpp
 	albaPipeCompoundTest.h albaPipeCompoundTest.cpp
 	albaPipeCompoundVolumeTest.h albaPipeCompoundVolumeTest.cpp
-	albaPipeCompoundVolumefixedScalarsTest.h albaPipeCompoundVolumeFixedScalarsTest.cpp
 	albaVisualPipePolylineGraphTest.h albaVisualPipePolylineGraphTest.cpp
 	albaPipeSurfaceEditorTest.h albaPipeSurfaceEditorTest.cpp
-	albaPipeTensorFieldSurfaceTest.h albaPipeTensorFieldSurfaceTest.cpp
-	albaPipeVectorFieldSurfaceTest.h albaPipeVectorFieldSurfaceTest.cpp
-	albaPipeVectorFieldGlyphsTest.h albaPipeVectorFieldGlyphsTest.cpp
-	albaPipeVectorFieldMapWithArrowsTest.h albaPipeVectorFieldMapWithArrowsTest.cpp
-	albaPipeTensorFieldSliceTest.h albaPipeTensorFieldSliceTest.cpp
-	albaPipeVectorFieldSliceTest.h albaPipeVectorFieldSliceTest.cpp
-	albaPipeTensorFieldGlyphsTest.h albaPipeTensorFieldGlyphsTest.cpp
-	albaPipeTensorFieldTest.h albaPipeTensorFieldTest.cpp
-	albaPipeVectorFieldTest.h albaPipeVectorFieldTest.cpp
-	albaPipeCompoundVolumeIsosurfaceTest.h albaPipeCompoundVolumeIsosurfaceTest.cpp
 	albaPipePointCloudTest.cpp albaPipePointCloudTest.h
 	albaPipePointCloudSliceTest.h albaPipePointCloudSliceTest.cpp
 )
@@ -55,10 +44,7 @@ IF (NOT DISABLE_GPU_VOLUME_RENDERING_TESTS)
 SET(PROJECT_SRCS ${PROJECT_SRCS}
 	albaPipeVolumeDRRTest.h albaPipeVolumeDRRTest.cpp
 	albaPipeVolumeMIPTest.h albaPipeVolumeMIPTest.cpp
-	albaPipeCompoundVolumeDRRTest.h albaPipeCompoundVolumeDRRTest.cpp
 	albaPipeRayCastTest.h albaPipeRayCastTest.cpp
-	albaPipeCompoundVolumeMIPTest.h albaPipeCompoundVolumeMIPTest.cpp
-	albaPipeCompoundVolumeVRTest.h albaPipeCompoundVolumeVRTest.cpp
 )
 ENDIF (NOT DISABLE_GPU_VOLUME_RENDERING_TESTS)
 	

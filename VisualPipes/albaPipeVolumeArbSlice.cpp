@@ -581,7 +581,7 @@ albaGUI *albaPipeVolumeArbSlice::CreateGui()
   m_Vme->GetOutput()->GetVMELocalBounds(b);
 	m_Gui->Divider();
 //   m_Gui->Bool(ID_ENABLE_GPU, "Enable GPU", &m_EnableGPU, 1, 
-//     _("Enables / disables GPU support for slicing. GPU slicing is typically faster but may produce wrong results on some hardware."));
+//     "Enables / disables GPU support for slicing. GPU slicing is typically faster but may produce wrong results on some hardware.");
   m_Gui->Bool(ID_ENABLE_TRILINEAR_INTERPOLATION,"Interpolation",&m_TrilinearInterpolationOn,1,"Enable/Disable tri-linear interpolation on slices");
   return m_Gui;
 }

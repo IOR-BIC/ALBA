@@ -35,7 +35,7 @@ class ALBA_EXPORT albaOpNearestLandmark : public albaOp
 {
 public:
 	/** Constructor. */
-	albaOpNearestLandmark(wxString label = "Closest Landmark on Surface");
+	albaOpNearestLandmark(albaString label = "Closest Landmark on Surface");
 
 	/** Destructor. */
 	~albaOpNearestLandmark();

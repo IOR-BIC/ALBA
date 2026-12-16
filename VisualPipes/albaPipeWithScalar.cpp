@@ -26,6 +26,7 @@
 #include "albaPipeWithScalar.h"
 #include "albaSceneNode.h"
 #include "albaGUI.h"
+#include "albaGUIComboBox.h"
 #include "albaGUIMaterialButton.h"
 #include "albaAxes.h"
 #include "mmaMaterial.h"
@@ -179,14 +180,14 @@ void albaPipeWithScalar::ManageScalarOnExecutePipe(vtkDataSet * dataSet)
 void albaPipeWithScalar::CreateScalarsGui(albaGUI *gui)
 {
   gui->Divider(2);
-	gui->Bool(ID_SCALAR_MAP_ACTIVE,_("Enable scalar field mapping"), &m_ScalarMapActive, 1);
+	gui->Bool(ID_SCALAR_MAP_ACTIVE,"Enable scalar field mapping", &m_ScalarMapActive, 1);
 	m_ScalarComboBox=gui->Combo(ID_SCALARS,"",&m_ScalarIndex,m_NumberOfArrays,m_ScalarsInComboBoxNames);
 	m_ComponentsComboBox = gui->Combo(ID_COMPONENTS, "", &m_ComponentIndex, m_NumberOfComponents, NULL);
 
 	gui->Divider();
-	gui->Bool(ID_PROBE_MAPS, _("Enable Volume Scalar Probe Map"), &m_ProbeMapActive, 1);
+	gui->Bool(ID_PROBE_MAPS, "Enable Volume Scalar Probe Map", &m_ProbeMapActive, 1);
 	gui->Button(ID_SELECT_PROBE_VME, &m_ProbeVolName, "Select Volume...","Select Scalar Source Volume");
-	wxString probeModes[] = { "Density", "Distance" };
+	albaString probeModes[] = { "Density", "Distance" };
 	gui->Combo(ID_PROBE_MODE, "Mode", &m_ProbeMode, 2, probeModes, "Density: volume value at points\nDistance: distance along normals to the target isosurface");
 	gui->Double(ID_PROBE_TARGET, "Target", &m_ProbeTarget, MINDOUBLE, MAXDOUBLE, -1, "Isosurface value used in distance mode");
 	gui->Double(ID_PROBE_MAX_DISTANCE, "Max dist.", &m_ProbeMaxDistance, 0, MAXDOUBLE, -1, "Maximum distance searched along normals");
@@ -195,7 +196,7 @@ void albaPipeWithScalar::CreateScalarsGui(albaGUI *gui)
 
 	m_LutSwatch = gui->Lut(ID_LUT, "Lut", m_Table);
 
-	m_LutSlider = new albaGUILutSlider(gui, ID_LUT_SLIDER, wxPoint(0, 0), wxSize(304, 22), wxBORDER_NONE);
+	m_LutSlider = new albaGUILutSlider(gui, ID_LUT_SLIDER, 304, 22, false);
 	m_LutSlider->SetListener(this);
 	m_LutSlider->SetFloatingPointTextOn();
 	if (m_Table)
@@ -207,8 +208,8 @@ void albaPipeWithScalar::CreateScalarsGui(albaGUI *gui)
 
 	gui->Button(ID_SHOW_HISTOGRAM, "Show Histogram");
 
-	wxString numStrs[] = { "Three","Four","Five","Six","Seven","Eight","Nine","Ten" };
-	wxString posStrs[] = { "Top", "Bottom", "Left", "Right" };
+	albaString numStrs[] = { "Three","Four","Five","Six","Seven","Eight","Nine","Ten" };
+	albaString posStrs[] = { "Top", "Bottom", "Left", "Right" };
 
 	gui->Bool(ID_ENABLE_SCALAR_BAR, "Show scalar bar", &m_ShowScalarBar, 1);
 	gui->Combo(ID_SCALAR_BAR_LAB_N, "Label Number",  &m_ScalarBarLabNum, 8,numStrs);
@@ -305,7 +306,7 @@ void albaPipeWithScalar::OnEvent(albaEventBase *alba_event)
 			break;
 			case ID_SELECT_PROBE_VME:
 			{
-				albaVME *vme = GetLogicManager()->ChooseVME(_("Choose Probe Map Volume"), &albaPipeWithScalar::VolumeAccept);
+				albaVME *vme = GetLogicManager()->ChooseVME("Choose Probe Map Volume", &albaPipeWithScalar::VolumeAccept);
 				if (vme == NULL)
 					return;
 
@@ -414,7 +415,7 @@ void albaPipeWithScalar::CreateHistogramDialog()
 	DeleteHistogramDialog();
 	m_Dialog = new albaGUIDialog("Histogram", albaRESIZABLE | albaCLOSEWINDOW, this);
 	albaGUI *gui = new albaGUI(this);
-	m_Histogram = new albaGUIHistogramWidget(gui, -1, wxPoint(0, 0), wxSize(630, 660), wxTAB_TRAVERSAL, true);
+	m_Histogram = new albaGUIHistogramWidget(gui, -1, 630, 660, true);
 	m_Histogram->SetListener(this);
 	gui->Add(m_Histogram, 1);
 	gui->AddGui(m_Histogram->GetGui());
@@ -422,8 +423,7 @@ void albaPipeWithScalar::CreateHistogramDialog()
 	gui->Update();
 
 	m_Dialog->Add(gui, 1);
-	m_Dialog->SetMinSize(wxSize(630, 660));
-	m_Dialog->SetSize(wxSize(630, 660));
+	m_Dialog->SetDialogSize(630, 660);
 	m_Dialog->Show();
 	m_Dialog->Fit();
 	m_Dialog->FitInside();
@@ -431,7 +431,7 @@ void albaPipeWithScalar::CreateHistogramDialog()
 	UpdateVisualizationWithNewSelectedScalars();
 }
 
-wxString albaPipeWithScalar::GetScalarName(int id) const
+albaString albaPipeWithScalar::GetScalarName(int id) const
 {
 	if (id < 0 || id >= m_NumberOfArrays)
 		return "";
@@ -568,14 +568,10 @@ void albaPipeWithScalar::UpdateComponentsMangaement()
 
 		m_ComponentIndex = 0;
 
-		m_ComponentsComboBox->Freeze();
 		m_ComponentsComboBox->Clear();
 
 		for (int i = 0; i < m_NumberOfComponents; i++)
 			m_ComponentsComboBox->Append(GetComponentName(scalars, i).GetCStr());
-		
-		// update items
-		m_ComponentsComboBox->Thaw();
 
 		EnableDisableGuiComponents();
 	}
@@ -627,7 +623,7 @@ void albaPipeWithScalar::UpdateScalarBarTitle()
 		else
 		{
 			albaString title;
-			title.Printf("%s\n%s", m_ScalarsVTKName[m_ScalarIndex].ToAscii(), GetComponentName(scalars,m_ComponentIndex).GetCStr());
+			title.Printf("%s\n%s", m_ScalarsVTKName[m_ScalarIndex].GetCStr(), GetComponentName(scalars,m_ComponentIndex).GetCStr());
 			m_ScalarBarActor->SetTitle(title);
 		}
 	}
@@ -643,7 +639,7 @@ void albaPipeWithScalar::CreateFieldDataControlArrays()
   int numPointScalars = pointData->GetNumberOfArrays();
 	int numCellScalars = cellData->GetNumberOfArrays();
 
-  wxString *tempScalarsPointsName=new wxString[numPointScalars + numCellScalars];
+  albaString *tempScalarsPointsName=new albaString[numPointScalars + numCellScalars];
   int count=0;
 
   int pointArrayNumber;
@@ -665,8 +661,8 @@ void albaPipeWithScalar::CreateFieldDataControlArrays()
       tempScalarsPointsName[count-1]=cellData->GetArrayName(cellArrayNumber);
     }
   }
-	m_ScalarsInComboBoxNames = new wxString[count];
-  m_ScalarsVTKName = new wxString[count];
+	m_ScalarsInComboBoxNames = new albaString[count];
+  m_ScalarsVTKName = new albaString[count];
 
   for(int j=0;j<count;j++)
   {

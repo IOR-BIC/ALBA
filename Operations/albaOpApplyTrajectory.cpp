@@ -53,7 +53,7 @@ albaCxxTypeMacro(albaOpApplyTrajectory);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpApplyTrajectory::albaOpApplyTrajectory(const wxString &label) :
+albaOpApplyTrajectory::albaOpApplyTrajectory(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

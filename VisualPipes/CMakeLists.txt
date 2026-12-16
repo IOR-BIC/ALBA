@@ -20,18 +20,8 @@ SET(PROJECT_SRCS
   albaPipeWrappedMeter.cpp  					albaPipeWrappedMeter.h
   albaPipeSurfaceEditor.cpp  				albaPipeSurfaceEditor.h
   albaVisualPipePolylineGraph.cpp  			albaVisualPipePolylineGraph.h
-  albaPipeVectorField.cpp  					albaPipeVectorField.h
-  albaPipeVectorFieldMapWithArrows.cpp  		albaPipeVectorFieldMapWithArrows.h
-  albaPipeVectorFieldGlyphs.cpp  			albaPipeVectorFieldGlyphs.h
-  albaPipeVectorFieldSurface.cpp  			albaPipeVectorFieldSurface.h
-  albaPipeVectorFieldSlice.cpp  				albaPipeVectorFieldSlice.h
-  albaPipeTensorField.cpp  					albaPipeTensorField.h
-  albaPipeTensorFieldGlyphs.cpp  			albaPipeTensorFieldGlyphs.h
-  albaPipeTensorFieldSurface.cpp  			albaPipeTensorFieldSurface.h
-  albaPipeTensorFieldSlice.cpp  				albaPipeTensorFieldSlice.h
   albaPipeCompound.cpp  						albaPipeCompound.h
   albaPipeCompoundVolume.cpp  				albaPipeCompoundVolume.h
-  albaPipeCompoundVolumeFixedScalars.cpp  	albaPipeCompoundVolumeFixedScalars.h
   albaPipeSlice.cpp  						albaPipeSlice.h
   albaPipeMeshSlice.cpp  					albaPipeMeshSlice.h
   albaPipePolylineSlice.cpp  				albaPipePolylineSlice.h

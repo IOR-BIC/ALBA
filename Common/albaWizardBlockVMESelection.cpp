@@ -26,7 +26,7 @@
 #include "albaVME.h"
 #include "albaWizardBlockVMESelection.h"
 
-wxString globalAccept;
+albaString globalAccept;
 
 
 //----------------------------------------------------------------------------

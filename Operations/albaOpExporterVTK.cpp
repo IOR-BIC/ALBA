@@ -26,6 +26,7 @@
 #include "albaOpExporterVTK.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "vtkALBASmartPointer.h"
 #include "albaVMELandmarkCloud.h"
@@ -48,7 +49,7 @@
 albaCxxTypeMacro(albaOpExporterVTK);
 
 //----------------------------------------------------------------------------
-albaOpExporterVTK::albaOpExporterVTK(const wxString &label) : albaOp(label)
+albaOpExporterVTK::albaOpExporterVTK(const albaString &label) : albaOp(label)
 {
   m_OpType  = OPTYPE_EXPORTER;
   m_Canundo = true;

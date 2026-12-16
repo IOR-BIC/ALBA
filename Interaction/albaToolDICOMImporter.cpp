@@ -86,7 +86,7 @@ albaToolDICOMImporter::albaToolDICOMImporter()
 	m_GizmoStatus = NORMAL_MODALITY;
 	m_SliceSize[0] = m_SliceSize[1] = 0;
 	m_Delta = 0;
-	m_CurrentArrow = wxCURSOR_NONE;
+	m_CurrentArrow = ALBA_CURSOR_NONE;
 	m_Renderer = NULL; // the smart pointer creates a renderer by default
 }
 
@@ -243,30 +243,30 @@ void albaToolDICOMImporter::MoveCropPlane(double x, double y)
 //------------------------------------------------------------------------------
 void albaToolDICOMImporter::UpdateCursor(albaRWIBase *rwi)
 {
-	wxStockCursor newArrow = m_CurrentArrow;
+	albaCursorType newArrow = m_CurrentArrow;
 	switch (m_SideToBeDragged)
 	{
 		case UP_SIDE:
 		case BOTTOM_SIDE:
-			newArrow = wxCURSOR_SIZENS;
+			newArrow = ALBA_CURSOR_SIZENS;
 			break;
 		case UP_RIGHT_SIDE:
 		case BOTTOM_LEFT_SIDE:
-			newArrow = wxCURSOR_SIZENESW;
+			newArrow = ALBA_CURSOR_SIZENESW;
 			break;
 		case BOTTOM_RIGHT_SIDE:
 		case UP_LEFT_SIDE:
-			newArrow = wxCURSOR_SIZENWSE;
+			newArrow = ALBA_CURSOR_SIZENWSE;
 			break;
 		case LEFT_SIDE:
 		case RIGHT_SIDE:
-			newArrow = wxCURSOR_SIZEWE;
+			newArrow = ALBA_CURSOR_SIZEWE;
 			break;
 		case NEW_BOX:
-			newArrow = wxCURSOR_PENCIL;
+			newArrow = ALBA_CURSOR_PENCIL;
 			break;
 		case NO_DRAGGING:
-			newArrow = wxCURSOR_ARROW;
+			newArrow = ALBA_CURSOR_ARROW;
 			break;
 		default:
 			break;
@@ -275,7 +275,7 @@ void albaToolDICOMImporter::UpdateCursor(albaRWIBase *rwi)
 	if (newArrow != m_CurrentArrow && rwi)
 	{
 		m_CurrentArrow = newArrow;
-		rwi->SetCursor(wxCursor(m_CurrentArrow));
+		albaCursor::SetCursor(rwi, m_CurrentArrow);
 	}
 }
 

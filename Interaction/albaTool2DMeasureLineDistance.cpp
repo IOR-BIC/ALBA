@@ -607,7 +607,7 @@ void albaTool2DMeasureLineDistance::GetMeasureLinePoints(int index, double *poin
 
 /// LOAD/SAVE ///////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureLineDistance::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasureLineDistance::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasureLineDistancePoint1") && input->GetTagArray()->IsTagPresent(tag + "MeasureLineDistancePoint1"))
 	{
@@ -653,7 +653,7 @@ bool albaTool2DMeasureLineDistance::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureLineDistance::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasureLineDistance::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nLines = GetMeasureCount();

@@ -63,7 +63,7 @@ enum REGISTRATION_SIDE
 };
 
 //----------------------------------------------------------------------------
-albaOpIterativeRegistration::albaOpIterativeRegistration(wxString label) 
+albaOpIterativeRegistration::albaOpIterativeRegistration(albaString label) 
 : albaOp(label)
 //----------------------------------------------------------------------------
 {

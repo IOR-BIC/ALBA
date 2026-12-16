@@ -33,6 +33,7 @@
 #include "albaIndent.h"
 #include "albaDataPipeCustom.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaAbsMatrixPipe.h"
 #include "vtkALBASmartPointer.h"
 
@@ -1583,33 +1584,33 @@ albaGUI* albaVMEWrappedMeter::CreateGui()
   int num_mode = 3;
 	int num_wrap = 3;
 
-	const wxString wrap_choices_string[] = {_("Manual"), _("Automated"), _("IOR_automated")};
+	const albaString wrap_choices_string[] = {"Manual", "Automated", "IOR_automated"};
 
   m_Gui = albaVME::CreateGui(); // Called to show info about vmes' type and name
   m_Gui->SetListener(this);
   m_Gui->Divider();
-  m_Gui->Combo(ID_WRAPPED_METER_MODE,_("Wrap"),&m_WrappedMode,num_wrap,wrap_choices_string,_("Choose the meter mode"));
+  m_Gui->Combo(ID_WRAPPED_METER_MODE,"Wrap",&m_WrappedMode,num_wrap,wrap_choices_string,"Choose the meter mode");
 	m_Gui->Divider();
 
 	albaVME *start_vme = GetStartVME();
-  m_StartVmeName = start_vme ? start_vme->GetName() : _("none");
-  m_Gui->Button(ID_START_METER_LINK,&m_StartVmeName,_("Start"), _("Select the start vme for the meter"));
+  m_StartVmeName = start_vme ? start_vme->GetName() : "none";
+  m_Gui->Button(ID_START_METER_LINK,&m_StartVmeName,"Start", "Select the start vme for the meter");
 
   albaVME *end_vme1 = GetEnd1VME();
-  m_EndVme1Name = end_vme1 ? end_vme1->GetName() : _("none");
-  m_Gui->Button(ID_END1_METER_LINK,&m_EndVme1Name,_("End 1"), _("Select the end vme for point distance"));
+  m_EndVme1Name = end_vme1 ? end_vme1->GetName() : "none";
+  m_Gui->Button(ID_END1_METER_LINK,&m_EndVme1Name,"End 1", "Select the end vme for point distance");
 
   
   albaVME *wrapped_vme = GetWrappedVME();
-  m_WrappedVmeName = wrapped_vme ? wrapped_vme->GetName() : _("none");
-  m_Gui->Button(ID_WRAPPED_METER_LINK,&m_WrappedVmeName,_("Wrapped"), _("Select the vme representing Vme to be wrapped"));
+  m_WrappedVmeName = wrapped_vme ? wrapped_vme->GetName() : "none";
+  m_Gui->Button(ID_WRAPPED_METER_LINK,&m_WrappedVmeName,"Wrapped", "Select the vme representing Vme to be wrapped");
   m_Gui->Bool(ID_WRAPPED_SIDE,"Reverse direction", &m_WrapSide ,1);
 
   m_Gui->Enable(ID_WRAPPED_METER_LINK, m_WrappedMode == AUTOMATED_WRAP || m_WrappedMode == IOR_AUTOMATED_WRAP);
   m_Gui->Enable(ID_WRAPPED_SIDE, m_WrappedMode == AUTOMATED_WRAP);
   m_Gui->Enable(ID_WRAPPED_REVERSE, m_WrappedMode == AUTOMATED_WRAP);
 
-  m_Gui->Label(_("MidPoints"), true);
+  m_Gui->Label("MidPoints", true);
   m_ListBox=m_Gui->ListBox(ID_LISTBOX);
 
 	//insert eventual middlepoints
@@ -1650,7 +1651,7 @@ albaGUI* albaVMEWrappedMeter::CreateGui()
 
 	m_Gui->Divider();
 	m_Gui->Divider();
-  //m_Gui->Button(ID_SAVE_FILE_BUTTON, _("Save in file"),"" ,"");
+  //m_Gui->Button(ID_SAVE_FILE_BUTTON, "Save in file","" ,"");
 	m_Gui->Divider();
 
   InternalUpdate();
@@ -1671,7 +1672,7 @@ void albaVMEWrappedMeter::OnEvent(albaEventBase *alba_event)
 			case ID_WRAPPED_METER_LINK:
 			{
 				albaID button_id = e->GetId();
-				albaString title = _("Choose meter vme link");
+				albaString title = "Choose meter vme link";
 				albaVME *n;
 				if (button_id == ID_WRAPPED_METER_LINK)
 					n = GetLogicManager()->ChooseVME(title, &albaVMEWrappedMeter::VMESurfaceParametricAccept);
@@ -1732,17 +1733,17 @@ void albaVMEWrappedMeter::OnEvent(albaEventBase *alba_event)
 				wxMessageBox("Current max point number is one!");
 				return;
 				}*/
-				albaVME *n = GetLogicManager()->ChooseVME(_("Choose a vme"), &albaVMEWrappedMeter::VMEAccept);
+				albaVME *n = GetLogicManager()->ChooseVME("Choose a vme", &albaVMEWrappedMeter::VMEAccept);
 
 				if (n == NULL) return;
 
-				wxString nameProfile = "";
-				//albaString idNumber = albaString::Format(_("%d"),id);
+				albaString nameProfile = "";
+				//albaString idNumber = albaString::Format("%d",id);
 				nameProfile = n->GetName();
 
-				if (wxNOT_FOUND != m_ListBox->FindString(n->GetName()))
+				if (albaGUIListBox::NOT_FOUND != m_ListBox->FindString(n->GetName()))
 				{
-					wxMessageBox(_("Can't introduce vme with the same name"));
+					albaWarningMessageMacro("Can't introduce vme with the same name");
 					return;
 				}
 
@@ -1751,17 +1752,17 @@ void albaVMEWrappedMeter::OnEvent(albaEventBase *alba_event)
 					albaString(n->GetName()) == albaString("EndVME2") ||
 					albaString(n->GetName()) == albaString("WrappedVME"))
 				{
-					wxMessageBox(_("Can't introduce vme with the name of StartVME or EndVME1 or EndVME2 or WrappedVME"));
+					albaWarningMessageMacro("Can't introduce vme with the name of StartVME or EndVME1 or EndVME2 or WrappedVME");
 					return;
 				}
 
 
 				SetMeterLink(n->GetName(), n);
 
-				wxString t;
+				albaString t;
 				t = n->GetName();
-				m_ListBox->Append(_(t));
-				m_ListBox->SetStringSelection(_(t));
+				m_ListBox->Append(t);
+				m_ListBox->SetStringSelection(t);
 
 
 				m_ListBox->Update();
@@ -1779,7 +1780,7 @@ void albaVMEWrappedMeter::OnEvent(albaEventBase *alba_event)
 			{
 				if (m_ListBox->GetCount() != 0)
 				{
-					wxString name = m_ListBox->GetStringSelection();
+					albaString name = m_ListBox->GetStringSelection();
 					int number = m_ListBox->GetSelection();
 
 					RemoveLink(name);
@@ -1800,17 +1801,17 @@ void albaVMEWrappedMeter::OnEvent(albaEventBase *alba_event)
 			{
 				if (m_ListBox->GetCount() != 0)
 				{
-					wxString name = m_ListBox->GetStringSelection();
+					albaString name = m_ListBox->GetStringSelection();
 					int number = m_ListBox->GetSelection();
 					if (number == 0) return;
 
-					wxString temp;
+					albaString temp;
 					temp = m_ListBox->GetStringSelection();
 					m_ListBox->Delete(m_ListBox->FindString(temp));
 					m_ListBox->Insert(name, number - 1);
 
 
-					m_ListBox->SetStringSelection(_(name));
+					m_ListBox->SetStringSelection(name);
 
 					m_OrderMiddlePointsNameVMEList.clear();
 					for (int i = 0; i < m_ListBox->GetCount(); i++)
@@ -1829,18 +1830,18 @@ void albaVMEWrappedMeter::OnEvent(albaEventBase *alba_event)
 			{
 				if (m_ListBox->GetCount() != 0)
 				{
-					wxString name = m_ListBox->GetStringSelection();
+					albaString name = m_ListBox->GetStringSelection();
 					int number = m_ListBox->GetSelection();
 					if (number == m_ListBox->GetCount() - 1) return;
 					//RemoveLink(name);
 
-					wxString temp;
+					albaString temp;
 					temp = m_ListBox->GetStringSelection();
 					m_ListBox->Delete(m_ListBox->FindString(temp));
 					m_ListBox->Insert(name, number + 1);
 
 	
-					m_ListBox->SetStringSelection(_(name));
+					m_ListBox->SetStringSelection(name);
 
 					m_OrderMiddlePointsNameVMEList.clear();
 					for (int i = 0; i < m_ListBox->GetCount(); i++)
@@ -1965,7 +1966,7 @@ bool albaVMEWrappedMeter::MiddlePointsControl()
     {
       albaString message;
       message = albaString(i->first);
-      message += _("doesn't exist");
+      message += "doesn't exist";
       //albaLogMessage(message);
       return false;
     }
@@ -2076,7 +2077,7 @@ void albaVMEWrappedMeter::SaveInFile()
 //-------------------------------------------------------------------------
 {
 	/*albaString initialFileName;
-	initialFileName = albaGetDocumentsDirectory().ToAscii();
+	initialFileName = albaGetDocumentsDirectory().GetCStr();
 	initialFileName.Append("\\WrapperMeter.txt");
 
 	albaString wildc = "configuration file (*.txt)|*.txt";
@@ -2087,7 +2088,7 @@ void albaVMEWrappedMeter::SaveInFile()
 	std::ofstream outputFile(newFileName, std::ios::out);
 
 	if (outputFile == NULL) {
-		wxMessageBox("Error opening configuration file");
+		albaErrorMessageMacro("Error opening configuration file");
 		return ;
 	}
 

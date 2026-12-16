@@ -46,7 +46,6 @@
 
 #include "mmaMaterial.h"
 #include "mmaVolumeMaterial.h"
-#include "mmaApplicationLayout.h"
 #include "albaAttributeTraceability.h"
 #include "mmaMeter.h"
 #include "albaTagArray.h"
@@ -103,7 +102,6 @@ albaVMEFactory::albaVMEFactory()
   albaPlugObjectMacro(mmaMeter,"Meter attributes");
   albaPlugObjectMacro(mmaMaterial,"Material attributes");
   albaPlugObjectMacro(mmaVolumeMaterial,"Volume material attributes");
-  albaPlugObjectMacro(mmaApplicationLayout,"Applycation layout attributes");
   albaPlugObjectMacro(albaAttributeTraceability,"Trial event attributes");
   albaPlugVMEMacro(albaVMERoot,"Root");
   albaPlugVMEMacro(albaVMEExternalData,"External data.");

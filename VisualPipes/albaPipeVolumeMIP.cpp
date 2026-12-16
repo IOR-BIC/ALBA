@@ -101,7 +101,7 @@ void albaPipeVolumeMIP::Create(albaSceneNode *n)
 
   if(m_Vme->GetOutput()->GetVTKData()->IsA("vtkRectilinearGrid"))
   {
-    wxMessageBox(_("Resample the RectilinearGrid before Visualizing in MIP View"));
+    albaWarningMessage("Resample the RectilinearGrid before Visualizing in MIP View");
 
     double b[6];
     m_Vme->GetOutput()->Update();
@@ -230,7 +230,7 @@ albaGUI *albaPipeVolumeMIP::CreateGui()
   if(albaVMEVolume::SafeDownCast(m_Vme)->GetOutput()->GetVTKData()->IsA("vtkRectilinearGrid"))
     return m_Gui;
   lutPreset(15,m_ColorLUT);
-  m_Gui->Lut(ID_LUT_CHOOSER,_("lut"),m_ColorLUT);
+  m_Gui->Lut(ID_LUT_CHOOSER,"lut",m_ColorLUT);
   UpdateMIPFromLUT();
 
   m_Gui->Double(ID_RESAMPLE_FACTOR,"Resample Factor",&m_ResampleFactor,0.0,1.0,2,"Insert a value for the resampling factor");

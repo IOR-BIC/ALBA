@@ -26,8 +26,6 @@
 #include "albaGizmoRotateCircle.h"
 #include "albaRefSys.h"
 
-// wxwin stuff
-#include "wx/string.h"
 #include "albaDecl.h"
 
 // behaviors

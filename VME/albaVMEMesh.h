@@ -29,7 +29,6 @@
 //----------------------------------------------------------------------------
 class vtkDataSet;
 class vtkUnstructuredGrid;
-class wxBitmap;
 class mmaMaterial;
 
 enum
@@ -158,7 +157,7 @@ public:
 	static bool LoadConfigurationTags(albaVMEMesh *vme, BonematConfiguration &conf);
 
 	/** Get a double value from a specific tag */
-	static double GetDoubleTag(albaVME *vme, wxString tagName);
+	static double GetDoubleTag(albaVME *vme, albaString tagName);
 
 	/** save the configuration to a file in xml format*/
 	static int SaveConfigurationFile(BonematConfiguration configuration, const char *configurationFileName);

@@ -43,7 +43,6 @@ public:
 	albaXMLString(XMLCh *wstr);
 	albaXMLString(const XMLCh *wstr);
 	albaXMLString(const albaXMLString &copy);
-	albaXMLString(wxString str);
 
 	~albaXMLString();
 	bool Append(const XMLCh *tail);

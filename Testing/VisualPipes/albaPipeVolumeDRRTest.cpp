@@ -129,7 +129,7 @@ void albaPipeVolumeDRRTest::TestPipeExecution()
     }
     else if (i == COLOR_TEST)
     {
-      pipeDRR->SetColor(wxColour(200, 0, 0));
+      pipeDRR->SetColor(albaColor(200, 0, 0));
     }
     else if (i == EXPOSURE_TEST)
     {
@@ -183,7 +183,7 @@ void albaPipeVolumeDRRTest::TestPipeExecution()
 
     if(i == COLOR_TEST)
     {
-      pipeDRR->SetColor(wxColour(128,128,128));
+      pipeDRR->SetColor(albaColor(128, 128, 128));
     }
     else if(i == EXPOSURE_TEST)
     {

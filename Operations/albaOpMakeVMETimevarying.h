@@ -32,7 +32,7 @@
 class albaEvent;
 class albaVME;
 class albaString;
-class wxListBox;
+class albaGUIListBox;
 class albaVMEGeneric;
 
 //----------------------------------------------------------------------------
@@ -49,7 +49,7 @@ class ALBA_EXPORT albaOpMakeVMETimevarying: public albaOp
 {
 public:
 
-  albaOpMakeVMETimevarying(const wxString &label = "Make Timevariyng VME",bool showShadingPlane = false);
+  albaOpMakeVMETimevarying(const albaString &label = "Make Timevariyng VME",bool showShadingPlane = false);
 	virtual ~albaOpMakeVMETimevarying();
 	virtual void OnEvent(albaEventBase *alba_event);
 	
@@ -101,7 +101,7 @@ protected:
   albaString m_VMEsOutputType;                     //< Added (and Resulting) VMEs output type (defined by the first added VME)
   int m_VMEsVTKDataType;                          //< Added (and Resulting) VMEs vtk data type (defined by the first added VME)
 
-  wxListBox * m_AddedVMEsListBox;                 //< List of added VMEs | GUI
+  albaGUIListBox * m_AddedVMEsListBox;                 //< List of added VMEs | GUI
 
   //int m_NumOfAddedVMEs;                           //< Number of added VMEs    
   double m_CurrentVMETimeStamp;                   //< TimeStamp associated to the VME that will be added

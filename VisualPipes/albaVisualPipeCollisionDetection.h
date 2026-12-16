@@ -82,7 +82,7 @@ public:
   void SetListOfCellToExclude(bool *list);
 
   /** set name of aarray of scalars that rappresent cells to exclude to collision */
-  void SetScalarNameToExclude(wxString name){m_ScalarNameToExclude = name;};
+  void SetScalarNameToExclude(albaString name){m_ScalarNameToExclude = name;};
 
   /** set opacity value */
   void SetOpacity(double opacity);
@@ -118,6 +118,6 @@ protected:
   std::vector<albaMatrix *> m_Matrix1;
   bool m_ShowSurfaceToCollide;
   bool m_EnablePipeUpdate;
-  wxString m_ScalarNameToExclude;
+  albaString m_ScalarNameToExclude;
 };  
 #endif // __albaPipeSurface_H__

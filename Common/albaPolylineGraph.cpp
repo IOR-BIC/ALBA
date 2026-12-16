@@ -10,7 +10,7 @@ Copyright (c) 2001/2005
 CINECA - Interuniversity Consortium (www.cineca.it)
 =========================================================================
 Modified by Josef Kohout to strip off ALBA stuff from it making it possible
-to use in VTK filters, etc. (=> wxString was replaced by char*) and
+to use in VTK filters, etc. (=> albaString was replaced by char*) and
 hack for albaLogMessage was used.
 */
 
@@ -807,7 +807,7 @@ int albaPolylineGraph::Branch::GetNumberOfEdges() const
 const char* albaPolylineGraph::Branch::GetName() const
 //-------------------------------------------------------------------------
 {
-  return m_Name.ToAscii();
+  return m_Name.GetCStr();
 }
 
 //-------------------------------------------------------------------------

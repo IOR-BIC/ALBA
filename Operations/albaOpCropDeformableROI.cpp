@@ -47,7 +47,7 @@ albaCxxTypeMacro(albaOpCropDeformableROI);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCropDeformableROI::albaOpCropDeformableROI(const wxString &label) :
+albaOpCropDeformableROI::albaOpCropDeformableROI(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -269,7 +269,7 @@ void albaOpCropDeformableROI::CreateGui()
 	m_Gui->Label("");
 
 	m_Gui->Label("Modality:", true);
-	wxString modality_strs[3] = { _("Mask Outside"), _("Mask Inside"), _("Binarize") };
+	albaString modality_strs[3] = { _("Mask Outside"), _("Mask Inside"), _("Binarize") };
 	m_Gui->Radio(ID_MODALITY, "", &m_Modality, 3, modality_strs);
 	m_Gui->Label("");
 	m_Gui->Bool(ID_TRIPLE_PASS, "Reduce Glitch", &m_TriplePass, true);

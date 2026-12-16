@@ -25,16 +25,14 @@
 
 
 #include "albaViewManager.h"
-#include <wx/config.h>
+#include "albaGUIMainFrame.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaView.h"
 #include "albaVME.h"
 #include "albaVMEIterator.h"
 #include "albaVMERoot.h"
 
-#include "albaGUIViewPage.h"
-#include "albaGUIViewArea.h"
-#include "albaGUIViewFrame.h"
 #include "albaViewVTK.h"
 #include "albaViewCompound.h"
 
@@ -51,7 +49,7 @@
 #include "vtkBMPWriter.h"
 */
 //----------------------------------------------------------------------------
-albaViewManager::albaViewManager() :	albaGUISettings(_("View Manager"))
+albaViewManager::albaViewManager() :	albaGUISettings("View Manager")
 //----------------------------------------------------------------------------
 {
   m_SelectedRWI = NULL;
@@ -86,9 +84,7 @@ albaViewManager::~albaViewManager()
   {
     v = m_ViewList;
     m_ViewList = v->m_Next;
-		wxWindow *frame = v->GetFrame();
-		if(frame)
-			frame->Close();
+		v->CloseFrame();
   }
 
   for(int i=0; i<m_TemplateNum; i++) // destroy all template views
@@ -135,22 +131,12 @@ void albaViewManager::InitializeSettings()
 		
 	int m_Color[3] = { 71, 71, 71 };
 
-	//On first run i cannot read configuration
-	if (!m_Config->Read("View_OpenOnlyOne", &m_ViewOpenOnlyOne))
-		m_Config->Write("View_OpenOnlyOne", m_ViewOpenOnlyOne); // So i will save default value
-
-	if (!m_Config->Read("View_ColorBackgroundR", &m_Color[0]))
-		m_Config->Write("View_ColorBackgroundR", m_Color[0]); // So i will save default value
-
-	if (!m_Config->Read("View_ColorBackgroundB", &m_Color[1]))
-		m_Config->Write("View_ColorBackgroundB", m_Color[1]); // So i will save default value
-
-	if (!m_Config->Read("View_ColorBackgroundG", &m_Color[2]))
-		m_Config->Write("View_ColorBackgroundG", m_Color[2]); // So i will save default value
-
-	m_ViewColorBackground = wxColor(m_Color[0], m_Color[1], m_Color[2]);
-
-	m_Config->Flush();
+	// on the first run the settings are missing and the defaults are written
+	ReadSetting("View_OpenOnlyOne", m_ViewOpenOnlyOne);
+	ReadSetting("View_ColorBackgroundR", m_Color[0]);
+	ReadSetting("View_ColorBackgroundG", m_Color[1]);
+	ReadSetting("View_ColorBackgroundB", m_Color[2]);
+	m_ViewColorBackground.SetRGB(m_Color[0], m_Color[1], m_Color[2]);
 }
 
 //----------------------------------------------------------------------------
@@ -162,27 +148,24 @@ void albaViewManager::OnEvent(albaEventBase *alba_event)
     {
 			case ID_VIEW_SETTING_OPEN_ONLY_ONE:
 			{
-				m_Config->Write("View_OpenOnlyOne", m_ViewOpenOnlyOne);
-				m_Config->Flush();
+				WriteSetting("View_OpenOnlyOne", m_ViewOpenOnlyOne);
 			}
 			break;
 
 			case ID_VIEW_SETTING_COLOR:
 			{
-				m_Config->Write("View_ColorBackgroundR", m_ViewColorBackground.Red());
-				m_Config->Write("View_ColorBackgroundB", m_ViewColorBackground.Blue());
-				m_Config->Write("View_ColorBackgroundG", m_ViewColorBackground.Green());
-				m_Config->Flush();
+				WriteSetting("View_ColorBackgroundR", m_ViewColorBackground.GetRed());
+				WriteSetting("View_ColorBackgroundB", m_ViewColorBackground.GetBlue());
+				WriteSetting("View_ColorBackgroundG", m_ViewColorBackground.GetGreen());
 			}
 			break;
 			case ID_VIEW_SETTING_COLOR_DEFAULT:
 			{
-				m_ViewColorBackground.Set(71, 71, 71);
+				m_ViewColorBackground.SetRGB(71, 71, 71);
 				m_SettingsGui->Update();
-				m_Config->Write("View_ColorBackgroundR", m_ViewColorBackground.Red());
-				m_Config->Write("View_ColorBackgroundB", m_ViewColorBackground.Blue());
-				m_Config->Write("View_ColorBackgroundG", m_ViewColorBackground.Green());
-				m_Config->Flush();
+				WriteSetting("View_ColorBackgroundR", m_ViewColorBackground.GetRed());
+				WriteSetting("View_ColorBackgroundB", m_ViewColorBackground.GetBlue());
+				WriteSetting("View_ColorBackgroundG", m_ViewColorBackground.GetGreen());
 			}
 			break;
     }
@@ -215,9 +198,7 @@ void albaViewManager::VmeAdd(albaVME *vme)
   for(albaView* v = m_ViewList; v; v=v->m_Next) 
     v->VmeAdd(vme); // Add the VME in all the views
 
-  wxString s;
-  s = vme->GetTypeName();
-  if(s == "albaVMERoot") // Add a root means add a new tree
+  if(albaString::Equals(vme->GetTypeName(), "albaVMERoot")) // Add a root means add a new tree
   {
     m_RootVme     = (albaVMERoot*)vme;
     m_SelectedVme = vme; // Adding new tree, selected vme must be initialized at the root.
@@ -229,8 +210,7 @@ void albaViewManager::VmeRemove(albaVME *vme)
   for(albaView* v = m_ViewList; v; v=v->m_Next) 
     v->VmeRemove(vme); // Remove the VME in all the views
 
-	wxString s(vme->GetTypeName());
-	if(s == "albaVMERoot") // Remove the root means remove the tree
+	if(albaString::Equals(vme->GetTypeName(), "albaVMERoot")) // Remove the root means remove the tree
   {
     m_RootVme     = NULL;
     m_SelectedVme = NULL;   // Removing the tree, selected vme must be set to NULL.
@@ -332,16 +312,13 @@ void albaViewManager::OnQuit()
 }
 
 //----------------------------------------------------------------------------
-void albaViewManager::FillMenu(wxMenu* menu)
+void albaViewManager::FillMenu(albaGUIMainFrame *frame, const char *path)
 {
-	for(int i=0; i<m_TemplateNum; i++)
-	{
-    albaView* v = m_ViewTemplate[i];
-		if(IsVisibleInMenu(v))
-		{
-			albaGUI::AddMenuItem(menu,v->m_Id,v->GetLabel(),v->GetIcon());
-		}
-  }
+	if (frame == NULL)
+		return;
+	for (int i = 0; i < m_TemplateNum; i++)
+		if (IsVisibleInMenu(m_ViewTemplate[i]))
+			frame->AddMenuItem(path, m_ViewTemplate[i]->m_Id, m_ViewTemplate[i]->GetLabel().GetCStr(), m_ViewTemplate[i]->GetIcon());
 }
 
 //----------------------------------------------------------------------------
@@ -408,7 +385,7 @@ albaView *albaViewManager::ViewCreate(int id)
 	return new_view;
 }
 //----------------------------------------------------------------------------
-albaView *albaViewManager::ViewCreate(wxString label)
+albaView *albaViewManager::ViewCreate(albaString label)
 {
 	albaView* new_view = NULL;
 	albaView* view     = NULL;
@@ -417,8 +394,7 @@ albaView *albaViewManager::ViewCreate(wxString label)
   for(; index<m_TemplateNum; index++)
 	{
     // find the template view of the specified type
-    wxString t = m_ViewTemplate[index]->GetLabel();
-		if(t == label )
+		if(m_ViewTemplate[index]->GetLabel().Equals(label))
 		{
 	    view = m_ViewTemplate[index];
 			break;
@@ -494,16 +470,11 @@ void albaViewManager::ViewClose(const char *label)
 	if (!view)
 		return;
 	// the page deletes the view and removes itself from the view area; forced, so the close is not vetoed
-	albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(view->GetFrame());
-	if (page)
-	{
-		page->Close(true);
+	if (view->ClosePage(true))
 		return;
-	}
-	wxWindow *frame = view->GetFrame();
+	// a view outside the view area: its frame is destroyed later, when the application is idle
+	view->DestroyFrame();
 	ViewDelete(view);
-	if (frame != NULL)
-		frame->Destroy();
 }
 //----------------------------------------------------------------------------
 void albaViewManager::ViewDelete(albaView *view)
@@ -555,8 +526,7 @@ void albaViewManager::ViewDeleteAll()
 
   while(m_ViewList) // Close all views' frames
   {
-    m_ViewList->GetFrame()->Show(false);
-    m_ViewList->GetFrame()->Close();
+    m_ViewList->CloseFrame();
   }
 }
 //----------------------------------------------------------------------------
@@ -567,9 +537,7 @@ albaView *albaViewManager::GetSelectedView()
 //----------------------------------------------------------------------------
 void albaViewManager::Activate(albaView *view)
 {
-	albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(view->GetFrame());
-	if (page)
-		page->GetViewArea()->ActivateView(page);
+	view->ActivatePage();
 }
 
 //----------------------------------------------------------------------------

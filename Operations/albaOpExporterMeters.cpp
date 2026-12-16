@@ -25,6 +25,7 @@
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 
@@ -48,7 +49,7 @@ albaCxxTypeMacro(albaOpExporterMeters);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterMeters::albaOpExporterMeters(const wxString &label) :
+albaOpExporterMeters::albaOpExporterMeters(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -115,7 +116,7 @@ void albaOpExporterMeters::CreateGui()
 //----------------------------------------------------------------------------
 {
   albaString wildc = "Wrapped Meter Coordinates(*.txt)|*.txt";
-  wxString choises[4]={"Selected Meter","Classic Meters","Wrapped Meters", "All Meters"};
+  albaString choises[4]={"Selected Meter","Classic Meters","Wrapped Meters", "All Meters"};
 
   m_Gui = new albaGUI(this);
   m_Gui->Label(_("Export:"),true);

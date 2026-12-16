@@ -41,7 +41,7 @@
 albaCxxTypeMacro(albaOpPolylineFromLandmarkCloud);
 
 //----------------------------------------------------------------------------
-albaOpPolylineFromLandmarkCloud::albaOpPolylineFromLandmarkCloud(const wxString &label) : albaOp(label)
+albaOpPolylineFromLandmarkCloud::albaOpPolylineFromLandmarkCloud(const albaString &label) : albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_Canundo = true;

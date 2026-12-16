@@ -52,7 +52,7 @@ void albaHTMLTemplateParserTest::TestSetWriteTemplateFile()
 	testBlock->Parse();
 
 	albaString outputDir = GET_TEST_DATA_DIR();
-	testBlock->WriteOutputFile(outputDir + "\\TestResult.html");
+	testBlock->WriteOutputFile((outputDir + "\\TestResult.html").GetCStr());
 	OutputFileString = testBlock->GetOutputString();
 
 	//Use albaHTMLTemplateParser for reading from the output of the test :-)
@@ -61,7 +61,7 @@ void albaHTMLTemplateParserTest::TestSetWriteTemplateFile()
 	readerBlock = new albaHTMLTemplateParser();
 
 	//this reader is reading from the output file
-	readerBlock->SetTemplateFromFile(outputDir + "\\TestResult.html");
+	readerBlock->SetTemplateFromFile((outputDir + "\\TestResult.html").GetCStr());
 	readerBlock->Parse();
 	OutputString = readerBlock->GetOutputString();
 

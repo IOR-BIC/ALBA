@@ -28,7 +28,7 @@ class albaVME;
 class ALBA_EXPORT albaOpCreateRefSysFromViewSlice: public albaOp
 {
 public:
-  albaOpCreateRefSysFromViewSlice(const wxString &label = "RefSysFromViewSlice");
+  albaOpCreateRefSysFromViewSlice(const albaString &label = "RefSysFromViewSlice");
  ~albaOpCreateRefSysFromViewSlice(); 
 
   albaTypeMacro(albaOpCreateRefSysFromViewSlice, albaOp);

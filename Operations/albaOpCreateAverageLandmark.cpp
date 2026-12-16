@@ -34,7 +34,7 @@ albaCxxTypeMacro(albaOpCreateAverageLandmark);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateAverageLandmark::albaOpCreateAverageLandmark(const wxString &label) :
+albaOpCreateAverageLandmark::albaOpCreateAverageLandmark(const albaString &label) :
 albaOp(label)
 {
   m_OpType	= OPTYPE_OP;

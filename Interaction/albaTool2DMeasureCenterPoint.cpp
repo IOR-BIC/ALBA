@@ -569,7 +569,7 @@ void albaTool2DMeasureCenterPoint::GetCenter(int index, double *center)
 
 /// LOAD/SAVE ///////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureCenterPoint::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasureCenterPoint::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasureCenterPoint1") && input->GetTagArray()->IsTagPresent(tag + "MeasureCenterPoint2"))
 	{
@@ -607,7 +607,7 @@ bool albaTool2DMeasureCenterPoint::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureCenterPoint::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasureCenterPoint::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nCenters = GetMeasureCount();

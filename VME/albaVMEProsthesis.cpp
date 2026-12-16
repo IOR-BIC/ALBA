@@ -24,6 +24,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaGUIDialogProsthesisSelection.h"
 
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaProsthesesDBManager.h"
 #include "albaTransform.h"
 #include "albaVMEOutput.h"
@@ -37,7 +38,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "vtkPolyData.h"
 #include "vtkTransform.h"
 #include "vtkTransformPolyDataFilter.h"
-#include "wx/listctrl.h"
 #include "albaBehaviorProsthesis.h"
 #include "vtkSphereSource.h"
 #include "albaVME.h"
@@ -242,7 +242,7 @@ void albaVMEProsthesis::CreateComponentGui(int currGroup, albaProDBCompGroup * c
 	//show all by default
 	m_ShowComponents[currGroup] = true;
 	compGui->Bool(baseID + ID_SHOW_COMPONENT, componentGroup->GetName(), &m_ShowComponents[currGroup], 1, "Show/Hide");
-	wxListBox *listBox = compGui->ListBox(baseID + ID_SELECT_COMPONENT, "");
+	albaGUIListBox *listBox = compGui->ListBox(baseID + ID_SELECT_COMPONENT, "");
 
 	for (int comp = 0; comp < components->size(); comp++)
 	{
@@ -382,7 +382,7 @@ void albaVMEProsthesis::SetProsthesis(albaProDBProsthesis *prosthesis)
 //----------------------------------------------------------------------------
 void albaVMEProsthesis::ChangeProsthesis()
 {
-	albaGUIDialogProsthesisSelection pd(_("Select Prosthesis"));
+	albaGUIDialogProsthesisSelection pd("Select Prosthesis");
 	if(m_Prosthesis!=NULL)
 		pd.SetProducer(m_Prosthesis->GetProducer());
 	pd.Show();
