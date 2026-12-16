@@ -472,13 +472,6 @@ protected:
 
 	mmaApplicationLayout *m_AppLayout;
 
-	wxMenu *m_ImportMenu;
-	wxMenu *m_ExportMenu;
-	wxMenu *m_RecentFileMenu;
-	wxMenu *m_OpMenu;
-	wxMenu *m_ViewMenu;
-	wxMenu *m_WindowMenu; ///< dockable panes, view area commands and list of the open views
-
 	bool m_UseVMEManager;
 	bool m_UseViewManager;
 	bool m_UseOpManager;
@@ -503,13 +496,9 @@ protected:
 	bool m_RunningOperation;
 	albaGUIProgressBar *m_WizardProgressBar;
 	bool m_CancelledBeforeOpStarting;
-	wxMenu *m_WizardMenu;
 	albaGUISplashScreen* m_SplashScreen;
 
 	albaGUIMainFrame	*m_Win;
-	wxMenuItem				*m_ViewListSeparator; ///< separator after the list of the open views in the View menu
-	wxToolBar         *m_ToolBar;
-	wxMenuBar         *m_MenuBar;
 	wxString					m_LastSelectedPanel;
 	albaGUITimeBar			*m_TimePanel;
 	wxString					m_AppTitle;

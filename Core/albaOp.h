@@ -127,7 +127,6 @@ public:
 	//SIL 22/04/04
 	long            m_Compatibility;
 	bool 						IsCompatible(long state);
-	wxMenuItem     *m_MenuItem;
 	wxString        m_OpMenuPath;
 
 

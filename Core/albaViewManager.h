@@ -34,6 +34,7 @@ class albaVMERoot;
 class albaView;
 class albaGUIViewPanel;
 class albaRWIBase;
+class albaGUIMainFrame;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
@@ -62,8 +63,8 @@ public:
  ~albaViewManager(); 
   virtual void OnEvent(albaEventBase *alba_event);
 
-  /** Fill the main men� with plugged views. */
-	void FillMenu (wxMenu* menu);
+  /** Add the plugged views to the menu of the frame at the given path */
+	void FillMenu(albaGUIMainFrame *frame, const char *path);
 
   /** Check if the view 'v' should be hidden from the 'View' menu.*/
   bool IsVisibleInMenu(albaView* v);

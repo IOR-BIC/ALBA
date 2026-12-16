@@ -32,6 +32,7 @@ class albaWizardWaitOp;
 class albaGUISettingsDialog;
 class albaWizardSettings;
 class albaGUIProgressBar;
+class albaGUIMainFrame;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
@@ -87,8 +88,8 @@ private:
 
   std::vector<albaWizard *> GetWizardList(){return m_WizardList;};
 
-  /** Fill the application men with the operations name.	*/
-  virtual void FillMenu(wxMenu* wizardMenu);
+  /** Add the wizards to the menu of the frame at the given path */
+  virtual void FillMenu(albaGUIMainFrame *frame, const char *path);
 
   /** Call this to exec an operation with user interaction and undo/redo services. */
   virtual void WizardRun(albaWizard *wizard, void *wizard_param = NULL);
@@ -108,14 +109,6 @@ private:
   /** Enable/Disable the men items operation. */
   virtual void EnableWizardMenus(bool CanEnable = true);
 
-  /** Set a reference to the main toolbar. */
-  virtual void SetToolbar(wxToolBar *tb) {m_ToolBar = tb;};
-
-  /** Set a reference to the main men. */
-  virtual void SetMenubar(wxMenuBar *mb) {m_MenuBar = mb;};
-
-  /** Enable/Disable the toolbar's buttons. */
-  virtual void EnableToolbar(bool CanEnable = true);
 
 
   /** returns a description about current step in wizard */
@@ -130,8 +123,7 @@ private:
   albaWizard *m_RunningWizard;
   albaWizardSettings *m_Settings;
   albaGUIProgressBar *m_ProgressBar; ///< Progress bar of the wizards (owned by the logic)
-  wxMenuBar         *m_MenuBar; ///< Pointer to the Application's main menù
-  wxToolBar         *m_ToolBar; ///< Pointer to the application's Toolbal
+  albaGUIMainFrame  *m_Frame; ///< main frame with the wizard menu
   albaVME						*m_Selected; ///< Pointer to the current selected node.
   albaWizardWaitOp   *m_WaitOp;
 

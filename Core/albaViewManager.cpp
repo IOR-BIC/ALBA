@@ -25,6 +25,7 @@
 
 
 #include "albaViewManager.h"
+#include "albaGUIMainFrame.h"
 #include <wx/config.h>
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -333,16 +334,13 @@ void albaViewManager::OnQuit()
 }
 
 //----------------------------------------------------------------------------
-void albaViewManager::FillMenu(wxMenu* menu)
+void albaViewManager::FillMenu(albaGUIMainFrame *frame, const char *path)
 {
-	for(int i=0; i<m_TemplateNum; i++)
-	{
-    albaView* v = m_ViewTemplate[i];
-		if(IsVisibleInMenu(v))
-		{
-			albaGUI::AddMenuItem(menu,v->m_Id,v->GetLabel().GetCStr(),v->GetIcon());
-		}
-  }
+	if (frame == NULL)
+		return;
+	for (int i = 0; i < m_TemplateNum; i++)
+		if (IsVisibleInMenu(m_ViewTemplate[i]))
+			frame->AddMenuItem(path, m_ViewTemplate[i]->m_Id, m_ViewTemplate[i]->GetLabel().GetCStr(), m_ViewTemplate[i]->GetIcon());
 }
 
 //----------------------------------------------------------------------------

@@ -115,12 +115,9 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_Win->GetViewArea()->SetListener(this);
 	albaProgressBarHelper::SetMainWindow(m_Win);
 
-	m_ViewListSeparator = NULL;
 	m_ApplicationSettings = new albaGUIApplicationSettings();
 	m_TimeBarSettings = NULL;
 
-	m_ToolBar = NULL;
-	m_MenuBar = NULL;
 
 	m_LogToFile = m_ApplicationSettings->GetLogToFileStatus();
 	m_Logger = NULL;
@@ -151,12 +148,6 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_InteractionManager = NULL;
 	m_SnapshotManager = NULL;
 	m_ProsthesisDBManager = NULL;
-	m_ImportMenu = NULL;
-	m_ExportMenu = NULL;
-	m_OpMenu = NULL;
-	m_ViewMenu = NULL;
-	m_WindowMenu = NULL;
-	m_RecentFileMenu = NULL;
 
 	m_PrintSupport = new albaPrintManager();
 
@@ -1205,12 +1196,7 @@ void albaLogicWithManagers::ViewDeleted(albaView *view)
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateViewAreaMenu()
 {
-	if (!m_WindowMenu)
-		return;
-	if (m_WindowMenu->GetMenuItemCount() > 0)
-		m_WindowMenu->AppendSeparator();
-	m_WindowMenu->AppendCheckItem(MENU_VIEW_AREA_MAXIMIZE, "Maximized view\tCtrl+M");
-	m_WindowMenu->Append(MENU_VIEW_AREA_CLOSE, "Close view\tCtrl+F4");
+	m_Win->CreateViewAreaMenu();
 }
 //----------------------------------------------------------------------------
 albaGUIViewPage *albaLogicWithManagers::GetActiveViewPage()
@@ -1220,36 +1206,8 @@ albaGUIViewPage *albaLogicWithManagers::GetActiveViewPage()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::UpdateViewAreaMenu()
 {
-	albaGUIViewArea *area = m_Win->GetViewArea();
-	albaGUIViewPage *active = area->GetActivePage();
-	if (m_ToolBar)
-		m_ToolBar->ToggleTool(MENU_VIEW_AREA_MAXIMIZE, area->IsMaximized());
+	m_Win->UpdateViewAreaMenu();
 	UpdateFrameTitle();
-	if (!m_WindowMenu || !m_MenuBar)
-		return;
-	m_MenuBar->Check(MENU_VIEW_AREA_MAXIMIZE, area->IsMaximized());
-	m_MenuBar->Enable(MENU_VIEW_AREA_CLOSE, active != NULL);
-
-	// The list of the open views follows the Close view item, after a separator
-	for (int id = MENU_VIEW_AREA_LIST_FIRST; id <= MENU_VIEW_AREA_LIST_LAST; id++)
-		if (m_WindowMenu->FindChildItem(id))
-			m_WindowMenu->Destroy(id);
-	if (m_ViewListSeparator)
-		m_WindowMenu->Destroy(m_ViewListSeparator);
-	m_ViewListSeparator = NULL;
-
-	size_t pos;
-	std::vector<albaGUIViewPage *> pages = area->GetPages();
-	if (pages.empty() || !m_WindowMenu->FindChildItem(MENU_VIEW_AREA_CLOSE, &pos))
-		return;
-	m_ViewListSeparator = m_WindowMenu->InsertSeparator(++pos);
-	int count = wxMin((int)pages.size(), MENU_VIEW_AREA_LIST_LAST - MENU_VIEW_AREA_LIST_FIRST + 1);
-	for (int i = 0; i < count; i++)
-	{
-		wxString caption = area->GetViewCaption(pages[i]);
-		wxString label = i < 9 ? wxString::Format("&%d %s", i + 1, caption) : caption;
-		m_WindowMenu->InsertCheckItem(pos + 1 + i, MENU_VIEW_AREA_LIST_FIRST + i, label)->Check(pages[i] == active);
-	}
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::SelectView(albaView *view)
@@ -1490,127 +1448,99 @@ void albaLogicWithManagers::CreateMenu()
 #include "pic/menu/HELP_HELP.xpm"
 #include "pic/menu/HELP_LICENCE.xpm"
 
-	m_MenuBar = new wxMenuBar;
-	wxMenu *file_menu = new wxMenu;
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_NEW, "&New  \tCtrl+N", FILE_NEW_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_OPEN, "&Open   \tCtrl+O", FILE_OPEN_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_SAVE, "&Save  \tCtrl+S", FILE_SAVE_xpm);
-	file_menu->Append(MENU_FILE_SAVEAS, "Save &As  \tCtrl+Shift+S");
-	file_menu->Append(MENU_FILE_SAVEAS_LEGACY, "Save &As  (Legacy mode)");
+	m_Win->AddMenu("&File");
+	m_Win->AddMenuItem("File", MENU_FILE_NEW, "&New  \tCtrl+N", FILE_NEW_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_OPEN, "&Open   \tCtrl+O", FILE_OPEN_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_SAVE, "&Save  \tCtrl+S", FILE_SAVE_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_SAVEAS, "Save &As  \tCtrl+Shift+S");
+	m_Win->AddMenuItem("File", MENU_FILE_SAVEAS_LEGACY, "Save &As  (Legacy mode)");
 
-	m_ImportMenu = new wxMenu;
-	file_menu->AppendSeparator();
-	file_menu->Append(0, "Import", m_ImportMenu);
-
-	m_ExportMenu = new wxMenu;
-	file_menu->Append(0, "Export", m_ExportMenu);
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenu("File/Import");
+	m_Win->AddMenu("File/Export");
 
 	// Print menu item
-	file_menu->AppendSeparator();
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT, "&Print  \tCtrl+P", FILE_PRINT_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT_PREVIEW, "Print Preview", FILE_PRINT_PREVIEW_xpm);
-	file_menu->Append(MENU_FILE_PRINT_SETUP, "Printer Setup");
-	file_menu->Append(MENU_FILE_PRINT_PAGE_SETUP, "Page Setup");
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT, "&Print  \tCtrl+P", FILE_PRINT_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_PREVIEW, "Print Preview", FILE_PRINT_PREVIEW_xpm);
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_SETUP, "Printer Setup");
+	m_Win->AddMenuItem("File", MENU_FILE_PRINT_PAGE_SETUP, "Page Setup");
 
-	m_RecentFileMenu = new wxMenu;
-	file_menu->AppendSeparator();
-	file_menu->Append(0, "Recent Files", m_RecentFileMenu);
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenu("File/Recent Files");
 
-	file_menu->AppendSeparator();
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_QUIT, "&Quit  \tCtrl+Q", FILE_EXIT_xpm);
+	m_Win->AddMenuSeparator("File");
+	m_Win->AddMenuItem("File", MENU_FILE_QUIT, "&Quit  \tCtrl+Q", FILE_EXIT_xpm);
 
-	m_MenuBar->Append(file_menu, "&File");
+	m_Win->AddMenu("&Edit");
+	m_Win->AddMenuItem("Edit", OP_UNDO, "Undo  \tCtrl+Z", EDIT_UNDO_xpm);
+	m_Win->AddMenuItem("Edit", OP_REDO, "Redo  \tCtrl+Shift+Z", EDIT_REDO_xpm);
 
-	wxMenu    *edit_menu = new wxMenu;
+	m_Win->AddMenuSeparator("Edit");
+	m_Win->AddMenuItem("Edit", OP_CUT, "Cut   \tCtrl+Shift+X", EDIT_CUT_xpm);
+	m_Win->AddMenuItem("Edit", OP_COPY, "Copy  \tCtrl+Shift+C", EDIT_COPY_xpm);
+	m_Win->AddMenuItem("Edit", OP_PASTE, "Paste \tCtrl+Shift+V", EDIT_PASTE_xpm);
+	m_Win->AddMenuItem("Edit", OP_DELETE, "Delete  \tCtrl+Shift+Del", EDIT_DELETE_xpm);
+	m_Win->AddMenuItem("Edit", OP_RENAME, "Rename  \tCtrl+Shift+N", EDIT_RENAME_xpm);
 
-	albaGUI::AddMenuItem(edit_menu, OP_UNDO, "Undo  \tCtrl+Z", EDIT_UNDO_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_REDO, "Redo  \tCtrl+Shift+Z", EDIT_REDO_xpm);
+	m_Win->AddMenuSeparator("Edit");
+	m_Win->AddMenuItem("Edit", OP_REPARENT, "Reparent to... \tCtrl+Shift+R", EDIT_REPARENT_xpm);
+	m_Win->AddMenuItem("Edit", MENU_EDIT_FIND_VME, "Find VME \tCtrl+Shift+F", EDIT_FIND_xpm);
 
-	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, OP_CUT, "Cut   \tCtrl+Shift+X", EDIT_CUT_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_COPY, "Copy  \tCtrl+Shift+C", EDIT_COPY_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_PASTE, "Paste \tCtrl+Shift+V", EDIT_PASTE_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_DELETE, "Delete  \tCtrl+Shift+Del", EDIT_DELETE_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_RENAME, "Rename  \tCtrl+Shift+N", EDIT_RENAME_xpm);
+	m_Win->AddMenuSeparator("Edit");
+	m_Win->AddMenuItem("Edit", ID_APP_SETTINGS, "Settings...", EDIT_SETTINGS_xpm);
 
-	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, OP_REPARENT, "Reparent to... \tCtrl+Shift+R", EDIT_REPARENT_xpm);
-	albaGUI::AddMenuItem(edit_menu, MENU_EDIT_FIND_VME, "Find VME \tCtrl+Shift+F", EDIT_FIND_xpm);
+	m_Win->AddMenu("&Views");
+	m_Win->AddMenu("&Operations");
 
-	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, ID_APP_SETTINGS, "Settings...", EDIT_SETTINGS_xpm);
-
-	m_MenuBar->Append(edit_menu, "&Edit");
-
-	m_ViewMenu = new wxMenu;
-	m_MenuBar->Append(m_ViewMenu, "&Views");
-
-	m_OpMenu = new wxMenu;
-	m_MenuBar->Append(m_OpMenu, "&Operations");
+	// the wizard menu is between "Operations" and "Window"
+	if (m_UseWizardManager)
+		m_Win->AddMenu("&Wizard");
 
 	// Window menu: the dockable panes (added with the panes), the view area commands and the list of the open views
-	m_WindowMenu = new wxMenu;
-	m_MenuBar->Append(m_WindowMenu, "&Window");
+	m_Win->AddMenu("&Window");
 
-	wxMenu    *help_menu = new wxMenu;
-	albaGUI::AddMenuItem(help_menu, ABOUT_APPLICATION, "About", HELP_ABOUT_xpm);
-	albaGUI::AddMenuItem(help_menu, HELP_HOME, "Help", HELP_HELP_xpm);
-
-
-	m_MenuBar->Append(help_menu, "&Help");
-
-	m_Win->SetMenuBar(m_MenuBar);
+	m_Win->AddMenu("&Help");
+	m_Win->AddMenuItem("Help", ABOUT_APPLICATION, "About", HELP_ABOUT_xpm);
+	m_Win->AddMenuItem("Help", HELP_HOME, "Help", HELP_HELP_xpm);
 
 	EnableItem(MENU_FILE_PRINT, false);
 	EnableItem(MENU_FILE_PRINT_PREVIEW, false);
 	EnableItem(MENU_FILE_PRINT_SETUP, false);
 	EnableItem(MENU_FILE_PRINT_PAGE_SETUP, false);
-
-	//add the wizard menu between "operation" and "settings"
-	if (m_UseWizardManager)
-	{
-		m_WizardMenu = new wxMenu;
-		m_MenuBar->Insert(4, m_WizardMenu, "&Wizard");
-	}
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateToolbar()
 {
-	//m_ToolBar = new wxToolBar(m_Win,-1,wxPoint(0,0),wxSize(-1,-1),wxHORIZONTAL|wxNO_BORDER|wxTB_FLAT  );
-	m_ToolBar = new wxToolBar(m_Win, MENU_VIEW_TOOLBAR, wxPoint(0, 0), wxSize(-1, -1), wxTB_FLAT | wxTB_NODIVIDER);
-	m_ToolBar->SetMargins(0, 0);
-	m_ToolBar->SetToolSeparation(2);
-	m_ToolBar->SetToolBitmapSize(wxSize(20, 20));
-	m_ToolBar->AddTool(MENU_FILE_NEW, ("New " + m_Extension + " storage file").GetCStr(), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_NEW"));
-	m_ToolBar->AddTool(MENU_FILE_OPEN, ("Open " + m_Extension + " storage file").GetCStr(), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_OPEN"));
-	m_ToolBar->AddTool(MENU_FILE_SAVE, ("Save current " + m_Extension + " storage file").GetCStr(), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_SAVE"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(MENU_FILE_NEW, ("New " + m_Extension + " storage file").GetCStr(), "FILE_NEW");
+	m_Win->AddToolbarItem(MENU_FILE_OPEN, ("Open " + m_Extension + " storage file").GetCStr(), "FILE_OPEN");
+	m_Win->AddToolbarItem(MENU_FILE_SAVE, ("Save current " + m_Extension + " storage file").GetCStr(), "FILE_SAVE");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(MENU_FILE_PRINT, "Print the selected view", albaPictureFactory::GetPictureFactory()->GetBmp("PRINT"));
-	m_ToolBar->AddTool(MENU_FILE_PRINT_PREVIEW, "Show the print preview for the selected view", albaPictureFactory::GetPictureFactory()->GetBmp("PRINT_PREVIEW"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(MENU_FILE_PRINT, "Print the selected view", "PRINT");
+	m_Win->AddToolbarItem(MENU_FILE_PRINT_PREVIEW, "Show the print preview for the selected view", "PRINT_PREVIEW");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(OP_UNDO, "Undo (ctrl+z)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_UNDO"));
-	m_ToolBar->AddTool(OP_REDO, "Redo (ctrl+shift+z)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_REDO"));
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(OP_UNDO, "Undo (ctrl+z)", "OP_UNDO");
+	m_Win->AddToolbarItem(OP_REDO, "Redo (ctrl+shift+z)", "OP_REDO");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(OP_CUT, "Cut selected vme (ctrl+x)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_CUT"));
-	m_ToolBar->AddTool(OP_COPY, "Copy selected vme (ctrl+c)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_COPY"));
-	m_ToolBar->AddTool(OP_PASTE, "Paste vme (ctrl+v)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_PASTE"));
-	//m_ToolBar->AddTool(OP_RENAME, albaPictureFactory::GetPictureFactory()->GetBmp("OP_RENAME"), "Rename vme (ctrl+n)");
-	m_ToolBar->AddSeparator();
+	m_Win->AddToolbarItem(OP_CUT, "Cut selected vme (ctrl+x)", "OP_CUT");
+	m_Win->AddToolbarItem(OP_COPY, "Copy selected vme (ctrl+c)", "OP_COPY");
+	m_Win->AddToolbarItem(OP_PASTE, "Paste vme (ctrl+v)", "OP_PASTE");
+	m_Win->AddToolbarSeparator();
 
-	m_ToolBar->AddTool(CAMERA_RESET, "Reset camera to fit all (ctrl+f)", albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_ALL"));
-	m_ToolBar->AddTool(CAMERA_FIT, "Reset camera to fit selected object (ctrl+shift+f)", albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_SEL"));
-	m_ToolBar->AddTool(CAMERA_FLYTO, "Fly to object under mouse", albaPictureFactory::GetPictureFactory()->GetBmp("FLYTO"));
-	m_ToolBar->AddSeparator();
-	m_ToolBar->AddCheckTool(MENU_VIEW_AREA_MAXIMIZE, "Maximized view", albaPictureFactory::GetPictureFactory()->GetBmp("VIEW_MAXIMIZE"), wxNullBitmap, "Maximized view (ctrl+m)");
+	m_Win->AddToolbarItem(CAMERA_RESET, "Reset camera to fit all (ctrl+f)", "ZOOM_ALL");
+	m_Win->AddToolbarItem(CAMERA_FIT, "Reset camera to fit selected object (ctrl+shift+f)", "ZOOM_SEL");
+	m_Win->AddToolbarItem(CAMERA_FLYTO, "Fly to object under mouse", "FLYTO");
+	m_Win->AddToolbarSeparator();
+	m_Win->AddToolbarItem(MENU_VIEW_AREA_MAXIMIZE, "Maximized view (ctrl+m)", "VIEW_MAXIMIZE", true);
 
 	if (m_UseSnapshotManager)
 	{
-		m_ToolBar->AddSeparator();
-		m_ToolBar->AddTool(MENU_FILE_SNAPSHOT, "Create Snapshot", albaPictureFactory::GetPictureFactory()->GetBmp("CAMERA"));
-		m_ToolBar->AddTool(MENU_FILE_MANAGE_SNAPSHOT, "Manage Snapshots", albaPictureFactory::GetPictureFactory()->GetBmp("IMAGE_PREVIEW"));
+		m_Win->AddToolbarSeparator();
+		m_Win->AddToolbarItem(MENU_FILE_SNAPSHOT, "Create Snapshot", "CAMERA");
+		m_Win->AddToolbarItem(MENU_FILE_MANAGE_SNAPSHOT, "Manage Snapshots", "IMAGE_PREVIEW");
 	}
 
 	EnableItem(CAMERA_RESET, false);
@@ -1628,33 +1558,12 @@ void albaLogicWithManagers::CreateToolBarsAndPanels()
 	else this->CreateNullLog();
 	if (this->m_PlugControlPanel) CreateControlPanel();
 	if (m_PlugToolbar && m_WizardManager) CreateWizardToolbar();
-
-	if (m_OpManager && m_ToolBar)
-		m_OpManager->SetToolbar(m_ToolBar);
-
-	if (m_WizardManager && m_ToolBar)
-		m_WizardManager->SetToolbar(m_ToolBar);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateAndPlugToolbar()
 {
 	CreateToolbar();
-
-	m_ToolBar->Realize();
-
-	//SIL. 23-may-2006 : 
-	m_Win->AddDockPane(m_ToolBar, wxPaneInfo()
-		.Name("toolbar")
-		.Caption(wxT("Toolbar"))
-		.Top()
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.Floatable(false)
-		.Movable(false)
-		.Gripper(false)
-	);
+	m_Win->PlugToolbar();
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateTimeBar()
@@ -1690,28 +1599,17 @@ void albaLogicWithManagers::CreateControlPanel()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::FillMenus()
 {
-	if (m_VMEManager && m_RecentFileMenu)
-	{
-		m_VMEManager->SetFileHistoryMenu(m_RecentFileMenu);
-	}
+	if (m_VMEManager)
+		m_VMEManager->SetFileHistoryMenu(m_Win, "File/Recent Files");
 
-	if (m_UseViewManager && m_ViewMenu)
-	{
-		m_ViewManager->FillMenu(m_ViewMenu);
-	}
+	if (m_UseViewManager && m_ViewManager)
+		m_ViewManager->FillMenu(m_Win, "Views");
 
-	if (m_OpManager && m_MenuBar && (m_ImportMenu || m_OpMenu || m_ExportMenu))
-	{
-		m_OpManager->FillMenu(m_ImportMenu, m_ExportMenu, m_OpMenu);
-		m_OpManager->SetMenubar(m_MenuBar);
-	}
+	if (m_OpManager)
+		m_OpManager->FillMenu(m_Win);
 
-	//setting gui pointers to the Wizard Manager
-	if (m_WizardManager && m_MenuBar)
-	{
-		m_WizardManager->FillMenu(m_WizardMenu);
-		m_WizardManager->SetMenubar(m_MenuBar);
-	}
+	if (m_WizardManager)
+		m_WizardManager->FillMenu(m_Win, "Wizard");
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::EnableMenuAndToolbar()
@@ -1757,14 +1655,8 @@ void albaLogicWithManagers::EnableMenuAndToolbar()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::EnableItem(int item, bool enable)
 {
-	if (m_MenuBar)
-		// must always check if a menu item exist because
-		// during application shutdown it is not guaranteed
-		if (m_MenuBar->FindItem(item))
-			m_MenuBar->Enable(item, enable);
-
-	if (m_ToolBar)
-		m_ToolBar->EnableTool(item, enable);
+	if (m_Win)
+		m_Win->EnableCommand(item, enable);
 }
 
 //----------------------------------------------------------------------------

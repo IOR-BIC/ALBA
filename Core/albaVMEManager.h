@@ -27,6 +27,7 @@
 // Forward References :
 //----------------------------------------------------------------------------
 class albaVMEStorage;
+class albaGUIMainFrame;
 class wxArchiveFSHandler;
 class wxFileSystem;
 
@@ -114,8 +115,8 @@ public:
 	/** Get the filename of the current tree. */
   albaString &GetFileName() {return m_MSFFile;};
  
-	/** Link to the main men the file history manager. */
-  void SetFileHistoryMenu(wxMenu *menu);
+	/** Show the file history in the menu of the frame at the given path */
+  void SetFileHistoryMenu(albaGUIMainFrame *frame, const char *path);
  
 	/** Return the tree's root. */
   albaVMERoot *GetRoot();

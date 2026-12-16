@@ -25,6 +25,7 @@
 
 
 #include "albaVMEManager.h"
+#include "albaGUIMainFrame.h"
 #include "albaServiceLocator.h"
 #include "albaAbsLogicManager.h"
 
@@ -807,9 +808,10 @@ void albaVMEManager::NotifyAdd(albaVME *vme)
   m_Modified = true;
 }
 //----------------------------------------------------------------------------
-void albaVMEManager::SetFileHistoryMenu(wxMenu *menu)
+void albaVMEManager::SetFileHistoryMenu(albaGUIMainFrame *frame, const char *path)
 {
-  m_FileHistory.UseMenu(menu);
+	if (frame)
+		frame->SetFileHistoryMenu(&m_FileHistory, path);
 	m_FileHistory.Load(*m_Config); // Loads file history from registry
 }
 //----------------------------------------------------------------------------

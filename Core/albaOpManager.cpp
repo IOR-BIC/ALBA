@@ -25,7 +25,6 @@
 
 
 #include "albaOpManager.h"
-#include <wx/tokenzr.h>
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaOp.h"
@@ -49,6 +48,7 @@
 #include "albaOpShowHistory.h"
 #include "albaOpImporterFile.h"
 #include "albaGUIDialogAskAndRemember.h"
+#include "albaGUIMainFrame.h"
 
 /**
 There are 4 paths in OpProcessor
@@ -86,10 +86,6 @@ albaOpManager::albaOpManager()
 
 	m_OpParameters = NULL;
 
-	m_Menu[OPTYPE_IMPORTER] = NULL;
-	m_Menu[OPTYPE_EXPORTER] = NULL;
-	m_Menu[OPTYPE_OP] = NULL;
-
 	m_OpSelect = new albaOpSelect();
 	m_OpCut = new albaOpCut();
 	m_OpCopy = new albaOpCopy();
@@ -100,10 +96,7 @@ albaOpManager::albaOpManager()
 	m_OpAddGroup = new albaOpCreateGroup();
 	//m_optransform = new albaOpTransform();
 
-	m_ToolBar = NULL;
-	m_MenuBar = NULL;
-
-	m_NumOfAccelerators = 0;
+	m_Frame = NULL;
 	m_NumOp = 0;
 	m_OpList.clear();
 }
@@ -176,106 +169,29 @@ void albaOpManager::FillSettingDialog(albaGUISettingsDialog *settingDialog)
   }
 }
 //----------------------------------------------------------------------------
-// Return the direct submenu of menu with the given label, NULL if not present.
-// wxMenu::FindItem(label) is not used because it also searches inside the submenus and can return
-// an operation item with the same label of the submenu (e.g. the "Segmentation" operation inside the "Segmentation" menu)
-static wxMenu *FindSubMenu(wxMenu *menu, wxString label)
+void albaOpManager::FillMenu(albaGUIMainFrame *frame)
 {
-	wxMenuItemList &items = menu->GetMenuItems();
-	for (wxMenuItemList::iterator it = items.begin(); it != items.end(); ++it)
-		if ((*it)->IsSubMenu() && (*it)->GetItemLabelText() == label)
-			return (*it)->GetSubMenu();
-	return NULL;
-}
-//----------------------------------------------------------------------------
-void albaOpManager::FillMenu(wxMenu* import, wxMenu* mexport, wxMenu* operations)
-{
-  int submenu_id = 1;
+	m_Frame = frame;
+	if (m_Frame == NULL)
+		return;
 
-  m_Menu[OPTYPE_IMPORTER] = import;
-  m_Menu[OPTYPE_EXPORTER] = mexport;
-  m_Menu[OPTYPE_OP] = operations;
+	// the operations are added only to the menus present in the application
+	albaString rootPath[3];
+	rootPath[OPTYPE_OP] = "Operations";
+	rootPath[OPTYPE_IMPORTER] = "File/Import";
+	rootPath[OPTYPE_EXPORTER] = "File/Export";
 
-  for(int i=0; i<m_NumOp; i++)
-  {
-    albaOp *o = m_OpList[i];
-    if (o->m_OpMenuPath != "")
-    {
-      wxMenu *sub_menu = NULL;
-      wxMenu *path_menu = m_Menu[o->GetType()];
-      wxString op_path = "";
-      wxStringTokenizer path_tkz(o->m_OpMenuPath, "/");
-      while ( path_tkz.HasMoreTokens() )
-      {
-        op_path = path_tkz.GetNextToken();
-        // Each token of the path is a submenu of the previous one
-        if (sub_menu)
-          path_menu = sub_menu;
-        sub_menu = FindSubMenu(path_menu, op_path);
-        if (sub_menu == NULL)
-        {
-          sub_menu = new wxMenu;
-          path_menu->Append(submenu_id++,op_path,sub_menu);
-        }
-      }
+	for (int i = 0; i < m_NumOp; i++)
+	{
+		albaOp *o = m_OpList[i];
+		if (o->GetType() > OPTYPE_EXPORTER || !m_Frame->HasMenu(rootPath[o->GetType()]))
+			continue;
 
-      if(sub_menu)
-				albaGUI::AddMenuItem(sub_menu, o->m_Id, o->m_Label, o->GetIcon());
-      else
-        albaLogMessage("error in FillMenu");
-    }
-    else
-    {
-			albaGUI::AddMenuItem(m_Menu[o->GetType()], o->m_Id, o->m_Label, o->GetIcon());
-    }
-    SetAccelerator(o);
-  }
-  wxAcceleratorTable accel(MAXOP, m_OpAccelEntries);
-  if (accel.Ok())
-    albaGetFrame()->SetAcceleratorTable(accel);
-}
-//----------------------------------------------------------------------------
-void albaOpManager::SetAccelerator(albaOp *op)
-{
-  wxString accelerator, flag = "", extra_flag = "", key_code = "";
-  int flag_num;
-  accelerator = op->m_Label;
-  wxStringTokenizer tkz(accelerator, "\t");
-  int token = tkz.CountTokens();
-
-  if (token > 1)
-  {
-    accelerator  = tkz.GetNextToken();
-    accelerator  = tkz.GetNextToken();
-    wxStringTokenizer tkz2(accelerator, "+");
-    token = tkz2.CountTokens();
-    if (token == 2)
-    {
-      flag = tkz2.GetNextToken();
-      key_code = tkz2.GetNextToken();
-    }
-    else
-    {
-      flag = tkz2.GetNextToken();
-      extra_flag = tkz2.GetNextToken();
-      key_code = tkz2.GetNextToken();
-    }
-    if (flag == "Ctrl")
-      flag_num = wxACCEL_CTRL;
-    else if(flag == "Alt")
-      flag_num = wxACCEL_ALT;
-    else if(flag == "Shift")
-      flag_num = wxACCEL_SHIFT;
-
-    if (extra_flag == "Ctrl")
-      flag_num |= wxACCEL_CTRL;
-    else if(extra_flag == "Alt")
-      flag_num |= wxACCEL_ALT;
-    else if(extra_flag == "Shift")
-      flag_num |= wxACCEL_SHIFT;
-
-    m_OpAccelEntries[m_NumOfAccelerators++].Set(flag_num,  (int) key_code.ToAscii()[0], op->m_Id);
-  }
+		albaString path = rootPath[o->GetType()];
+		if (o->m_OpMenuPath != "")
+			path << "/" << o->m_OpMenuPath.ToAscii();
+		m_Frame->AddMenuItem(path, o->m_Id, o->m_Label.ToAscii(), o->GetIcon());
+	}
 }
 
 //----------------------------------------------------------------------------
@@ -357,71 +273,24 @@ void albaOpManager::ClearUndoStack()
 	 EnableOp();
 }
 //----------------------------------------------------------------------------
-void albaOpManager::EnableToolbar(bool CanEnable) 
-{
-	if(!CanEnable)
-	{
-		m_ToolBar->EnableTool(OP_UNDO,false);
-		m_ToolBar->EnableTool(OP_REDO,false);
-		m_ToolBar->EnableTool(OP_CUT,false);
-		m_ToolBar->EnableTool(OP_COPY,false);
-		m_ToolBar->EnableTool(OP_PASTE,false);
-		m_ToolBar->EnableTool(OP_RENAME, false);
-	}
-	else
-	{
-		m_ToolBar->EnableTool(OP_UNDO,	!m_Context.Undo_IsEmpty());
-		m_ToolBar->EnableTool(OP_REDO,	!m_Context.Redo_IsEmpty());
-		m_ToolBar->EnableTool(OP_CUT,		m_OpCut->Accept(m_Selected) );
-		m_ToolBar->EnableTool(OP_COPY,	m_OpCopy->Accept(m_Selected) );
-		m_ToolBar->EnableTool(OP_PASTE,	m_OpPaste->Accept(m_Selected) );
-		m_ToolBar->EnableTool(OP_RENAME, m_OpRename->Accept(m_Selected));
-	}
-}
-//----------------------------------------------------------------------------
 void albaOpManager::EnableOp(bool CanEnable)
 {
-	albaOp *o = NULL;
-	if (m_MenuBar)
-	{
-		if (!CanEnable)
-		{
-			if (m_MenuBar->FindItem(OP_DELETE))	m_MenuBar->Enable(OP_DELETE, false);
-			if (m_MenuBar->FindItem(OP_CUT))			m_MenuBar->Enable(OP_CUT, false);
-			if (m_MenuBar->FindItem(OP_COPY))		m_MenuBar->Enable(OP_COPY, false);
-			if (m_MenuBar->FindItem(OP_PASTE))		m_MenuBar->Enable(OP_PASTE, false);
-			if (m_MenuBar->FindItem(OP_RENAME))		m_MenuBar->Enable(OP_RENAME, false);
-			if (m_MenuBar->FindItem(OP_REPARENT))		m_MenuBar->Enable(OP_REPARENT, false);
-			if (m_MenuBar->FindItem(OP_UNDO))		m_MenuBar->Enable(OP_UNDO, false);
-			if (m_MenuBar->FindItem(OP_REDO))		m_MenuBar->Enable(OP_REDO, false);
+	if (m_Frame == NULL)
+		return;
 
-			for (int i = 0; i < m_NumOp; i++)
-			{
-				albaOp *o = m_OpList[i];
-				if (m_MenuBar->FindItem(o->m_Id))
-					m_MenuBar->Enable(o->m_Id, false);
-			}
-		}
-		else
-		{
-			if (m_MenuBar->FindItem(OP_UNDO))		m_MenuBar->Enable(OP_UNDO, !m_Context.Undo_IsEmpty());
-			if (m_MenuBar->FindItem(OP_REDO))		m_MenuBar->Enable(OP_REDO, !m_Context.Redo_IsEmpty());
-			if (m_MenuBar->FindItem(OP_DELETE))	m_MenuBar->Enable(OP_DELETE, m_Selected && m_OpCut->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_CUT))			m_MenuBar->Enable(OP_CUT, m_Selected &&  m_OpCut->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_COPY))		m_MenuBar->Enable(OP_COPY, m_Selected &&  m_OpCopy->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_PASTE))		m_MenuBar->Enable(OP_PASTE, m_Selected &&   m_OpPaste->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_RENAME))		m_MenuBar->Enable(OP_RENAME, m_Selected &&  m_OpRename->Accept(m_Selected));
-			if (m_MenuBar->FindItem(OP_REPARENT))		m_MenuBar->Enable(OP_REPARENT, m_Selected &&  m_OpReparent->Accept(m_Selected));
+	// m_Selected is checked first: the operations do not accept a NULL node
+	bool enable = CanEnable && m_Selected != NULL;
+	m_Frame->EnableCommand(OP_UNDO, CanEnable && !m_Context.Undo_IsEmpty());
+	m_Frame->EnableCommand(OP_REDO, CanEnable && !m_Context.Redo_IsEmpty());
+	m_Frame->EnableCommand(OP_DELETE, enable && m_OpCut->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_CUT, enable && m_OpCut->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_COPY, enable && m_OpCopy->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_PASTE, enable && m_OpPaste->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_RENAME, enable && m_OpRename->Accept(m_Selected));
+	m_Frame->EnableCommand(OP_REPARENT, enable && m_OpReparent->Accept(m_Selected));
 
-			for (int i = 0; i < m_NumOp; i++)
-			{
-				albaOp *o = m_OpList[i];
-				if (m_MenuBar->FindItem(o->m_Id))
-					m_MenuBar->Enable(o->m_Id, m_Selected && o->Accept(m_Selected));
-			}
-		}
-	}
-	if (m_ToolBar) EnableToolbar(CanEnable);
+	for (int i = 0; i < m_NumOp; i++)
+		m_Frame->EnableCommand(m_OpList[i]->m_Id, enable && m_OpList[i]->Accept(m_Selected));
 }
 
 //----------------------------------------------------------------------------
