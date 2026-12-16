@@ -37,7 +37,7 @@ class albaTagItem;
 class ALBA_EXPORT albaOpEditMetadata: public albaOp
 {
 public:
-  albaOpEditMetadata(const wxString &label = "EditMetadata");
+  albaOpEditMetadata(const albaString &label = "EditMetadata");
  ~albaOpEditMetadata(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 

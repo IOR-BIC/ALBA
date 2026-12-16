@@ -47,7 +47,7 @@ albaCxxTypeMacro(albaOpEditNormals);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpEditNormals::albaOpEditNormals(const wxString &label) :
+albaOpEditNormals::albaOpEditNormals(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

@@ -65,7 +65,7 @@ albaCxxTypeMacro(albaOpLabelizeSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpLabelizeSurface::albaOpLabelizeSurface(const wxString &label) :
+albaOpLabelizeSurface::albaOpLabelizeSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

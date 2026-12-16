@@ -61,7 +61,7 @@ albaCxxTypeMacro(albaOpScaleDataset);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpScaleDataset::albaOpScaleDataset(const wxString &label) :
+albaOpScaleDataset::albaOpScaleDataset(const albaString &label) :
 albaOpTransformInterface(label)
 //----------------------------------------------------------------------------
 {

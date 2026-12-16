@@ -85,7 +85,7 @@ albaCxxTypeMacro(albaOpComputeInertialTensor);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpComputeInertialTensor::albaOpComputeInertialTensor(const wxString &label) :
+albaOpComputeInertialTensor::albaOpComputeInertialTensor(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

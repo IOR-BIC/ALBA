@@ -34,7 +34,7 @@
 #include <fstream>
 
 //----------------------------------------------------------------------------
-albaOpExporterLandmark::albaOpExporterLandmark(const wxString &label) :
+albaOpExporterLandmark::albaOpExporterLandmark(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

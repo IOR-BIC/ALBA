@@ -134,7 +134,7 @@ albaCxxTypeMacro(albaOpImporterVRML);
 	}
 */
 //----------------------------------------------------------------------------
- albaOpImporterVRML:: albaOpImporterVRML(const wxString &label) :albaOpImporterFile(label)
+ albaOpImporterVRML:: albaOpImporterVRML(const albaString &label) :albaOpImporterFile(label)
 {
 	m_OpType	= OPTYPE_IMPORTER;
 	m_FileName		= "";

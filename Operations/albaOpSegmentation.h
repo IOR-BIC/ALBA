@@ -148,7 +148,7 @@ public:
 		
 
   /** constructor. */
-  albaOpSegmentation(const wxString &label = "Segmentation", int disableInit=false);
+  albaOpSegmentation(const albaString &label = "Segmentation", int disableInit=false);
 
   /** destructor. */
   ~albaOpSegmentation(); 

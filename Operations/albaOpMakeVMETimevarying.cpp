@@ -86,7 +86,7 @@ enum MAKE_VME_TIMEVARYING_ID
 };
 
 //----------------------------------------------------------------------------
-albaOpMakeVMETimevarying::albaOpMakeVMETimevarying(const wxString &label /* = "Make Timevariyng VME" */,bool showShadingPlane /* = false */) : albaOp(label)
+albaOpMakeVMETimevarying::albaOpMakeVMETimevarying(const albaString &label /* = "Make Timevariyng VME" */,bool showShadingPlane /* = false */) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType	= OPTYPE_OP;

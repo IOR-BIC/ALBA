@@ -71,7 +71,7 @@ albaCxxTypeMacro(albaOpRemoveCells);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpRemoveCells::albaOpRemoveCells(wxString label) :
+albaOpRemoveCells::albaOpRemoveCells(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

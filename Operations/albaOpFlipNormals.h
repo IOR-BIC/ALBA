@@ -56,7 +56,7 @@ class ALBA_EXPORT albaOpFlipNormals: public albaOp
 public:
 
   /** constructor. */
-	albaOpFlipNormals(wxString label = "Flip Normals");
+	albaOpFlipNormals(albaString label = "Flip Normals");
 
   /** destructor. */
 	~albaOpFlipNormals(); 

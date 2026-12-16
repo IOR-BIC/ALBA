@@ -31,7 +31,7 @@
 class albaGUIDialogAskAndRemember : public albaGUIDialog
 {
 public:
-	albaGUIDialogAskAndRemember(const wxString& title, wxString& message, albaString choices[], int choicesNum, int *choice, int *remember);
+	albaGUIDialogAskAndRemember(const albaString &title, const albaString &message, albaString choices[], int choicesNum, int *choice, int *remember);
 	virtual ~albaGUIDialogAskAndRemember();
  
 protected:

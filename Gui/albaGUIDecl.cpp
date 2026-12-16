@@ -268,6 +268,11 @@ albaString albaGetTextFromUser(const char *message, const char *title, const cha
 {
 	return wxGetTextFromUser(message, title, defaultValue).ToAscii();
 }
+//----------------------------------------------------------------------------
+albaString albaStripMenuCodes(const char *label)
+{
+	return wxStripMenuCodes(label).ToAscii();
+}
 
 //----------------------------------------------------------------------------
 int albaGetSingleChoiceIndex(const char *message, const char *title, int n, const albaString choices[])

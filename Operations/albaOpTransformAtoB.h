@@ -33,7 +33,7 @@ class ALBA_EXPORT albaOpTransformAtoB : public albaOp
 {
 public:
 	/** Constructor. */
-	albaOpTransformAtoB(wxString label = "Transform A to B");
+	albaOpTransformAtoB(albaString label = "Transform A to B");
 
 	/** Destructor. */
 	~albaOpTransformAtoB();

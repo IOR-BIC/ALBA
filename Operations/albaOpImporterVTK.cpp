@@ -58,7 +58,7 @@
 albaCxxTypeMacro(albaOpImporterVTK);
 
 //----------------------------------------------------------------------------
-albaOpImporterVTK::albaOpImporterVTK(const wxString &label) :albaOpImporterFile(label)
+albaOpImporterVTK::albaOpImporterVTK(const albaString &label) :albaOpImporterFile(label)
 {
 	SetWildc("VTK Data (*.vtk)|*.vtk");
   m_OpType  = OPTYPE_IMPORTER;

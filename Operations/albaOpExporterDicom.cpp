@@ -81,7 +81,7 @@ enum EXPORT_DICOM_IDS
 };
 
 //----------------------------------------------------------------------------
-albaOpExporterDicom::albaOpExporterDicom(const wxString &label) :
+albaOpExporterDicom::albaOpExporterDicom(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_EXPORTER;

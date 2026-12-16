@@ -83,7 +83,7 @@ class ALBA_EXPORT albaOpImporterDicom : public albaOp
 {
 public:
 	/** constructor */
-	albaOpImporterDicom(wxString label = "Importer DICOM", bool justOnce = false);
+	albaOpImporterDicom(albaString label = "Importer DICOM", bool justOnce = false);
 	/** RTTI macro */
 	albaTypeMacro(albaOpImporterDicom, albaOp);
 

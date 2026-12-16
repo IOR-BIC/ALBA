@@ -58,7 +58,7 @@ albaCxxTypeMacro(albaOpExporterAbaqusFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterAbaqusFile::albaOpExporterAbaqusFile(const wxString &label) :
+albaOpExporterAbaqusFile::albaOpExporterAbaqusFile(const albaString &label) :
 	albaOpExporterFEMCommon(label)
 {
 	m_OpType = OPTYPE_EXPORTER;

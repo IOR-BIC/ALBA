@@ -36,7 +36,7 @@
 class ALBA_EXPORT albaOpFreezeVME: public albaOp
 {
 public:
-	albaOpFreezeVME(wxString label = "Freeze VME");
+	albaOpFreezeVME(albaString label = "Freeze VME");
 	~albaOpFreezeVME(); 
 	
   albaTypeMacro(albaOpFreezeVME, albaOp);

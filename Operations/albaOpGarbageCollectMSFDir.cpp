@@ -50,7 +50,7 @@ albaCxxTypeMacro(albaOpGarbageCollectMSFDir);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpGarbageCollectMSFDir::albaOpGarbageCollectMSFDir(const wxString &label) :
+albaOpGarbageCollectMSFDir::albaOpGarbageCollectMSFDir(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

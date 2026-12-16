@@ -62,7 +62,7 @@ enum OP_COMPUTE_HAUSDORFF_DISTANCE_IDs
 albaCxxTypeMacro(albaOpComputeHausdorffDistance);
 
 //----------------------------------------------------------------------------
-albaOpComputeHausdorffDistance::albaOpComputeHausdorffDistance(const wxString &label) :albaOp(label)
+albaOpComputeHausdorffDistance::albaOpComputeHausdorffDistance(const albaString &label) :albaOp(label)
 {
   m_OpType	= OPTYPE_OP;
   m_Canundo	= true;

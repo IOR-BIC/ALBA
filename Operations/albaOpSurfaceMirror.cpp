@@ -42,7 +42,7 @@ albaCxxTypeMacro(albaOpSurfaceMirror);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpSurfaceMirror::albaOpSurfaceMirror(wxString label) :
+albaOpSurfaceMirror::albaOpSurfaceMirror(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

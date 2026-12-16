@@ -58,7 +58,7 @@ albaCxxTypeMacro(albaOpImporterAbaqusFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterAbaqusFile::albaOpImporterAbaqusFile(const wxString &label) : albaOpImporterFile(label)
+albaOpImporterAbaqusFile::albaOpImporterAbaqusFile(const albaString &label) : albaOpImporterFile(label)
 {
 	SetWildc("Inp Files (*.inp)|*.inp|All Files (*.*)|*.*");
   m_OpType  = OPTYPE_IMPORTER;

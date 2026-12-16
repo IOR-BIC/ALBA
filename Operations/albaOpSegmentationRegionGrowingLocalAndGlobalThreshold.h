@@ -41,7 +41,7 @@ class ALBA_EXPORT albaOpSegmentationRegionGrowingLocalAndGlobalThreshold: public
 public:
 
   /** constructor. */
-  albaOpSegmentationRegionGrowingLocalAndGlobalThreshold(wxString label = "Region Growing");
+  albaOpSegmentationRegionGrowingLocalAndGlobalThreshold(albaString label = "Region Growing");
   /** destructor. */
   ~albaOpSegmentationRegionGrowingLocalAndGlobalThreshold(); 
 

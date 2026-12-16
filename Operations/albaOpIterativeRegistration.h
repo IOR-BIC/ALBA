@@ -48,7 +48,7 @@ class vtkMatrix4x4;
 class ALBA_EXPORT albaOpIterativeRegistration : public albaOp
 {
   public:
-    albaOpIterativeRegistration(wxString label = "Iterative Registration");
+    albaOpIterativeRegistration(albaString label = "Iterative Registration");
     ~albaOpIterativeRegistration(); 
 
     virtual void OnEvent(albaEventBase *alba_event);

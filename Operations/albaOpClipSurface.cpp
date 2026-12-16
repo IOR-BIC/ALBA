@@ -66,7 +66,7 @@ albaCxxTypeMacro(albaOpClipSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpClipSurface::albaOpClipSurface(const wxString &label) :
+albaOpClipSurface::albaOpClipSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

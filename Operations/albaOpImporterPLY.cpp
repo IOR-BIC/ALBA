@@ -46,7 +46,7 @@
 albaCxxTypeMacro(albaOpImporterPLY);
 
 //----------------------------------------------------------------------------
-albaOpImporterPLY::albaOpImporterPLY(const wxString &label) : albaOpImporterFile(label)
+albaOpImporterPLY::albaOpImporterPLY(const albaString &label) : albaOpImporterFile(label)
 {
 	SetWildc("Polygon File Format (*.ply)|*.ply");
   m_OpType  = OPTYPE_IMPORTER;

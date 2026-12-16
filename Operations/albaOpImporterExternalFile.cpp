@@ -36,7 +36,7 @@ albaCxxTypeMacro(albaOpImporterExternalFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterExternalFile::albaOpImporterExternalFile(const wxString &label) :
+albaOpImporterExternalFile::albaOpImporterExternalFile(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

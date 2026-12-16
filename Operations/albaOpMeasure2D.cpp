@@ -48,7 +48,7 @@ albaCxxTypeMacro(albaOpMeasure2D);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpMeasure2D::albaOpMeasure2D(const wxString &label) :
+albaOpMeasure2D::albaOpMeasure2D(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_OP;

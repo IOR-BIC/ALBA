@@ -77,7 +77,7 @@ albaCxxTypeMacro(albaOpMove);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpMove::albaOpMove(const wxString &label) :
+albaOpMove::albaOpMove(const albaString &label) :
 albaOpTransformInterface(label)
 //----------------------------------------------------------------------------
 {

@@ -48,7 +48,7 @@ Check the quality of the mesh, using an algorithm for checking the ratio of each
 class ALBA_EXPORT albaOpMeshQuality: public albaOp
 {
 public:
-	albaOpMeshQuality(const wxString &label = "Check Mesh Quality");
+	albaOpMeshQuality(const albaString &label = "Check Mesh Quality");
 	~albaOpMeshQuality(); 
 
 	virtual void OnEvent(albaEventBase *alba_event);

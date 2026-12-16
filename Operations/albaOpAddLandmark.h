@@ -84,7 +84,7 @@ public:
 		LM_MANDATORY_LINK
 	};
 
-	albaOpAddLandmark(const wxString &label = "AddLandmark  \tCtrl+A", const wxString dictionary = "", const wxString cloudName = "New landmark cloud", ADD_LM_LINK_TYPE linkType=LM_NO_LINK);
+	albaOpAddLandmark(const albaString &label = "AddLandmark  \tCtrl+A", const wxString dictionary = "", const wxString cloudName = "New landmark cloud", ADD_LM_LINK_TYPE linkType=LM_NO_LINK);
 	~albaOpAddLandmark();
 
 	virtual void OnEvent(albaEventBase *alba_event);

@@ -36,7 +36,7 @@ class vtkStaticCleanPolyData;
 class ALBA_EXPORT albaOpVOIDensity: public albaOp
 {
 public:
-	albaOpVOIDensity(const wxString &label = "VOIDensity");
+	albaOpVOIDensity(const albaString &label = "VOIDensity");
 	~albaOpVOIDensity(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 

@@ -49,7 +49,7 @@
 albaCxxTypeMacro(albaOpExporterVTK);
 
 //----------------------------------------------------------------------------
-albaOpExporterVTK::albaOpExporterVTK(const wxString &label) : albaOp(label)
+albaOpExporterVTK::albaOpExporterVTK(const albaString &label) : albaOp(label)
 {
   m_OpType  = OPTYPE_EXPORTER;
   m_Canundo = true;

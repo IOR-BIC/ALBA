@@ -36,7 +36,7 @@ class albaMSFImporter;
 class ALBA_EXPORT albaOpImporterMSF1x: public albaOp
 {
 public:
-  albaOpImporterMSF1x(const wxString &label = "MSF1xImporter");
+  albaOpImporterMSF1x(const albaString &label = "MSF1xImporter");
  ~albaOpImporterMSF1x(); 
   
   albaTypeMacro(albaOpImporterMSF1x, albaOp);

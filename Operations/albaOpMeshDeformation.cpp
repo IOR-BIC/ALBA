@@ -97,7 +97,7 @@ albaCxxTypeMacro(albaOpMeshDeformation);
 #define SELECT_CC_COR   4
 
 //----------------------------------------------------------------------------
-albaOpMeshDeformation::albaOpMeshDeformation(const wxString &label) : albaOp(label)
+albaOpMeshDeformation::albaOpMeshDeformation(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType	= OPTYPE_OP;

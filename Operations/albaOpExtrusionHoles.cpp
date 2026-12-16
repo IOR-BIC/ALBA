@@ -56,7 +56,7 @@ albaCxxTypeMacro(albaOpExtrusionHoles);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExtrusionHoles::albaOpExtrusionHoles(const wxString &label) :
+albaOpExtrusionHoles::albaOpExtrusionHoles(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

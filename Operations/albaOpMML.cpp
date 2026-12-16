@@ -93,7 +93,7 @@ enum
 albaCxxTypeMacro(albaOpMML);
 
 //----------------------------------------------------------------------------
-albaOpMML::albaOpMML(const wxString &label) : albaOp(label)
+albaOpMML::albaOpMML(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   //

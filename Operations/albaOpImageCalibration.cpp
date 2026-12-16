@@ -49,7 +49,7 @@ enum DISTANCE_UNITS
 };
 
 //----------------------------------------------------------------------------
-albaOpImageCalibration::albaOpImageCalibration(const wxString &label)
+albaOpImageCalibration::albaOpImageCalibration(const albaString &label)
 	: albaOp(label)
 {
 	m_OpType = OPTYPE_OP;

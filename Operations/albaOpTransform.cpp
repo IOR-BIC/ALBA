@@ -101,7 +101,7 @@ albaCxxTypeMacro(albaOpTransform);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpTransform::albaOpTransform(const wxString &label)
+albaOpTransform::albaOpTransform(const albaString &label)
 :albaOpTransformInterface(label)
 {
   m_OpType	= OPTYPE_OP;

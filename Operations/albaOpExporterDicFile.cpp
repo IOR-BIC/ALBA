@@ -54,7 +54,7 @@ albaCxxTypeMacro(albaOpExporterDicFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterDicFile::albaOpExporterDicFile(const wxString &label) :
+albaOpExporterDicFile::albaOpExporterDicFile(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

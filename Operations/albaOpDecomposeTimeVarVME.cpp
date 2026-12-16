@@ -49,7 +49,7 @@
 albaCxxTypeMacro(albaOpDecomposeTimeVarVME);
 
 //----------------------------------------------------------------------------
-albaOpDecomposeTimeVarVME::albaOpDecomposeTimeVarVME(const wxString& label) :
+albaOpDecomposeTimeVarVME::albaOpDecomposeTimeVarVME(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

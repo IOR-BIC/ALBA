@@ -53,7 +53,7 @@ enum IMPORT_POINT_CLOUD_ID
 
 #define EPSILON 1e-3
 //----------------------------------------------------------------------------
-albaOpImporterPointCloud::albaOpImporterPointCloud(const wxString &label) :
+albaOpImporterPointCloud::albaOpImporterPointCloud(const albaString &label) :
 albaOp(label)
 { 
 	m_OpType = OPTYPE_IMPORTER;

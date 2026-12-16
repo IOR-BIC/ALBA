@@ -65,7 +65,7 @@ albaCxxTypeMacro(albaOpFlipNormals);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpFlipNormals::albaOpFlipNormals(wxString label) :
+albaOpFlipNormals::albaOpFlipNormals(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

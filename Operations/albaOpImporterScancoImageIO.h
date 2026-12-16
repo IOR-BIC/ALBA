@@ -101,7 +101,7 @@ public:
 	/** Run-time type information (and related methods). */
 	albaTypeMacro(albaOpImporterScancoImageIO, albaOpImporterFile);
 
-	albaOpImporterScancoImageIO(const wxString &label= "Importer SCANCO");
+	albaOpImporterScancoImageIO(const albaString &label= "Importer SCANCO");
 	~albaOpImporterScancoImageIO();
 	
 	albaOp* Copy();

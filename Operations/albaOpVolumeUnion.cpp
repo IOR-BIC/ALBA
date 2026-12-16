@@ -52,7 +52,7 @@ albaCxxTypeMacro(albaOpVolumeUnion);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpVolumeUnion::albaOpVolumeUnion(const wxString &label)
+albaOpVolumeUnion::albaOpVolumeUnion(const albaString &label)
 : albaOp(label)
 //----------------------------------------------------------------------------
 {

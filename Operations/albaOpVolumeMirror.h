@@ -40,7 +40,7 @@ class ALBA_EXPORT albaOpVolumeMirror: public albaOp
 {
 public:
   /** constructor */
-	albaOpVolumeMirror(wxString label = "Volume Mirror");
+	albaOpVolumeMirror(albaString label = "Volume Mirror");
   /** destructor */
 	~albaOpVolumeMirror();
   /** handle events which becomes from other classes */

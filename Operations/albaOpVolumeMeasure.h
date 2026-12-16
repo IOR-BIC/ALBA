@@ -53,7 +53,7 @@ class ALBA_EXPORT albaOpVolumeMeasure: public albaOp
 {
 public:
              
-            	 albaOpVolumeMeasure(wxString label = "Volume Measure");
+            	 albaOpVolumeMeasure(albaString label = "Volume Measure");
 	virtual     ~albaOpVolumeMeasure();
 	virtual void OnEvent(albaEventBase *alba_event);
 

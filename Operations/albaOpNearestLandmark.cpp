@@ -36,7 +36,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpNearestLandmark);
 
 //----------------------------------------------------------------------------
-albaOpNearestLandmark::albaOpNearestLandmark(wxString label) :albaOp(label)
+albaOpNearestLandmark::albaOpNearestLandmark(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_Canundo = true;

@@ -53,7 +53,7 @@
 albaCxxTypeMacro(albaOpExporterImages);
 
 //----------------------------------------------------------------------------
-albaOpExporterImages::albaOpExporterImages(const wxString &label) :
+albaOpExporterImages::albaOpExporterImages(const albaString &label) :
 albaOp(label)
 {
   m_OpType = OPTYPE_EXPORTER;

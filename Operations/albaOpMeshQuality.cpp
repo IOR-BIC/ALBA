@@ -58,7 +58,7 @@ albaCxxTypeMacro(albaOpMeshQuality);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpMeshQuality::albaOpMeshQuality(const wxString &label) :
+albaOpMeshQuality::albaOpMeshQuality(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

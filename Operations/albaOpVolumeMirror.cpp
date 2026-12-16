@@ -42,7 +42,7 @@ albaCxxTypeMacro(albaOpVolumeMirror);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpVolumeMirror::albaOpVolumeMirror(wxString label) :
+albaOpVolumeMirror::albaOpVolumeMirror(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

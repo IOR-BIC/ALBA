@@ -41,7 +41,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpImportProsthesisToDB);
 
 //----------------------------------------------------------------------------
-albaOpImportProsthesisToDB::albaOpImportProsthesisToDB(wxString label) :albaOp(label)
+albaOpImportProsthesisToDB::albaOpImportProsthesisToDB(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_IMPORTER;
 	m_Canundo = true;

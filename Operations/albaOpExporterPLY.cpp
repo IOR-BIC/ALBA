@@ -44,7 +44,7 @@ albaCxxTypeMacro(albaOpExporterPLY);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterPLY::albaOpExporterPLY(const wxString &label) :
+albaOpExporterPLY::albaOpExporterPLY(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

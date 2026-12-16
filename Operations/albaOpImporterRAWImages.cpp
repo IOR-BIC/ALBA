@@ -70,7 +70,7 @@ albaCxxTypeMacro(albaOpImporterRAWImages);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterRAWImages::albaOpImporterRAWImages(wxString label) : albaOp(label)
+albaOpImporterRAWImages::albaOpImporterRAWImages(albaString label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType					= OPTYPE_IMPORTER;

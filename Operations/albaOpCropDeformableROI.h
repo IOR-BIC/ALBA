@@ -52,7 +52,7 @@ public:
 	};
 
   /** construct */
-	albaOpCropDeformableROI(const wxString &label = "CropDeformableROI");
+	albaOpCropDeformableROI(const albaString &label = "CropDeformableROI");
   /** destructor */
 	~albaOpCropDeformableROI(); 
   /** process events coming from other components */

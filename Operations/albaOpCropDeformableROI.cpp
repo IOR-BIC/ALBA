@@ -47,7 +47,7 @@ albaCxxTypeMacro(albaOpCropDeformableROI);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCropDeformableROI::albaOpCropDeformableROI(const wxString &label) :
+albaOpCropDeformableROI::albaOpCropDeformableROI(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

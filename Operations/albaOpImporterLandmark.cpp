@@ -44,7 +44,7 @@
 albaCxxTypeMacro(albaOpImporterLandmark);
 
 //----------------------------------------------------------------------------
-albaOpImporterLandmark::albaOpImporterLandmark(wxString label) : albaOp(label)
+albaOpImporterLandmark::albaOpImporterLandmark(albaString label) : albaOp(label)
 {
 	m_OpType	= OPTYPE_IMPORTER;
 	m_Canundo	= false;

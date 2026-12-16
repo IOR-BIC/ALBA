@@ -43,7 +43,7 @@ class ALBA_EXPORT albaOpImporterVTKXML: public albaOpImporterFile
 {
 public:
   /** constructor */
-  albaOpImporterVTKXML(const wxString &label = "medImporter VTK XML");
+  albaOpImporterVTKXML(const albaString &label = "medImporter VTK XML");
   /** destructor */
   ~albaOpImporterVTKXML(); 
 

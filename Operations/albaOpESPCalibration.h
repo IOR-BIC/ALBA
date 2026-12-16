@@ -78,7 +78,7 @@ class ALBA_EXPORT albaOpESPCalibration : public albaOp
 {
 public:
 	/** Constructor. */
-	albaOpESPCalibration(wxString label = "ESP Calibration", bool enable = true);
+	albaOpESPCalibration(albaString label = "ESP Calibration", bool enable = true);
 
 	/** Destructor. */
 	~albaOpESPCalibration();

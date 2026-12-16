@@ -40,7 +40,7 @@ albaCxxTypeMacro(albaOpCreateEditSkeleton);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateEditSkeleton::albaOpCreateEditSkeleton(wxString label) :
+albaOpCreateEditSkeleton::albaOpCreateEditSkeleton(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

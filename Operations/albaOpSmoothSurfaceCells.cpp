@@ -67,7 +67,7 @@ albaCxxTypeMacro(albaOpSmoothSurfaceCells);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpSmoothSurfaceCells::albaOpSmoothSurfaceCells(wxString label) :
+albaOpSmoothSurfaceCells::albaOpSmoothSurfaceCells(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

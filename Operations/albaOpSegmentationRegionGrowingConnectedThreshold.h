@@ -40,7 +40,7 @@ class vtkSphereSource;
 class ALBA_EXPORT albaOpSegmentationRegionGrowingConnectedThreshold: public albaOp
 {
 public:
-  albaOpSegmentationRegionGrowingConnectedThreshold(wxString label = "Connected Threshold");
+  albaOpSegmentationRegionGrowingConnectedThreshold(albaString label = "Connected Threshold");
   ~albaOpSegmentationRegionGrowingConnectedThreshold();
 
   albaTypeMacro(albaOpSegmentationRegionGrowingConnectedThreshold, albaOp);

@@ -32,7 +32,7 @@ class albaVME;
 class ALBA_EXPORT albaOpCreateRefSys: public albaOp
 {
 public:
-  albaOpCreateRefSys(const wxString &label = "CreateRefSys");
+  albaOpCreateRefSys(const albaString &label = "CreateRefSys");
  ~albaOpCreateRefSys(); 
 
   albaTypeMacro(albaOpCreateRefSys, albaOp);

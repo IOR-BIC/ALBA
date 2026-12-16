@@ -48,7 +48,7 @@ PURPOSE.  See the above copyright notice for more information.
 albaCxxAbstractTypeMacro(albaOpExporterFEMCommon);
 
 //----------------------------------------------------------------------------
-albaOpExporterFEMCommon::albaOpExporterFEMCommon(const wxString &label) :
+albaOpExporterFEMCommon::albaOpExporterFEMCommon(const albaString &label) :
 albaOp(label)
 {
 	m_OpType = OPTYPE_EXPORTER;

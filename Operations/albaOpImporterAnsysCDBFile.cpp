@@ -46,7 +46,7 @@ albaCxxTypeMacro(albaOpImporterAnsysCDBFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterAnsysCDBFile::albaOpImporterAnsysCDBFile(const wxString &label) :
+albaOpImporterAnsysCDBFile::albaOpImporterAnsysCDBFile(const albaString &label) :
 albaOpImporterAnsysCommon(label)
 {
 	SetWildc("Cdb Files (*.cdb)|*.cdb|All Files (*.*)|*.*"); 

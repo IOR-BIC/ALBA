@@ -41,7 +41,7 @@ albaCxxTypeMacro(albaOpEditMetadata);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpEditMetadata::albaOpEditMetadata(const wxString &label) :
+albaOpEditMetadata::albaOpEditMetadata(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

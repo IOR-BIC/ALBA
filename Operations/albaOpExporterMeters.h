@@ -50,7 +50,7 @@ class ALBA_EXPORT albaOpExporterMeters: public albaOp
 {
 public:
   /** object constructor */
-  albaOpExporterMeters(const wxString &label = "WrappedMeter");
+  albaOpExporterMeters(const albaString &label = "WrappedMeter");
   /** object destructor */
   ~albaOpExporterMeters(); 
   /** RTTI Macro */

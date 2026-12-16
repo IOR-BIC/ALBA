@@ -34,7 +34,7 @@
 albaCxxTypeMacro(albaOp);
 
 //----------------------------------------------------------------------------
-albaOp::albaOp(const wxString &label)
+albaOp::albaOp(const albaString &label)
 {
 	m_Gui       = NULL;
 	m_Listener  = NULL;
@@ -101,7 +101,7 @@ void albaOp::OpRun()
 //----------------------------------------------------------------------------
 void albaOp::OpDo()
 {
-	albaLogMessage("Op Do :%s", m_Label.ToAscii());
+	albaLogMessage("Op Do :%s", m_Label.GetCStr());
 
   if (m_Output)
   {
@@ -159,10 +159,9 @@ void albaOp::ShowGui()
 
   m_Guih->Put(m_Gui);
 	
-  wxString menu_codes=wxStripMenuCodes(m_Label);
-	wxString title=" ";
-	title	+= menu_codes +" parameters:";
-  m_Guih->SetTitle(title);
+  albaString title = " ";
+  title << albaStripMenuCodes(m_Label) << " parameters:";
+  m_Guih->SetTitle(title.GetCStr());
   if (GetLogicManager())
     GetLogicManager()->OpShowGui(m_Guih);
 }
@@ -199,7 +198,7 @@ void albaOp::ForceStopWithCancel()
 //----------------------------------------------------------------------------
 void albaOp::OpStop(int result)
 {
-	albaLogMessage("Stopping Op :%s\n", m_Label.ToAscii());
+	albaLogMessage("Stopping Op :%s\n", m_Label.GetCStr());
 	HideGui();
 	NotifyOpEnd(result);
 }

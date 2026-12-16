@@ -56,7 +56,7 @@ albaCxxTypeMacro(albaOpAddLandmark);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpAddLandmark::albaOpAddLandmark(const wxString &label, const wxString dictionary, const wxString cloudName, ADD_LM_LINK_TYPE linkType) :
+albaOpAddLandmark::albaOpAddLandmark(const albaString &label, const wxString dictionary, const wxString cloudName, ADD_LM_LINK_TYPE linkType) :
 albaOp(label)
 {
 	m_OpType = OPTYPE_OP;

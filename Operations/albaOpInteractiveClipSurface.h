@@ -58,7 +58,7 @@ class vtkALBAClipSurfaceBoundingBox;
 class ALBA_EXPORT albaOpInteractiveClipSurface: public albaOp
 {
 public:
-  albaOpInteractiveClipSurface(const wxString &label = "Interactive Clip Surface");
+  albaOpInteractiveClipSurface(const albaString &label = "Interactive Clip Surface");
   ~albaOpInteractiveClipSurface(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 

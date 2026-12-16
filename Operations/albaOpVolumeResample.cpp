@@ -73,7 +73,7 @@ albaCxxTypeMacro(albaOpVolumeResample);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpVolumeResample::albaOpVolumeResample(const wxString &label /* =  */,bool showShadingPlane /* = false */) : albaOp(label)
+albaOpVolumeResample::albaOpVolumeResample(const albaString &label /* =  */,bool showShadingPlane /* = false */) : albaOp(label)
 //----------------------------------------------------------------------------
 {
 	m_OpType	= OPTYPE_OP;

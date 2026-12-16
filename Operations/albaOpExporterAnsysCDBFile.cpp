@@ -60,7 +60,7 @@ albaCxxTypeMacro(albaOpExporterAnsysCDBFile);
 #define max(a,b)  (((a) > (b)) ? (a) : (b))
 
 //----------------------------------------------------------------------------
-albaOpExporterAnsysCDBFile::albaOpExporterAnsysCDBFile(const wxString &label) :
+albaOpExporterAnsysCDBFile::albaOpExporterAnsysCDBFile(const albaString &label) :
 albaOpExporterAnsysCommon(label)
 {
 

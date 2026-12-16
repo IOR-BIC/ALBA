@@ -63,7 +63,7 @@ albaCxxTypeMacro(albaOpSplitSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpSplitSurface::albaOpSplitSurface(const wxString &label) :
+albaOpSplitSurface::albaOpSplitSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

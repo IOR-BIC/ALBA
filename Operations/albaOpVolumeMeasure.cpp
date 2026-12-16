@@ -44,7 +44,7 @@ albaCxxTypeMacro(albaOpVolumeMeasure);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpVolumeMeasure::albaOpVolumeMeasure(wxString label) 
+albaOpVolumeMeasure::albaOpVolumeMeasure(albaString label) 
 : albaOp(label)
 //----------------------------------------------------------------------------
 {

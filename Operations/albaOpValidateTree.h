@@ -49,7 +49,7 @@ class ALBA_EXPORT albaOpValidateTree: public albaOp
 {
 public:
   /** constructor */
-  albaOpValidateTree(const wxString &label = "Validate Tree");
+  albaOpValidateTree(const albaString &label = "Validate Tree");
   /** destructor */
   ~albaOpValidateTree(); 
   

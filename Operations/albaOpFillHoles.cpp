@@ -61,7 +61,7 @@ albaCxxTypeMacro(albaOpFillHoles);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpFillHoles::albaOpFillHoles(const wxString &label) :
+albaOpFillHoles::albaOpFillHoles(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

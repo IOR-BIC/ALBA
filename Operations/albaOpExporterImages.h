@@ -39,7 +39,7 @@ class ALBA_EXPORT albaOpExporterImages: public albaOp
 public:
 	albaTypeMacro(albaOpExporterImages, albaOp);
 
-  albaOpExporterImages(const wxString &label="Images");
+  albaOpExporterImages(const albaString &label="Images");
  ~albaOpExporterImages(); 
   albaOp* Copy();
 

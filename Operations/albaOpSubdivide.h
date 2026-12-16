@@ -35,7 +35,7 @@ class vtkPolyData;
 class ALBA_EXPORT albaOpSubdivide: public albaOp
 {
 public:
-	albaOpSubdivide(const wxString &label = "Subdivide");
+	albaOpSubdivide(const albaString &label = "Subdivide");
 	~albaOpSubdivide(); 
 	
   /*virtual*/ void OnEvent(albaEventBase *alba_event);

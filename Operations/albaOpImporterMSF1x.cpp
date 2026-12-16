@@ -38,7 +38,7 @@ albaCxxTypeMacro(albaOpImporterMSF1x);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterMSF1x::albaOpImporterMSF1x(const wxString &label) :
+albaOpImporterMSF1x::albaOpImporterMSF1x(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

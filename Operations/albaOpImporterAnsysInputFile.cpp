@@ -48,7 +48,7 @@ albaCxxTypeMacro(albaOpImporterAnsysInputFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterAnsysInputFile::albaOpImporterAnsysInputFile(const wxString &label) :
+albaOpImporterAnsysInputFile::albaOpImporterAnsysInputFile(const albaString &label) :
 albaOpImporterAnsysCommon(label)
 {
 	SetWildc("Inp Files (*.inp)|*.inp|All Files (*.*)|*.*");

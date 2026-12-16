@@ -63,7 +63,7 @@
 albaCxxTypeMacro(albaOpVOIDensity);
 
 //----------------------------------------------------------------------------
-albaOpVOIDensity::albaOpVOIDensity(const wxString &label) 
+albaOpVOIDensity::albaOpVOIDensity(const albaString &label) 
 : albaOp(label)
 {
 	m_OpType	= OPTYPE_OP;

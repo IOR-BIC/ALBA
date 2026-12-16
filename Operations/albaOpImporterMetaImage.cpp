@@ -44,7 +44,7 @@
 albaCxxTypeMacro(albaOpImporterMetaImage);
 
 //----------------------------------------------------------------------------
-albaOpImporterMetaImage::albaOpImporterMetaImage(const wxString &label) : albaOpImporterFile(label)
+albaOpImporterMetaImage::albaOpImporterMetaImage(const albaString &label) : albaOpImporterFile(label)
 {
 	SetWildc("Meta Data Image(*.mha) | *.mha");
 	m_OpType = OPTYPE_IMPORTER;

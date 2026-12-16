@@ -49,7 +49,7 @@ albaCxxTypeMacro(albaOpExporterMeters);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterMeters::albaOpExporterMeters(const wxString &label) :
+albaOpExporterMeters::albaOpExporterMeters(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

@@ -57,7 +57,7 @@
 albaCxxTypeMacro(albaOpRegisterClusters);
 
 //----------------------------------------------------------------------------
-albaOpRegisterClusters::albaOpRegisterClusters(wxString label) :
+albaOpRegisterClusters::albaOpRegisterClusters(albaString label) :
 albaOp(label)
 {
 	m_OpType	= OPTYPE_OP;

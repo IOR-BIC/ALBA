@@ -58,7 +58,7 @@ public:
 	albaTypeMacro(albaOp, albaObject);
 
 	albaOp();
-	albaOp(const wxString &label);
+	albaOp(const albaString &label);
 	virtual	~albaOp();
 	void SetListener(albaObserver *Listener) { m_Listener = Listener; };
 
@@ -120,14 +120,14 @@ public:
 	/** Stop operation with CANCEL condition. */
 	virtual void ForceStopWithCancel();
 
-	wxString				m_Label; ///< Label of the operation that will appear on the SideBar tab.
+	albaString				m_Label; ///< Label of the operation that will appear on the SideBar tab.
 	int							m_Id; ///< Index of the operation referring to the operation list.
 	albaOp					 *m_Next; ///< Pointer to the next operation in the operation's list.
 
 	//SIL 22/04/04
 	long            m_Compatibility;
 	bool 						IsCompatible(long state);
-	wxString        m_OpMenuPath;
+	albaString      m_OpMenuPath;
 
 
 	/** Turn On m_TestMode flag.

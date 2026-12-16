@@ -117,7 +117,7 @@ enum EXTRACT_ISOSURFACE_ID
 };
 
 //----------------------------------------------------------------------------
-albaOpExtractIsosurface::albaOpExtractIsosurface(const wxString &label) :
+albaOpExtractIsosurface::albaOpExtractIsosurface(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_OP;

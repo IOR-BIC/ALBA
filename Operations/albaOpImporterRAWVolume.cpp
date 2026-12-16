@@ -57,7 +57,7 @@ albaCxxTypeMacro(albaOpImporterRAWVolume);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterRAWVolume::albaOpImporterRAWVolume(const wxString &label) : albaOp(label)
+albaOpImporterRAWVolume::albaOpImporterRAWVolume(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
 	m_OpType			= OPTYPE_IMPORTER;

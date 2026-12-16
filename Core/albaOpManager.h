@@ -66,7 +66,7 @@ public:
 	virtual void OnEvent(albaEventBase *alba_event);
 
 	/** Add the operation 'op' to the list of available operations. */
-	virtual void OpAdd(albaOp *op, wxString menuPath = "", bool can_undo = true, albaGUISettings *setting = NULL);
+	virtual void OpAdd(albaOp *op, albaString menuPath = "", bool can_undo = true, albaGUISettings *setting = NULL);
 
 	/** Add the operations to the menus of the frame: Operations, File/Import and File/Export, when present */
 	virtual void FillMenu(albaGUIMainFrame *frame);

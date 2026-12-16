@@ -32,7 +32,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpCreateSurfaceParametric: public albaOp
 {
 public:
-  albaOpCreateSurfaceParametric(const wxString &label = "Create Parametric Surface");
+  albaOpCreateSurfaceParametric(const albaString &label = "Create Parametric Surface");
   ~albaOpCreateSurfaceParametric(); 
 
   albaTypeMacro(albaOpCreateSurfaceParametric, albaOp);

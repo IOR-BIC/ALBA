@@ -48,7 +48,7 @@ PURPOSE.  See the above copyright notice for more information.
 albaCxxAbstractTypeMacro(albaOpImporterAnsysCommon);
 
 //----------------------------------------------------------------------------
-albaOpImporterAnsysCommon::albaOpImporterAnsysCommon(const wxString &label) :
+albaOpImporterAnsysCommon::albaOpImporterAnsysCommon(const albaString &label) :
 albaOpImporterFile(label)
 { 
   m_OpType  = OPTYPE_IMPORTER;

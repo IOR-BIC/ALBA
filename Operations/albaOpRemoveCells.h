@@ -62,7 +62,7 @@ class ALBA_EXPORT albaOpRemoveCells: public albaOp
 {
 public:
 	
-  albaOpRemoveCells(wxString label = "RemoveCells");
+  albaOpRemoveCells(albaString label = "RemoveCells");
  ~albaOpRemoveCells(); 
 	
   albaTypeMacro(albaOpRemoveCells, albaOp);

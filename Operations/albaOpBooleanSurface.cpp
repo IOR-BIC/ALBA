@@ -56,7 +56,7 @@ albaCxxTypeMacro(albaOpBooleanSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpBooleanSurface::albaOpBooleanSurface(const wxString &label) :
+albaOpBooleanSurface::albaOpBooleanSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

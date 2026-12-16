@@ -59,7 +59,7 @@ albaCxxTypeMacro(albaOpSegmentationRegionGrowingConnectedThreshold);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpSegmentationRegionGrowingConnectedThreshold::albaOpSegmentationRegionGrowingConnectedThreshold(wxString label) : albaOp(label)
+albaOpSegmentationRegionGrowingConnectedThreshold::albaOpSegmentationRegionGrowingConnectedThreshold(albaString label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType  = OPTYPE_OP;

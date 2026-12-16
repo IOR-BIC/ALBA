@@ -50,7 +50,7 @@
 albaCxxTypeMacro(albaOpClassicICPRegistration);
 
 //----------------------------------------------------------------------------
-albaOpClassicICPRegistration::albaOpClassicICPRegistration(wxString label) :
+albaOpClassicICPRegistration::albaOpClassicICPRegistration(albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

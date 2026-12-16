@@ -75,7 +75,7 @@ public:
 		ID_EXPORT_CSV,
 	};
 
-  albaOpMeasure2D(const wxString &label = "Measure2D");
+  albaOpMeasure2D(const albaString &label = "Measure2D");
  ~albaOpMeasure2D(); 
   
   albaTypeMacro(albaOpMeasure2D, albaOp);

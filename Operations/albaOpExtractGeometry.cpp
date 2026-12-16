@@ -60,7 +60,7 @@
 albaCxxTypeMacro(albaOpExtractGeometry);
 
 //----------------------------------------------------------------------------
-albaOpExtractGeometry::albaOpExtractGeometry(const wxString &label) :
+albaOpExtractGeometry::albaOpExtractGeometry(const albaString &label) :
 albaOp(label)
 {
   m_OpType	= OPTYPE_OP;

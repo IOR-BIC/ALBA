@@ -46,7 +46,7 @@ public:
 	albaTypeMacro(albaOpClassicICPRegistration, albaOp);
 
   /** constructor */
-	albaOpClassicICPRegistration(wxString label = "Surface");
+	albaOpClassicICPRegistration(albaString label = "Surface");
   /** destructor */
 	~albaOpClassicICPRegistration();
   /** method allows to handle events from other objects*/

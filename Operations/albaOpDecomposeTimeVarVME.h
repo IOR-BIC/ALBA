@@ -50,7 +50,7 @@ class ALBA_EXPORT albaOpDecomposeTimeVarVME: public albaOp
 public:
 	albaTypeMacro(albaOpDecomposeTimeVarVME, albaOp);
 
-  albaOpDecomposeTimeVarVME(const wxString& label = "Decompose time varying VME");
+  albaOpDecomposeTimeVarVME(const albaString &label = "Decompose time varying VME");
  ~albaOpDecomposeTimeVarVME(); 
 
   virtual void OnEvent(albaEventBase *alba_event);

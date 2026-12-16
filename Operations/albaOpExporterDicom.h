@@ -44,7 +44,7 @@ namespace gdcm {
 class ALBA_EXPORT albaOpExporterDicom: public albaOp
 {
 public:
-  albaOpExporterDicom(const wxString &label = "VTKExporter");
+  albaOpExporterDicom(const albaString &label = "VTKExporter");
  ~albaOpExporterDicom(); 
   
   albaTypeMacro(albaOpExporterDicom, albaOp);

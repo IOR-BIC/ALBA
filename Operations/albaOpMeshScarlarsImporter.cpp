@@ -40,7 +40,7 @@ albaCxxTypeMacro(albaOpMeshScarlarsImporter);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpMeshScarlarsImporter::albaOpMeshScarlarsImporter(const wxString &label) :
+albaOpMeshScarlarsImporter::albaOpMeshScarlarsImporter(const albaString &label) :
 albaOp(label)
 { 
 	m_OpType = OPTYPE_IMPORTER;

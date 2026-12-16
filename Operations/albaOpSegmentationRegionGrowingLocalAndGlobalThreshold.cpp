@@ -55,7 +55,7 @@
 albaCxxTypeMacro(albaOpSegmentationRegionGrowingLocalAndGlobalThreshold);
 
 //----------------------------------------------------------------------------
-albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::albaOpSegmentationRegionGrowingLocalAndGlobalThreshold(wxString label) :
+albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::albaOpSegmentationRegionGrowingLocalAndGlobalThreshold(albaString label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_OP;

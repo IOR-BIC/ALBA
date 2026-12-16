@@ -99,7 +99,7 @@ class ALBA_EXPORT albaOpMML3: public albaOp
 public:
 	albaTypeMacro(albaOpMML3, albaOp);
 
-  albaOpMML3(const wxString &label = "MML 3"); ///< constructor
+  albaOpMML3(const albaString &label = "MML 3"); ///< constructor
   ~albaOpMML3(); ///< destructor
 
   albaOp* Copy();

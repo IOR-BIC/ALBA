@@ -51,7 +51,7 @@ albaCxxTypeMacro(albaOpExporterVTKXML);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterVTKXML::albaOpExporterVTKXML(const wxString &label) :
+albaOpExporterVTKXML::albaOpExporterVTKXML(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

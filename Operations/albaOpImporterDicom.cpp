@@ -94,7 +94,7 @@ albaCxxTypeMacro(albaOpImporterDicom);
 #define EPSILON 1e-7
 
 //----------------------------------------------------------------------------
-albaOpImporterDicom::albaOpImporterDicom(wxString label, bool justOnce) :
+albaOpImporterDicom::albaOpImporterDicom(albaString label, bool justOnce) :
 albaOp(label)
 {
 	m_OpType = OPTYPE_IMPORTER;

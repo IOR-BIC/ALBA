@@ -34,8 +34,8 @@ enum LOGIN_ID
   ID_REMEMBER,
 };
 //----------------------------------------------------------------------------
-albaGUIDialogAskAndRemember::albaGUIDialogAskAndRemember(const wxString& title, wxString& message, albaString choices[], int choicesNum, int* choice, int* remember)
-: albaGUIDialog(title, albaOK)
+albaGUIDialogAskAndRemember::albaGUIDialogAskAndRemember(const albaString &title, const albaString &message, albaString choices[], int choicesNum, int* choice, int* remember)
+: albaGUIDialog(title.GetCStr(), albaOK)
 {
 
   m_Gui = new albaGUI(this);

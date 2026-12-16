@@ -57,7 +57,7 @@ albaCxxTypeMacro(albaOpExporterAnsysInputFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterAnsysInputFile::albaOpExporterAnsysInputFile(const wxString &label) :
+albaOpExporterAnsysInputFile::albaOpExporterAnsysInputFile(const albaString &label) :
 albaOpExporterAnsysCommon(label)
 {
 	m_CreateComponents = false;

@@ -107,6 +107,9 @@ ALBA_EXPORT albaAnswer albaAskYesNoCancel(const char *message, const char *title
 /** Ask the user to enter a text; return an empty string if the user cancels */
 ALBA_EXPORT albaString albaGetTextFromUser(const char *message, const char *title, const char *defaultValue = "");
 
+/** Return the menu label without the mnemonic '&' and the shortcut after the tab */
+ALBA_EXPORT albaString albaStripMenuCodes(const char *label);
+
 /** Return true if the Alt key is pressed now */
 ALBA_EXPORT bool albaIsAltKeyDown();
 

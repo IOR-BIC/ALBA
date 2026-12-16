@@ -42,7 +42,7 @@ albaCxxTypeMacro(albaOpExporterMesh);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterMesh::albaOpExporterMesh(const wxString &label) :
+albaOpExporterMesh::albaOpExporterMesh(const albaString &label) :
 	albaOpExporterFEMCommon(label)
 {
   m_NodesFileName = "";

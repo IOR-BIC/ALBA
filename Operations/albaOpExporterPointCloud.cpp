@@ -32,7 +32,7 @@
 #include <vector>
 
 //----------------------------------------------------------------------------
-albaOpExporterPointCloud::albaOpExporterPointCloud(const wxString &label) :	albaOp(label)
+albaOpExporterPointCloud::albaOpExporterPointCloud(const albaString &label) :	albaOp(label)
 {
 	m_OpType = OPTYPE_EXPORTER;
 	m_Canundo = true;

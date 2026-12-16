@@ -118,7 +118,7 @@ static albaVME *glo_CurrSeg = NULL;
 albaCxxTypeMacro(albaOpSegmentation);
 
 //----------------------------------------------------------------------------
-albaOpSegmentation::albaOpSegmentation(const wxString &label, int disableInit) : albaOp(label)
+albaOpSegmentation::albaOpSegmentation(const albaString &label, int disableInit) : albaOp(label)
 {
   m_OpType	= OPTYPE_OP;
   m_Canundo	= true;  
@@ -500,7 +500,7 @@ void albaOpSegmentation::CreateOpDialog()
 	wxPoint defPos = wxDefaultPosition;
 	wxSize defSize = wxDefaultSize;
 
-	m_Dialog = new albaGUIDialog(m_Label, albaCLOSEWINDOW);
+	m_Dialog = new albaGUIDialog(m_Label.GetCStr(), albaCLOSEWINDOW);
 	m_Dialog->SetListener(this);
 
 	m_GuiDialog = new albaGUI(this);

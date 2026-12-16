@@ -407,7 +407,7 @@ albaView *albaViewManager::ViewCreate(int id)
 	return new_view;
 }
 //----------------------------------------------------------------------------
-albaView *albaViewManager::ViewCreate(wxString label)
+albaView *albaViewManager::ViewCreate(albaString label)
 {
 	albaView* new_view = NULL;
 	albaView* view     = NULL;

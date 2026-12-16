@@ -35,7 +35,7 @@ class vtkMetaImageWriter;
 class ALBA_EXPORT albaOpExporterMetaImage: public albaOp
 {
 public:
-  albaOpExporterMetaImage(const wxString &label = "MetaImage (.mha)");
+  albaOpExporterMetaImage(const albaString &label = "MetaImage (.mha)");
  ~albaOpExporterMetaImage(); 
   
   albaTypeMacro(albaOpExporterMetaImage, albaOp);

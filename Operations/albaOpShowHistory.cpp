@@ -67,7 +67,7 @@ protected:
 };
 
 //----------------------------------------------------------------------------
-albaOpShowHistory::albaOpShowHistory(const wxString &label) :
+albaOpShowHistory::albaOpShowHistory(const albaString &label) :
 albaOp(label)
 {
   m_OpType	= OPTYPE_EDIT;

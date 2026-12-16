@@ -141,7 +141,7 @@ void albaOpManager::OnEvent(albaEventBase *alba_event)
 	// the events of the operations are not forwarded: the logic handles only the menu commands
 }
 //----------------------------------------------------------------------------
-void albaOpManager::OpAdd(albaOp *op, wxString menuPath, bool can_undo, albaGUISettings *setting)
+void albaOpManager::OpAdd(albaOp *op, albaString menuPath, bool can_undo, albaGUISettings *setting)
 {
   m_OpList.push_back(op);
   if(op->IsA("albaOpImporterFile"))
@@ -190,16 +190,16 @@ void albaOpManager::FillMenu(albaGUIMainFrame *frame)
 
 		albaString path = rootPath[o->GetType()];
 		if (o->m_OpMenuPath != "")
-			path << "/" << o->m_OpMenuPath.ToAscii();
-		m_Frame->AddMenuItem(path, o->m_Id, o->m_Label.ToAscii(), o->GetIcon());
+			path << "/" << o->m_OpMenuPath;
+		m_Frame->AddMenuItem(path, o->m_Id, o->m_Label.GetCStr(), o->GetIcon());
 	}
 }
 
 //----------------------------------------------------------------------------
 albaOpImporterFile *albaOpManager::SelectOpFromList(std::vector<albaOpImporterFile *> opList)
 {
-	wxString title = "Different Importer can manage this file type";
-	wxString message = "There are more importer that can import this type of file\nPlease select the right one:";
+	albaString title = "Different Importer can manage this file type";
+	albaString message = "There are more importer that can import this type of file\nPlease select the right one:";
 
 	// If no importers available, return NULL.
 	size_t n = opList.size();
@@ -358,13 +358,7 @@ bool albaOpManager::WarnUser(albaOp *op)
     bool show_message = (op == NULL) || !op->CanUndo();
     if (show_message)
     {
-      wxMessageDialog dialog(
-        albaGetFrame(),
-        "This operation can not UnDo. Continue?",
-        "Warning",
-        wxYES_NO|wxYES_DEFAULT
-        );
-      if(dialog.ShowModal() == wxID_NO) go = false;
+      go = albaAskYesNo("This operation can not UnDo. Continue?", "Warning");
     }
 	}
   return go;
@@ -443,14 +437,13 @@ void albaOpManager::OpRun(albaOp *op, void *op_param)
   
 	if(!tag_nature.IsEmpty() && tag_nature.Equals("NATURAL") && !op->IsInputPreserving())
 	{
-		wxString warning_msg = "The operation do not preserve input VME integrity, a copy is required! \nThis should require a lot of memory and time depending on data dimension. \nDo you want to continue?";
-		wxMessageDialog dialog(albaGetFrame(),warning_msg, "Warning", wxYES_NO | wxYES_DEFAULT);
-		if(dialog.ShowModal() == wxID_YES)
+		albaString warning_msg = "The operation do not preserve input VME integrity, a copy is required! \nThis should require a lot of memory and time depending on data dimension. \nDo you want to continue?";
+		if (albaAskYesNo(warning_msg, "Warning"))
     {
-      wxString synthetic_name = "Copied ";
+      albaString synthetic_name = "Copied ";
       albaAutoPointer<albaVME> synthetic_vme = m_Selected->MakeCopy();
       synthetic_vme->ReparentTo(m_Selected->GetParent());
-      synthetic_name.Append(m_Selected->GetName());
+      synthetic_name << m_Selected->GetName();
       synthetic_vme->SetName(synthetic_name);
       ti = synthetic_vme->GetTagArray()->GetTag("VME_NATURE");
       ti->SetValue("SYNTHETIC");
@@ -533,7 +526,7 @@ void albaOpManager::RunOpDelete()
 		//Ask user for Removing 
 		if (!dependenciesVMEs.empty())
 		{
-			wxString message;
+			albaString message;
 			message << "There are some VME dependent on the current VME. \n";
 			message << "The following VME (and relative sub-tree) will be PERMANENTLY removed:\n";
 
@@ -545,9 +538,7 @@ void albaOpManager::RunOpDelete()
 
 			message << "\nDo you want to continue?";
 
-			int answer = wxMessageBox(message, "alert", wxYES_NO | wxICON_WARNING| wxCENTRE | wxSTAY_ON_TOP);
-
-			if (answer == wxNO)
+			if (!albaAskYesNo(message, "alert"))
 				return;
 			else 
 				m_Selected->RemoveDependenciesVMEs();
@@ -668,11 +659,11 @@ void albaOpManager::OpDo(albaOp *op)
 
 	if (in_node != NULL)
 	{
-    albaLogMessage("executing operation '%s' on input data: %s",op->m_Label.ToAscii(), in_node->GetName());
+    albaLogMessage("executing operation '%s' on input data: %s",op->m_Label.GetCStr(), in_node->GetName());
 	}
 	else
 	{
-    albaLogMessage("executing operation '%s'",op->m_Label.ToAscii());
+    albaLogMessage("executing operation '%s'",op->m_Label.GetCStr());
 	}
 
 	if (op->GetType() != OPTYPE_EDIT)
@@ -687,7 +678,7 @@ void albaOpManager::OpDo(albaOp *op)
 		if (op->GetType() != OPTYPE_EDIT)
 		FillTraceabilityAttribute(op, NULL, out_node);
 
-		albaLogMessage("operation '%s' generate %s as output", op->m_Label.ToAscii(), out_node->GetName());
+		albaLogMessage("operation '%s' generate %s as output", op->m_Label.GetCStr(), out_node->GetName());
 	}
 
 	if (op->CanUndo())
@@ -715,8 +706,7 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
 	albaString appStamp;
 	albaString userID;
 	albaString isNatural = "false";
-	wxString revision;
-	wxString dateAndTime;
+	albaString dateAndTime;
 
 	operationName = op->GetTypeName();
 	parameters = op->GetParameters();
@@ -738,8 +728,9 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
 		}
 	}
 
-  wxDateTime time = wxDateTime::UNow();
-  dateAndTime  = albaString::Format("%02d/%02d/%02d %02d:%02d:%02d",time.GetDay(), time.GetMonth()+1, time.GetYear(), time.GetHour(), time.GetMinute(),time.GetSecond());
+  time_t now = time(NULL);
+  tm *t = localtime(&now);
+  dateAndTime.Printf("%02d/%02d/%02d %02d:%02d:%02d", t->tm_mday, t->tm_mon + 1, t->tm_year + 1900, t->tm_hour, t->tm_min, t->tm_sec);
 
   if (m_User != NULL && m_User->IsAuthenticated())
       userID = m_User->GetName();
@@ -771,7 +762,7 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
   if (out_node != NULL)
   {
     int c = 0; //counter not to write single parameter on first VME which is a group
-    wxString singleParameter = parameters.GetCStr();
+    std::string singleParameter = parameters.GetCStr();
     albaVMEIterator *iter = out_node->NewIterator();
     for (albaVME *node = iter->GetFirstNode(); node; node = iter->GetNextNode())
     {
@@ -811,14 +802,13 @@ void albaOpManager::FillTraceabilityAttribute(albaOp *op, albaVME *in_node, alba
         }
         else
         {
-          int count = singleParameter.find_first_of('=');
-          wxString par = singleParameter.Mid(0, count);
-          singleParameter = singleParameter.AfterFirst('=');
-          count = singleParameter.Find(par.ToAscii());
-          par.Append("=");
-          par.Append(singleParameter.substr(0, count-2));
-          singleParameter = singleParameter.Mid(count);
-          traceability->AddTraceabilityEvent(trialEvent, operationName, par, dateAndTime, appStamp,m_BuildNum, userID, isNatural);
+          size_t count = singleParameter.find('=');
+          std::string par = singleParameter.substr(0, count);
+          singleParameter = count == std::string::npos ? "" : singleParameter.substr(count + 1);
+          count = singleParameter.find(par);
+          par += "=" + singleParameter.substr(0, count == std::string::npos ? count : (count >= 2 ? count - 2 : 0));
+          singleParameter = count == std::string::npos ? "" : singleParameter.substr(count);
+          traceability->AddTraceabilityEvent(trialEvent, operationName, par.c_str(), dateAndTime, appStamp,m_BuildNum, userID, isNatural);
         }
       }
     }
@@ -840,7 +830,7 @@ void albaOpManager::OpUndo()
   albaVME *out_node = op->GetOutput();
   if (in_node != NULL)
   {
-    albaLogMessage("undo = %s on input data: %s",op->m_Label.ToAscii(), in_node->GetName());
+    albaLogMessage("undo = %s on input data: %s",op->m_Label.GetCStr(), in_node->GetName());
     albaAttributeTraceability *traceability = (albaAttributeTraceability *)in_node->GetAttribute("TrialAttribute");
     if (traceability != NULL)
     {
@@ -852,7 +842,7 @@ void albaOpManager::OpUndo()
   }
   else
   {
-    albaLogMessage("undo = %s",op->m_Label.ToAscii());
+    albaLogMessage("undo = %s",op->m_Label.GetCStr());
   }
 
   if (out_node != NULL)
@@ -893,11 +883,11 @@ void albaOpManager::OpRedo()
   albaString parameters = op->GetParameters();
   if (in_node != NULL)
   {
-    albaLogMessage("redo = %s on input data: %s",op->m_Label.ToAscii(), in_node->GetName());
+    albaLogMessage("redo = %s on input data: %s",op->m_Label.GetCStr(), in_node->GetName());
   }
   else
   {
-    albaLogMessage("redo = %s",op->m_Label.ToAscii());
+    albaLogMessage("redo = %s",op->m_Label.GetCStr());
   }
 	op->OpDo();
   

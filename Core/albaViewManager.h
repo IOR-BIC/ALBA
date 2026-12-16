@@ -97,7 +97,7 @@ public:
   virtual albaView *ViewCreate(int id) override;
   
 	/** Create a view given the type. */
-  virtual albaView *ViewCreate(wxString label);
+  virtual albaView *ViewCreate(albaString label);
   
 	/** Insert the view into the view-list, fill the view with the vme tree and select the selected vme. */
   void ViewInsert(albaView *view);

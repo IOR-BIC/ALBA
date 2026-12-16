@@ -49,7 +49,7 @@ class ALBA_EXPORT albaOpMakeVMETimevarying: public albaOp
 {
 public:
 
-  albaOpMakeVMETimevarying(const wxString &label = "Make Timevariyng VME",bool showShadingPlane = false);
+  albaOpMakeVMETimevarying(const albaString &label = "Make Timevariyng VME",bool showShadingPlane = false);
 	virtual ~albaOpMakeVMETimevarying();
 	virtual void OnEvent(albaEventBase *alba_event);
 	

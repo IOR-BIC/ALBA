@@ -67,7 +67,7 @@ class ALBA_EXPORT albaOpExtractIsosurface: public albaOp
 {
 public:
 
-  albaOpExtractIsosurface(const wxString &label = "Extract Isosurface");
+  albaOpExtractIsosurface(const albaString &label = "Extract Isosurface");
  ~albaOpExtractIsosurface(); 
 	
   albaTypeMacro(albaOpExtractIsosurface, albaOp);

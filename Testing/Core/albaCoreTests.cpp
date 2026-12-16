@@ -115,7 +115,7 @@ DummyObserver::~DummyObserver()
 }
 
 //----------------------------------------------------------------------------
-albaOpDummyHelper::albaOpDummyHelper(wxString label,  bool canundo, int opType, bool inputPreserving)
+albaOpDummyHelper::albaOpDummyHelper(albaString label,  bool canundo, int opType, bool inputPreserving)
 {
 	m_Canundo = canundo;
 	m_OpType = opType;
