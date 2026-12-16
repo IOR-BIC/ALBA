@@ -43,7 +43,6 @@
 #include "albaPipeBoxTest.h"
 #include "albaPipeFactoryTest.h"
 #include "albaPipeTest.h"
-#include "albaProgressBarHelperTest.h"
 #include "albaSceneGraphTest.h"
 #include "albaSceneNodeTest.h"
 #include "albaServiceLocator.h"
@@ -222,7 +221,6 @@ int main(int argc, char* argv[])
 	runner.addTest(albaAttributeTraceabilityTest::suite());
 	runner.addTest(albaAttributeTest::suite());
 	runner.addTest(albaViewPlotTest::suite());
-	runner.addTest(albaProgressBarHelperTest::suite());
 
 	runner.run(controller);
 

@@ -92,7 +92,7 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
   int ProgressBarGetStatus();
 
 	/** Set the progress text for the progress bar. */
-  void ProgressBarSetText(wxString *msg);
+  void ProgressBarSetText(const char *msg);
 
 	/** Start rendering progress. */
   void RenderStart();

@@ -36,7 +36,6 @@ SET(PROJECT_SRCS
   albaGUIVMEChooser.cpp  		albaGUIVMEChooser.h
   albaGUIVMEChooserTree.cpp  	albaGUIVMEChooserTree.h
   mmuTimeSet.cpp  				mmuTimeSet.h
-  albaProgressBarHelper.cpp 		albaProgressBarHelper.h
 )
 
 IF (ALBA_USE_VTK)

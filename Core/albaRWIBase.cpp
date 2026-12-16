@@ -799,7 +799,7 @@ void albaRWIBase::SaveImageFromImageData(albaString &filename, vtkImageData *ima
 	}
 	else
 	{
-		wxMessageBox(_("Image can not be saved. Not valid file!"), _("Warning"));
+		wxMessageBox("Image can not be saved. Not valid file!", "Warning");
 	}
 	::wxEndBusyCursor();
 }

@@ -170,7 +170,7 @@ void albaGUITreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaV
 				m_DisplaySubMenu->FindItem(RMENU_SHOW_SAMETYPE)->Enable(enable);
 				m_DisplaySubMenu->FindItem(RMENU_HIDE_SAMETYPE)->Enable(enable);
 
-				this->Append(RMENU_DISPLAY_SUBMENU, _("Display"), m_DisplaySubMenu, wxT(""));
+				this->Append(RMENU_DISPLAY_SUBMENU, "Display", m_DisplaySubMenu, wxT(""));
 				this->AppendSeparator();
 			}
 		}
@@ -229,7 +229,7 @@ void albaGUITreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaV
 		cryptSubMenu->Append(RMENU_CRYPT_VME, "Crypt VME", "", true);
 		cryptSubMenu->Append(RMENU_ENABLE_CRYPT_SUBTREE, "Enable crypt sub-tree");
 		cryptSubMenu->Append(RMENU_DISABLE_CRYPT_SUBTREE, "Disable crypt sub-tree");
-		this->Append(RMENU_CRYPT_SUBMENU, _("Crypt"), cryptSubMenu, wxT(""));
+		this->Append(RMENU_CRYPT_SUBMENU, "Crypt", cryptSubMenu, wxT(""));
 
 		if (m_VmeActive != NULL)
 		{
@@ -260,7 +260,7 @@ void albaGUITreeContextualMenu::ShowContextualMenu()
 	}
   else
   {
-    albaLogMessage(_("Warning!! No tree setted to the contextual menu."));
+    albaLogMessage("Warning!! No tree setted to the contextual menu.");
   }
 }
 

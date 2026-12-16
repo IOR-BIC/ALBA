@@ -66,7 +66,7 @@ albaGUIVMEChooser::~albaGUIVMEChooser()
 std::vector<albaVME*> albaGUIVMEChooser::ShowChooserDialog()
 //----------------------------------------------------------------------------
 {
-  if(ShowModal() == wxID_OK)
+  if(ShowModal() == albaDIALOG_OK)
   {
 		return m_ChooserTree->GetChoosedNode();
   }

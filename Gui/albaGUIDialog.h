@@ -36,6 +36,13 @@ enum DIALOG_STYLES
   albaCANCEL       =  8,  // to create a cancel button 
   albaCLOSE        = 16, // to create a close button
 };
+
+/** Values returned by albaGUIDialog::ShowModal, independent of the GUI library */
+enum DIALOG_RESULTS
+{
+  albaDIALOG_CANCEL = 0, // the dialog was closed with cancel or from the window frame
+  albaDIALOG_OK     = 1, // the dialog was closed with ok
+};
 //----------------------------------------------------------------------------
 // albaGUIDialog :
 //----------------------------------------------------------------------------
@@ -98,6 +105,7 @@ public:
   /** Sets the minimum size of the dialog and resizes it to that size. */
   void SetDialogSize(int width, int height) { SetMinSize(wxSize(width, height)); SetSize(wxSize(width, height)); }
 
+  /** Show the dialog and wait until it is closed; return albaDIALOG_OK or albaDIALOG_CANCEL */
   int ShowModal();
 
   /** Enable/Disable the default buttons -- doesn't apply to user created buttons */

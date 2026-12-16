@@ -382,10 +382,10 @@ void albaGUIMainFrame::ProgressBarSetVal(int progress)
   }
 }
 //-----------------------------------------------------------
-void albaGUIMainFrame::ProgressBarSetText(wxString *msg)
+void albaGUIMainFrame::ProgressBarSetText(const char *msg)
 //-----------------------------------------------------------
 {
-  if(msg) SetStatusText(*msg,0);
+  if(msg) SetStatusText(msg,0);
 }
 //-----------------------------------------------------------
 void albaGUIMainFrame::RenderStart()

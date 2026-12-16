@@ -418,12 +418,12 @@ void albaLogicWithManagers::OnQuit()
 {
 	if (!m_FatalExptionOccurred && m_WizardManager && m_WizardRunning)
 	{
-		wxMessageBox(_("Please exit wizard before quit."), _("Wizard running"), wxOK | wxCENTER | wxICON_STOP);
+		wxMessageBox("Please exit wizard before quit.", "Wizard running", wxOK | wxCENTER | wxICON_STOP);
 		return;
 	}
 	if (!m_FatalExptionOccurred &&  m_OpManager && m_OpManager->Running())
 	{
-		wxMessageBox(_("Please exit operation before quit."), _("Operation running"), wxOK | wxCENTER | wxICON_STOP);
+		wxMessageBox("Please exit operation before quit.", "Operation running", wxOK | wxCENTER | wxICON_STOP);
 		return;
 	}
 
@@ -437,12 +437,7 @@ void albaLogicWithManagers::OnQuit()
 		m_Quitting = false;
 		if (m_VMEManager->MSFIsModified())
 		{
-			int answer = wxMessageBox
-			(
-				_("Would you like to save your work before quitting ?"),
-				_("Confirm"),
-				wxYES_NO | wxCANCEL | wxICON_QUESTION, m_Win
-			);
+			int answer = wxMessageBox("Would you like to save your work before quitting ?", "Confirm", 	wxYES_NO | wxCANCEL | wxICON_QUESTION, m_Win);
 			if (answer == wxYES)
 				m_VMEManager->MSFSave();
 			m_Quitting = answer != wxCANCEL;
@@ -1214,8 +1209,8 @@ void albaLogicWithManagers::CreateViewAreaMenu()
 		return;
 	if (m_WindowMenu->GetMenuItemCount() > 0)
 		m_WindowMenu->AppendSeparator();
-	m_WindowMenu->AppendCheckItem(MENU_VIEW_AREA_MAXIMIZE, _("Maximized view\tCtrl+M"));
-	m_WindowMenu->Append(MENU_VIEW_AREA_CLOSE, _("Close view\tCtrl+F4"));
+	m_WindowMenu->AppendCheckItem(MENU_VIEW_AREA_MAXIMIZE, "Maximized view\tCtrl+M");
+	m_WindowMenu->Append(MENU_VIEW_AREA_CLOSE, "Close view\tCtrl+F4");
 }
 //----------------------------------------------------------------------------
 albaGUIViewPage *albaLogicWithManagers::GetActiveViewPage()
@@ -1497,72 +1492,72 @@ void albaLogicWithManagers::CreateMenu()
 
 	m_MenuBar = new wxMenuBar;
 	wxMenu *file_menu = new wxMenu;
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_NEW, _("&New  \tCtrl+N"), FILE_NEW_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_OPEN, _("&Open   \tCtrl+O"), FILE_OPEN_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_SAVE, _("&Save  \tCtrl+S"), FILE_SAVE_xpm);
-	file_menu->Append(MENU_FILE_SAVEAS, _("Save &As  \tCtrl+Shift+S"));
-	file_menu->Append(MENU_FILE_SAVEAS_LEGACY, _("Save &As  (Legacy mode)"));
+	albaGUI::AddMenuItem(file_menu, MENU_FILE_NEW, "&New  \tCtrl+N", FILE_NEW_xpm);
+	albaGUI::AddMenuItem(file_menu, MENU_FILE_OPEN, "&Open   \tCtrl+O", FILE_OPEN_xpm);
+	albaGUI::AddMenuItem(file_menu, MENU_FILE_SAVE, "&Save  \tCtrl+S", FILE_SAVE_xpm);
+	file_menu->Append(MENU_FILE_SAVEAS, "Save &As  \tCtrl+Shift+S");
+	file_menu->Append(MENU_FILE_SAVEAS_LEGACY, "Save &As  (Legacy mode)");
 
 	m_ImportMenu = new wxMenu;
 	file_menu->AppendSeparator();
-	file_menu->Append(0, _("Import"), m_ImportMenu);
+	file_menu->Append(0, "Import", m_ImportMenu);
 
 	m_ExportMenu = new wxMenu;
-	file_menu->Append(0, _("Export"), m_ExportMenu);
+	file_menu->Append(0, "Export", m_ExportMenu);
 
 	// Print menu item
 	file_menu->AppendSeparator();
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT, _("&Print  \tCtrl+P"), FILE_PRINT_xpm);
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT_PREVIEW, _("Print Preview"), FILE_PRINT_PREVIEW_xpm);
-	file_menu->Append(MENU_FILE_PRINT_SETUP, _("Printer Setup"));
-	file_menu->Append(MENU_FILE_PRINT_PAGE_SETUP, _("Page Setup"));
+	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT, "&Print  \tCtrl+P", FILE_PRINT_xpm);
+	albaGUI::AddMenuItem(file_menu, MENU_FILE_PRINT_PREVIEW, "Print Preview", FILE_PRINT_PREVIEW_xpm);
+	file_menu->Append(MENU_FILE_PRINT_SETUP, "Printer Setup");
+	file_menu->Append(MENU_FILE_PRINT_PAGE_SETUP, "Page Setup");
 
 	m_RecentFileMenu = new wxMenu;
 	file_menu->AppendSeparator();
-	file_menu->Append(0, _("Recent Files"), m_RecentFileMenu);
+	file_menu->Append(0, "Recent Files", m_RecentFileMenu);
 
 	file_menu->AppendSeparator();
-	albaGUI::AddMenuItem(file_menu, MENU_FILE_QUIT, _("&Quit  \tCtrl+Q"), FILE_EXIT_xpm);
+	albaGUI::AddMenuItem(file_menu, MENU_FILE_QUIT, "&Quit  \tCtrl+Q", FILE_EXIT_xpm);
 
-	m_MenuBar->Append(file_menu, _("&File"));
+	m_MenuBar->Append(file_menu, "&File");
 
 	wxMenu    *edit_menu = new wxMenu;
 
-	albaGUI::AddMenuItem(edit_menu, OP_UNDO, _("Undo  \tCtrl+Z"), EDIT_UNDO_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_REDO, _("Redo  \tCtrl+Shift+Z"), EDIT_REDO_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_UNDO, "Undo  \tCtrl+Z", EDIT_UNDO_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_REDO, "Redo  \tCtrl+Shift+Z", EDIT_REDO_xpm);
 
 	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, OP_CUT, _("Cut   \tCtrl+Shift+X"), EDIT_CUT_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_COPY, _("Copy  \tCtrl+Shift+C"), EDIT_COPY_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_PASTE, _("Paste \tCtrl+Shift+V"), EDIT_PASTE_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_DELETE, _("Delete  \tCtrl+Shift+Del"), EDIT_DELETE_xpm);
-	albaGUI::AddMenuItem(edit_menu, OP_RENAME, _("Rename  \tCtrl+Shift+N"), EDIT_RENAME_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_CUT, "Cut   \tCtrl+Shift+X", EDIT_CUT_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_COPY, "Copy  \tCtrl+Shift+C", EDIT_COPY_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_PASTE, "Paste \tCtrl+Shift+V", EDIT_PASTE_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_DELETE, "Delete  \tCtrl+Shift+Del", EDIT_DELETE_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_RENAME, "Rename  \tCtrl+Shift+N", EDIT_RENAME_xpm);
 
 	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, OP_REPARENT, _("Reparent to... \tCtrl+Shift+R"), EDIT_REPARENT_xpm);
-	albaGUI::AddMenuItem(edit_menu, MENU_EDIT_FIND_VME, _("Find VME \tCtrl+Shift+F"), EDIT_FIND_xpm);
+	albaGUI::AddMenuItem(edit_menu, OP_REPARENT, "Reparent to... \tCtrl+Shift+R", EDIT_REPARENT_xpm);
+	albaGUI::AddMenuItem(edit_menu, MENU_EDIT_FIND_VME, "Find VME \tCtrl+Shift+F", EDIT_FIND_xpm);
 
 	edit_menu->AppendSeparator();
-	albaGUI::AddMenuItem(edit_menu, ID_APP_SETTINGS, _("Settings..."), EDIT_SETTINGS_xpm);
+	albaGUI::AddMenuItem(edit_menu, ID_APP_SETTINGS, "Settings...", EDIT_SETTINGS_xpm);
 
-	m_MenuBar->Append(edit_menu, _("&Edit"));
+	m_MenuBar->Append(edit_menu, "&Edit");
 
 	m_ViewMenu = new wxMenu;
-	m_MenuBar->Append(m_ViewMenu, _("&Views"));
+	m_MenuBar->Append(m_ViewMenu, "&Views");
 
 	m_OpMenu = new wxMenu;
-	m_MenuBar->Append(m_OpMenu, _("&Operations"));
+	m_MenuBar->Append(m_OpMenu, "&Operations");
 
 	// Window menu: the dockable panes (added with the panes), the view area commands and the list of the open views
 	m_WindowMenu = new wxMenu;
-	m_MenuBar->Append(m_WindowMenu, _("&Window"));
+	m_MenuBar->Append(m_WindowMenu, "&Window");
 
 	wxMenu    *help_menu = new wxMenu;
-	albaGUI::AddMenuItem(help_menu, ABOUT_APPLICATION, _("About"), HELP_ABOUT_xpm);
-	albaGUI::AddMenuItem(help_menu, HELP_HOME, _("Help"), HELP_HELP_xpm);
+	albaGUI::AddMenuItem(help_menu, ABOUT_APPLICATION, "About", HELP_ABOUT_xpm);
+	albaGUI::AddMenuItem(help_menu, HELP_HOME, "Help", HELP_HELP_xpm);
 
 
-	m_MenuBar->Append(help_menu, _("&Help"));
+	m_MenuBar->Append(help_menu, "&Help");
 
 	m_Win->SetMenuBar(m_MenuBar);
 
@@ -1575,7 +1570,7 @@ void albaLogicWithManagers::CreateMenu()
 	if (m_UseWizardManager)
 	{
 		m_WizardMenu = new wxMenu;
-		m_MenuBar->Insert(4, m_WizardMenu, _("&Wizard"));
+		m_MenuBar->Insert(4, m_WizardMenu, "&Wizard");
 	}
 }
 //----------------------------------------------------------------------------
@@ -1587,35 +1582,35 @@ void albaLogicWithManagers::CreateToolbar()
 	m_ToolBar->SetToolSeparation(2);
 	m_ToolBar->SetToolBitmapSize(wxSize(20, 20));
 	m_ToolBar->AddTool(MENU_FILE_NEW, ("New " + m_Extension + " storage file").GetCStr(), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_NEW"));
-	m_ToolBar->AddTool(MENU_FILE_OPEN, _(("Open " + m_Extension + " storage file").GetCStr()), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_OPEN"));
-	m_ToolBar->AddTool(MENU_FILE_SAVE, _(("Save current " + m_Extension + " storage file").GetCStr()), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_SAVE"));
+	m_ToolBar->AddTool(MENU_FILE_OPEN, ("Open " + m_Extension + " storage file").GetCStr(), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_OPEN"));
+	m_ToolBar->AddTool(MENU_FILE_SAVE, ("Save current " + m_Extension + " storage file").GetCStr(), albaPictureFactory::GetPictureFactory()->GetBmp("FILE_SAVE"));
 	m_ToolBar->AddSeparator();
 
-	m_ToolBar->AddTool(MENU_FILE_PRINT, _("Print the selected view"), albaPictureFactory::GetPictureFactory()->GetBmp("PRINT"));
-	m_ToolBar->AddTool(MENU_FILE_PRINT_PREVIEW, _("Show the print preview for the selected view"), albaPictureFactory::GetPictureFactory()->GetBmp("PRINT_PREVIEW"));
+	m_ToolBar->AddTool(MENU_FILE_PRINT, "Print the selected view", albaPictureFactory::GetPictureFactory()->GetBmp("PRINT"));
+	m_ToolBar->AddTool(MENU_FILE_PRINT_PREVIEW, "Show the print preview for the selected view", albaPictureFactory::GetPictureFactory()->GetBmp("PRINT_PREVIEW"));
 	m_ToolBar->AddSeparator();
 
-	m_ToolBar->AddTool(OP_UNDO, _("Undo (ctrl+z)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_UNDO"));
-	m_ToolBar->AddTool(OP_REDO, _("Redo (ctrl+shift+z)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_REDO"));
+	m_ToolBar->AddTool(OP_UNDO, "Undo (ctrl+z)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_UNDO"));
+	m_ToolBar->AddTool(OP_REDO, "Redo (ctrl+shift+z)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_REDO"));
 	m_ToolBar->AddSeparator();
 
-	m_ToolBar->AddTool(OP_CUT, _("Cut selected vme (ctrl+x)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_CUT"));
-	m_ToolBar->AddTool(OP_COPY, _("Copy selected vme (ctrl+c)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_COPY"));
-	m_ToolBar->AddTool(OP_PASTE, _("Paste vme (ctrl+v)"), albaPictureFactory::GetPictureFactory()->GetBmp("OP_PASTE"));
-	//m_ToolBar->AddTool(OP_RENAME, albaPictureFactory::GetPictureFactory()->GetBmp("OP_RENAME"), _("Rename vme (ctrl+n)"));
+	m_ToolBar->AddTool(OP_CUT, "Cut selected vme (ctrl+x)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_CUT"));
+	m_ToolBar->AddTool(OP_COPY, "Copy selected vme (ctrl+c)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_COPY"));
+	m_ToolBar->AddTool(OP_PASTE, "Paste vme (ctrl+v)", albaPictureFactory::GetPictureFactory()->GetBmp("OP_PASTE"));
+	//m_ToolBar->AddTool(OP_RENAME, albaPictureFactory::GetPictureFactory()->GetBmp("OP_RENAME"), "Rename vme (ctrl+n)");
 	m_ToolBar->AddSeparator();
 
-	m_ToolBar->AddTool(CAMERA_RESET, _("Reset camera to fit all (ctrl+f)"), albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_ALL"));
-	m_ToolBar->AddTool(CAMERA_FIT, _("Reset camera to fit selected object (ctrl+shift+f)"), albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_SEL"));
-	m_ToolBar->AddTool(CAMERA_FLYTO, _("Fly to object under mouse"), albaPictureFactory::GetPictureFactory()->GetBmp("FLYTO"));
+	m_ToolBar->AddTool(CAMERA_RESET, "Reset camera to fit all (ctrl+f)", albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_ALL"));
+	m_ToolBar->AddTool(CAMERA_FIT, "Reset camera to fit selected object (ctrl+shift+f)", albaPictureFactory::GetPictureFactory()->GetBmp("ZOOM_SEL"));
+	m_ToolBar->AddTool(CAMERA_FLYTO, "Fly to object under mouse", albaPictureFactory::GetPictureFactory()->GetBmp("FLYTO"));
 	m_ToolBar->AddSeparator();
-	m_ToolBar->AddCheckTool(MENU_VIEW_AREA_MAXIMIZE, _("Maximized view"), albaPictureFactory::GetPictureFactory()->GetBmp("VIEW_MAXIMIZE"), wxNullBitmap, _("Maximized view (ctrl+m)"));
+	m_ToolBar->AddCheckTool(MENU_VIEW_AREA_MAXIMIZE, "Maximized view", albaPictureFactory::GetPictureFactory()->GetBmp("VIEW_MAXIMIZE"), wxNullBitmap, "Maximized view (ctrl+m)");
 
 	if (m_UseSnapshotManager)
 	{
 		m_ToolBar->AddSeparator();
-		m_ToolBar->AddTool(MENU_FILE_SNAPSHOT, _("Create Snapshot"), albaPictureFactory::GetPictureFactory()->GetBmp("CAMERA"));
-		m_ToolBar->AddTool(MENU_FILE_MANAGE_SNAPSHOT, _("Manage Snapshots"), albaPictureFactory::GetPictureFactory()->GetBmp("IMAGE_PREVIEW"));
+		m_ToolBar->AddTool(MENU_FILE_SNAPSHOT, "Create Snapshot", albaPictureFactory::GetPictureFactory()->GetBmp("CAMERA"));
+		m_ToolBar->AddTool(MENU_FILE_MANAGE_SNAPSHOT, "Manage Snapshots", albaPictureFactory::GetPictureFactory()->GetBmp("IMAGE_PREVIEW"));
 	}
 
 	EnableItem(CAMERA_RESET, false);
@@ -1891,7 +1886,7 @@ void albaLogicWithManagers::CreateLogPanel()
 		.TopDockable(false) // prevent docking on top side - otherwise may dock also beside the toolbar -- and it's hugely
 	);
 
-	albaLogMessage(_("Welcome"));
+	albaLogMessage("Welcome");
 }
 
 // Layout
@@ -2045,7 +2040,7 @@ void albaLogicWithManagers::HandleException()
 	{
 		m_FatalExptionOccurred = true;
 
-		int answare = wxMessageBox(_("An Excpetion has occurred and this application must be closed.\nYou can make a attempt to save your work.\nDo You want to proceed?"), _("Fatal Exception!"), wxYES_NO | wxCENTER | wxICON_ERROR | wxYES_DEFAULT);
+		int answare = wxMessageBox("An Excpetion has occurred and this application must be closed.\nYou can make a attempt to save your work.\nDo You want to proceed?", "Fatal Exception!", wxYES_NO | wxCENTER | wxICON_ERROR | wxYES_DEFAULT);
 		if (answare == wxYES)
 		{
 			FileSaveAs();

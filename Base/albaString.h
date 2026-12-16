@@ -20,6 +20,7 @@
 #include "albaDefines.h"
 #include "albaBase.h" 
 #include <string.h>
+#include <vector>
 #include "wx/string.h"
 
 //----------------------------------------------------------
@@ -69,6 +70,17 @@ public:
 
   /** Return the characters from position from to position to, both included */
   albaString SubString(int from, int to) const;
+
+  /** Convert the string to lower case */
+  void ToLower();
+
+  /** Convert the whole string to an integer; return false, leaving value unchanged, if it is not an integer */
+  bool ToLong(long &value) const;
+
+  /** Split the string at any of the delimiters characters. As wxStringTokenizer:
+      with only white space delimiters empty tokens are skipped, otherwise they are
+      returned, except the one after a delimiter at the end of the string */
+  std::vector<albaString> Tokenize(const char *delimiters) const;
 
   /**
     This method makes a duplicate of a c-string similar to C function

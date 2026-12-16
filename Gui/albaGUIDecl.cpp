@@ -20,6 +20,7 @@
 #include "albaColor.h"
 
 #include "wx/filename.h"
+#include "wx/stdpaths.h"
 #include "wx/confbase.h"
 #include "wx/config.h"
 
@@ -94,6 +95,18 @@ void albaYield()
        wxYield();
        GLO_yelding=false;
    }
+}
+
+//----------------------------------------------------------------------------
+albaString albaGetUserName()
+{
+	return albaString(wxGetUserName().ToAscii());
+}
+
+//----------------------------------------------------------------------------
+albaString albaGetUserLocalDataDir()
+{
+	return albaString(wxStandardPaths::Get().GetUserLocalDataDir().ToAscii());
 }
 
 //----------------------------------------------------------------------------

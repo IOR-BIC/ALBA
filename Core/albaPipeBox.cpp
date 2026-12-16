@@ -193,12 +193,12 @@ void albaPipeBox::UpdateProperty(bool fromTag)
 albaGUI *albaPipeBox::CreateGui()
 //-------------------------------------------------------------------------
 {
-  const albaString box_type[] = {_("3D"), _("4D"),_("3D Subtree"),_("4D Subtree")};
+  const albaString box_type[] = {"3D", "4D","3D Subtree","4D Subtree"};
   int num_choices = 4;
 
   assert(m_Gui == NULL);
   m_Gui = new albaGUI(this);
-  m_Gui->Combo(ID_BOUNDS_MODE, _("bounds"), &m_BoundsMode, num_choices, box_type);
+  m_Gui->Combo(ID_BOUNDS_MODE, "bounds", &m_BoundsMode, num_choices, box_type);
   m_Gui->Divider();
 	return m_Gui;
 }

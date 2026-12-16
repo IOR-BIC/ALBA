@@ -257,10 +257,10 @@ int albaVMEManager::MSFOpen(albaString filename)
   if(!wxFileExists(filename.GetCStr()))
 	{
 		albaString msg;
-    msg = _("File ");
+    msg = "File ";
 		msg << filename;
-		msg << _(" not found!");
-		albaWarningMessage(msg, _("Warning"));
+		msg << " not found!";
+		albaWarningMessage(msg, "Warning");
     if(m_FileHistoryIdx != -1)
     {
       m_FileHistory.RemoveFileFromHistory(m_FileHistoryIdx); // remove filename to history
@@ -288,7 +288,7 @@ int albaVMEManager::MSFOpen(albaString filename)
     unixname = ZIPOpen(filename); // open the zmsf archive and extract it to the temporary directory
     if(unixname.IsEmpty())
     {
-    	albaMessage(_(("Bad or corrupted z" + m_MsfFileExtension + " file!").GetCStr()));
+    	albaMessage(("Bad or corrupted z" + m_MsfFileExtension + " file!").GetCStr());
       m_Modified = false;
       m_Storage->Delete();
       m_Storage = NULL;
@@ -325,7 +325,7 @@ int albaVMEManager::MSFOpen(albaString filename)
   int res = m_Storage->Restore(); // restore the tree
   if (res != ALBA_OK)
   {
-    albaErrorMessage(_("Errors during file parsing! Look the log area for error messages.")); // if some problems occurred during import give feedback to the user
+    albaErrorMessage("Errors during file parsing! Look the log area for error messages."); // if some problems occurred during import give feedback to the user
   }
   m_LoadingFlag = false;
 
@@ -530,7 +530,7 @@ const char *albaVMEManager::ZIPOpen(albaString filename)
   
   if (m_MSFFile == "") // msf file not extracted
   {
-    albaMessage(_(("compressed archive is not a valid " + m_MsfFileExtension + " file!").GetCStr()), _("Error"));
+    albaMessage(("compressed archive is not a valid " + m_MsfFileExtension + " file!").GetCStr(), "Error");
     return "";
   }
 
@@ -552,7 +552,7 @@ void albaVMEManager::ZIPSave(albaString filename)
 
   if (!MakeZip(m_ZipFile.GetCStr(),&files))
   {
-    albaMessage(_("Failed to create compressed archive!"),_("Error"));
+    albaMessage("Failed to create compressed archive!","Error");
   }
 }
 //----------------------------------------------------------------------------
@@ -610,8 +610,8 @@ int albaVMEManager::MSFSave(int legacy_mode)
   if(m_MSFFile.IsEmpty() || fromDifferentApp) 
   {
     // ask for the new file name.
-    wxString wildc = _(("Project file (*."+ m_MsfFileExtension +")|*."
-		              + m_MsfFileExtension +"|Compressed file (*.z"+ m_MsfFileExtension +")|*.z" + m_MsfFileExtension + "").GetCStr());
+    wxString wildc = ("Project file (*."+ m_MsfFileExtension +")|*."
+		              + m_MsfFileExtension +"|Compressed file (*.z"+ m_MsfFileExtension +")|*.z" + m_MsfFileExtension + "").GetCStr();
     albaString file = albaGetSaveFile(m_MSFDir, wildc.ToAscii());
     if(file.IsEmpty())
       return ALBA_ERROR;
@@ -658,7 +658,7 @@ int albaVMEManager::MSFSave(int legacy_mode)
     wxRenameFile(m_MSFFile.GetCStr(), bak_filename.GetCStr());  // renaming the founded one
 	}
 	
-  albaGUIBusyInfo wait(_("Saving Project: Please wait"),m_TestMode);
+  albaGUIBusyInfo wait("Saving Project: Please wait",m_TestMode);
   
 	//Update the application stamps
 	albaTagItem tag_appstamp;
@@ -687,7 +687,7 @@ int albaVMEManager::MSFSave(int legacy_mode)
 
   if (res != ALBA_OK) // store the tree
   {
-    albaErrorMessage(_("Error during saving, try to save to another location"));
+    albaErrorMessage("Error during saving, try to save to another location");
 		return false;
   }
 
@@ -818,7 +818,7 @@ bool albaVMEManager::AskConfirmAndSave()
   bool go = true;
 	if (m_Modified) // check if the msf has been modified
 	{
-		int answer = wxMessageBox(_("Your work is modified, would you like to save it?"),_("Confirm"),wxYES_NO|wxCANCEL|wxICON_QUESTION,albaGetFrame()); // ask user if will save msf before closing
+		int answer = wxMessageBox("Your work is modified, would you like to save it?","Confirm",wxYES_NO|wxCANCEL|wxICON_QUESTION,albaGetFrame()); // ask user if will save msf before closing
 		if(answer == wxCANCEL) go = false;
 		if(answer == wxYES)    MSFSave();
 	}

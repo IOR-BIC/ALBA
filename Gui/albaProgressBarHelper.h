@@ -27,6 +27,7 @@ class albaGUIBusyInfo;
 class albaGUIMainFrame;
 class albaProgressBarHelperVTKCallback;
 class vtkAlgorithm;
+class wxBusyCursor;
 
 /** albaProgressBarHelper Is an helper for manage progress bar advance: it is the only class that drives
   the progress bar of the main window. Without a main window (e.g. in the tests) the bar is not shown.
@@ -45,7 +46,7 @@ public:
 	static albaGUIMainFrame *GetMainWindow();
 
 	/**Init the Progress Bar, if label is not an empty string a busy info is created*/
-	void InitProgressBar(wxString label="", bool showBusyCursor=true);
+	void InitProgressBar(albaString label="", bool showBusyCursor=true);
 
 	/**Close the Progress Bar*/
 	void CloseProgressBar();

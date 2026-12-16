@@ -186,7 +186,7 @@ void albaOpMeshDeformation::OpRun()
   ////TODO: to be removed
   //TestCode();
 
-  int result = m_Dialog->ShowModal() == wxID_OK ? OP_RUN_OK : OP_RUN_CANCEL;
+  int result = m_Dialog->ShowModal() == albaDIALOG_OK ? OP_RUN_OK : OP_RUN_CANCEL;
   DeleteOpDialog();
 
   DeleteInternalStructures();

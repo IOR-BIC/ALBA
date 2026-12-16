@@ -54,7 +54,6 @@ SET(PROJECT_SRCS
 	albaViewPlotTest.h albaViewPlotTest.cpp
 	TimeSetTest.h TimeSetTest.cpp
 	VMEPoseTest.h VMEPoseTest.cpp
-	albaProgressBarHelperTest.h albaProgressBarHelperTest.cpp
 )
 #-----------------------------------------------------------------------------
 # tests using cppunit testing framework

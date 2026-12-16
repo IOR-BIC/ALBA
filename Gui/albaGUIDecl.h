@@ -48,6 +48,12 @@ ALBA_EXPORT void albaSetFrame(wxWindow* frame);
 /** process pending events. be careful not to call it recursively */
 ALBA_EXPORT void albaYield();
 
+/** Return the login name of the current user */
+ALBA_EXPORT albaString albaGetUserName();
+
+/** Return the folder for the local data of the application user (e.g. AppData\Local\<app>) */
+ALBA_EXPORT albaString albaGetUserLocalDataDir();
+
 /** process pending events. be careful not to call it recursively */
 ALBA_EXPORT void albaEnableYielding(bool enable = true);
 

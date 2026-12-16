@@ -111,7 +111,7 @@ void albaOpMeshQuality::OpRun()
 	int result = OP_RUN_CANCEL;
 	CreateOpDialog();
 	int ret_dlg = m_Dialog->ShowModal();
-	if( ret_dlg == wxID_OK )
+	if( ret_dlg == albaDIALOG_OK )
 	{
 		result = OP_RUN_OK;
 	}

@@ -106,7 +106,7 @@ albaGUIMainFrame *albaProgressBarHelper::GetMainWindow()
 }
 
 //----------------------------------------------------------------------------
-void albaProgressBarHelper::InitProgressBar(wxString label,bool showBusyCursor)
+void albaProgressBarHelper::InitProgressBar(albaString label,bool showBusyCursor)
 {
 	if(m_Inited)
 		CloseProgressBar();
@@ -126,7 +126,7 @@ void albaProgressBarHelper::InitProgressBar(wxString label,bool showBusyCursor)
 	}
 	else
 	{
-		printf("\n" + label + "\n");
+		printf("\n%s\n", label.GetCStr());
 		printf("%c", 179);
 	}
 }
@@ -196,8 +196,7 @@ void albaProgressBarHelper::SetBarText(albaString text)
 	{
 		if (m_MainWindow)
 		{
-			wxString msg = text.GetCStr();
-			m_MainWindow->ProgressBarSetText(&msg);
+			m_MainWindow->ProgressBarSetText(text.GetCStr());
 		}
 	}
 	else

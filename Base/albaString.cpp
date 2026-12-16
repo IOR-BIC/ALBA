@@ -695,6 +695,60 @@ albaString albaString::SubString(int from, int to) const
     result.NCopy(GetCStr() + from, to - from + 1);
   return result;
 }
+//----------------------------------------------------------------------------
+void albaString::ToLower()
+//----------------------------------------------------------------------------
+{
+  if (IsEmpty())
+    return;
+  ForceDuplicate();
+  for (char *c = m_CStr; *c; c++)
+    *c = tolower((unsigned char)*c);
+}
+//----------------------------------------------------------------------------
+bool albaString::ToLong(long &value) const
+//----------------------------------------------------------------------------
+{
+  const char *str = GetCStr();
+  if (IsEmpty())
+    return false;
+  char *end;
+  long result = strtol(str, &end, 10);
+  if (*end != '\0')
+    return false;
+  value = result;
+  return true;
+}
+//----------------------------------------------------------------------------
+std::vector<albaString> albaString::Tokenize(const char *delimiters) const
+//----------------------------------------------------------------------------
+{
+  std::vector<albaString> tokens;
+  const char *str = GetCStr();
+  int len = Length();
+
+  bool onlySpaces = true;
+  for (const char *d = delimiters; *d; d++)
+    if (!isspace((unsigned char)*d))
+      onlySpaces = false;
+
+  int start = 0;
+  for (int i = 0; i <= len; i++)
+  {
+    if (i < len && strchr(delimiters, str[i]) == NULL)
+      continue;
+    // the end of the string closes the last token only if it is not empty
+    bool empty = (i == start);
+    if (!(empty && (onlySpaces || i == len)))
+    {
+      albaString token;
+      token.NCopy(str + start, i - start);
+      tokens.push_back(token);
+    }
+    start = i + 1;
+  }
+  return tokens;
+}
 
 //----------------------------------------------------------------------------
 void albaString::Trim(bool fromRight)

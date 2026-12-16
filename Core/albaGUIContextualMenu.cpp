@@ -145,15 +145,15 @@ void albaGUIContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView 
   }
 
   this->AppendSeparator();
-	this->Append(CONTEXTUAL_MENU_SAVE_AS_IMAGE, _("Save as Image"));
+	this->Append(CONTEXTUAL_MENU_SAVE_AS_IMAGE, "Save as Image");
 
   if (viewCopound)
   {
-    this->Append(CONTEXTUAL_MENU_SAVE_ALL_AS_IMAGE, _("Save All as Image"));
+    this->Append(CONTEXTUAL_MENU_SAVE_ALL_AS_IMAGE, "Save All as Image");
   }  
   
   
-  this->Append(CONTEXTUAL_MENU_EXPORT_AS_VRML, _("Export as VRML"));
+  this->Append(CONTEXTUAL_MENU_EXPORT_AS_VRML, "Export as VRML");
 
 	int x,y;
 	::wxGetMousePosition(&x, &y);
@@ -223,7 +223,7 @@ void albaGUIContextualMenu::OnContextualViewMenu(wxCommandEvent& event)
           }
           else
           {
-            wxMessageBox("Visual pipe has no gui!!", _("Warning"));
+            wxMessageBox("Visual pipe has no gui!!", "Warning");
           }
         }
       }

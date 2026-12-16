@@ -108,7 +108,6 @@ SET(CORE_SRCS
   ../Core/albaGUIVMEChooser.cpp  		../Core/albaGUIVMEChooser.h
   ../Core/albaGUIVMEChooserTree.cpp  	../Core/albaGUIVMEChooserTree.h
   ../Core/mmuTimeSet.cpp  				../Core/mmuTimeSet.h
-  ../Core/albaProgressBarHelper.cpp 		../Core/albaProgressBarHelper.h
 )
 
 IF (ALBA_USE_VTK)
@@ -203,6 +202,7 @@ SET(GUI_SRCS
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
   ../Gui/albaGUIProgressBar.cpp  				../Gui/albaGUIProgressBar.h
+  ../Gui/albaProgressBarHelper.cpp  			../Gui/albaProgressBarHelper.h
   ../Gui/albaGUIImage.cpp  					../Gui/albaGUIImage.h
   ../Gui/albaLicenceManager.cpp  				../Gui/albaLicenceManager.h
   ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h

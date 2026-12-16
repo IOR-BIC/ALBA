@@ -211,22 +211,22 @@ void albaOpManager::FillMenu(wxMenu* import, wxMenu* mexport, wxMenu* operations
         // Each token of the path is a submenu of the previous one
         if (sub_menu)
           path_menu = sub_menu;
-        sub_menu = FindSubMenu(path_menu, _(op_path));
+        sub_menu = FindSubMenu(path_menu, op_path);
         if (sub_menu == NULL)
         {
           sub_menu = new wxMenu;
-          path_menu->Append(submenu_id++,_(op_path),sub_menu);
+          path_menu->Append(submenu_id++,op_path,sub_menu);
         }
       }
 
       if(sub_menu)
-				albaGUI::AddMenuItem(sub_menu, o->m_Id, _(o->m_Label), o->GetIcon());
+				albaGUI::AddMenuItem(sub_menu, o->m_Id, o->m_Label, o->GetIcon());
       else
-        albaLogMessage(_("error in FillMenu"));
+        albaLogMessage("error in FillMenu");
     }
     else
     {
-			albaGUI::AddMenuItem(m_Menu[o->GetType()], o->m_Id, _(o->m_Label), o->GetIcon());
+			albaGUI::AddMenuItem(m_Menu[o->GetType()], o->m_Id, o->m_Label, o->GetIcon());
     }
     SetAccelerator(o);
   }
@@ -506,8 +506,8 @@ bool albaOpManager::WarnUser(albaOp *op)
     {
       wxMessageDialog dialog(
         albaGetFrame(),
-        _("This operation can not UnDo. Continue?"),
-        _("Warning"),
+        "This operation can not UnDo. Continue?",
+        "Warning",
         wxYES_NO|wxYES_DEFAULT
         );
       if(dialog.ShowModal() == wxID_NO) go = false;
@@ -589,8 +589,8 @@ void albaOpManager::OpRun(albaOp *op, void *op_param)
   
 	if(!tag_nature.IsEmpty() && tag_nature.Equals("NATURAL") && !op->IsInputPreserving())
 	{
-		wxString warning_msg = _("The operation do not preserve input VME integrity, a copy is required! \nThis should require a lot of memory and time depending on data dimension. \nDo you want to continue?");
-		wxMessageDialog dialog(albaGetFrame(),warning_msg, _("Warning"), wxYES_NO | wxYES_DEFAULT);
+		wxString warning_msg = "The operation do not preserve input VME integrity, a copy is required! \nThis should require a lot of memory and time depending on data dimension. \nDo you want to continue?";
+		wxMessageDialog dialog(albaGetFrame(),warning_msg, "Warning", wxYES_NO | wxYES_DEFAULT);
 		if(dialog.ShowModal() == wxID_YES)
     {
       wxString synthetic_name = "Copied ";
@@ -976,7 +976,7 @@ void albaOpManager::OpUndo()
 {
   if( m_Context.Undo_IsEmpty()) 
   {
-    albaLogMessage(_("empty undo stack"));
+    albaLogMessage("empty undo stack");
     return;
   }
 	EnableOp(false);

@@ -129,7 +129,7 @@ int albaGUIDialog::ShowModal()
   CentreOnParent(); // dialogs are always shown at the center of the main frame
   int retValue = wxDialog::ShowModal();
   albaGUIBusyInfo::ShowAll();
-  return retValue;
+  return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
 }
 //--------------------------------------------------------------------------------
 void albaGUIDialog::OnEvent(albaEventBase *alba_event)

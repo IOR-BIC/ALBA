@@ -126,10 +126,11 @@ void albaTextKit::OnEvent(albaEventBase *alba_event)
 			albaGUIDialog dlg("Edit text", albaCLOSEWINDOW | albaRESIZABLE | albaOK | albaCANCEL);
 			wxTextCtrl *text = new wxTextCtrl(&dlg, -1, wxString(m_TextInView.GetCStr()), wxDefaultPosition, wxSize(200, 200), wxTE_MULTILINE);
 			dlg.Add(text, 1);
-			int answer = dlg.ShowModal();
-			wxString s = text->GetValue();
-			m_TextInView = s;
-			m_TextMapper->SetInput(m_TextInView.GetCStr());
+			if (dlg.ShowModal() == albaDIALOG_OK)
+			{
+				m_TextInView = text->GetValue();
+				m_TextMapper->SetInput(m_TextInView.GetCStr());
+			}
 		}
 		break;
 		case ID_TEXT_IN_VIEW:
