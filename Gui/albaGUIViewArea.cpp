@@ -449,9 +449,12 @@ void albaGUIViewArea::AddView(albaGUIViewPage *page)
 	// The tab bar of a maximized or single view is removed before adding the page: wx draws the notebook while adding it
 	if (m_Maximized || GetPages().empty())
 		m_Active->SetTabCtrlHeight(0);
+	// Frozen while the page is added: the notebook shows its tab bar and the page before sizing them
+	Freeze();
 	page->Reparent(m_Active);
 	m_Active->AddPage(page, page->GetView() ? wxStripMenuCodes(page->GetView()->GetLabel().GetCStr()) : wxString(), true);
 	DoLayout();
+	Thaw();
 	ActivePageChanged();
 	Notify();
 }
