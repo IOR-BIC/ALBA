@@ -311,9 +311,9 @@ void albaShowGuiDialog(albaGUI *gui, const char *title)
 	wxWindow *oldParent = gui->GetParent();
 	dlg.Add(gui, 1, wxEXPAND);
 	dlg.ShowModal();
-	gui->Reparent(oldParent);
 	if (oldParent == albaGetFrame())
-		gui->Show(false);
+		gui->Show(false); // hidden before going back to the frame, not to appear on it
+	gui->Reparent(oldParent);
 }
 
 //----------------------------------------------------------------------------

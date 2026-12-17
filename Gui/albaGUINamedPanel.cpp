@@ -26,6 +26,7 @@
 
 #include "albaGUINamedPanel.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaPics.h"
 #include "albaGUIPicButton.h"
 //----------------------------------------------------------------------------
@@ -38,9 +39,14 @@ END_EVENT_TABLE()
 #define NamedPanelStyle wxNO_BORDER | wxCLIP_CHILDREN
 //----------------------------------------------------------------------------
 albaGUINamedPanel::albaGUINamedPanel( wxWindow* parent,wxWindowID id,bool CloseButton,bool HideTitle)
-:albaGUIPanel(parent,id,wxDefaultPosition,wxDefaultSize,NamedPanelStyle)         
+:albaGUIPanel()
 //----------------------------------------------------------------------------
 {
+  // a panel created on the frame waits hidden there until it is placed: created hidden, not to appear on it
+  if (parent == albaGetFrame())
+    Hide();
+  Create(parent, id, wxDefaultPosition, wxDefaultSize, NamedPanelStyle);
+
   m_NextPanel = NULL;
   m_Sizer =  new wxBoxSizer( wxVERTICAL );
 

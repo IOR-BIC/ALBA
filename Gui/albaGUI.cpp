@@ -165,9 +165,12 @@ BEGIN_EVENT_TABLE(albaGUI,albaGUIPanel)
 END_EVENT_TABLE()
 
 //----------------------------------------------------------------------------
-albaGUI::albaGUI(albaObserver *listener) :
-	albaGUIPanel(albaGetFrame(), -1, dp, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN | wxTAB_TRAVERSAL)
+albaGUI::albaGUI(albaObserver *listener) : albaGUIPanel()
 {
+	// the gui waits hidden on the frame until it is placed: created hidden, not to appear on it
+	Hide();
+	Create(albaGetFrame(), -1, dp, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN | wxTAB_TRAVERSAL);
+
 	m_Listener = listener;
 
 	m_UseBackgroundColor = false;
@@ -191,8 +194,6 @@ albaGUI::albaGUI(albaObserver *listener) :
 	m_BoldFont.SetWeight(wxBOLD);
 
 	m_WidgetTableID.clear();
-
-	this->Show(false);
 }
 //----------------------------------------------------------------------------
 albaGUI::~albaGUI()

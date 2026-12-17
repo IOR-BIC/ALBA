@@ -84,7 +84,7 @@ void albaGUISplittedPanel::DoLayout()
 void albaGUISplittedPanel::PutOnTop(wxWindow *w)
 //----------------------------------------------------------------------------
 {
-  if (m_TopPanel) m_BottomPanel->Show(false);
+  if (m_TopPanel) m_TopPanel->Show(false);
   w->Reparent(this);
   m_TopPanel = w;
   w->Show(true);

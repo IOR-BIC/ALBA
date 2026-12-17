@@ -143,8 +143,8 @@ bool albaGUISashPanel::Put(wxWindow* win)
 //----------------------------------------------------------------------------
 {
   assert(m_CurrentGui);
+  m_CurrentGui->Show(false); // hidden before going to the frame, not to appear on it
   m_CurrentGui->Reparent(albaGetFrame());
-  m_CurrentGui->Show(false);
 
   m_CurrentGui = win;
   m_CurrentGui->Reparent(this);
