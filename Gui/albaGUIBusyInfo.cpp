@@ -24,7 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIBusyInfo.h"
-#include "wx/busyinfo.h"
+#include "albaGUIDecl.h"
 
 std::vector<albaGUIBusyInfo*> albaGUIBusyInfo::glo_BusyList;
 
@@ -34,7 +34,7 @@ albaGUIBusyInfo::albaGUIBusyInfo(const albaString &message, bool textMode)
 	glo_BusyList.push_back(this); 
 	m_Message = message;
 	m_TextMode = textMode;
-	m_WxBusy = NULL;
+	m_Frame = NULL;
 	Show();
 }
 
@@ -66,14 +66,42 @@ void albaGUIBusyInfo::Show()
 			printf("%c", 196);
 		printf("%c\n",217);
 	}
-	else if (m_WxBusy == NULL)
-			m_WxBusy = new wxBusyInfo(m_Message.GetCStr());
+	else if (m_Frame == NULL)
+	{
+		// as wxBusyInfo, but floating on the main frame instead of staying on top of every application
+		wxWindow *parent = albaGetFrame();
+		m_Frame = new wxFrame(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSIMPLE_BORDER | wxFRAME_TOOL_WINDOW | (parent ? wxFRAME_FLOAT_ON_PARENT : 0));
+		wxPanel *panel = new wxPanel(m_Frame);
+		wxStaticText *text = new wxStaticText(panel, wxID_ANY, wxEmptyString);
+		text->SetLabelText(m_Message.GetCStr());
+
+		wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
+		sizer->AddStretchSpacer();
+		sizer->Add(text, wxSizerFlags().DoubleBorder().Centre());
+		sizer->AddStretchSpacer();
+		panel->SetSizer(sizer);
+
+		wxSize size = panel->GetBestSize();
+		size.IncTo(wxSize(400, 80));
+		m_Frame->SetClientSize(size);
+		m_Frame->Layout();
+		m_Frame->SetCursor(*wxHOURGLASS_CURSOR);
+		m_Frame->CentreOnParent(wxBOTH);
+		m_Frame->Show(true);
+		m_Frame->Refresh();
+		m_Frame->Update();
+	}
 }
 
 //----------------------------------------------------------------------------
 void albaGUIBusyInfo::Hide()
 {
-	cppDEL(m_WxBusy);
+	if (m_Frame)
+	{
+		m_Frame->Show(false);
+		m_Frame->Destroy();
+		m_Frame = NULL;
+	}
 }
 
 //----------------------------------------------------------------------------
