@@ -22,7 +22,7 @@
 
 //----------------------------------------------------------------------------
 // Forwarded references:
-class wxBusyInfo;
+class wxFrame;
 
 class ALBA_EXPORT albaGUIBusyInfo 
 {
@@ -45,7 +45,7 @@ public:
 	static void HideAll();
 	
 protected:
-	wxBusyInfo* m_WxBusy;
+	wxFrame* m_Frame; ///< the message window, floating on the main frame
 	albaString m_Message;
 	bool m_TextMode;
 	static std::vector<albaGUIBusyInfo *> glo_BusyList;

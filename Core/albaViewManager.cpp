@@ -375,8 +375,9 @@ albaView *albaViewManager::ViewCreate(int id)
 	ViewInsert(new_view);
 	m_ViewBeingCreated = NULL;
 
-  GetLogicManager()->CreateViewFrame(new_view); // the view is shown in the active area of the view area
+	// the background is set before the view is shown, which then appears with its color
 	new_view->SetBackgroundColor(m_ViewColorBackground);
+  GetLogicManager()->CreateViewFrame(new_view); // the view is shown in the active area of the view area
 
 	//Setting size to avoid wrong graphic draw 
 	

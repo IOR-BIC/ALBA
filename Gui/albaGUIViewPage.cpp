@@ -44,17 +44,22 @@ bool albaGUIViewPage::m_Quitting = false;
 
 //----------------------------------------------------------------------------
 albaGUIViewPage::albaGUIViewPage(albaGUIViewArea *area, albaView *view)
-	: wxPanel(area, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN)
+	: wxPanel()
 {
 	assert(view);
 	m_View = view;
 	m_ViewArea = area;
 	m_AllowCloseFlag = true;
+	m_Win = NULL;
 
-	Show(false);
+	// created hidden: the view area shows it when the page is added, not to appear before;
+	// after the members, which the events sent by Create (e.g. OnSize) use
+	Hide();
+	Create(area, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN);
+
+	// the window of the view is shown by OnSize, once it has the size of the page: not at its initial size
 	m_Win = m_View->GetWindow();
 	m_Win->Reparent(this);
-	m_Win->Show(true);
 }
 //----------------------------------------------------------------------------
 albaGUIViewPage::~albaGUIViewPage()
@@ -71,11 +76,13 @@ void albaGUIViewPage::OnSize(wxSizeEvent &event)
 {
 	int w, h;
 	GetClientSize(&w, &h);
-	if (w <= 0 || h <= 0 || !m_View)
+	if (w <= 0 || h <= 0 || !m_View || !m_Win)
 		return;
 
 	m_Win->SetSize(0, 0, w, h);
 	m_Win->Layout();
+	if (!m_Win->IsShown())
+		m_Win->Show(true);
 	m_View->CameraUpdate();
 }
 //----------------------------------------------------------------------------

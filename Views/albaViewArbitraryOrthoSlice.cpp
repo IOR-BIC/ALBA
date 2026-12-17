@@ -770,7 +770,6 @@ void albaViewArbitraryOrthoSlice::EnableWidgets(bool enable)
 		m_Gui->Enable(ID_RESET, enable);
 		m_Gui->Enable(ID_SHOW_GIZMO, enable);
 		m_Gui->Enable(ID_SLICING_ORIGIN, enable);
-		m_Gui->FitGui();
 		m_Gui->Update();
 	}
 	 
