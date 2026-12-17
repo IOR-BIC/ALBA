@@ -325,14 +325,7 @@ int albaVME::SetParent(albaVME *parent)
 			Modified();
 
 			m_AbsMatrixPipe->SetVME(this);
-
-			// if the Node was attached to another tree, first attaching event
-			if (old_root && (new_root != old_root))
-			{
-				if (GetLogicManager())
-					GetLogicManager()->VmeAttached(this);
-				InvokeEvent(this, NODE_ATTACHED_TO_TREE);
-			}
+			// the attachment is notified by AddChild, once the VME is among the children of its new parent
 
 			return ALBA_OK;
 		}
