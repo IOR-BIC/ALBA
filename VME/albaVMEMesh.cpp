@@ -326,23 +326,18 @@ void albaVMEMesh::OnEvent(albaEventBase *alba_event)
 {
 	albaEvent *e = albaEvent::SafeDownCast(alba_event);
 
-	if (e && e->GetSender() == m_Gui)
+	if (e && e->GetSender() == m_GuiBonematConfig && e->GetId() == ID_SAVE)
 	{
-		if (e->GetId() == ID_SAVE)
-		{
-			albaString initialFileName;
-			initialFileName = albaGetDocumentsDirectory();
-			initialFileName.Append("\\newConfigurationFile.xml");
+		albaString initialFileName;
+		initialFileName = albaGetDocumentsDirectory();
+		initialFileName.Append("\\newConfigurationFile.xml");
 
-			albaString wildc = "configuration xml file (*.xml)|*.xml";
-			albaString newFileName = albaGetSaveFile(initialFileName.GetCStr(), wildc);
+		albaString wildc = "configuration xml file (*.xml)|*.xml";
+		albaString newFileName = albaGetSaveFile(initialFileName.GetCStr(), wildc);
 
-			if (newFileName != "")
-				SaveConfigurationFile(m_Configuration, newFileName);
-			return;
-		}
-		else if (e->GetId() == ID_BONEMAT_CONFIG_ROLLOUT)
-			return; // albaGUI fits the containing guis; stop it here, its id collides with ID_VME_CRYPTING
+		if (newFileName != "")
+			SaveConfigurationFile(m_Configuration, newFileName);
+		return;
 	}
 	
 	Superclass::OnEvent(alba_event);	
