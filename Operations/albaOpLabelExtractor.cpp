@@ -498,6 +498,9 @@ void albaOpLabelExtractor::ExtractLabel()
 		case VTK_CHAR:
 			maxValue = VTK_CHAR_MAX;
 		break;
+		case VTK_SIGNED_CHAR:
+			maxValue = VTK_SIGNED_CHAR_MAX;
+		break;
     case VTK_DOUBLE:
       maxValue = VTK_DOUBLE_MAX;
     break;

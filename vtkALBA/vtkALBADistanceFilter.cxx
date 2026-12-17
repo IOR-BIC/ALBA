@@ -181,6 +181,7 @@ void vtkALBADistanceFilter::RequestData(vtkInformation* request, vtkPointSet *ou
         case VTK_SHORT:          distance = this->TraceRay(point, normal, (const short*)DataPointer); break;
         case VTK_UNSIGNED_CHAR:  distance = this->TraceRay(point, normal, (const unsigned char*)DataPointer); break;
         case VTK_CHAR:           distance = this->TraceRay(point, normal, (const char*)DataPointer); break;
+        case VTK_SIGNED_CHAR:    distance = this->TraceRay(point, normal, (const char*)DataPointer); break;
 				case VTK_FLOAT:          distance = this->TraceRay(point, normal, (const float*)DataPointer); break;
 				case VTK_DOUBLE:         distance = this->TraceRay(point, normal, (const double*)DataPointer); break;
 				case VTK_INT:						 distance = this->TraceRay(point, normal, (const int*)DataPointer); break;
@@ -215,6 +216,7 @@ void vtkALBADistanceFilter::RequestData(vtkInformation* request, vtkPointSet *ou
         case VTK_SHORT:          density = this->FindDensity(point, (const short*)DataPointer); break;
         case VTK_UNSIGNED_CHAR:  density = this->FindDensity(point, (const unsigned char*)DataPointer); break;
         case VTK_CHAR:           density = this->FindDensity(point, (const char*)DataPointer); break;
+        case VTK_SIGNED_CHAR:    density = this->FindDensity(point, (const char*)DataPointer); break;
         case VTK_FLOAT:          density = this->FindDensity(point, (const float*)DataPointer); break;
         case VTK_DOUBLE:         density = this->FindDensity(point, (const double*)DataPointer); break;
 				case VTK_INT:						 density = this->FindDensity(point, (const int*)DataPointer); break;

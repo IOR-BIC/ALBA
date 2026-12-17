@@ -641,6 +641,7 @@ void vtkALBAVolumeSlicer::RequestDataHotFix(vtkInformation *request,	vtkInformat
   switch (pScalars->GetDataType()) 
   {
   case VTK_CHAR:
+  case VTK_SIGNED_CHAR:
     this->CreateImage((const char*)inputPointer, outputObject); 
 	break;
   case VTK_UNSIGNED_CHAR:
@@ -861,6 +862,7 @@ void vtkALBAVolumeSlicer::CreateImage(const InputDataType *inputPointer, vtkImag
 	switch (pScalars->GetDataType())
 		{
 			case VTK_CHAR:
+			case VTK_SIGNED_CHAR:
 				this->CreateImage(inputPointer, (char*)outputPointer, outputObject);
 				break;
 			case VTK_UNSIGNED_CHAR:

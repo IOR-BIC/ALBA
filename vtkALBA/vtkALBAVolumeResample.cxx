@@ -337,6 +337,7 @@ void vtkALBAVolumeResample::RequestData(vtkInformation* request, vtkImageData *o
 	switch (inputScalars->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			this->CreateImage((const char*)inputPointer, outputScalars, outputObject);
 			break;
 		case VTK_UNSIGNED_CHAR:
@@ -376,6 +377,7 @@ void vtkALBAVolumeResample::CreateImage(const InputDataType *input, vtkDataArray
 	switch (outputScalars->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			this->CreateImage(input, (char*)outputPointer, outputObject);
 			break;
 		case VTK_UNSIGNED_CHAR:

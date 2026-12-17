@@ -22,6 +22,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "vtkUnsignedShortArray.h"
 #include "vtkShortArray.h"
 #include "vtkCharArray.h"
+#include "vtkSignedCharArray.h"
 #include "vtkUnsignedCharArray.h"
 #include "vtkPointData.h"
 #include "vtkDataSetWriter.h"
@@ -275,6 +276,11 @@ void vtkALBARegionGrowingLocalGlobalThreshold::BorderCreate(vtkImageData *imToAp
       scalarsBordered = vtkCharArray::New();
     }
     break;
+  case VTK_SIGNED_CHAR:
+    {
+      scalarsBordered = vtkSignedCharArray::New();
+    }
+    break;
   case VTK_UNSIGNED_CHAR:
     {
       scalarsBordered = vtkUnsignedCharArray::New();
@@ -367,6 +373,11 @@ void vtkALBARegionGrowingLocalGlobalThreshold::Update()
     case VTK_CHAR:
       {
         scalarsOutput = vtkCharArray::New();
+      }
+      break;
+    case VTK_SIGNED_CHAR:
+      {
+        scalarsOutput = vtkSignedCharArray::New();
       }
       break;
     case VTK_UNSIGNED_CHAR:

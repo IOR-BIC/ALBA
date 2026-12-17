@@ -169,7 +169,7 @@ bool albaGPU3DTextureProviderHelper::UploadVolume(TextureList &item)
 
 	//normalized formats keep the size of the input type: the shader reads value / max of the type, as the readback expects
 	GLint iformat;
-	if (inDType == VTK_CHAR)
+	if (inDType == VTK_CHAR || inDType == VTK_SIGNED_CHAR)
 		iformat = nComps == 1 ? GL_R8_SNORM : GL_RGB8_SNORM;
 	else if (inDType == VTK_UNSIGNED_CHAR)
 		iformat = nComps == 1 ? GL_R8 : GL_RGB8;
@@ -295,7 +295,9 @@ unsigned int albaGPU3DTextureProviderHelper::GetGLDataType(int nVTKdata_type)
 		GL_FLOAT, (unsigned int)-1, (unsigned int)-1,
 	};
 
-	if (nVTKdata_type > VTK_ID_TYPE)
+	if (nVTKdata_type == VTK_SIGNED_CHAR)
+		return GL_BYTE;
+	else if (nVTKdata_type > VTK_ID_TYPE)
 		return (unsigned int)-1;
 	else
 		return RET_VALS[nVTKdata_type];
@@ -419,6 +421,7 @@ void albaGPU3DTextureProviderHelper::CreateImage(vtkImageData *outputObject, flo
 	switch (pScalars->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			CreateImage((char*)outputPointer, outputObject, globPlaneX, globPlaneY, globPlaneZ, globPlaneOrigin);
 			break;
 		case VTK_UNSIGNED_CHAR:

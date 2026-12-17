@@ -604,6 +604,7 @@ Range albaOpESPCalibration::CaluculateCutOffRange(vtkImageData *imgData, double 
 	switch (inputScalars->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			return CalculateCutOfRange(scalarDim, (char*)inputPointer, cutOff);
 			break;
 		case VTK_UNSIGNED_CHAR:

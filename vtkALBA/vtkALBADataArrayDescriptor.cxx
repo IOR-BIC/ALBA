@@ -56,6 +56,7 @@ const char* vtkALBADataArrayDescriptor::GetName()
 	case VTK_BIT:            return 0;
 	case VTK_UNSIGNED_CHAR:   return static_cast<int>(sizeof(unsigned char));
 	case VTK_CHAR:            return static_cast<int>(sizeof(char));
+	case VTK_SIGNED_CHAR:     return static_cast<int>(sizeof(signed char));
 	case VTK_UNSIGNED_SHORT:  return static_cast<int>(sizeof(unsigned short));
 	case VTK_SHORT:           return static_cast<int>(sizeof(short));
 	case VTK_UNSIGNED_INT:    return static_cast<int>(sizeof(unsigned int));
@@ -82,6 +83,7 @@ double vtkALBADataArrayDescriptor::GetDataTypeMin()
 	case VTK_BIT:            return (double)VTK_BIT_MIN;
 	case VTK_UNSIGNED_CHAR:  return (double)VTK_UNSIGNED_CHAR_MIN;
 	case VTK_CHAR:           return (double)VTK_CHAR_MIN;
+	case VTK_SIGNED_CHAR:    return (double)VTK_SIGNED_CHAR_MIN;
 	case VTK_UNSIGNED_SHORT: return (double)VTK_UNSIGNED_SHORT_MIN;
 	case VTK_SHORT:          return (double)VTK_SHORT_MIN;
 	case VTK_UNSIGNED_INT:   return (double)VTK_UNSIGNED_INT_MIN;
@@ -102,6 +104,7 @@ double vtkALBADataArrayDescriptor::GetDataTypeMax()
 	case VTK_BIT:            return (double)VTK_BIT_MAX;
 	case VTK_UNSIGNED_CHAR:  return (double)VTK_UNSIGNED_CHAR_MAX;
 	case VTK_CHAR:           return (double)VTK_CHAR_MAX;
+	case VTK_SIGNED_CHAR:    return (double)VTK_SIGNED_CHAR_MAX;
 	case VTK_UNSIGNED_SHORT: return (double)VTK_UNSIGNED_SHORT_MAX;
 	case VTK_SHORT:          return (double)VTK_SHORT_MAX;
 	case VTK_UNSIGNED_INT:   return (double)VTK_UNSIGNED_INT_MAX;
