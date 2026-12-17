@@ -124,12 +124,10 @@ albaRWIBase::albaRWIBase() : wxWindow(), vtkRenderWindowInteractor(), m_Timer(th
 //----------------------------------------------------------------------------
 albaRWIBase::albaRWIBase(wxWindow *parent, wxWindowID id, const wxPoint &pos,
 			 const wxSize &size, long style, const wxString &name)
-  : wxWindow(parent, id, pos, size, style, name), vtkRenderWindowInteractor(), 
-    m_Timer(this, ID_albaRWIBase_TIMER)
+  : wxWindow(), vtkRenderWindowInteractor(), m_Timer(this, ID_albaRWIBase_TIMER)
 //----------------------------------------------------------------------------
 {
   m_Hidden = true;
-  this->Show(false);
 	m_SaveDir = "";
   m_Width = m_Height = 10;
   
@@ -151,6 +149,11 @@ albaRWIBase::albaRWIBase(wxWindow *parent, wxWindowID id, const wxPoint &pos,
   m_LeftDown = m_MiddleDown = m_RightDown = false;
 
   m_CustomInteractorStyle = false;
+
+  // created hidden: it waits on its parent (the frame for the views) until it is placed, not to appear there;
+  // after the members, which the events sent by Create (e.g. OnSize) use
+  Hide();
+  Create(parent, id, pos, size, style, name);
 }
 //----------------------------------------------------------------------------
 albaRWIBase::~albaRWIBase()

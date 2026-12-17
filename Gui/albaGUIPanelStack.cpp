@@ -82,15 +82,15 @@ void albaGUIPanelStack::Push(albaGUIPanel* p)
 
   assert(p);
   assert(m_CurrentPanel);
+  m_CurrentPanel->Show(false); // hidden before going to the frame, not to appear on it
   m_CurrentPanel->Reparent(albaGetFrame());
-  m_CurrentPanel->Show(false);
   m_Sizer->Detach(m_CurrentPanel);
 
   p->m_NextPanel = m_CurrentPanel;
   m_CurrentPanel= p;
 
+  m_CurrentPanel->Reparent(this); // shown after leaving the frame, not to appear on it
   m_CurrentPanel->Show(true);
-  m_CurrentPanel->Reparent(this);
   m_Sizer->Add(m_CurrentPanel,1,wxEXPAND);
    
   DoLayout();
@@ -108,8 +108,8 @@ void albaGUIPanelStack::Pop()
   m_CurrentPanel= m_CurrentPanel->m_NextPanel;
   assert(m_CurrentPanel);
 
+  m_CurrentPanel->Reparent(this); // shown after leaving the frame, not to appear on it
   m_CurrentPanel->Show(true);
-  m_CurrentPanel->Reparent(this);
   m_Sizer->Add(m_CurrentPanel,1,wxEXPAND);
 
   DoLayout();

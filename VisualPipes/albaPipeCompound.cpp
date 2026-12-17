@@ -84,8 +84,6 @@ void albaPipeCompound::ShowCurrentPipeGui()
   if (m_PipeGui == NULL || m_CurrentPipe == NULL)
     return;
   m_PipeGui->AddGui(m_CurrentPipe->GetGui());
-  m_PipeGui->FitGui();
-  m_Gui->FitGui();
 }
 //----------------------------------------------------------------------------
 albaGUI *albaPipeCompound::CreateGui()

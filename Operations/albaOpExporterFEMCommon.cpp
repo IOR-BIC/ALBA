@@ -211,7 +211,6 @@ void albaOpExporterFEMCommon::UpdateGui()
 	m_GuiASDensityOneInterval->Update();
 	m_GuiASDensityThreeIntervals->Update();
 
-	m_Gui->FitGui();
 	m_Gui->Update();
 }
 
@@ -266,13 +265,11 @@ void albaOpExporterFEMCommon::OnEvent(albaEventBase *alba_event)
 			break;
 			case ID_ENABLE_BACKCALCULATION:
 			case ID_RHO_DENSITY_INTERVALS_NUMBER:
-			{
 				UpdateGui();
-			}
+			break;
 			case ID_DENSITY_ONE_INTERVAL_ROLLOUT:
 			case ID_DENSITY_THREE_INTERVALS_ROLLOUT:
-				m_Gui->FitGui();
-			break;
+			break; // the roll outs fit the containing guis
 			default:
 				Superclass::OnEvent(alba_event);
 			break;

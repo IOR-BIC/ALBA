@@ -349,7 +349,6 @@ int albaOpImporterScancoImageIO::RunCropWizard()
 	m_CropGui = new albaGUI(this);
 	m_CropGui->Slider(ID_SCAN_SLICE, _("Slice #"), &m_CurrentSlice, 0, m_Dims[2] - 1, "", true);
 	m_CropGui->Enable(ID_SCAN_SLICE, m_Dims[2] > 1);
-	m_CropGui->FitGui();
 	m_CropPage->AddGuiLowerLeft(m_CropGui);
 
 	// the view of the page is selected while it is shown: the mouse and the interaction work on it
