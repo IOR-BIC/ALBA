@@ -290,6 +290,7 @@ void albaOpExporterDicom::ExportDicom()
 		switch (volume->GetPointData()->GetScalars()->GetDataType())
 		{
 			case VTK_CHAR:
+			case VTK_SIGNED_CHAR:
 				pixelSize = sizeof(INT8);
 				buffer = (INT8 *)start + imgDim*i;
 				im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT8);

@@ -71,6 +71,7 @@ void vtkALBAImageMapToWidgetColors::ExecuteData(vtkDataObject *output)
     switch (input->GetScalarType()) 
     {
       case VTK_CHAR:
+      case VTK_SIGNED_CHAR:
         this->UpdateGradientCache((char*)inPtr);
         break;
       case VTK_UNSIGNED_CHAR:
@@ -172,6 +173,7 @@ void vtkALBAImageMapToWidgetColors::ThreadedExecute(vtkImageData *inData, vtkIma
   switch (inData->GetScalarType()) 
   {
     case VTK_CHAR:
+    case VTK_SIGNED_CHAR:
       this->Execute(inData, (char *)(inPtr), outData, outPtr, outExt);
       break;
     case VTK_UNSIGNED_CHAR:
