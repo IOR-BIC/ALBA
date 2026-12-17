@@ -37,7 +37,6 @@ class albaDicomSlice;
 class albaGUIListBox;
 class albaToolDICOMImporter;
 class albaGUIWizardPage;
-class albaView;
 class albaString;
 class albaTagArray;
 class albaVME;
@@ -245,7 +244,6 @@ protected:
 	albaGUIWizard			*m_Wizard;
 	albaGUIWizardPage	*m_LoadPage;
 	albaGUIWizardPage	*m_CropPage;
-	albaView *m_OldSelectedView = NULL; ///< view selected before the operation
 	
 	albaGUI	*m_LoadGuiLeft;
 	albaGUI	*m_LoadGuiUnderLeft;
