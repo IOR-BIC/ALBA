@@ -306,8 +306,8 @@ void albaOpImporterRAWImages::CreateGui()
     m_GuiSlider = new albaGUI(this);      
     m_GuiSlider->Bool(ID_LOOKUPTABLE, _("Use lookup table"), &m_UseLookupTable, 1, 
       _("Determines whether the default lookup table should be used for the preview"));
-    m_GuiSlider->Show(true);
     m_GuiSlider->Reparent(m_Dialog);
+    m_GuiSlider->Show(true);
     slice_sizer->Add(m_GuiSlider, 0, wxALIGN_CENTER|wxLEFT);
 
     EnableWidgets(false);

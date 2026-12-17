@@ -123,9 +123,11 @@ wxString  albaGetDirName(const char * initial, const char * title, wxWindow *par
 {
   wxDirDialog dialog(parent, title, initial, wxDD_DEFAULT_STYLE | wxDD_NEW_DIR_BUTTON);
 
+  albaGUIBusyInfo::HideAll();
   dialog.SetReturnCode(wxID_OK);
   int result = dialog.ShowModal();
   albaYield(); // wait for the dialog to disappear
+  albaGUIBusyInfo::ShowAll();
 
   albaString newPath = (result == wxID_OK) ? dialog.GetPath() : "";
   albaSetLastUserFolder(newPath);
@@ -149,9 +151,11 @@ wxString albaGetOpenFile(const char *initial, const char * wild, const char * ti
  
 	wxFileDialog dialog(parent, title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST);
 
+  albaGUIBusyInfo::HideAll();
   dialog.SetReturnCode(wxID_OK);
 	int result = dialog.ShowModal();
   albaYield(); // wait for the dialog to disappear
+  albaGUIBusyInfo::ShowAll();
 
   albaString newPath = (result == wxID_OK) ? dialog.GetPath() : "";
   albaSetLastUserFolder(newPath);
@@ -166,9 +170,11 @@ void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<wxS
  
 	wxFileDialog dialog(parent, title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
 
+  albaGUIBusyInfo::HideAll();
   dialog.SetReturnCode(wxID_OK);
 	int result = dialog.ShowModal();
   albaYield(); // wait for the dialog to disappear
+  albaGUIBusyInfo::ShowAll();
   wxArrayString wxfiles;
 	(result == wxID_OK) ? dialog.GetPaths(wxfiles) : wxfiles.Empty();
 	for (int i=0;i<wxfiles.GetCount();i++)
@@ -203,9 +209,11 @@ wxString albaGetSaveFile(const char * initial, const char * wild, const char * t
 	
 	wxFileDialog dialog(parent,title, initial, defaultname, wildcard, style);
 	
+	albaGUIBusyInfo::HideAll();
 	dialog.SetReturnCode(wxID_OK);
 	int result = dialog.ShowModal();
   albaYield(); // wait for the dialog to disappear
+  albaGUIBusyInfo::ShowAll();
 
   albaString newPath = (result == wxID_OK) ? dialog.GetPath() : "";
   albaSetLastUserFolder(newPath);
@@ -250,7 +258,10 @@ bool albaLaunchDefaultApplication(const char *document)
 //----------------------------------------------------------------------------
 bool albaAskYesNo(const char *message, const char *title)
 {
-	return wxMessageBox(message, title, wxYES_NO | wxICON_QUESTION) == wxYES;
+	albaGUIBusyInfo::HideAll();
+	int answer = wxMessageBox(message, title, wxYES_NO | wxICON_QUESTION);
+	albaGUIBusyInfo::ShowAll();
+	return answer == wxYES;
 }
 
 //----------------------------------------------------------------------------
@@ -260,7 +271,9 @@ albaAnswer albaAskYesNoCancel(const char *message, const char *title, bool cance
 	if (cancelEnabled)
 		style |= wxCANCEL;
 
+	albaGUIBusyInfo::HideAll();
 	int answer = wxMessageBox(message, title, style);
+	albaGUIBusyInfo::ShowAll();
 	if (answer == wxYES)
 		return ALBA_ANSWER_YES;
 	return answer == wxNO ? ALBA_ANSWER_NO : ALBA_ANSWER_CANCEL;
@@ -269,7 +282,10 @@ albaAnswer albaAskYesNoCancel(const char *message, const char *title, bool cance
 //----------------------------------------------------------------------------
 albaString albaGetTextFromUser(const char *message, const char *title, const char *defaultValue)
 {
-	return wxGetTextFromUser(message, title, defaultValue).ToAscii();
+	albaGUIBusyInfo::HideAll();
+	albaString text = wxGetTextFromUser(message, title, defaultValue).ToAscii();
+	albaGUIBusyInfo::ShowAll();
+	return text;
 }
 //----------------------------------------------------------------------------
 albaString albaStripMenuCodes(const char *label)
@@ -280,7 +296,10 @@ albaString albaStripMenuCodes(const char *label)
 bool albaAskText(const char *message, const char *title, albaString &value)
 {
 	wxTextEntryDialog dlg(albaGetFrame(), message, title, value.GetCStr());
-	if (dlg.ShowModal() != wxID_OK)
+	albaGUIBusyInfo::HideAll();
+	int result = dlg.ShowModal();
+	albaGUIBusyInfo::ShowAll();
+	if (result != wxID_OK)
 		return false;
 	value = dlg.GetValue().ToAscii();
 	return true;
@@ -292,9 +311,9 @@ void albaShowGuiDialog(albaGUI *gui, const char *title)
 	wxWindow *oldParent = gui->GetParent();
 	dlg.Add(gui, 1, wxEXPAND);
 	dlg.ShowModal();
-	gui->Reparent(oldParent);
 	if (oldParent == albaGetFrame())
-		gui->Show(false);
+		gui->Show(false); // hidden before going back to the frame, not to appear on it
+	gui->Reparent(oldParent);
 }
 
 //----------------------------------------------------------------------------
@@ -303,7 +322,10 @@ int albaGetSingleChoiceIndex(const char *message, const char *title, int n, cons
 	wxArrayString wxChoices;
 	for (int i = 0; i < n; i++)
 		wxChoices.Add(choices[i].GetCStr());
-	return wxGetSingleChoiceIndex(message, title, wxChoices);
+	albaGUIBusyInfo::HideAll();
+	int index = wxGetSingleChoiceIndex(message, title, wxChoices);
+	albaGUIBusyInfo::ShowAll();
+	return index;
 }
 
 //----------------------------------------------------------------------------
@@ -430,7 +452,9 @@ FILE *albaTryOpenFile(const char *filename, const char *mode)
 			
 			message.Printf("File: %s\nIn: %s\n\nThe file can be opened in another application.\n\nTry Again ?",fileStr.BaseName(),path.GetCStr());
 			wxMessageDialog dialog(albaGetFrame(),message.GetCStr(), _("File opening failed."), wxYES_NO | wxYES_DEFAULT);
+			albaGUIBusyInfo::HideAll();
 			int showModal = dialog.ShowModal();
+			albaGUIBusyInfo::ShowAll();
 			if (showModal != wxID_YES)
 				break;
 		}

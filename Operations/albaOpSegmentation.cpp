@@ -1326,12 +1326,10 @@ void albaOpSegmentation::OnEditStep()
 	{
 		m_AppendingOpGui->Remove(m_SegmentationOperationsGui[INIT_SEGMENTATION]);
 		m_AppendingOpGui->AddGui(m_SegmentationOperationsGui[EDIT_SEGMENTATION]);
-		m_AppendingOpGui->FitGui();
 	}
 
 	m_GuiDialog->Enable(ID_BUTTON_INIT, true);
 	m_GuiDialog->Enable(ID_BUTTON_EDIT, false);
-	m_GuiDialog->FitGui();
 	m_Dialog->Update();
 	
 	if (m_DisableInit || m_InitModality == GLOBAL_INIT)
@@ -1390,11 +1388,9 @@ void albaOpSegmentation::OnPreviousStep()
 
 	m_AppendingOpGui->Remove(m_SegmentationOperationsGui[EDIT_SEGMENTATION]);
 	m_AppendingOpGui->AddGui(m_SegmentationOperationsGui[INIT_SEGMENTATION]);
-	m_AppendingOpGui->FitGui();
 
 	m_GuiDialog->Enable(ID_BUTTON_INIT, false);
 	m_GuiDialog->Enable(ID_BUTTON_EDIT, true);
-	m_GuiDialog->FitGui();
 	m_Dialog->Update();
 
 	OnThresholdUpate();

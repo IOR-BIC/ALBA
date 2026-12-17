@@ -235,7 +235,6 @@ void albaGUIWizardPageNew::AddGuiLowerLeft(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
 	m_GuiLowerLeft->AddGui(gui);
-	m_GuiLowerLeft->FitGui();
 	m_GuiLowerLeft->Update();
 }
 //--------------------------------------------------------------------------------
@@ -243,7 +242,6 @@ void albaGUIWizardPageNew::RemoveGuiLowerLeft(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerLeft->Remove(gui);
-  m_GuiLowerLeft->FitGui();
   m_GuiLowerLeft->Update();
 }
 
@@ -252,7 +250,6 @@ void albaGUIWizardPageNew::AddGuiLowerCenter(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerCenter->AddGui(gui);
-  m_GuiLowerCenter->FitGui();
   m_GuiLowerCenter->Update();
 }
 
@@ -261,7 +258,6 @@ void albaGUIWizardPageNew::AddGuiLowerUnderCenter(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerUnderCenter->AddGui(gui);
-  m_GuiLowerUnderCenter->FitGui();
   m_GuiLowerUnderCenter->Update();
 }
 
@@ -270,7 +266,6 @@ void albaGUIWizardPageNew::AddGuiLowerUnderLeft(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerUnderLeft->AddGui(gui);
-  m_GuiLowerUnderLeft->FitGui();
   m_GuiLowerUnderLeft->Update();
 }
 
@@ -279,7 +274,6 @@ void albaGUIWizardPageNew::RemoveGuiLowerUnderLeft(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerUnderLeft->Remove(gui);
-  m_GuiLowerUnderLeft->FitGui();
   m_GuiLowerUnderLeft->Update();
 }
 
@@ -287,7 +281,6 @@ void albaGUIWizardPageNew::RemoveGuiLowerUnderLeft(albaGUI *gui)
 void albaGUIWizardPageNew::RemoveGuiLowerCenter(albaGUI *gui)
 {
 	m_GuiLowerCenter->Remove(gui);
-	m_GuiLowerCenter->FitGui();
 	m_GuiLowerCenter->Update();
 }
 

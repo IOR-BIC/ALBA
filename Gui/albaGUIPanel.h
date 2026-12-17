@@ -33,6 +33,9 @@ public:
   albaGUIPanel *m_NextPanel;
 
 protected:
+  /** Two-step constructor: the subclass calls Create(), after Hide() to create the panel hidden */
+  albaGUIPanel();
+
 /** Event table declaration macro  */
 DECLARE_EVENT_TABLE()
 };

@@ -342,11 +342,7 @@ void albaVMEMesh::OnEvent(albaEventBase *alba_event)
 			return;
 		}
 		else if (e->GetId() == ID_BONEMAT_CONFIG_ROLLOUT)
-		{
-			// Call Update and Fit Gui for VMEPanel in SideBar
-			GetLogicManager()->VmeModified(this);
-			return;
-		}
+			return; // albaGUI fits the containing guis; stop it here, its id collides with ID_VME_CRYPTING
 	}
 	
 	Superclass::OnEvent(alba_event);	

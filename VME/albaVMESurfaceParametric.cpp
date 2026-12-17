@@ -931,10 +931,6 @@ void albaVMESurfaceParametric::SetGeometryType( int parametricSurfaceTypeID )
   m_GeometryType = parametricSurfaceTypeID;
 	EnableParametricSurfaceGui(m_GeometryType);
 
-	
-	if (GetLogicManager())
-		GetLogicManager()->VmeModified(this);
-
   Modified();
 }
 //-------------------------------------------------------------------------
@@ -1182,18 +1178,6 @@ void albaVMESurfaceParametric::EnableParametricSurfaceGui( int surfaceTypeID )
 		m_GuiTruncatedCone->Show(surfaceTypeID == PARAMETRIC_TRUNCATED_CONE);
 		m_GuiEllipticCylinder->Show(surfaceTypeID == PARAMETRIC_ELLIPTIC_CYLINDER);
 
-		m_GuiSphere->FitGui();
-		m_GuiCone->FitGui();
-		m_GuiCylinder->FitGui();
-		m_GuiCube->FitGui();
-		m_GuiPlane->FitGui();
-		m_GuiEllipsoid->FitGui();
-		m_GuiTruncatedCone->FitGui();
-		m_GuiEllipticCylinder->FitGui();
-
-		m_Gui->Update(); 
-		m_Gui->FitGui();
-		m_Gui->FitInside();
-		
+		m_Gui->Update();
 	}
 }

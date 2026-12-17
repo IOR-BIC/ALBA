@@ -304,7 +304,7 @@ public:
   void AddGui(albaGUI*  gui, int option = 0, int flag = wxEXPAND, int border = 0);
 
   /** Remove window from gui sizer. */
-  bool Remove(wxWindow* window) {window->Show(false); window->Reparent(albaGetFrame()); return m_Sizer->Detach(window);};
+  bool Remove(wxWindow* window);
 
   /** Remove sizer from gui sizer. */
   bool Remove(wxSizer*  sizer ) {return m_Sizer->Detach(sizer);};
@@ -313,6 +313,13 @@ public:
       FitGui is called implicitly when a gui is inserted in a albaGUIHolder or albaGUIPanel.
       FitGui must call explicitly when children widget are changed dynamically. */
   void FitGui();
+
+  /** Fit this gui, the guis containing it and the scrollbar of the scrolled panel holding them.
+      AddGui and Remove call it, Show fits the parents: call it explicitly only when the widgets of the gui change in another way. */
+  void FitGuiAndParents();
+
+  /** Show or hide the gui, then fit the guis containing it, so that a sub gui shown or hidden (e.g. by a roll out) resizes them */
+  virtual bool Show(bool show = true) override;
 
 	/** Update gui widget. */
   void Update();
@@ -360,6 +367,9 @@ public:
 	void DisableRecursive();
 
 protected:
+  /** Fit the guis containing this gui and the scrollbar of the first scrolled panel holding them */
+  void FitParents();
+
   std::vector<albaGUIListBox *> m_ListBoxes; ///< lists created by ListBox(), deleted with the GUI
   std::vector<albaGUIComboBox *> m_ComboBoxes; ///< combos created by Combo(), deleted with the GUI
   std::vector<albaGUIImage *> m_Images; ///< images created by Image(), deleted with the GUI

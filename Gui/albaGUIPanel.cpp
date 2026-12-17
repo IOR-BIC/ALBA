@@ -38,3 +38,8 @@ albaGUIPanel::albaGUIPanel(wxWindow* parent, wxWindowID id, const wxPoint& pos, 
 {
   m_NextPanel = NULL;
 }
+//----------------------------------------------------------------------------
+albaGUIPanel::albaGUIPanel() : wxPanel()
+{
+  m_NextPanel = NULL;
+}

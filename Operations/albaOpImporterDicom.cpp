@@ -578,9 +578,6 @@ void albaOpImporterDicom::CreateLoadPage()
 
 	m_SeriesListbox = m_LoadGuiUnderCenter->ListBox(ID_SERIES_SELECT,_("Series"),80,"", wxLB_HSCROLL,190);
 
-	m_LoadGuiLeft->FitGui();
-	m_LoadGuiUnderLeft->FitGui();
-	m_LoadGuiUnderCenter->FitGui();
 	m_LoadPage->AddGuiLowerLeft(m_LoadGuiLeft);
 	m_LoadPage->AddGuiLowerUnderLeft(m_LoadGuiUnderLeft);
 	m_LoadPage->AddGuiLowerUnderCenter(m_LoadGuiUnderCenter);
@@ -602,8 +599,6 @@ void albaOpImporterDicom::CreateCropPage()
 	m_CropGuiLeft = new albaGUI(this);
 	m_CropGuiCenter = new albaGUI(this);
 
-	m_CropGuiLeft->FitGui();
-	m_CropGuiCenter->FitGui();
 	m_CropPage->AddGuiLowerLeft(m_CropGuiLeft);
 	m_CropPage->AddGuiLowerCenter(m_CropGuiCenter);
 
