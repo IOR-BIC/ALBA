@@ -231,14 +231,14 @@ albaGUI *albaPipeRayCast::CreateGui()
 
   m_CTSliders->FloatSlider(ID_OPACITY_SLIDERS,"Skin",&m_SkinOpacity,0.0,1.0);
   m_CTSliders->FloatSlider(ID_OPACITY_SLIDERS,"Fat Mass",&m_FatMassOpacity,0.0,1.0);
-  m_Gui->Add(m_CTSliders);
+  m_Gui->AddGui(m_CTSliders);
   m_CTSliders->Update();
   m_Gui->FloatSlider(ID_OPACITY_SLIDERS,"Muscle",&m_MuscleOpacity,0.0,1.0);
   m_Gui->FloatSlider(ID_OPACITY_SLIDERS,"Bone",&m_BoneOpacity,0.0,1.0);
   m_Gui->FloatSlider(ID_OPACITY_SLIDERS,"Blood",&m_BloodOpacity,0.0,1.0);
   m_Gui->Divider(1);
   m_MRSliders->FloatSlider(ID_OPACITY_SLIDERS,"Blood focus",&m_BloodFocus,0.0,1.0);
-  m_Gui->Add(m_MRSliders);
+  m_Gui->AddGui(m_MRSliders);
   m_MRSliders->Update();
   m_Gui->Label("");
   m_Gui->Label("");
@@ -667,10 +667,7 @@ void albaPipeRayCast::ShowHideSliders()
 //----------------------------------------------------------------------------
 {
   m_CTSliders->Show(m_Modality==CT_MODALITY);
-  m_CTSliders->FitGui();
   m_MRSliders->Show(m_Modality==MR_MODALITY);
-  m_MRSliders->FitGui();
-  m_Gui->FitGui();
 }
 
 //----------------------------------------------------------------------------

@@ -39,6 +39,7 @@
 #include "albaGUIButton.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIRollOut.h"
+#include "albaGUIScrolledPanel.h"
 
 
 #ifdef ALBA_USE_VTK //:::::::::::::::::::::::::::::::::
@@ -214,6 +215,44 @@ void albaGUI::FitGui()
 	this->SetSize(wxSize(width, minSize.GetHeight()));
 }
 //----------------------------------------------------------------------------
+void albaGUI::FitGuiAndParents()
+{
+	FitGui();
+	FitParents();
+}
+//----------------------------------------------------------------------------
+void albaGUI::FitParents()
+{
+	// the guis containing this one take its new size, up to the scrolled panel that updates its scrollbar
+	for (wxWindow *parent = GetParent(); parent && !parent->IsTopLevel() && !parent->IsBeingDeleted(); parent = parent->GetParent())
+	{
+		if (albaGUI *gui = dynamic_cast<albaGUI *>(parent))
+			gui->FitGui();
+		else if (albaGUIScrolledPanel *panel = dynamic_cast<albaGUIScrolledPanel *>(parent))
+		{
+			panel->FitInside();
+			break;
+		}
+	}
+}
+//----------------------------------------------------------------------------
+bool albaGUI::Show(bool show)
+{
+	bool changed = albaGUIPanel::Show(show);
+	if (changed && !IsBeingDeleted())
+		FitParents();
+	return changed;
+}
+//----------------------------------------------------------------------------
+bool albaGUI::Remove(wxWindow* window)
+{
+	window->Show(false);
+	window->Reparent(albaGetFrame());
+	bool detached = m_Sizer->Detach(window);
+	FitGuiAndParents();
+	return detached;
+}
+//----------------------------------------------------------------------------
 int albaGUI::GetMetrics(int id)
 {
 	switch (id)
@@ -279,6 +318,7 @@ void albaGUI::AddGui(albaGUI*  gui, int option, int flag, int border)
 	gui->Show(true);
 
 	Add(gui, option, flag, border);
+	FitGuiAndParents();
 }
 //----------------------------------------------------------------------------
 void albaGUI::Update()

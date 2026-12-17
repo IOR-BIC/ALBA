@@ -97,7 +97,7 @@ void albaGUIScrolledPanel::FitInside()
   int pos_old = GetScrollPos(wxVERTICAL);
   int range_old = GetScrollRange(wxVERTICAL);
   int range_new = m_Sizer->GetMinSize().GetHeight()/10;
-  int pos_new = (pos_old * range_new) / range_old;
+  int pos_new = range_old > 0 ? (pos_old * range_new) / range_old : 0;
   this->SetScrollbars(0, 10,0, m_Sizer->GetMinSize().GetHeight()/10,0,pos_new);
   wxScrolledWindow::Layout();    
 }

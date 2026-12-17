@@ -126,7 +126,6 @@ void albaGUIWizardPage::AddGuiLowerRight(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerRight->AddGui(gui);
-  m_GuiLowerRight->FitGui();
   m_GuiLowerRight->Update();
 }
 //--------------------------------------------------------------------------------
@@ -134,7 +133,6 @@ void albaGUIWizardPage::AddGuiLowerLeft(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
 	m_GuiLowerLeft->AddGui(gui);
-	m_GuiLowerLeft->FitGui();
 	m_GuiLowerLeft->Update();
 }
 //--------------------------------------------------------------------------------
@@ -142,7 +140,6 @@ void albaGUIWizardPage::RemoveGuiLowerLeft(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerLeft->Remove(gui);
-  m_GuiLowerLeft->FitGui();
   m_GuiLowerLeft->Update();
 }
 //--------------------------------------------------------------------------------
@@ -150,7 +147,6 @@ void albaGUIWizardPage::RemoveGuiLowerCenter(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerCenter->Remove(gui);
-  m_GuiLowerCenter->FitGui();
   m_GuiLowerCenter->Update();
 }
 //--------------------------------------------------------------------------------
@@ -158,7 +154,6 @@ void albaGUIWizardPage::RemoveGuiLowerRight(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerRight->Remove(gui);
-  m_GuiLowerRight->FitGui();
   m_GuiLowerRight->Update();
 }
 //--------------------------------------------------------------------------------
@@ -166,7 +161,6 @@ void albaGUIWizardPage::AddGuiLowerCenter(albaGUI *gui)
 //--------------------------------------------------------------------------------
 {
   m_GuiLowerCenter->AddGui(gui);
-  m_GuiLowerCenter->FitGui();
   m_GuiLowerCenter->Update();
 }
 //--------------------------------------------------------------------------------

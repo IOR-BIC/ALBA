@@ -116,7 +116,6 @@ protected:
 	/*virtual*/ albaGUI *CreateGui();
 
 	void UpdateGui();
-	void FitParentGui();
 
 	virtual void ChangeProsthesis();
 

@@ -143,8 +143,8 @@ albaGUI* albaVMEProsthesis::CreateGui()
 		m_ContentGui = new albaGUI(this);
 		m_GroupGui = new albaGUI(this);
 
-		m_ContentGui->Add(m_GroupGui);
-		m_Gui->Add(m_ContentGui);
+		m_ContentGui->AddGui(m_GroupGui);
+		m_Gui->AddGui(m_ContentGui);
 
 		m_Gui->Divider();
 		m_Gui->FitGui();
@@ -155,33 +155,8 @@ albaGUI* albaVMEProsthesis::CreateGui()
 void albaVMEProsthesis::UpdateGui()
 {
 	if (m_Gui)
-	{
-		m_GroupGui->FitGui();
-		m_ContentGui->FitGui();
-		m_Gui->FitGui();
-
-		m_Gui->FitInside();
 		m_Gui->Update();
-	}
 }
-//----------------------------------------------------------------------------
-void albaVMEProsthesis::FitParentGui()
-{
-	albaGUI* parent = (albaGUI*)m_Gui->GetParent();
-	if (parent)
-	{
-		parent->FitGui();
-		parent->Update();
-	}
-
-	albaGUI* grandParent = (albaGUI*)m_Gui->GetParent();
-	if (grandParent)
-	{
-		grandParent->FitGui();
-		grandParent->Update();
-	}
-}
-
 //----------------------------------------------------------------------------
 void albaVMEProsthesis::AddComponentGroup(albaProDBCompGroup *componentGroup)
 {
@@ -256,8 +231,7 @@ void albaVMEProsthesis::CreateComponentGui(int currGroup, albaProDBCompGroup * c
 	m_ComponentGui.push_back(compGui);
 
 	// Add to Gui
-	m_GroupGui->Add(compGui);
-	compGui->FitGui();
+	m_GroupGui->AddGui(compGui);
 	compGui->Update();
 
 	UpdateGui();
@@ -286,7 +260,7 @@ void albaVMEProsthesis::ClearComponentGroups()
 	m_GroupGui = new albaGUI(this);
 
 	m_ContentGui->DestroyChildren();
-	m_ContentGui->Add(m_GroupGui);
+	m_ContentGui->AddGui(m_GroupGui);
 
 	UpdateGui();
 }
@@ -393,7 +367,6 @@ void albaVMEProsthesis::ChangeProsthesis()
 
 		SetProsthesis(prosthesis);
 		UpdateGui();
-		FitParentGui();
 
 		GetLogicManager()->VmeVisualModeChanged(this);
 	}

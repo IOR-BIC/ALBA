@@ -251,7 +251,6 @@ void albaViewArbitrarySlice::VmeShow(albaVME *vme, bool show)
 				SetEnableGPU();
 				SetSlices();
 
-				m_Gui->FitGui();
 				m_Gui->Update();
 
 				vtkDEL(transform);
@@ -676,7 +675,6 @@ void albaViewArbitrarySlice::EnableWidgets(bool enable)
 		m_Gui->Enable(ID_COMBO_GIZMOS, enable);
  		m_Gui->Enable(ID_GIZMO_TRANSLATE, enable);
  		m_Gui->Enable(ID_GIZMO_ROTATE, enable);
-		m_Gui->FitGui();
 		m_Gui->Update();
 	}
 
@@ -782,12 +780,7 @@ void albaViewArbitrarySlice::CreateGizmos()
 	}
 
 	m_GuiGizmos->Update();
-	m_GuiGizmos->FitGui();
-
 	m_Gui->Update();
-	m_Gui->FitGui();
-	m_Gui->Fit();
-	m_Gui->FitInside();
 }
 //-------------------------------------------------------------------------
 void albaViewArbitrarySlice::DestroyGizmos()
@@ -802,7 +795,6 @@ void albaViewArbitrarySlice::DestroyGizmos()
 	// Remove Gizmos
 	m_Gui->Remove(m_GuiGizmos);
 	m_Gui->Update();
-	m_Gui->FitGui();
 
 	m_GizmoTranslate->Show(false);
 	cppDEL(m_GizmoTranslate);

@@ -88,17 +88,10 @@ void albaGUIRollOut::RollOut(bool open)
 //----------------------------------------------------------------------------
 {
   wxString b;
+  // showing or hiding the roll gui fits the guis containing it and the scrollbar
   m_RollGui->Show(open);
   b = m_RollGui->IsShown() ? "ROLLOUT_OPEN": "ROLLOUT_CLOSE";
   m_RollOutButton->SetBitmap(b, ID_CLOSE_SASH);
   m_MainGui->Update();
-  m_MainGui->FitGui();
-  wxWindow *parent = m_MainGui->GetParent();
-  if (parent)
-  {
-    // Refresh the scrollbar (if exists) when open/close
-    // the roll out GUI.
-    parent->FitInside();
-  }
 }
 
