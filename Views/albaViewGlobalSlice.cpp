@@ -485,6 +485,7 @@ void albaViewGlobalSlice::OnEvent(albaEventBase *alba_event)
 				//InizializePlane();
 				SetSlice(m_SliceOrigin,m_SliceXVector,m_SliceYVector);
 			}
+			break;
       default:
 				Superclass::OnEvent(alba_event);
     }

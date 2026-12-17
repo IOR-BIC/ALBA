@@ -29,8 +29,9 @@
 
 /**
   Class Name: albaGUIWizard.
-  This class is the container of wizard pages in order to handle typical gui wizard widget.
-  It can set first page and enable changing pages.
+  Multi page dialog of a single operation (e.g. the DICOM importer), based on wxWizard: it holds the
+  pages (albaGUIWizardPage), sets the first one and enables changing page.
+  Not to be confused with albaWizard, the application wizard that runs a sequence of operations.
 */
 class ALBA_EXPORT albaGUIWizard : public wxWizard, public albaObserver  
 {

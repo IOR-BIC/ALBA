@@ -342,9 +342,10 @@ void albaGizmoScale::OnEventGizmoComponents(albaEventBase *alba_event)
 					if(m_ApplyScaleToVME)
 						m_InputVME->SetAbsMatrix(newVmeAbsPoseTr.GetPointer()->GetMatrix());
 
-					// notify the vme about changed vme abs pose due to scaling; also send new vme bs matrix
+					// the only event of a move: the scale factors of this move and the new abs pose of the VME
 					albaEvent e2s;
 					e2s.SetSender(this);
+					e2s.SetArg(albaBehaviorTransform::MOUSE_ACTION_MOVE);
 					e2s.SetPointer(scaleDiff);
 					e2s.SetMatrix((newVmeAbsPoseTr.GetPointer())->GetMatrixPointer());
 					e2s.SetId(ID_TRANSFORM);
@@ -370,11 +371,13 @@ void albaGizmoScale::OnEventGizmoComponents(albaEventBase *alba_event)
 					if (m_BuildGUI) m_GuiGizmoScale->SetAbsScaling(identity);
 				}
 
-				// forward event to the listener ie the operation
-				// instanciating the gizmo; the sender is changed to "this" so that the operation can check for
-				// gizmo sending events
-				e->SetSender(this);
-				albaEventMacro(*e);
+				// forward the mouse down and up to the listener, i.e. the operation that created the gizmo, with this as sender;
+				// a move was already notified above
+				if (arg != albaBehaviorTransform::MOUSE_ACTION_MOVE)
+				{
+					e->SetSender(this);
+					albaEventMacro(*e);
+				}
 			}
 			break;
 

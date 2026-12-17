@@ -416,7 +416,6 @@ void albaPipeWithScalar::CreateHistogramDialog()
 	m_Dialog = new albaGUIDialog("Histogram", albaRESIZABLE | albaCLOSEWINDOW, this);
 	albaGUI *gui = new albaGUI(this);
 	m_Histogram = new albaGUIHistogramWidget(gui, -1, 630, 660, true);
-	m_Histogram->SetListener(this);
 	gui->Add(m_Histogram, 1);
 	gui->AddGui(m_Histogram->GetGui());
 	gui->FitGui();

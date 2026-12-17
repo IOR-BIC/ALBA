@@ -31,7 +31,8 @@
 
 /**
   Class Name: albaWizardBlock.
-  Class for the base wizard block, each block on a wizard must extend this block
+  Base class of the steps of an application wizard (albaWizard): each block does one thing (runs an
+  operation, asks for a VME, shows an information...) and names the block that comes next.
 */
 class albaWizard;
 

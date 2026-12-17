@@ -41,7 +41,10 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,albaWizardBlock *);
 
 /**
   Class Name: albaWizard.
-  Class for wizard creation each wizard must extend this block
+  Application wizard: a sequence of blocks (operations, VME selections, information or yes/no
+  dialogs, checks) that guides the user through a procedure; an application derives from it and adds
+  its blocks with AddBlock, and registers it with albaWizardManager, which puts it in the wizard menu
+  and runs it. Not to be confused with albaGUIWizard, the multi page dialog of a single operation.
 */
 class ALBA_EXPORT albaWizard
 {
