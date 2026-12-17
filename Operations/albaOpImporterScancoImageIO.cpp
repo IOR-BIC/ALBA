@@ -1383,6 +1383,7 @@ size_t albaOpImporterScancoImageIO::GetScalarSize()
 	switch (m_ScalarsType)
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			return sizeof(char);
 			break;
 		case VTK_UNSIGNED_CHAR:
@@ -1501,6 +1502,7 @@ void albaOpImporterScancoImageIO::RescaleBuffer(void *buffer, size_t size)
   switch (m_ScalarsType)
   {
     case VTK_CHAR:
+    case VTK_SIGNED_CHAR:
       RescaleToHU(reinterpret_cast<char *>(buffer), size, this->m_RescaleSlope, this->m_RescaleIntercept);
       break;
     case VTK_UNSIGNED_CHAR:

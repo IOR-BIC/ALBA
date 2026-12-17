@@ -137,6 +137,7 @@ void albaOpSegmentationHelper::InternalTheshold(int dataType, double *threshold,
 	switch (dataType)
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			InternalThreshold(threshold, n, (char*)inputPointer, outputPointer, offset);
 			break;
 		case VTK_UNSIGNED_CHAR:
@@ -702,6 +703,7 @@ void albaOpSegmentationHelper::Fill(double *pos, int slicePlane, double threshol
 	switch (dataType)
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			InternalFill(firstPoint, minValue, maxValue, fillValue, (char*)inputPointer, outputPointer);
 			break;
 		case VTK_UNSIGNED_CHAR:

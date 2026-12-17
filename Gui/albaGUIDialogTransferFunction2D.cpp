@@ -706,6 +706,8 @@ VTK_THREAD_RETURN_TYPE albaGUIDialogTransferFunction2D::CreatePipe(void *argDial
       imageData->AllocateScalars(VTK_SHORT,gridData->GetPointData()->GetNumberOfComponents());
     else if (data->IsA("vtkCharArray"))
       imageData->AllocateScalars(VTK_CHAR,gridData->GetPointData()->GetNumberOfComponents());
+    else if (data->IsA("vtkSignedCharArray"))
+      imageData->AllocateScalars(VTK_SIGNED_CHAR,gridData->GetPointData()->GetNumberOfComponents());
     else if (data->IsA("vtkUnsignedCharArray"))
       imageData->AllocateScalars(VTK_UNSIGNED_CHAR,gridData->GetPointData()->GetNumberOfComponents());
     else if (data->IsA("vtkFloatArray"))
