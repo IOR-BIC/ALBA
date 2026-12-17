@@ -54,7 +54,7 @@ This file is an adaption to ALBA/VTK of https://github.com/InsightSoftwareConsor
 #include "albaTagArray.h"
 #include "albaVMEVolumeGray.h"
 #include "albaGUI.h"
-#include "albaGUIWizardPageNew.h"
+#include "albaGUIWizardPage.h"
 #include "albaGUILutPreset.h"
 #include "albaToolDICOMImporter.h"
 #include "albaPositionalEventRouter.h"
@@ -338,7 +338,7 @@ int albaOpImporterScancoImageIO::RunCropWizard()
 
 	CreateSlicePipeline();
 
-	m_CropPage = new albaGUIWizardPageNew(m_Wizard, albaWIZARDUSEGUI | albaWIZARDUSERWI, true);
+	m_CropPage = new albaGUIWizardPage(m_Wizard, albaWIZARDUSEGUI | albaWIZARDUSERWI, true);
 	m_CropPage->SetListener(this);
 
 	// the middle slice usually shows the sample better than the first one

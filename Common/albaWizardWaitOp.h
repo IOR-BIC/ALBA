@@ -30,8 +30,8 @@ class albaGui;
 class albaEvent;
 
 /** 
-  class name: albaOpWizardWait
-  Simple op with only an next-step button create to insert pause during wizards.
+  class name: albaWizardWaitOp
+  Operation with only a next step button, to make an application wizard (albaWizard) wait for the user.
 */
 class ALBA_EXPORT albaWizardWaitOp: public albaOp
 {

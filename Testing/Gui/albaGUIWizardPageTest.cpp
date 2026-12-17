@@ -2,7 +2,7 @@
 
  Program: ALBA (Agile Library for Biomedical Applications)
  Module: albaGUIWizardPageTest
- Authors: Matteo Giacomoni
+ Authors: Daniele Giunchi
  
  Copyright (c) BIC
  All rights reserved. See Copyright.txt or
@@ -31,15 +31,13 @@
 #include "albaGUIWizardPage.h"
 #include "wx/module.h"
 
-
 #define TEST_RESULT CPPUNIT_ASSERT(m_Result)
 
 //----------------------------------------------------------------------------
 void albaGUIWizardPageTest::BeforeTest()
 //----------------------------------------------------------------------------
 {
-	wxAppConsole::SetInstance(NULL);
-  m_Win = new albaGUIFrame("testGui", wxDefaultPosition, wxSize(800, 600));
+	m_Win = new albaGUIFrame("testGui", wxDefaultPosition, wxSize(800, 600));
   wxModule::RegisterModules();
   wxModule::InitializeModules();
 }
@@ -87,10 +85,10 @@ void albaGUIWizardPageTest::TestAddGuiLowerRight()
 
   albaGUI *gui = new albaGUI(page);
 
-  page->AddGuiLowerRight(gui);
+  page->AddGuiLowerUnderCenter(gui);
 
   //Remove return true only if the gui has been added before
-  CPPUNIT_ASSERT( page->m_GuiLowerRight->Remove(gui) );
+  CPPUNIT_ASSERT( page->m_GuiLowerUnderCenter->Remove(gui) );
 
   delete gui;
   delete page;
@@ -105,14 +103,50 @@ void albaGUIWizardPageTest::TestAddGuiLowerCenter()
 
   albaGUI *gui = new albaGUI(page);
 
-  page->AddGuiLowerCenter(gui);
+  page->AddGuiLowerUnderLeft(gui);
 
   //Remove return true only if the gui has been added before
-  CPPUNIT_ASSERT( page->m_GuiLowerCenter->Remove(gui) );
+  CPPUNIT_ASSERT( page->m_GuiLowerUnderLeft->Remove(gui) );
 
   delete gui;
   delete page;
   delete wizard;
+}
+//----------------------------------------------------------------------------
+void albaGUIWizardPageTest::TestAddGuiLowerUnderLeft()
+//----------------------------------------------------------------------------
+{
+    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
+
+    albaGUI *gui = new albaGUI(page);
+
+    page->AddGuiLowerUnderLeft(gui);
+
+    //Remove return true only if the gui has been added before
+    CPPUNIT_ASSERT( page->m_GuiLowerUnderLeft->Remove(gui) );
+
+    delete gui;
+    delete page;
+    delete wizard;
+}
+//----------------------------------------------------------------------------
+void albaGUIWizardPageTest::TestAddGuiLowerUnderCenter()
+//----------------------------------------------------------------------------
+{
+    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
+
+    albaGUI *gui = new albaGUI(page);
+
+    page->AddGuiLowerUnderCenter(gui);
+
+    //Remove return true only if the gui has been added before
+    CPPUNIT_ASSERT( page->m_GuiLowerUnderCenter->Remove(gui) );
+
+    delete gui;
+    delete page;
+    delete wizard;
 }
 //----------------------------------------------------------------------------
 void albaGUIWizardPageTest::TestRemoveGuiLowerLeft()
@@ -133,27 +167,9 @@ void albaGUIWizardPageTest::TestRemoveGuiLowerLeft()
   delete page;
   delete wizard;
 }
+
 //----------------------------------------------------------------------------
-void albaGUIWizardPageTest::TestRemoveGuiLowerRight()
-//----------------------------------------------------------------------------
-{
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
-  albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
-
-  albaGUI *gui = new albaGUI(page);
-
-  page->AddGuiLowerRight(gui);
-  page->RemoveGuiLowerRight(gui);
-
-  //Remove return true only if the gui has been added before
-  CPPUNIT_ASSERT( !page->m_GuiLowerRight->Remove(gui) );
-
-  delete gui;
-  delete page;
-  delete wizard;
-}
-//----------------------------------------------------------------------------
-void albaGUIWizardPageTest::TestRemoveGuiLowerCenter()
+void albaGUIWizardPageTest::TestRemoveGuiLowerUnderLeft()
 //----------------------------------------------------------------------------
 {
   albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
@@ -161,16 +177,17 @@ void albaGUIWizardPageTest::TestRemoveGuiLowerCenter()
 
   albaGUI *gui = new albaGUI(page);
 
-  page->AddGuiLowerCenter(gui);
-  page->RemoveGuiLowerCenter(gui);
+  page->AddGuiLowerUnderLeft(gui);
+  page->RemoveGuiLowerUnderLeft(gui);
 
   //Remove return true only if the gui has been added before
-  CPPUNIT_ASSERT( !page->m_GuiLowerCenter->Remove(gui) );
+  CPPUNIT_ASSERT( !page->m_GuiLowerUnderLeft->Remove(gui) );
 
   delete gui;
   delete page;
   delete wizard;
 }
+
 //----------------------------------------------------------------------------
 void albaGUIWizardPageTest::TestSetNextPage()
 //----------------------------------------------------------------------------
@@ -187,4 +204,54 @@ void albaGUIWizardPageTest::TestSetNextPage()
   delete page2;
   delete page1;
   delete wizard;
+}
+//----------------------------------------------------------------------------
+void albaGUIWizardPageTest::TestSetGetZCropBounds()
+//----------------------------------------------------------------------------
+{
+    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI,true);
+
+    albaGUI *gui = new albaGUI(page);
+
+    page->AddGuiLowerUnderLeft(gui);
+    page->RemoveGuiLowerUnderLeft(gui);
+
+    //smoke test
+    page->SetZCropBounds(5., 10.);
+    double ZCropBounds[2];
+    page->GetZCropBounds(ZCropBounds);
+
+    //Remove return true only if the gui has been added before
+    CPPUNIT_ASSERT( !page->m_GuiLowerUnderLeft->Remove(gui) );
+
+    delete gui;
+    delete page;
+    delete wizard;
+}
+//----------------------------------------------------------------------------
+void albaGUIWizardPageTest::TestUpdateWindowing()
+//----------------------------------------------------------------------------
+{
+    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizardPage *page1 = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
+    
+    //smoke test
+    page1->UpdateWindowing();
+
+    delete page1;
+    delete wizard;
+}
+//----------------------------------------------------------------------------
+void albaGUIWizardPageTest::TestUpdateActor()
+//----------------------------------------------------------------------------
+{
+    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizardPage *page1 = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
+
+    //smoke test
+    page1->UpdateActor();
+
+    delete page1;
+    delete wizard;
 }

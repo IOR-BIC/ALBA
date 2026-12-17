@@ -36,7 +36,7 @@ PURPOSE.  See the above copyright notice for more information.
 class albaDicomSlice;
 class albaGUIListBox;
 class albaToolDICOMImporter;
-class albaGUIWizardPageNew;
+class albaGUIWizardPage;
 class albaView;
 class albaString;
 class albaTagArray;
@@ -243,8 +243,8 @@ protected:
 	albaToolDICOMImporter *m_DicomTool;
 
 	albaGUIWizard			*m_Wizard;
-	albaGUIWizardPageNew	*m_LoadPage;
-	albaGUIWizardPageNew	*m_CropPage;
+	albaGUIWizardPage	*m_LoadPage;
+	albaGUIWizardPage	*m_CropPage;
 	albaView *m_OldSelectedView = NULL; ///< view selected before the operation
 	
 	albaGUI	*m_LoadGuiLeft;

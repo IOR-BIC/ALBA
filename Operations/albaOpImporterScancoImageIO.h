@@ -78,7 +78,7 @@ This file is an adaption to ALBA/VTK of https://github.com/InsightSoftwareConsor
 // forward declarations
 class albaTagArray;
 class albaProgressBarHelper;
-class albaGUIWizardPageNew;
+class albaGUIWizardPage;
 class albaToolDICOMImporter;
 class albaView;
 class vtkImageData;
@@ -359,7 +359,7 @@ protected:
 	double m_SliceBounds[6];
 
 	albaGUIWizard *m_Wizard;
-	albaGUIWizardPageNew *m_CropPage;
+	albaGUIWizardPage *m_CropPage;
 	albaGUI *m_CropGui;
 	albaToolDICOMImporter *m_CropTool;
 	albaView *m_OldSelectedView; ///< view selected before the wizard

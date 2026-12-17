@@ -32,7 +32,7 @@ PURPOSE.  See the above copyright notice for more information.
 
 #include "albaOpImporterDicom.h"
 #include "albaGUIListBox.h"
-#include "albaGUIWizardPageNew.h"
+#include "albaGUIWizardPage.h"
 #include "albaGUIValidator.h"
 #include "albaToolDICOMImporter.h"
 #include "albaViewVTK.h"
@@ -568,7 +568,7 @@ int albaOpImporterDicom::BuildVMEVolumeGrayOutput()
 //----------------------------------------------------------------------------
 void albaOpImporterDicom::CreateLoadPage()
 {
-	m_LoadPage = new albaGUIWizardPageNew(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI);
+	m_LoadPage = new albaGUIWizardPage(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI);
 	m_LoadGuiLeft = new albaGUI(this);
 	m_LoadGuiUnderLeft = new albaGUI(this);
 	m_LoadGuiUnderCenter = new albaGUI(this);
@@ -594,7 +594,7 @@ void albaOpImporterDicom::CreateLoadPage()
 //----------------------------------------------------------------------------
 void albaOpImporterDicom::CreateCropPage()
 {
-	m_CropPage = new albaGUIWizardPageNew(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI,true);
+	m_CropPage = new albaGUIWizardPage(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI,true);
 	m_CropPage->SetListener(this);
 	m_CropGuiLeft = new albaGUI(this);
 	m_CropGuiCenter = new albaGUI(this);

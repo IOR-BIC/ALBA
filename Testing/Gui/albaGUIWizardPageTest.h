@@ -2,7 +2,7 @@
 
  Program: ALBA (Agile Library for Biomedical Applications)
  Module: albaGUIWizardPageTest
- Authors: Matteo Giacomoni
+ Authors: Daniele Giunchi
  
  Copyright (c) BIC
  All rights reserved. See Copyright.txt or
@@ -35,10 +35,16 @@ public:
   CPPUNIT_TEST( TestAddGuiLowerLeft );
   CPPUNIT_TEST( TestAddGuiLowerRight );
   CPPUNIT_TEST( TestAddGuiLowerCenter );
+  
+  CPPUNIT_TEST( TestAddGuiLowerUnderLeft );
+  CPPUNIT_TEST( TestAddGuiLowerUnderCenter );
   CPPUNIT_TEST( TestRemoveGuiLowerLeft );
-  CPPUNIT_TEST( TestRemoveGuiLowerRight );
-  CPPUNIT_TEST( TestRemoveGuiLowerCenter );
+  CPPUNIT_TEST( TestRemoveGuiLowerUnderLeft );
+
   CPPUNIT_TEST( TestSetNextPage );
+  CPPUNIT_TEST( TestSetGetZCropBounds );
+  CPPUNIT_TEST( TestUpdateWindowing );
+  CPPUNIT_TEST( TestUpdateActor );
   CPPUNIT_TEST_SUITE_END();
 
 protected:
@@ -47,10 +53,17 @@ protected:
   void TestAddGuiLowerLeft();
   void TestAddGuiLowerRight();
   void TestAddGuiLowerCenter();
+
+  void TestAddGuiLowerUnderLeft();
+  void TestAddGuiLowerUnderCenter();
+
   void TestRemoveGuiLowerLeft();
-  void TestRemoveGuiLowerRight();
-  void TestRemoveGuiLowerCenter();
+  void TestRemoveGuiLowerUnderLeft();
+
   void TestSetNextPage();
+  void TestSetGetZCropBounds();
+  void TestUpdateWindowing();
+  void TestUpdateActor();
 
   bool m_Result;
 
