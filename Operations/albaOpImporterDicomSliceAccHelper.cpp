@@ -18,6 +18,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "vtkUnsignedCharArray.h"
 #include "vtkUnsignedIntArray.h"
 #include "vtkCharArray.h"
+#include "vtkSignedCharArray.h"
 #include "vtkIntArray.h"
 #include "vtkShortArray.h"
 #include "vtkFloatArray.h"
@@ -84,6 +85,7 @@ void albaOpImporterDicomSliceAccHelper::SetSlice(int slice_num,vtkImageData * sl
 		switch (scalar_type) 
 		{
 			case VTK_CHAR:
+			case VTK_SIGNED_CHAR:
 			case VTK_UNSIGNED_CHAR:
 				out_dataPointer = ((char *)out_dataPointer) + start;
 				memmove(out_dataPointer,input_dataPointer, sizeof(char) * numscalars);
@@ -219,6 +221,9 @@ void albaOpImporterDicomSliceAccHelper::Allocate()
 		{
 			case VTK_CHAR:
 				m_Scalars = vtkCharArray::New();
+			break;
+			case VTK_SIGNED_CHAR:
+				m_Scalars = vtkSignedCharArray::New();
 			break;
 			case VTK_UNSIGNED_CHAR:
 				m_Scalars = vtkUnsignedCharArray::New();

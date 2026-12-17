@@ -1136,7 +1136,7 @@ bool vtkXRayVolumeMapper::PrepareTextures(bool force) {
         CREATE_TEXTURE(short)
       else if (dataType == VTK_UNSIGNED_CHAR)
         CREATE_TEXTURE(unsigned char)
-      else if (dataType == VTK_CHAR)
+      else if (dataType == VTK_CHAR || dataType == VTK_SIGNED_CHAR)
         CREATE_TEXTURE(char)
       else if (dataType == VTK_UNSIGNED_INT)
         CREATE_TEXTURE(unsigned int)
@@ -1216,7 +1216,7 @@ int vtkXRayVolumeMapper::FindColorResolution() {
     this->ScalarRange[1] = VTK_UNSIGNED_CHAR_MAX;
     return 8;
     }
-  else if (this->GetDataType() == VTK_CHAR) {
+  else if (this->GetDataType() == VTK_CHAR || this->GetDataType() == VTK_SIGNED_CHAR) {
     this->ScalarRange[0] = VTK_CHAR_MIN;
     this->ScalarRange[1] = VTK_CHAR_MAX;
     return 8;

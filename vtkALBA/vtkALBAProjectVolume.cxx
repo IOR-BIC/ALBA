@@ -163,6 +163,7 @@ int vtkALBAProjectVolume::RequestData(vtkInformation *request, vtkInformationVec
 	switch (inputScalars->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			ProjectScalars(inputDims, (char*)inputPointer, (char*)outputPointer);
 			break;
 		case VTK_UNSIGNED_CHAR:

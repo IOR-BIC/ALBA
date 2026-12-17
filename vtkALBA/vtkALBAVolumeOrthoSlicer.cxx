@@ -159,6 +159,7 @@ int vtkALBAVolumeOrthoSlicer::RequestData(vtkInformation *request, vtkInformatio
 	switch (inputScalars->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			SliceScalars(inputDims, (char*)inputPointer, (char*)outputPointer);
 			break;
 		case VTK_UNSIGNED_CHAR:

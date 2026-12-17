@@ -125,6 +125,7 @@ int vtkALBARGtoSPImageFilter::RequestData(vtkInformation *vtkNotUsed(request), v
 	switch (inputScalars->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			FillSP(input, output, (char*) inputPointer, (char*) outputPointer);
 			break;
 		case VTK_UNSIGNED_CHAR:
@@ -172,6 +173,7 @@ void vtkALBARGtoSPImageFilter::FillSP(vtkRectilinearGrid * input, vtkImageData *
 	switch (xCoordinates->GetDataType())
 	{
 		case VTK_CHAR:
+		case VTK_SIGNED_CHAR:
 			FillSP(input, output, inputScalars, outScalars, (char *) xCoordPointer,(char *)yCoordPointer);
 			break;
 		case VTK_UNSIGNED_CHAR:
