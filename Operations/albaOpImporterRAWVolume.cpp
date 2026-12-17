@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -43,7 +44,7 @@
 #include "vtkPolyDataMapper.h"
 #include "vtkWindowLevelLookupTable.h"
 #include "vtkPlaneSource.h"
-#include "vtkImageToStructuredPoints.h"
+#include "vtkImageTranslateExtent.h"
 #include "vtkDataArray.h"
 #include "vtkPointData.h"
 #include "vtkRectilinearGrid.h"
@@ -56,7 +57,7 @@ albaCxxTypeMacro(albaOpImporterRAWVolume);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterRAWVolume::albaOpImporterRAWVolume(const wxString &label) : albaOp(label)
+albaOpImporterRAWVolume::albaOpImporterRAWVolume(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
 	m_OpType			= OPTYPE_IMPORTER;
@@ -156,8 +157,8 @@ void albaOpImporterRAWVolume::OpRun()
   albaString wildc = _("Raw data (*.raw)|*.raw|All files (*.*)|*.*");
 	m_Gui->FileOpen(ID_FILE,_("File"),&m_RawFile,wildc);
 
-  wxString endian_choices[2] = {_("Big Endian"),_("Little Endian")};
-  wxString scalar_choices[5] = {_("char"),_("short"),_("int"),_("float"),_("double")};
+  albaString endian_choices[2] = {_("Big Endian"),_("Little Endian")};
+  albaString scalar_choices[5] = {_("char"),_("short"),_("int"),_("float"),_("double")};
 	m_Gui->Divider(0);
 	m_Gui->Combo(ID_BITS,_("Endian"),&m_Endian,2,endian_choices);
 	m_Gui->Combo(ID_SCALAR_TYPE,"Scalar type",&m_ScalarType,5,scalar_choices);
@@ -473,15 +474,17 @@ bool albaOpImporterRAWVolume::Import()
 //  reader->SetDataOrigin(0.0,0.0,m_SliceVOI[0]*m_DataSpacing[2]);
 	reader->Update();
 
-  vtkALBASmartPointer<vtkImageToStructuredPoints> image_to_sp;
-  image_to_sp->SetInputConnection(reader->GetOutputPort());
-  image_to_sp->Update();
+  // move the extent of the slices of interest to zero, keeping their position
+  vtkALBASmartPointer<vtkImageTranslateExtent> zeroExtent;
+  zeroExtent->SetInputConnection(reader->GetOutputPort());
+  zeroExtent->SetTranslation(-reader->GetOutput()->GetExtent()[0], -reader->GetOutput()->GetExtent()[2], -reader->GetOutput()->GetExtent()[4]);
+  zeroExtent->Update();
 
 	if(m_BuildRectilinearGrid)
 	{
 		// conversion from vtkImageData to vtkRectilinearGrid
 
-		vtkALBASmartPointer<vtkImageData> structured_data = (vtkImageData *)image_to_sp->GetOutput();
+		vtkALBASmartPointer<vtkImageData> structured_data = (vtkImageData *)zeroExtent->GetOutput();
 		vtkALBASmartPointer<vtkPointData> data = structured_data->GetPointData();
 		vtkALBASmartPointer<vtkDataArray> scalars = data->GetScalars();
 
@@ -557,11 +560,11 @@ bool albaOpImporterRAWVolume::Import()
 	{
 		albaNEW(m_VolumeGray);
 		albaNEW(m_VolumeRGB);
-		if (m_VolumeGray->SetDataByDetaching((vtkDataSet *)image_to_sp->GetOutput(),0) == ALBA_OK)
+		if (m_VolumeGray->SetDataByDetaching((vtkDataSet *)zeroExtent->GetOutput(),0) == ALBA_OK)
 		{
 			m_Output = m_VolumeGray;
 		}
-		else if (m_VolumeRGB->SetDataByDetaching((vtkDataSet *)image_to_sp->GetOutput(),0) == ALBA_OK)
+		else if (m_VolumeRGB->SetDataByDetaching((vtkDataSet *)zeroExtent->GetOutput(),0) == ALBA_OK)
 		{
 			m_Output = m_VolumeRGB;
 		}

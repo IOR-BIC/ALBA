@@ -66,7 +66,7 @@ public:
 
   albaRoutingTestView() : albaView("routingTestView") {m_TestRwi = NULL;};
 
-  virtual void SetBackgroundColor(wxColor color) {};
+  virtual void SetBackgroundColor(albaColor color) {};
   virtual albaRWIBase *GetRWI() {return m_TestRwi;};
 
   albaRWIBase *m_TestRwi;

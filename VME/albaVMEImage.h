@@ -61,8 +61,6 @@ public:
     /** Return the suggested pipe-typename for the visualization of this vme */
     virtual albaString GetVisualPipe() {return albaString("albaPipeImage3D");};
 
-		wxBitmap GetImageAsBitmap();
-
     /** return icon */
     static char** GetIcon();
 protected:

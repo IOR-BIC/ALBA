@@ -23,6 +23,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class vtkPolyData;
+class vtkDataSetAttributes;
 class albaEvent;
 
 //----------------------------------------------------------------------------
@@ -32,7 +33,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpEditNormals: public albaOp
 {
 public:
-	albaOpEditNormals(const wxString &label = "Edit Normals");
+	albaOpEditNormals(const albaString &label = "Edit Normals");
 	~albaOpEditNormals(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 
@@ -79,5 +80,8 @@ protected:
 
 	/** Clear all the surface applied filtering. */
 	void OnClear();
+
+	/** Remove the normals array of the point or cell attributes. */
+	static void RemoveNormals(vtkDataSetAttributes *attributes);
 };
 #endif

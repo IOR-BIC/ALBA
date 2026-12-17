@@ -44,7 +44,7 @@ class ALBA_EXPORT albaViewCompoundWindowing: public albaViewCompound
 {
 public:
   /** constructor */
-  albaViewCompoundWindowing(wxString label = "View Compound with Windowing", int num_row = 1, int num_col = 1);
+  albaViewCompoundWindowing(albaString label = "View Compound with Windowing", int num_row = 1, int num_col = 1);
   /** destructor. */
   virtual ~albaViewCompoundWindowing(); 
 

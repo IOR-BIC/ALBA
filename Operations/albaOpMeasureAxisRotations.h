@@ -33,7 +33,7 @@ class ALBA_EXPORT albaOpMeasureAxisRotations : public albaOp
 {
 public:
 	/** Constructor. */
-	albaOpMeasureAxisRotations(wxString label = "Measure Axis Rotation");
+	albaOpMeasureAxisRotations(albaString label = "Measure Axis Rotation");
 
 	/** Destructor. */
 	~albaOpMeasureAxisRotations();

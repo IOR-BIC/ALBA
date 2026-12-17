@@ -31,7 +31,7 @@ class albaVME;
 class ALBA_EXPORT albaOpCreateInfoText: public albaOp
 {
 public:
-  albaOpCreateInfoText(const wxString &label = "Create Info Text");
+  albaOpCreateInfoText(const albaString &label = "Create Info Text");
   ~albaOpCreateInfoText(); 
 
   albaTypeMacro(albaOpCreateInfoText, albaOp);

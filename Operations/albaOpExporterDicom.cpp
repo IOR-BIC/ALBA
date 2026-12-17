@@ -26,6 +26,7 @@
 #include "albaOpExporterDicom.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "vtkALBASmartPointer.h"
 #include "albaVMELandmarkCloud.h"
@@ -80,7 +81,7 @@ enum EXPORT_DICOM_IDS
 };
 
 //----------------------------------------------------------------------------
-albaOpExporterDicom::albaOpExporterDicom(const wxString &label) :
+albaOpExporterDicom::albaOpExporterDicom(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_EXPORTER;
@@ -115,7 +116,6 @@ void albaOpExporterDicom::OpRun()
   vtkDataSet *inputData = m_Input->GetOutput()->GetVTKData();
   assert(inputData);
 
-  bool isStructuredPoints = inputData->IsA("vtkImageData");
 
 	wxString lastDicomDir = GetSetting()->GetLastDicomDir();
 

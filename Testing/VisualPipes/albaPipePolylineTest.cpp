@@ -40,7 +40,6 @@
 #include "vtkCamera.h"
 
 #include <iostream>
-#include "vtkStructuredPointsReader.h"
 #include "albaVMEVolumeGray.h"
 #include "vtkPropCollection.h"
 #include "vtkRenderer.h"
@@ -220,7 +219,7 @@ void albaPipePolylineTest::TestPipeDensityMap()
 	polyline->Update();
 
 	// Create VME (import Volume) ////////////////////
-	vtkStructuredPointsReader *volumeImporter;
+	vtkDataSetReader *volumeImporter;
 	vtkNEW(volumeImporter);
 	albaString filename1 = ALBA_DATA_ROOT;
 	filename1 << "/VTK_Volumes/volume.vtk";

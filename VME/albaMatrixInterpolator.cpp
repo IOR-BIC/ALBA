@@ -56,10 +56,23 @@ albaMatrixInterpolator::~albaMatrixInterpolator()
 void albaMatrixInterpolator::SetTimeStamp(albaTimeStamp time)
 //----------------------------------------------------------------------------
 {
-  albaTransformBase::SetTimeStamp(time);
-  
-  // Do not call Modified(), to avoid the pipeline
-  // to be automatically updated
+  if (albaEquals(m_TimeStamp,time))
+    return;
+
+  m_TimeStamp=time;
+
+  // Modified() only when the new time selects another matrix: a pose constant in time does not re-execute the pipes
+  albaVMEGenericAbstract *vme=(albaVMEGenericAbstract *)m_VME;
+  if (vme && vme->GetMatrixVector() && vme->GetMatrixVector()->GetItemBefore(time)!=m_CurrentItem.GetPointer())
+    Modified();
+}
+
+//----------------------------------------------------------------------------
+bool albaMatrixInterpolator::IsTimeDependent()
+//----------------------------------------------------------------------------
+{
+  albaVMEGenericAbstract *vme=(albaVMEGenericAbstract *)m_VME;
+  return vme && vme->GetMatrixVector() && vme->GetMatrixVector()->GetNumberOfItems()>1;
 }
 
 //----------------------------------------------------------------------------

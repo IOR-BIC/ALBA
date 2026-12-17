@@ -35,7 +35,7 @@ class albaVME;
 class ALBA_EXPORT albaOpExporterVTKXML: public albaOp
 {
 public:
-  albaOpExporterVTKXML(const wxString &label = "VTKXMLExporter");
+  albaOpExporterVTKXML(const albaString &label = "VTKXMLExporter");
  ~albaOpExporterVTKXML(); 
   
   albaTypeMacro(albaOpExporterVTKXML, albaOp);

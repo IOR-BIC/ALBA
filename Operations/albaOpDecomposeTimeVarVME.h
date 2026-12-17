@@ -25,7 +25,7 @@
 //----------------------------------------------------------------------------
 // forward references :
 //----------------------------------------------------------------------------
-class wxListBox;
+class albaGUIListBox;
 class albaVME;
 class albaGUIRollOut;
 class albaVMEGroup;
@@ -50,7 +50,7 @@ class ALBA_EXPORT albaOpDecomposeTimeVarVME: public albaOp
 public:
 	albaTypeMacro(albaOpDecomposeTimeVarVME, albaOp);
 
-  albaOpDecomposeTimeVarVME(const wxString& label = "Decompose time varying VME");
+  albaOpDecomposeTimeVarVME(const albaString &label = "Decompose time varying VME");
  ~albaOpDecomposeTimeVarVME(); 
 
   virtual void OnEvent(albaEventBase *alba_event);
@@ -141,7 +141,7 @@ private:
   std::vector<albaVMELandmarkCloud*> m_VectorCloud;
   std::vector<albaString> m_FrameLabel;
 
-  wxListBox *m_FramesListBox; 
+  albaGUIListBox *m_FramesListBox; 
   long m_ItemId;
 };
 #endif

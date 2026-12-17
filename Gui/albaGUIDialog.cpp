@@ -27,6 +27,7 @@
 #include "albaGUIDialog.h"
 #include "albaGUIBusyInfo.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 //----------------------------------------------------------------------------
 // Event Table:
@@ -125,9 +126,10 @@ int albaGUIDialog::ShowModal()
     m_DialogSizer->Layout();           // resize & fit the contents
 		m_DialogSizer->SetSizeHints(this); // resize the dialog accordingly
     }
+  CentreOnParent(); // dialogs are always shown at the center of the main frame
   int retValue = wxDialog::ShowModal();
   albaGUIBusyInfo::ShowAll();
-  return retValue;
+  return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
 }
 //--------------------------------------------------------------------------------
 void albaGUIDialog::OnEvent(albaEventBase *alba_event)
@@ -165,8 +167,9 @@ void albaGUIDialog::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 void albaGUIDialog::WXSetInitialFittingClientSize(int flags, wxSizer* sizer /*= NULL*/)
 {
-	wxSize curSize = GetSize();
-	wxSize minSize = GetMinSize();
+	// compare client sizes: the window size includes borders and caption
+	wxSize curSize = GetClientSize();
+	wxSize minSize = GetMinClientSize();
 	
 
 	// Use the window sizer by default.

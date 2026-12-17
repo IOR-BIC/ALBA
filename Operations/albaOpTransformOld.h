@@ -45,7 +45,7 @@ Transform a vme using constrains
 class ALBA_EXPORT albaOpTransformOld : public albaOpTransformInterface
 {
 public:
-  albaOpTransformOld(const wxString &label = "Transform  \tCtrl+T");
+  albaOpTransformOld(const albaString &label = "Transform  \tCtrl+T");
  ~albaOpTransformOld(); 
   virtual void OnEvent(albaEventBase *alba_event);
   

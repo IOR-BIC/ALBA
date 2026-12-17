@@ -48,6 +48,9 @@ public:
   /** retrieve the current gui */
   wxWindow *GetCurrentGui();
 
+  /** Add a help button at the right of the title: it sends the event id to the listener */
+  void AddHelpButton(albaObserver *listener, int id);
+
 protected:
   albaGUIScrolledPanel *m_Panel;
 

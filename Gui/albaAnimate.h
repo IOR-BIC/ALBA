@@ -22,6 +22,7 @@
 #include "albaAbsLogicManager.h"
 
 class albaVME;
+class albaGUIListBox;
 class albaTagArray;
 class albaGUIButton;
 class vtkRenderer;
@@ -107,7 +108,7 @@ protected:
 	albaGUI				*m_Gui;
 
 	wxString			 m_SelectedPosition;
-	wxListBox			*m_PositionList;
+	albaGUIListBox			*m_PositionList;
 	albaGUIButton			*m_StorePositionButton; 
 	albaGUIButton			*m_DeletePositionButton;
 	albaGUIButton			*m_RenamePositionButton;

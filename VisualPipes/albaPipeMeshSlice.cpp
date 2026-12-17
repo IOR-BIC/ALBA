@@ -48,6 +48,7 @@ albaCxxTypeMacro(albaPipeMeshSlice);
 albaPipeMeshSlice::albaPipeMeshSlice():albaPipeGenericPolydata()
 {
 	m_BorderElementsWiredActor = 1;
+	m_SkipNormalFilter = true; // vtkALBAMeshCutter gives the slice the cutting plane normals: the filter is never needed
   m_Plane           = NULL;
   m_Cutter          = NULL;
 	m_LinearizationProvider = NULL;
@@ -116,9 +117,6 @@ vtkAlgorithmOutput* albaPipeMeshSlice::GetPolyDataOutputPort()
 		m_Plane->SetOrigin(m_Origin);
 		m_Cutter->SetPlane(m_Plane);
 		m_Cutter->Update();
-    
-		if(m_NormalsFilter)
-			m_NormalsFilter->Update();
   }
 	
 }

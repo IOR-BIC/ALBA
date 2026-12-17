@@ -35,7 +35,7 @@ class ALBA_EXPORT albaOpImporterPointCloud : public albaTextFileReaderHelper, pu
 {
 public:
 
-	albaOpImporterPointCloud(const wxString &label = "Load Point Cloud");
+	albaOpImporterPointCloud(const albaString &label = "Load Point Cloud");
 	~albaOpImporterPointCloud(); 
 
 	albaTypeMacro(albaOpImporterPointCloud, albaOp);

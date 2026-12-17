@@ -44,7 +44,7 @@ class ALBA_EXPORT albaViewSliceBlendRX : public albaViewCompound
 public:
 
 	/** constructor */
-	albaViewSliceBlendRX(wxString label = "View Blend RX");
+	albaViewSliceBlendRX(albaString label = "View Blend RX");
 	/** destructor */
 	virtual ~albaViewSliceBlendRX();
 	/** RTTI macro */

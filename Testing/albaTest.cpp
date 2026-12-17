@@ -16,6 +16,7 @@
 
 #include "albaDefines.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -43,6 +44,7 @@
 #include "vtkCamera.h"
 #include "vtkRenderWindow.h"
 #include "vtkRenderer.h"
+#include "vtkSMPTools.h"
 #include "vtkRenderWindowInteractor.h"
 #include "vtkPointData.h"
 #include "vtkDataSetMapper.h"
@@ -61,8 +63,6 @@ albaTest::albaTest()
 	m_Renderer = NULL;
 	m_RenderWindowInteractor = NULL;
 	m_RenderWindow = NULL;
-
-	m_WorkingDir = wxGetCwd();
 }
 
 //--------------------------------------------------------------------------------
@@ -109,6 +109,10 @@ void albaTest::setUp()
 	// Use a fixed seed to ensure deterministic behavior across test runs.
 	// Choose an explicit constant (change if a different sequence is desired).
 	srand(12345);
+
+	//Run VTK filters on a single thread for test repeatability: threads change the order of the output cells and of the floating point sums.
+	//Tests of multithreaded classes can enable it again in BeforeTest with vtkSMPTools::Initialize(0)
+	vtkSMPTools::Initialize(1);
 
 	//Run Test Specific Stuff
 	BeforeTest();
@@ -167,30 +171,13 @@ void albaTest::CompareImage(albaString suiteName, albaString imageName, int inde
 {
 	CPPUNIT_ASSERT(m_RenderWindow);
 
-	// Visualization control
-	void * genericDisplayId = m_RenderWindow->GetGenericDisplayId();
-	vtkRendererCollection * renderers = m_RenderWindow->GetRenderers();
-	m_RenderWindow->OffScreenRenderingOn();
 	vtkWindowToImageFilter *windowToImage;
 	vtkNEW(windowToImage);
 	windowToImage->SetInput(m_RenderWindow);
-	//w2i->SetMagnification(magnification);
 	windowToImage->Update();
 	vtkImageData *imDataComp = windowToImage->GetOutput();
 	CompareVTKImage(imDataComp, suiteName, imageName, index);
 	vtkDEL(windowToImage);
-
-	m_RenderWindow->OffScreenRenderingOff();
-	
-	vtkRenderer * renderer;
-	vtkCollectionSimpleIterator rsit;
-	renderers->InitTraversal(rsit);
-	renderer = renderers->GetNextRenderer(rsit);
-	while (renderer)
-	{
-		renderer->SetRenderWindow(m_RenderWindow);
-		renderer = renderers->GetNextRenderer(rsit);
-	}
 }
 
 //----------------------------------------------------------------------------
@@ -303,8 +290,10 @@ void albaTest::InitializeRenderWindow()
 
 	m_RenderWindow->AddRenderer(m_Renderer);
 	m_RenderWindow->SetSize(800, 600);
-	m_RenderWindow->SetPosition(200, 200);
 	m_RenderWindow->SetMultiSamples(0);
+
+	// Render offscreen, so running the tests does not show any window.
+	m_RenderWindow->OffScreenRenderingOn();
 
 	m_RenderWindowInteractor->SetRenderWindow(m_RenderWindow);
 
@@ -334,13 +323,22 @@ void albaTest::RenderData(vtkDataSet *data)
 //----------------------------------------------------------------------------
 albaString albaTest::GetTestDataDir(albaString suiteName)
 {
-	wxString testDataFolder = m_WorkingDir;
-	testDataFolder += "\\" + suiteName;
+	// <build dir>\Testing\<module>\<suite>, where <module> is the name of the test executable
+	// without the "alba" prefix and the "Tests" suffix (albaGuiTests -> Gui, vtkALBATests -> vtkALBA)
+	char exePath[MAX_PATH];
+	GetModuleFileNameA(NULL, exePath, MAX_PATH);
+	albaString module = albaString::BaseName(exePath);
+	module.Erase(module.FindLastChr('.'));
+	if (module.EndsWith("Tests"))
+		module.Erase(module.Length() - 5);
+	if (module.StartsWith("alba"))
+		module.Erase(0, 3);
 
-	if (!wxDirExists(testDataFolder))
-	{
-		wxMkdir(testDataFolder);
-	}
+	albaString testDataFolder = albaString(ALBA_BUILD_DIR) + "/Testing/" + module + "/" + suiteName;
+	testDataFolder.Replace('/', '\\');
+
+	if (!albaDirExists(testDataFolder))
+		albaMkdir(testDataFolder);
 
 	return testDataFolder;
 }

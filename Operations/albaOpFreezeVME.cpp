@@ -58,7 +58,7 @@ albaCxxTypeMacro(albaOpFreezeVME);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpFreezeVME::albaOpFreezeVME(wxString label) :
+albaOpFreezeVME::albaOpFreezeVME(albaString label) :
 albaOp(label)
 	//----------------------------------------------------------------------------
 {

@@ -149,9 +149,9 @@ void albaGUILutWidget::DrawEntry(int idx)
     for(x=0; x<w; x++)
     {
       albaColor c = albaColor::CheckeredColor(m_LutEntry[idx].m_Color, x,y);
-      *p++ = c.m_Red;
-      *p++ = c.m_Green;
-      *p++ = c.m_Blue;
+      *p++ = c.GetRed();
+      *p++ = c.GetGreen();
+      *p++ = c.GetBlue();
     }
   }
 

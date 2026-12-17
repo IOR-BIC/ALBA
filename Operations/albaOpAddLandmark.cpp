@@ -24,8 +24,10 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaPositionalEventRouter.h"
 #include "albaOpAddLandmark.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
+#include "albaGUIComboBox.h"
 #include "albaGUIDictionaryWidget.h"
 #include "albaLogicWithManagers.h"
 #include "albaTagArray.h"
@@ -54,7 +56,7 @@ albaCxxTypeMacro(albaOpAddLandmark);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpAddLandmark::albaOpAddLandmark(const wxString &label, const wxString dictionary, const wxString cloudName, ADD_LM_LINK_TYPE linkType) :
+albaOpAddLandmark::albaOpAddLandmark(const albaString &label, const wxString dictionary, const wxString cloudName, ADD_LM_LINK_TYPE linkType) :
 albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
@@ -336,7 +338,7 @@ void albaOpAddLandmark::CreateGui()
 	m_Gui = new albaGUI(this);
 	m_Gui->SetListener(this);
 
-	const wxString choices[] = { "Show All" };
+	const albaString choices[] = { "Show All" };
 	m_GroupComboBox = m_Gui->Combo(ID_SHOW_LANDMARK_GROUP, "", &m_SelectedGroup, 1, choices);
 	m_Gui->Enable(ID_SHOW_LANDMARK_GROUP, false);
 	m_Gui->Divider(2);
@@ -1123,7 +1125,7 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *elem = doc->createElement(albaXMLString("Landmark"));
 
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node = doc->createTextNode(albaXMLString("Landmark"));
-		node->setNodeValue(albaXMLString(*it));
+		node->setNodeValue(albaXMLString((const char *)(*it).ToAscii()));
 		elem->appendChild(node);
 
 		firtsGroup->appendChild(elem);
@@ -1136,18 +1138,18 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 	for (int i=1; i< m_LandmarkGroupVect.size(); i++)
 	{
 		m_GroupComboBox->Select(i);
-		wxString name = m_GroupComboBox->GetValue();
+		albaString name = m_GroupComboBox->GetStringSelection();
 
 		// GROUP
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *group = doc->createElement(albaXMLString("Group"));
-		group->setAttribute(albaXMLString("Name"), albaXMLString(name));
+		group->setAttribute(albaXMLString("Name"), albaXMLString(name.GetCStr()));
 
 		for (int j=0; j < m_LandmarkGroupVect[i].size(); j++)
 		{
 			XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *elem = doc->createElement(albaXMLString("Landmark"));
 
 			XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node = doc->createTextNode(albaXMLString("Landmark"));
-			node->setNodeValue(albaXMLString(m_LandmarkGroupVect[i][j]));
+			node->setNodeValue(albaXMLString((const char *)m_LandmarkGroupVect[i][j].ToAscii()));
 			elem->appendChild(node);
 
 			group->appendChild(elem);

@@ -34,7 +34,7 @@ class albaHistoryGUIDialog;
 class ALBA_EXPORT albaOpShowHistory: public albaOp
 {
 public:
-  albaOpShowHistory(const wxString &label = "Show History");
+  albaOpShowHistory(const albaString &label = "Show History");
   ~albaOpShowHistory(); 
 
   albaTypeMacro(albaOpShowHistory, albaOp);

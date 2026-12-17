@@ -25,8 +25,21 @@
 #include "vtkImageData.h"
 #include "vtkPointData.h"
 #include "vtkFloatArray.h"
+#include "vtkSMPTools.h"
 
 int glo_Dimension[3] = { 2,3,4 };
+
+//--------------------------------------------------
+void vtkALBAProjectVolumeTest::BeforeTest()
+{
+	// vtkALBAProjectVolume runs with vtkSMPTools: test it multithreaded
+	vtkSMPTools::Initialize(0);
+}
+//--------------------------------------------------
+void vtkALBAProjectVolumeTest::AfterTest()
+{
+	vtkSMPTools::Initialize(1);
+}
 
 //--------------------------------------------------
 void vtkALBAProjectVolumeTest::TestDynamicAllocation()

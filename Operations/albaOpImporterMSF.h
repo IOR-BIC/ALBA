@@ -34,7 +34,7 @@ class albaVMEGroup;
 class ALBA_EXPORT albaOpImporterMSF: public albaOp 
 {
 public:
-  albaOpImporterMSF(const wxString &label = "MSFImporter");
+  albaOpImporterMSF(const albaString &label = "MSFImporter");
   ~albaOpImporterMSF(); 
 
   albaTypeMacro(albaOpImporterMSF, albaOp);

@@ -25,6 +25,7 @@
 
 
 #include "albaDecl.h" //per albaYield
+#include "albaGUIDecl.h"
 #include "albaGUIFlagSplitter.h"
 
 //----------------------------------------------------------------------------

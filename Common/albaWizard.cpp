@@ -24,6 +24,7 @@
 
 #include "albaDecl.h"
 #include "albaWizard.h"
+#include "albaGUIDecl.h"
 #include "albaObserver.h"
 #include "albaWizardBlock.h"
 #include "albaWizardManager.h"
@@ -34,7 +35,7 @@
 
 
 //----------------------------------------------------------------------------
-albaWizard::albaWizard(const wxString &label,  const wxString &name)
+albaWizard::albaWizard(const albaString &label,  const albaString &name)
 //----------------------------------------------------------------------------
 {
   //Setting default values
@@ -95,7 +96,7 @@ void albaWizard::AddBlock( albaWizardBlock *block)
 }
 
 //----------------------------------------------------------------------------
-void albaWizard::SetMenuPath( wxString path )
+void albaWizard::SetMenuPath( albaString path )
 //----------------------------------------------------------------------------
 {
   //Set the menu path for the wizard 
@@ -111,7 +112,7 @@ void albaWizard::SetId( int id )
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizard::GetMenuPath()
+albaString albaWizard::GetMenuPath()
 //----------------------------------------------------------------------------
 {
   //return the menu path
@@ -127,7 +128,7 @@ int albaWizard::GetId()
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizard::GetLabel()
+albaString albaWizard::GetLabel()
   //----------------------------------------------------------------------------
 {
   //return the label
@@ -135,7 +136,7 @@ wxString albaWizard::GetLabel()
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizard::GetName()
+albaString albaWizard::GetName()
 //----------------------------------------------------------------------------
 {
   //return the label
@@ -170,7 +171,7 @@ bool albaWizard::Accept(albaVME* vme)
 void albaWizard::BlockExecutionBegin()
 //----------------------------------------------------------------------------
 {
-  wxString requiredOperation;
+  albaString requiredOperation;
 
   if (albaServiceLocator::GetLogicManager())
     albaServiceLocator::GetLogicManager()->UpdateFrameTitle();
@@ -208,7 +209,7 @@ void albaWizard::AbortWizard()
 void albaWizard::BlockExecutionEnd()
 //----------------------------------------------------------------------------
 {
-  wxString nextBlock;
+  albaString nextBlock;
 
   //Execution End manage the tear down operation required by the block
   m_CurrentBlock->ExcutionEnd();
@@ -231,7 +232,7 @@ void albaWizard::BlockExecutionEnd()
   {
     m_CurrentBlock=NULL;
     //checking match bracket 
-    if (nextBlock[nextBlock.size()-1] != '}')
+    if (nextBlock[nextBlock.Length()-1] != '}')
     {
       albaLogMessage("WIZARD special keyword error: WIZARD{<name>} wrong format");
 
@@ -244,19 +245,19 @@ void albaWizard::BlockExecutionEnd()
     else 
     {
       //getting the wizard substring
-      albaString wizardName = nextBlock.SubString(7,nextBlock.size()-2);
+      albaString wizardName = nextBlock.SubString(7,nextBlock.Length()-2);
       if (m_Manager)
         m_Manager->WizardSwitch(wizardName.GetCStr());
     }
   }
   else
   {
-    m_CurrentBlock=GetBlockByName(nextBlock.ToAscii());
+    m_CurrentBlock=GetBlockByName(nextBlock.GetCStr());
 
     //if the next block is undefined we abort the wizard execution
     if (m_CurrentBlock==NULL)
     {
-      albaLogMessage("Wizard Error: undefined block :'%s'",nextBlock.ToAscii());
+      albaLogMessage("Wizard Error: undefined block :'%s'",nextBlock.GetCStr());
       AbortWizard();
     }
     //else we start the execution of the next block to continue wizard flow
@@ -284,8 +285,7 @@ void albaWizard::ContinueExecution(int opSuccess)
     BlockExecutionEnd();
   else 
   {
-    int answare = wxMessageBox(_("Do you want to abort this wizard ?"), _("Wizard Abort"), wxYES_NO|wxCENTER);
-    if(answare == wxYES)
+    if (albaAskYesNo("Do you want to abort this wizard ?", "Wizard Abort"))
     {
       if (m_ShowProgressBar)
         ShowProgress(false);

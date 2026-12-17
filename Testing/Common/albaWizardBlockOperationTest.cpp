@@ -59,7 +59,7 @@ void albaWizardBlockOperationTest::TestShowHideLists()
   block.VmeShowAdd("vmeShowB");
   block.VmeShowAdd("vmeShowC");
 
-  std::vector < wxString > *listShow=block.GetVmeShowList();
+  std::vector < albaString > *listShow=block.GetVmeShowList();
 
   CPPUNIT_ASSERT(listShow->size()==3);
   CPPUNIT_ASSERT((*listShow)[0]=="vmeShowA");
@@ -70,7 +70,7 @@ void albaWizardBlockOperationTest::TestShowHideLists()
   block.VmeHideAdd("vmeHideB");
   block.VmeHideAdd("vmeHideC");
 
-  std::vector < wxString > *listHide=block.GetVmeHideList();
+  std::vector < albaString > *listHide=block.GetVmeHideList();
 
   CPPUNIT_ASSERT(listHide->size()==3);
   CPPUNIT_ASSERT((*listHide)[0]=="vmeHideA");

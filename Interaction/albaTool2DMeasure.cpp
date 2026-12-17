@@ -491,24 +491,23 @@ void albaTool2DMeasure::SetAction(MEASURE_ACTIONS action)
 	// the cursor of the render window under the mouse: the last one getting a mouse event, so it is still alive
 	if (m_CurrentRwi && m_CurrentRwi == albaRWIBase::GetLastMouseRWI())
 	{
-		wxWindow *window = m_CurrentRwi;
 		switch (m_Action)
 		{
 		case ACTION_ADD_MEASURE:
-			albaCursor::SetCursor(window,wxCURSOR_PENCIL);
+			albaCursor::SetCursor(m_CurrentRwi, ALBA_CURSOR_PENCIL);
 			break;
 		case ACTION_EDIT_MEASURE:
-			albaCursor::SetCursor(window,wxCURSOR_HAND);
+			albaCursor::SetCursor(m_CurrentRwi, ALBA_CURSOR_HAND);
 			break;
 		case ACTION_MOVE_MEASURE:
-			albaCursor::SetCursor(window,wxCURSOR_SIZING);
+			albaCursor::SetCursor(m_CurrentRwi, ALBA_CURSOR_SIZING);
 			break;
 		case ACTION_ROTATE_MEASURE:
 		case ACTION_ROTATING_MEASURE:
-			albaCursor::SetCursor(window,ALBA_CURSOR_ROTATE);
+			albaCursor::SetCursor(m_CurrentRwi, ALBA_CURSOR_ROTATE);
 			break;
 		default:
-			albaCursor::SetCursor(window,wxCURSOR_ARROW);
+			albaCursor::SetCursor(m_CurrentRwi, ALBA_CURSOR_ARROW);
 			break;
 		}
 

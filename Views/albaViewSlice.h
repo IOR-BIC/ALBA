@@ -45,7 +45,7 @@ Rotated volumes interaction and visualizationo is supported by this component.
 class ALBA_EXPORT albaViewSlice: public albaViewVTK
 {
 public:
-  albaViewSlice(wxString label = "Slice", int camera_position = CAMERA_CT, bool show_axes = false, bool show_grid = false, int stereo = 0,bool showTICKs=false,bool textureInterpolate=true);
+  albaViewSlice(albaString label = "Slice", int camera_position = CAMERA_CT, bool show_axes = false, bool show_grid = false, int stereo = 0,bool showTICKs=false,bool textureInterpolate=true, int axesType = albaAxes::TRIAD);
   virtual ~albaViewSlice(); 
 
   albaTypeMacro(albaViewSlice, albaViewVTK);
@@ -187,7 +187,7 @@ protected:
 
 	void SetSliceImageDataToVME(albaVMEImage *vmeImage);
 
-	wxString GenerateImageName(albaVME *slicesGroup);
+	albaString GenerateImageName(albaVME *slicesGroup);
 
 
 	virtual void GetVisualPipeName(albaVME *node, albaString &pipe_name);
@@ -203,8 +203,8 @@ protected:
 
   vtkActor2D    *m_TextActor;
   vtkTextMapper	*m_TextMapper;
-  wxString m_Text;
-	wxString m_TextFormat;
+  albaString m_Text;
+	albaString m_TextFormat;
 	int m_Decimals;
   double	 m_TextColor[3];
   std::vector<albaSceneNode*> m_SlicingVector;

@@ -27,22 +27,21 @@
 #include "albaWizardSettings.h"
 #include "albaWizard.h"
 #include "albaWizardWaitOp.h"
+#include "albaGUIProgressBar.h"
 #include "albaGUISettingsDialog.h"
 #include "albaServiceLocator.h"
 #include "albaAbsLogicManager.h"
-#include <wx/tokenzr.h>
+#include "albaGUIMainFrame.h"
 
 //----------------------------------------------------------------------------
 albaWizardManager::albaWizardManager()
 //----------------------------------------------------------------------------
 {
   //Setting default values
-  m_ToolBar = NULL;
-  m_MenuBar = NULL;
+  m_Frame = NULL;
   m_Selected = NULL;
   m_RunningWizard =NULL;
-  m_ProgressGauge = NULL;
-  m_ProgressLabel = NULL;
+  m_ProgressBar = NULL;
   m_Settings=new albaWizardSettings();
   m_NumWizard = 0;
   m_WizardList.clear();
@@ -75,7 +74,7 @@ void albaWizardManager::FillSettingDialog(albaGUISettingsDialog *settingDialog)
 }
 
 //----------------------------------------------------------------------------
-void albaWizardManager::WizardAdd( albaWizard *wizard, wxString menuPath /*= ""*/ )
+void albaWizardManager::WizardAdd( albaWizard *wizard, albaString menuPath /*= ""*/ )
 //----------------------------------------------------------------------------
 {
   //Add a new wizard
@@ -88,64 +87,19 @@ void albaWizardManager::WizardAdd( albaWizard *wizard, wxString menuPath /*= ""*
 }
 
 //----------------------------------------------------------------------------
-// Return the direct submenu of menu with the given label, NULL if not present.
-// wxMenu::FindItem(label) is not used because it also searches inside the submenus and can return
-// a wizard item with the same label of the submenu
-static wxMenu *FindSubMenu(wxMenu *menu, wxString label)
+void albaWizardManager::FillMenu(albaGUIMainFrame *frame, const char *path)
 {
-	wxMenuItemList &items = menu->GetMenuItems();
-	for (wxMenuItemList::iterator it = items.begin(); it != items.end(); ++it)
-		if ((*it)->IsSubMenu() && (*it)->GetItemLabelText() == label)
-			return (*it)->GetSubMenu();
-	return NULL;
-}
-
-//----------------------------------------------------------------------------
-void albaWizardManager::FillMenu( wxMenu* wizardMenu )
-//----------------------------------------------------------------------------
-{
-  int submenu_id = 1;
-  //Filling the menu using the path for menu and submenu
-  for(int i=0; i<m_NumWizard; i++)
-  {
-    albaWizard *wizard = m_WizardList[i];
-    int GGTEST=wizard->GetId();
-    if (wizard->GetMenuPath() != "")
-    {
-      wxMenu *sub_menu = NULL;
-      // Local copy: the parameter must stay the root menu for the next wizards
-      wxMenu *path_menu = wizardMenu;
-
-      wxString wizardPath = "";
-      //divide path in sub token
-      wxStringTokenizer path_tkz(wizard->GetMenuPath(), "/");
-      while ( path_tkz.HasMoreTokens() )
-      {
-        //search the token among the submenus of the previous level, create it if missing
-        wizardPath = path_tkz.GetNextToken();
-        if (sub_menu)
-          path_menu = sub_menu;
-        sub_menu = FindSubMenu(path_menu, _(wizardPath));
-        if (sub_menu == NULL)
-        {
-          sub_menu = new wxMenu;
-          path_menu->Append(submenu_id++,_(wizardPath),sub_menu);
-        }
-      }
-
-      //append entry to the menu
-      if(sub_menu)
-        sub_menu->Append(wizard->GetId(), _(wizard->GetLabel()), _(wizard->GetLabel()));
-      else
-        albaLogMessage(_("error in FillMenu"));
-    }
-    else
-    {
-      //append entry to the menu
-      wizardMenu->Append(wizard->GetId(), _(wizard->GetLabel()), _(wizard->GetLabel()));
-    }
-  }
-
+	m_Frame = frame;
+	if (m_Frame == NULL)
+		return;
+	for (int i = 0; i < m_NumWizard; i++)
+	{
+		albaWizard *wizard = m_WizardList[i];
+		albaString wizardPath = path;
+		if (wizard->GetMenuPath() != "")
+			wizardPath << "/" << wizard->GetMenuPath();
+		m_Frame->AddMenuItem(wizardPath, wizard->GetId(), wizard->GetLabel());
+	}
 }
 
 //----------------------------------------------------------------------------
@@ -227,19 +181,10 @@ void albaWizardManager::WizzardStop()
 void albaWizardManager::EnableWizardMenus( bool CanEnable /*= true*/ )
 //----------------------------------------------------------------------------
 {
-  if(m_MenuBar)
-  {
-    for(int i=0; i<m_NumWizard; i++)
-    {
-      //enabling/disabling menu depending on wizard accept function
-      //and can enable parameter, when can enable is false all menu will be disabled
-      albaWizard *wizard = m_WizardList[i];
-      if(m_MenuBar->FindItem(wizard->GetId()))
-        m_MenuBar->Enable(wizard->GetId(),CanEnable && wizard->Accept(m_Selected)); 
-    }
-  }
-  //Disabling toolbar
-  if(m_ToolBar) EnableToolbar(CanEnable);
+	// when CanEnable is false all the wizards are disabled
+	if (m_Frame)
+		for (int i = 0; i < m_NumWizard; i++)
+			m_Frame->EnableCommand(m_WizardList[i]->GetId(), CanEnable && m_WizardList[i]->Accept(m_Selected));
 }
 
 //----------------------------------------------------------------------------
@@ -273,33 +218,19 @@ void albaWizardManager::SetShowInformationBoxes(bool show)
 }
 
 //----------------------------------------------------------------------------
-void albaWizardManager::SetProgressGauge(wxGauge *gauge, wxStaticText *label)
-//----------------------------------------------------------------------------
-{
-  m_ProgressGauge = gauge;
-  m_ProgressLabel = label;
-}
-
-//----------------------------------------------------------------------------
 void albaWizardManager::ShowProgress(bool show)
 //----------------------------------------------------------------------------
 {
-  if (m_ProgressGauge == NULL)
-    return;
-
-  if (!show)
-    m_ProgressGauge->SetValue(0);
-  m_ProgressGauge->Enable(show);
-  if (m_ProgressLabel)
-    m_ProgressLabel->Enable(show);
+  if (m_ProgressBar)
+    m_ProgressBar->Enable(show);
 }
 
 //----------------------------------------------------------------------------
 void albaWizardManager::SetProgress(int progress)
 //----------------------------------------------------------------------------
 {
-  if (m_ProgressGauge)
-    m_ProgressGauge->SetValue(progress);
+  if (m_ProgressBar)
+    m_ProgressBar->SetValue(progress);
 }
 
 //----------------------------------------------------------------------------
@@ -315,13 +246,6 @@ void albaWizardManager::WizardContinue(int opSuccess)
 }
 
 
-//----------------------------------------------------------------------------
-void albaWizardManager::EnableToolbar( bool CanEnable /*= true*/ )
-//----------------------------------------------------------------------------
-{
-  //Enabling toolbar function 
-  //this function will be updated on wizard-toolbar creation
-}
 
 //----------------------------------------------------------------------------
 albaString albaWizardManager::GetDescription()

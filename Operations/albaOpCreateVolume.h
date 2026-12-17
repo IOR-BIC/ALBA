@@ -27,12 +27,12 @@ class albaVMEVolumeGray;
 //----------------------------------------------------------------------------
 // albaOpCreateVolume :
 //----------------------------------------------------------------------------
-/** Operation used to create a albaVolumeGray containing the vtkStructuredPoint
+/** Operation used to create a albaVolumeGray containing the vtkImageData
 dataset filled with a constant scalar value. This is useful for testing purposes.*/
 class ALBA_EXPORT albaOpCreateVolume: public albaOp
 {
 public:
-  albaOpCreateVolume(const wxString &label = "Synthetic Homogeneous Volume");
+  albaOpCreateVolume(const albaString &label = "Synthetic Homogeneous Volume");
   ~albaOpCreateVolume(); 
 
   albaTypeMacro(albaOpCreateVolume, albaOp);

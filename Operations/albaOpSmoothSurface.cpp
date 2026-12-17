@@ -45,7 +45,7 @@ albaCxxTypeMacro(albaOpSmoothSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpSmoothSurface::albaOpSmoothSurface(const wxString &label) :
+albaOpSmoothSurface::albaOpSmoothSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

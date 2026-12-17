@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaPositionalEventRouter.h"
 #include "albaOpMeasure2D.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaTool2DMeasurePoint.h"
 #include "albaTool2DMeasureDistance.h"
@@ -35,6 +36,7 @@ PURPOSE. See the above copyright notice for more information.
 
 #include "albaEvent.h"
 #include "albaGUI.h"
+#include "albaGUIListBox.h"
 #include "albaGUIValidator.h"
 #include "albaTagArray.h"
 #include "albaVME.h"
@@ -46,7 +48,7 @@ albaCxxTypeMacro(albaOpMeasure2D);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpMeasure2D::albaOpMeasure2D(const wxString &label) :
+albaOpMeasure2D::albaOpMeasure2D(const albaString &label) :
 albaOp(label)
 {
   m_OpType  = OPTYPE_OP;
@@ -211,7 +213,7 @@ void albaOpMeasure2D::CreateGui()
 
 	m_Gui->Divider(1);
 	int const numInter = 9;
-	wxString choises[numInter] = { _("Point"),_("Distance"),_("MidPoint"),_("CenterPoint"),_("Line"),_("Line Distance"),_("Angle"),_("Angle by Line"), "Ellipse"};
+	albaString choises[numInter] = { _("Point"),_("Distance"),_("MidPoint"),_("CenterPoint"),_("Line"),_("Line Distance"),_("Angle"),_("Angle by Line"), "Ellipse"};
 	m_Gui->Combo(ID_SELECT_INTERACTOR, "", &m_SelectedTool, numInter, choises, "Select Measure Type");
 	
 	m_MeasureListBox = m_Gui->ListBox(ID_MEASURE_LIST, "", 200);
@@ -435,7 +437,7 @@ void albaOpMeasure2D::OnEvent(albaEventBase *alba_event)
 				if (m_SelectedMeasure >= 0 && m_SelectedMeasure < m_MeasureListBox->GetCount())
 				{
 					m_MeasureListBox->SetSelection(m_SelectedMeasure);
-					((albaGUIValidator *)m_MeasureListBox->GetValidator())->TransferFromWindow();
+					m_MeasureListBox->TransferFromWindow();
 					m_Gui->Update();
 				}
 			}
@@ -461,7 +463,7 @@ void albaOpMeasure2D::OnEvent(albaEventBase *alba_event)
 				if (m_SelectedMeasure >= 0 && m_SelectedMeasure < m_MeasureListBox->GetCount())
 				{
 					m_MeasureListBox->SetSelection(m_SelectedMeasure);
-					((albaGUIValidator *)m_MeasureListBox->GetValidator())->TransferFromWindow();
+					m_MeasureListBox->TransferFromWindow();
 					m_Gui->Update();
 				}
 			}
@@ -540,7 +542,7 @@ void albaOpMeasure2D::RemoveMeasure(bool clearAll /*Default = false*/)
 				m_MeasureListBox->Select(sel - 1);
 			}
 
-			((albaGUIValidator *)m_MeasureListBox->GetValidator())->TransferFromWindow();
+			m_MeasureListBox->TransferFromWindow();
 			m_MeasureListBox->Update();
 		}
 	}
@@ -552,7 +554,7 @@ void albaOpMeasure2D::RemoveMeasure(bool clearAll /*Default = false*/)
 //----------------------------------------------------------------------------
 void albaOpMeasure2D::Load()
 {
-	wxString tag = "";
+	albaString tag = "";
 
 	for (int i = 0; i < m_ToolVector.size(); i++)
 	{
@@ -565,7 +567,7 @@ void albaOpMeasure2D::Load()
 //----------------------------------------------------------------------------
 void albaOpMeasure2D::Save()
 {
-	wxString tag = "";
+	albaString tag = "";
 
 	for (int i = 0; i < m_ToolVector.size(); i++)
 		m_ToolVector[i]->Save(m_Input, tag);

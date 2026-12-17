@@ -22,6 +22,7 @@ PURPOSE.  See the above copyright notice for more information.
 //#include "albaDefines.h"
 class vtkImageData;
 class albaGPUOGL;
+struct TextureList;
 
 
 
@@ -32,8 +33,11 @@ public:
 	albaGPU3DTextureProviderHelper();
 	~albaGPU3DTextureProviderHelper();
 
+	/** Uses the GPU texture of the volume, uploading its voxels if the texture does not exist or the volume has changed since the upload.
+	The texture used before for another volume is released. Returns false if the GPU cannot slice the volume. */
 	int InitializeTexture(vtkImageData *volume);
 
+	/** Releases the texture used by this helper; the texture is deleted when no helper uses it anymore. */
 	void UnregisterTexture();
 
 	void CreateImage(vtkImageData *outputObject, float *globPlaneX, float *globPlaneY, float *globPlaneZ, double *globPlaneOrigin);
@@ -58,6 +62,9 @@ protected:
 	/** Creates GPU provider, shaders, etc.
 	Returns false, if GPU provider could not be created */
 	albaGPUOGL *CreateGPUProvider();
+
+	/** Uploads the voxels of the item volume into its texture, creating the texture if needed. Returns false if the upload fails. */
+	bool UploadVolume(TextureList &item);
 
 	unsigned int m_TextureId;
 };

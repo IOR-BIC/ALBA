@@ -24,7 +24,6 @@
 
 #include "albaDecl.h"
 #include "albaHelpManager.h"
-#include <wx/tokenzr.h>
 #include "albaLogicWithManagers.h"
 
 //buffer size 1024*1024 
@@ -35,7 +34,7 @@
 albaHelpManager::albaHelpManager()
 //----------------------------------------------------------------------------
 {
-	wxString appName = wxApp::GetInstance()->GetAppName();
+	albaString appName = albaGetAppName();
 		
 	m_HelpFileName = (albaGetApplicationDirectory());
 	m_HelpFileName += "\\Help\\";
@@ -96,19 +95,17 @@ void albaHelpManager::ShowHelpEntry(albaString typeName)
 {
 	if (m_HelpEntry.find(typeName) != m_HelpEntry.end())
 	{
-		wxString appName = wxApp::GetInstance()->GetAppName();
-
-		wxString url = m_HelpUrl + "#";
+		albaString url = m_HelpUrl + "#";
 		url += typeName;
 
-		albaLogicWithManagers::ShowWebSite(url);
+		albaLogicWithManagers::ShowWebSite(url.GetCStr());
 	}
 }
 
 //----------------------------------------------------------------------------
 void albaHelpManager::ShowHelp()
 {
-	if(wxFileExists(m_HelpFileName.GetCStr()))
+	if(albaFileExists(m_HelpFileName))
 		albaLogicWithManagers::ShowWebSite(m_HelpUrl.GetCStr());
 }
 

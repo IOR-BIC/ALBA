@@ -75,17 +75,16 @@ albaGUI* albaVMEOutputImage::CreateGui()
   assert(m_Gui == NULL);
   m_Gui = albaVMEOutput::CreateGui();
 
-  wxBusyCursor wait;
 
   if (m_VME && m_VME->GetDataPipe() && m_VME->GetDataPipe()->GetVTKData())
   {
     this->Update();
   }
 
-	m_Gui->Label(_("Size:"), true);
+	m_Gui->Label("Size:", true);
 	m_Gui->Label(&m_ImageSize);
 
-	m_Gui->Label(_("Bounds:"), true);
+	m_Gui->Label("Bounds:", true);
 	m_Gui->Label(&m_ImageBounds[0]);
 	m_Gui->Label(&m_ImageBounds[1]);
 	m_Gui->Label(&m_ImageBounds[2]);

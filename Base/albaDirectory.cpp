@@ -121,5 +121,5 @@ const char* albaDirectory::GetFile(int index)
     return 0;
   }
   
-  return m_Files[index].ToAscii();
+  return m_Files[index].c_str();
 }

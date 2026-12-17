@@ -29,7 +29,7 @@ albaCxxTypeMacro(albaOpImporterFile);
 
 
 //----------------------------------------------------------------------------
-albaOpImporterFile::albaOpImporterFile(const wxString &label) :
+albaOpImporterFile::albaOpImporterFile(const albaString &label) :
 albaOp(label)
 {
 	m_OpType = OPTYPE_IMPORTER;

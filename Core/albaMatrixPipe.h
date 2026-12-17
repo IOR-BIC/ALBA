@@ -58,6 +58,9 @@ public:
   
   /** This function returns true if given VME is accepted by this Pipe. */
   virtual bool Accept(albaVME *vme) {return true;}
+
+  /** Return true if the output matrix can change with time (default true, redefined by interpolators) */
+  virtual bool IsTimeDependent() {return true;}
   
   /** Redefined to avoid loops while updating */
   virtual const albaMatrix &GetMatrix();

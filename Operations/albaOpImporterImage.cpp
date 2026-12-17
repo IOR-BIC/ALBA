@@ -24,6 +24,7 @@
 
 #include "albaOpImporterImage.h"
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 
@@ -62,7 +63,7 @@ albaCxxTypeMacro(albaOpImporterImage);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterImage::albaOpImporterImage(const wxString& label) : albaOpImporterFile(label)
+albaOpImporterImage::albaOpImporterImage(const albaString &label) : albaOpImporterFile(label)
 {
 	SetWildc("Images (*.bmp;*.jpg;*.jpeg;*.png;*.tif;*.tiff)| *.bmp;*.jpg;*.jpeg;*.png;*.tif;*.tiff|Bitmap (*.bmp)|*.bmp|JPEG (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG (*.png)|*.png|TIFF (*.tif;*.tiff)|*.tif;*.tiff");
   m_OpType  = OPTYPE_IMPORTER;
@@ -128,7 +129,7 @@ void albaOpImporterImage::OpRun()
   {
     if (!m_TestMode)
     {
-			const wxString outputTypes[] = { _("Images"), _("Volume") };
+			const albaString outputTypes[] = { _("Images"), _("Volume") };
 
 			m_Gui->Label("");
 

@@ -36,7 +36,7 @@ albaCxxTypeMacro(albaOpOpenExternalFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpOpenExternalFile::albaOpOpenExternalFile(const wxString &label) :
+albaOpOpenExternalFile::albaOpOpenExternalFile(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

@@ -41,7 +41,7 @@ This view features two Rx views and one compound view made of six CT slices.*/
 class ALBA_EXPORT albaViewRXCompound: public albaViewCompound
 {
 public:
-  albaViewRXCompound(wxString label = "View RXCT");
+  albaViewRXCompound(albaString label = "View RXCT");
   virtual ~albaViewRXCompound(); 
 
   albaTypeMacro(albaViewRXCompound, albaViewCompound);

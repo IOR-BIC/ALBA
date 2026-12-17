@@ -17,6 +17,7 @@
 #define __albaGUIBusyInfo_H__
 //----------------------------------------------------------------------------
 // Include:
+#include "albaString.h"
 
 
 //----------------------------------------------------------------------------
@@ -26,7 +27,7 @@ class wxBusyInfo;
 class ALBA_EXPORT albaGUIBusyInfo 
 {
 public:
-	albaGUIBusyInfo(const wxString& message, bool textMode = false);
+	albaGUIBusyInfo(const albaString &message, bool textMode = false);
 	~albaGUIBusyInfo();
 
 	/** Hide the busy info message-box */
@@ -35,7 +36,7 @@ public:
 	/** Hide the busy info message-box */
 	void Hide();
 
-	void UpdateText(const wxString& message);
+	void UpdateText(const albaString &message);
 
 	/** Show all current busy info message-box */
 	static void ShowAll();
@@ -45,7 +46,7 @@ public:
 	
 protected:
 	wxBusyInfo* m_WxBusy;
-	wxString m_Message;
+	albaString m_Message;
 	bool m_TextMode;
 	static std::vector<albaGUIBusyInfo *> glo_BusyList;
 };

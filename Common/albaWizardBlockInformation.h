@@ -51,13 +51,13 @@ public:
   void SetWindowTitle(const char *Title);
 
   /** Get The title of the information window */
-  wxString GetWindowTitle() {return m_Title;};
+  albaString GetWindowTitle() {return m_Title;};
 
   /** Set The description */
   void SetDescription(const char *description);
 
   /** Get The description */
-  wxString GetDescription() {return m_Description;};
+  albaString GetDescription() {return m_Description;};
 
   /** Set name of the window image
       if no image is setted no image will be showed
@@ -65,13 +65,13 @@ public:
   void SetImage(const char *imageFilename);
 
   /** return current image filename */
-  wxString GetImage() {return m_ImageFilename;};
+  albaString GetImage() {return m_ImageFilename;};
   
   /** Set the description box Label*/
   void SetBoxLabel(const char *label);
 
   /** Get the description box Label*/
-  wxString GetBoxLabel(){return m_BoxLabel;};
+  albaString GetBoxLabel(){return m_BoxLabel;};
     
   /** Set Image Position To Top */
   void SetImagePositionToTop();
@@ -89,7 +89,7 @@ public:
   void SetImagePath(const char *path) {m_ImagesPath=path;};
 
   /** Get the images path*/
-  wxString GetImagePath() { return m_ImagesPath;};
+  albaString GetImagePath() { return m_ImagesPath;};
 
 protected:
 
@@ -103,10 +103,10 @@ private:
 
   bool m_HorizontalImage;
   int m_ShowBoxes;
-  wxString m_Title;
-  wxString m_Description;
-  wxString m_BoxLabel;
-  wxString m_ImageFilename;
-  wxString m_ImagesPath;
+  albaString m_Title;
+  albaString m_Description;
+  albaString m_BoxLabel;
+  albaString m_ImageFilename;
+  albaString m_ImagesPath;
 };
 #endif

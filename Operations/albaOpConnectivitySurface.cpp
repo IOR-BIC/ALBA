@@ -40,13 +40,14 @@
 #include "vtkPolyDataNormals.h"
 #include "vtkPolyDataConnectivityFilter.h"
 #include "vtkCleanPolyData.h"
+#include "albaVMEGroup.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpConnectivitySurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpConnectivitySurface::albaOpConnectivitySurface(const wxString &label) :
+albaOpConnectivitySurface::albaOpConnectivitySurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -186,8 +187,19 @@ void albaOpConnectivitySurface::OpRun()
 void albaOpConnectivitySurface::OpDo()
 //----------------------------------------------------------------------------
 {
-	for(int vmeShowed = 0; vmeShowed < m_ExtractedVmes.size(); vmeShowed++)
-		m_ExtractedVmes[vmeShowed]->ReparentTo(m_Input);
+	if (m_ExtractedVmes.size() == 1)
+	{
+		m_ExtractedVmes[0]->ReparentTo(m_Input);
+	}
+	else if (m_ExtractedVmes.size() > 1)
+	{
+		albaVMEGroup *group;
+		albaNEW(group);
+		group->SetName("Connectivity");
+		group->ReparentTo(m_Input);
+		for (int vmeShowed = 0; vmeShowed < m_ExtractedVmes.size(); vmeShowed++)
+			m_ExtractedVmes[vmeShowed]->ReparentTo(group);
+	}
 }
 //----------------------------------------------------------------------------
 void albaOpConnectivitySurface::OpUndo()

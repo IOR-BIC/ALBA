@@ -23,6 +23,7 @@ class vtkPolyData;
 class vtkRenderWindowInteractor;
 class vtkProp;
 class vtkPropCollection;
+class vtkImageData;
 
 class albaPipeVolumeArbSliceTest : public albaTest
 {
@@ -41,6 +42,8 @@ public:
   CPPUNIT_TEST( TestPipeExecution_SetColorLookupTable );
   CPPUNIT_TEST( TestPipeExecution_TicksOnOff );
 	CPPUNIT_TEST( TestPipeExecution_Arbitrary);
+	CPPUNIT_TEST( TestSliceBoundaryPosition );
+	CPPUNIT_TEST( TestSliceOrthoComparison );
 
   CPPUNIT_TEST_SUITE_END();
 
@@ -52,6 +55,15 @@ protected:
   void TestPipeExecution_SetColorLookupTable();
   void TestPipeExecution_TicksOnOff();
 	void TestPipeExecution_Arbitrary();
+
+	/** Shows the slice of a binary volume with the slice of its 0.5 isosurface, with GPU and CPU slicing */
+	void TestSliceBoundaryPosition();
+
+	/** Shows the same axial slice of a binary volume with the ortho pipe and with the arbitrary pipe, on GPU and CPU */
+	void TestSliceOrthoComparison();
+
+	/** Fills image with a 6x6x6 binary volume, spacing 10, with an asymmetric box of ones */
+	void CreateBinaryBoxImage(vtkImageData *image);
 };
 
 #endif

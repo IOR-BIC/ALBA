@@ -18,12 +18,6 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/zipstrm.h>
-#include <wx/zstream.h>
-#include <wx/sstream.h>
-#include <wx/wfstream.h>
-#include <wx/fs_zip.h>
-
 #include "albaReferenceCounted.h"
 #include "albaTimeStamped.h"
 #include "albaEventSender.h"
@@ -38,6 +32,7 @@
 // forward declarations :
 //----------------------------------------------------------------------------
 class albaVME;
+class albaZipArchive;
 class albaOBB;
 class albaStorageElement;
 class albaTagArray;
@@ -86,9 +81,6 @@ public:
   virtual void DeepCopy(albaVMEItem *a);
   /** reference another dataset's internal data */ 
   virtual void ShallowCopy(albaVMEItem *a);
-
-  /** copy large data from another dataset and release it (for albaVMEItem is equals to DeepCopy()).*/
-  virtual void DeepCopyVmeLarge(albaVMEItem *a){DeepCopy(a);};
 
   /** release data from memory */
   virtual void ReleaseData()=0;
@@ -244,7 +236,7 @@ public:
   const char *GetArchiveFileName() {return m_ArchiveFileName.GetCStr();};
 
   /** Serialize the data into the compressed archive.*/
-  virtual bool StoreToArchive(wxZipOutputStream &zip) = 0;
+  virtual bool StoreToArchive(albaZipArchive &zip) = 0;
 
   /** Set temp file name for the item.*/
   void SetTempFileName(albaString &tmp) {m_TmpFileName = tmp;};
@@ -270,12 +262,6 @@ protected:
 
   virtual int InternalStore(albaStorageElement *parent);
   virtual int InternalRestore(albaStorageElement *node);
-
-  /** Check that stored file is valid.*/
-  virtual int CheckFile(const char *filename) = 0;
-
-  /** Check that stored string is valid.*/
-  virtual int CheckFile(const char *input_string, int input_len) = 0;
 
   /**
     Restore data stored in this object. To be redefined by specialized classes.
@@ -323,7 +309,6 @@ protected:
   unsigned long m_InputMemorySize;  ///< size of memory storing data to be read
   const char *  m_OutputMemory;     ///< pointer to memory storing the data to be written
   unsigned long m_OutputMemorySize; ///< size of the block of memory where data has been stored
-  albaString     m_ChecksumMD5; ///< Store the MD5 checksum for the data associated to the item.
 };
 
 #endif

@@ -47,7 +47,6 @@
 #include "vtkActor2DCollection.h"
 #include <vector>
 #include "albaVMEVolumeGray.h"
-#include "vtkStructuredPointsReader.h"
 #include "vtkViewport.h"
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
@@ -384,7 +383,7 @@ void albaPipeMeshTest::TestPipeDensityMap()
 	mesh->Update();
 
 	// Create VME (import Volume) ////////////////////
-	vtkStructuredPointsReader *volumeImporter;
+	vtkDataSetReader *volumeImporter;
 	vtkNEW(volumeImporter);
 	albaString filename1 = ALBA_DATA_ROOT;
 	filename1 << "/VTK_Volumes/volume.vtk";

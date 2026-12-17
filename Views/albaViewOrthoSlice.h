@@ -46,7 +46,7 @@ class ALBA_EXPORT albaViewOrthoSlice: public albaViewCompound
 {
 public:
   /** constructor */
-  albaViewOrthoSlice(wxString label = "View OrthoSlice");
+  albaViewOrthoSlice(albaString label = "View OrthoSlice");
 
   /** destructor */
   virtual ~albaViewOrthoSlice(); 

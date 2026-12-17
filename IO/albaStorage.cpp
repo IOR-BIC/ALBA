@@ -32,14 +32,14 @@ albaStorage::albaStorage()
   m_ErrorCode       = 0;
 	
   //Creating user app data directory if does not exist
-  if(!wxDirExists(albaGetAppDataDirectory().ToAscii()))
-    wxMkdir(albaGetAppDataDirectory().ToAscii());
+  if(!albaDirExists(albaGetAppDataDirectory()))
+    albaMkdir(albaGetAppDataDirectory());
 
   //Creating user app tmp directory if does not exist
 	m_TmpFolder=(albaGetAppDataDirectory()+"\\tmp");
 
-	if(!wxDirExists(m_TmpFolder.GetCStr()))
-		wxMkdir(m_TmpFolder.GetCStr());
+	if(!albaDirExists(m_TmpFolder))
+		albaMkdir(m_TmpFolder);
   m_NeedsUpgrade    = false;
 }
 
@@ -49,7 +49,7 @@ int albaStorage::Store()
 {
   SetErrorCode(0);
   // extract the path substring
-  albaString dir_path= wxPathOnly(m_URL.GetCStr());
+  albaString dir_path= albaPathOnly(m_URL);
   
   //open the directory index
   if (OpenDirectory(dir_path)==ALBA_ERROR)
@@ -149,10 +149,8 @@ void albaStorage::ReleaseTmpFile(const char *filename)
     m_TmpFileNames.erase(it);
   }
 
-#ifdef ALBA_USE_WX
   // remove file from disk if present
-	if(wxFileExists(filename))
-  	wxRemoveFile(filename);
-#endif
+	if(albaFileExists(filename))
+  	albaRemoveFile(filename);
 
 }

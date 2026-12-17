@@ -105,14 +105,14 @@ albaGUI* albaVMEOutputVolume::CreateGui()
     m_VtkDataType << this->GetVTKData()->GetClassName();
   }
 
-	m_Gui->Label(_("Vtk type:"), &m_VtkDataType, true, false, false, 0.35);
-  m_Gui->Label(_("Bounds:"),true);
+	m_Gui->Label("Vtk type:", &m_VtkDataType, true, false, false, 0.35);
+  m_Gui->Label("Bounds:",true);
   m_Gui->Label(&m_VolumeBounds[0]);
   m_Gui->Label(&m_VolumeBounds[1]);
   m_Gui->Label(&m_VolumeBounds[2]);
-	m_Gui->Label(_("Dims:"), true);
+	m_Gui->Label("Dims:", true);
 	m_Gui->Label(&m_VolumeDims);
-  m_Gui->Label(_("Scalar range:"),true);
+  m_Gui->Label("Scalar range:",true);
   m_Gui->Label(&m_ScaralRangeString);
   m_Gui->Divider();
 

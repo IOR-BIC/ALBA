@@ -25,14 +25,16 @@
 #include "albaOpExporterLandmark.h"
 #include "albaGUIBusyInfo.h"
 #include <wx/dirdlg.h>
+#include <wx/filename.h>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaVMELandmark.h"
 
 #include <fstream>
 
 //----------------------------------------------------------------------------
-albaOpExporterLandmark::albaOpExporterLandmark(const wxString &label) :
+albaOpExporterLandmark::albaOpExporterLandmark(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -165,10 +167,11 @@ void albaOpExporterLandmark::OpRun()
     {
       std::stringstream out;
       out << copies;
-      f = f.BeforeFirst('.');
-      f += "_renamed_";
-      f += out.str().c_str();
-      f += ".txt";
+      // change only the file name: the folders may contain dots
+      wxFileName fileName(f);
+      fileName.SetName(fileName.GetName() + "_renamed_" + out.str().c_str());
+      fileName.SetExt("txt");
+      f = fileName.GetFullPath();
       copies++;
     }
     

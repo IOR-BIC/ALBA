@@ -49,6 +49,7 @@
 
 #include <vector>
 #include "vtkALBAPolyDataNormals.h"
+#include "albaPolyDataNormalsProvider.h"
 #include "vtkScalarBarActor.h"
 
 
@@ -70,10 +71,10 @@ albaPipeGenericPolydata::albaPipeGenericPolydata()
 	m_Axes						= NULL;
 	m_PolydataConnection = NULL;
 	m_NormalsFilter   = NULL;
+	m_NormalsProvider = NULL;
 
   m_UseVTKProperty  = 1;
 
-	m_FlipNormals = false;
 	m_SkipNormalFilter = false;
   m_BorderElementsWiredActor = false;
 	m_ShowOutLine = true;
@@ -92,7 +93,7 @@ albaPipeGenericPolydata::~albaPipeGenericPolydata()
 	vtkDEL(m_OutlineActor);
 	cppDEL(m_Axes);
 	cppDEL(m_MaterialButton);
-	vtkDEL(m_NormalsFilter);
+	cppDEL(m_NormalsProvider);
 }
 //----------------------------------------------------------------------------
 void albaPipeGenericPolydata::Create(albaSceneNode *n)
@@ -133,18 +134,20 @@ void albaPipeGenericPolydata::ExecutePipe()
 	
 	vtkAlgorithmOutput *polyDataPort=GetPolyDataOutputPort();
 
-	if (m_SkipNormalFilter)
+	// surfaces that already have point normals do not need the filter, that makes a copy of the mesh for each view
+	vtkPolyData *polyData = vtkPolyData::SafeDownCast(dataSet);
+	bool hasPointNormals = polyData && polyData->GetPointData()->GetNormals();
+
+	if (m_SkipNormalFilter || hasPointNormals)
 	{
 		m_Mapper->SetInputConnection(polyDataPort);
 	}
 	else
 	{
-		vtkNEW(m_NormalsFilter);
-		m_NormalsFilter->SetFlipNormals(m_FlipNormals);
-		m_NormalsFilter->SetComputePointNormals(true);
-		m_NormalsFilter->SetInputConnection(polyDataPort);
-		m_NormalsFilter->SetFeatureAngle(91);
-		m_NormalsFilter->AutoOrientNormalsOn();
+		// the filter is shared by the views showing the same port
+		if (!m_NormalsProvider)
+			m_NormalsProvider = new albaPolyDataNormalsProvider();
+		m_NormalsFilter = m_NormalsProvider->GetFilter(polyDataPort);
 		m_Mapper->SetInputConnection(m_NormalsFilter->GetOutputPort());
 	}
 
@@ -152,7 +155,7 @@ void albaPipeGenericPolydata::ExecutePipe()
 	m_Mapper->SetResolveCoincidentTopologyToOff();
 
   vtkNEW(m_MapperWired);
-  if(m_SkipNormalFilter)
+  if(m_NormalsFilter == NULL)
 		m_MapperWired->SetInputConnection(polyDataPort);
   else
     m_MapperWired->SetInputConnection(m_NormalsFilter->GetOutputPort());
@@ -271,21 +274,21 @@ albaGUI *albaPipeGenericPolydata::CreateGui()
 void albaPipeGenericPolydata::CreateGenericPolydataGui(albaGUI *gui)
 {
 	gui->Label("Representation:");
-	wxString representation[3] = { "Faces", "Wireframe", "Points" };
+	albaString representation[3] = { "Faces", "Wireframe", "Points" };
 	gui->Combo(ID_REPRESENTATION, "", &m_Representation, 3, representation);
-	gui->FloatSlider(ID_THICKNESS, _("Thickness"), &m_Border, 1.0, 10.0);
+	gui->FloatSlider(ID_THICKNESS, "Thickness", &m_Border, 1.0, 10.0);
 	SetRepresentation((REPRESENTATIONS)m_Representation);
 	gui->Divider(2);
 
 	if (!m_SkipNormalFilter)
 	{
-		wxString normalSelector[2] = { "Points Normals", "Cells Normals" };
+		albaString normalSelector[2] = { "Points Normals", "Cells Normals" };
 		gui->Label("Lighting:");
 		gui->Combo(ID_NORMALS_TYPE, "", &m_ShowCellsNormals, 2, normalSelector);
 		gui->Divider(2);
 	}
 
-	gui->Bool(ID_EDGE_VISIBILITY, _("Element Edges"), &m_BorderElementsWiredActor, 1);
+	gui->Bool(ID_EDGE_VISIBILITY, "Element Edges", &m_BorderElementsWiredActor, 1);
 	gui->Enable(ID_EDGE_VISIBILITY, m_Representation != WIREFRAME_REP);
 
 	gui->Divider(2);
@@ -452,18 +455,6 @@ void albaPipeGenericPolydata::SetNormalsTypeToCells()
 	GetViewManager()->CameraUpdate();
 }
 
-//----------------------------------------------------------------------------
-void albaPipeGenericPolydata::SetFlipNormalOn()
-//----------------------------------------------------------------------------
-{
-	m_FlipNormals = true;
-}
-//----------------------------------------------------------------------------
-void albaPipeGenericPolydata::SetFlipNormalOff()
-//----------------------------------------------------------------------------
-{
-	m_FlipNormals = false;
-}
 
 //----------------------------------------------------------------------------
 void albaPipeGenericPolydata::SetEdgesVisibilityOn()

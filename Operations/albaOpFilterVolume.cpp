@@ -63,7 +63,7 @@ albaCxxTypeMacro(albaOpFilterVolume);
 
 
 //----------------------------------------------------------------------------
-albaOpFilterVolume::albaOpFilterVolume(const wxString &label) 
+albaOpFilterVolume::albaOpFilterVolume(const albaString &label) 
 :albaOp(label)
 {
 	m_OpType	= OPTYPE_OP;

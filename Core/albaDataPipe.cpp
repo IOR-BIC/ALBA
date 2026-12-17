@@ -67,6 +67,28 @@ void albaDataPipe::SetTimeStamp(albaTimeStamp t)
 }
 
 //------------------------------------------------------------------------------
+void albaDataPipe::GetBoundsAt(albaTimeStamp t, albaOBB &bounds)
+//------------------------------------------------------------------------------
+{
+  if (t==m_CurrentTime)
+  {
+    UpdateBounds();
+    bounds.DeepCopy(&m_Bounds);
+    return;
+  }
+
+  // restore the bounds of the current time instead of computing them again: the pipe itself is realigned at its next update (SetTimeStamp calls Modified())
+  albaTimeStamp old_time=m_CurrentTime;
+  albaOBB old_bounds;
+  old_bounds.DeepCopy(&m_Bounds);
+  SetTimeStamp(t);
+  UpdateBounds();
+  bounds.DeepCopy(&m_Bounds);
+  SetTimeStamp(old_time);
+  m_Bounds.DeepCopy(&old_bounds);
+}
+
+//------------------------------------------------------------------------------
 int albaDataPipe::SetVME(albaVME *vme) 
 //------------------------------------------------------------------------------
 {

@@ -53,7 +53,7 @@ albaCxxTypeMacro(albaOpVOIDensityEditor);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpVOIDensityEditor::albaOpVOIDensityEditor(const wxString &label) 
+albaOpVOIDensityEditor::albaOpVOIDensityEditor(const albaString &label) 
 : albaOp(label)
 //----------------------------------------------------------------------------
 {

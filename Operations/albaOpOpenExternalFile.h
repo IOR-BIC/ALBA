@@ -32,7 +32,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpOpenExternalFile: public albaOp
 {
 public:
-  albaOpOpenExternalFile(const wxString &label = "OpenExternalFile");
+  albaOpOpenExternalFile(const albaString &label = "OpenExternalFile");
  ~albaOpOpenExternalFile();
 
  albaTypeMacro(albaOpOpenExternalFile, albaOp);

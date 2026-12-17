@@ -28,10 +28,8 @@
 #include "vtkALBARayCastCleanerTest.h"
 
 #include "vtkALBASmartPointer.h"
-#include "vtkStructuredPointsReader.h"
-#include "vtkStructuredPointsWriter.h"
+#include "vtkDataSetReader.h"
 #include "vtkImageData.h"
-#include "vtkStructuredPoints.h"
 #include "vtkDataArray.h"
 #include "vtkPointData.h"
 
@@ -56,14 +54,14 @@ void vtkALBARayCastCleanerTest::TestFilter()
   vtkImageData *oldOutput,*newOutput;
 
   //Loading unfiltered data
-  vtkALBASmartPointer<vtkStructuredPointsReader> r;
+  vtkALBASmartPointer<vtkDataSetReader> r;
   albaString filename=ALBA_DATA_ROOT;
   filename<<"/VTK_Volumes/volumeRayCastTest.vtk";
   r->SetFileName(filename.GetCStr());
   r->Update();
 
   //Loading prefiltered data
-  vtkALBASmartPointer<vtkStructuredPointsReader> r2;
+  vtkALBASmartPointer<vtkDataSetReader> r2;
   albaString filteredFilename=ALBA_DATA_ROOT;
   filteredFilename<<"/Test_vtkALBARayCastCleaner/outputVolume.vtk";
   r2->SetFileName(filteredFilename.GetCStr());
@@ -114,14 +112,14 @@ void vtkALBARayCastCleanerTest::TestFilterMR()
   vtkImageData *oldOutput,*newOutput;
   
   //Loading unfiltered data
-  vtkALBASmartPointer<vtkStructuredPointsReader> r;
+  vtkALBASmartPointer<vtkDataSetReader> r;
   albaString filename=ALBA_DATA_ROOT;
   filename<<"/VTK_Volumes/volumeRayCastTestMR.vtk";
   r->SetFileName(filename.GetCStr());
   r->Update();
 
   //Loading prefiltered data
-  vtkALBASmartPointer<vtkStructuredPointsReader> r2;
+  vtkALBASmartPointer<vtkDataSetReader> r2;
   albaString filteredFilename=ALBA_DATA_ROOT;
   filteredFilename<<"/Test_vtkALBARayCastCleaner/outputVolumeMR.vtk";
   r2->SetFileName(filteredFilename.GetCStr());
@@ -134,7 +132,7 @@ void vtkALBARayCastCleanerTest::TestFilterMR()
   filter->Update();
   
   //getting output
-  oldOutput=r2->GetOutput();
+  oldOutput=vtkImageData::SafeDownCast(r2->GetOutput());
   newOutput=vtkImageData::SafeDownCast(filter->GetOutput());
   
   //base tests

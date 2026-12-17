@@ -147,7 +147,7 @@ void albaSideBar::ViewSelect(albaView *view)
 	if(view)
 	{
 		wxString s = " ";
-		s += wxStripMenuCodes(view->GetLabel());
+		s += wxStripMenuCodes(view->GetLabel().GetCStr());
 		s += " props:";
 		m_ViewPropertyPanel->SetTitle(s);
 		albaGUI *gui = view->GetGui();

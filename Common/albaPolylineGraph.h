@@ -18,6 +18,7 @@ to use in VTK filters (=> wxString was replaced by char*)*/
 // Include:
 //----------------------------------------------------------------------------
 #include "albaDefines.h"
+#include "albaString.h"
 #include "vtkPolydata.h"
 #include <ostream>
 #include <vector>
@@ -346,7 +347,7 @@ public:
     Branch& operator=(const Branch& src);
   private:
     //char* m_Name ;                                        ///< name of branch
-    wxString m_Name;
+    albaString m_Name;
     std::vector<vtkIdType> m_VertexId ;                   ///< list by vertices
     std::vector<vtkIdType> m_EdgeId ;                     ///< list by edges
 

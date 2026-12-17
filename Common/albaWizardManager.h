@@ -31,6 +31,8 @@
 class albaWizardWaitOp;
 class albaGUISettingsDialog;
 class albaWizardSettings;
+class albaGUIProgressBar;
+class albaGUIMainFrame;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
@@ -68,9 +70,9 @@ public:
   /** Set if the information boxes of the wizards are shown (settings) */
   void SetShowInformationBoxes(bool show);
 
-  /** Set the gauge and the label that show the progress of the wizards: the logic sets them when it creates them.
-  Without them (e.g. in the tests) the progress is not shown */
-  void SetProgressGauge(wxGauge *gauge, wxStaticText *label);
+  /** Set the progress bar of the wizards: the logic sets it when it creates it.
+  Without it (e.g. in the tests) the progress is not shown */
+  void SetProgressBar(albaGUIProgressBar *progressBar) { m_ProgressBar = progressBar; }
 
   /** Enable the progress gauge of the wizards, or disable and reset it */
   void ShowProgress(bool show);
@@ -82,12 +84,12 @@ public:
 private:
 
   /** Add the Wizard 'op' to the list of available operations. */
-  virtual void WizardAdd(albaWizard *wizard, wxString menuPath = "");
+  virtual void WizardAdd(albaWizard *wizard, albaString menuPath = "");
 
   std::vector<albaWizard *> GetWizardList(){return m_WizardList;};
 
-  /** Fill the application men with the operations name.	*/
-  virtual void FillMenu(wxMenu* wizardMenu);
+  /** Add the wizards to the menu of the frame at the given path */
+  virtual void FillMenu(albaGUIMainFrame *frame, const char *path);
 
   /** Call this to exec an operation with user interaction and undo/redo services. */
   virtual void WizardRun(albaWizard *wizard, void *wizard_param = NULL);
@@ -107,14 +109,6 @@ private:
   /** Enable/Disable the men items operation. */
   virtual void EnableWizardMenus(bool CanEnable = true);
 
-  /** Set a reference to the main toolbar. */
-  virtual void SetToolbar(wxToolBar *tb) {m_ToolBar = tb;};
-
-  /** Set a reference to the main men. */
-  virtual void SetMenubar(wxMenuBar *mb) {m_MenuBar = mb;};
-
-  /** Enable/Disable the toolbar's buttons. */
-  virtual void EnableToolbar(bool CanEnable = true);
 
 
   /** returns a description about current step in wizard */
@@ -128,10 +122,8 @@ private:
   std::vector<albaWizard *> m_WizardList; ///< List of pointer of plugged wizzard.
   albaWizard *m_RunningWizard;
   albaWizardSettings *m_Settings;
-  wxGauge      *m_ProgressGauge; ///< Gauge that shows the progress of the wizards (owned by the main window)
-  wxStaticText *m_ProgressLabel; ///< Label of the gauge (owned by the main window)
-  wxMenuBar         *m_MenuBar; ///< Pointer to the Application's main menù
-  wxToolBar         *m_ToolBar; ///< Pointer to the application's Toolbal
+  albaGUIProgressBar *m_ProgressBar; ///< Progress bar of the wizards (owned by the logic)
+  albaGUIMainFrame  *m_Frame; ///< main frame with the wizard menu
   albaVME						*m_Selected; ///< Pointer to the current selected node.
   albaWizardWaitOp   *m_WaitOp;
 

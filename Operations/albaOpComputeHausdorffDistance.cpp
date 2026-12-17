@@ -62,7 +62,7 @@ enum OP_COMPUTE_HAUSDORFF_DISTANCE_IDs
 albaCxxTypeMacro(albaOpComputeHausdorffDistance);
 
 //----------------------------------------------------------------------------
-albaOpComputeHausdorffDistance::albaOpComputeHausdorffDistance(const wxString &label) :albaOp(label)
+albaOpComputeHausdorffDistance::albaOpComputeHausdorffDistance(const albaString &label) :albaOp(label)
 {
   m_OpType	= OPTYPE_OP;
   m_Canundo	= true;
@@ -130,7 +130,7 @@ void albaOpComputeHausdorffDistance::CreateGui()
   // Surface 1
   //////////////////////////////////////////////////////////////////////////
   m_Gui->Label("Surface 1", true);
-  wxString choices[2];
+  albaString choices[2];
   choices[0] = "Select a Surface";
   choices[1] = "Import a STL";
   m_Gui->Radio(ID_VME_OR_STL1,"", &m_VmeOrSTL1, 2, choices, 2);

@@ -23,6 +23,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaIndent.h"
 #include "albaGUI.h"
 #include "albaPipeSurfaceSlice.h"
@@ -63,7 +64,7 @@ albaCxxTypeMacro(albaViewSliceBlend);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewSliceBlend::albaViewSliceBlend(wxString label, int camera_position, bool show_axes, bool show_grid, int stereo)
+albaViewSliceBlend::albaViewSliceBlend(albaString label, int camera_position, bool show_axes, bool show_grid, int stereo)
 :albaViewVTK(label,camera_position,show_axes,show_grid, stereo)
 {
   // default values
@@ -266,7 +267,7 @@ albaGUI *albaViewSliceBlend::CreateGui()
 
   // Create attach camera for the volume
   m_AttachCamera = new albaAttachCamera(m_Gui, m_Rwi, this);
-  m_Gui->FloatSlider(ID_OPACITY,&m_Opacity,0.0,1.0,_("Cranial"),_("Caudal"));
+  m_Gui->FloatSlider(ID_OPACITY,&m_Opacity,0.0,1.0,"Cranial","Caudal");
 
 	//m_Gui->Double(-1, "Opacity", &m_Opacity);
 	

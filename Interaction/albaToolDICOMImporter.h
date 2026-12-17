@@ -19,6 +19,7 @@
 
 #include "albaInteractionTool.h"
 #include "vtkALBASmartPointer.h"
+#include "albaCursor.h"
 
 //----------------------------------------------------------------------------
 // forward declarations :
@@ -82,7 +83,7 @@ protected:
   double m_SliceSize[2];
   double m_Delta;
   vtkALBASmartPointer<vtkRenderer> m_Renderer; ///< the renderer of the crop rectangle
-  wxStockCursor m_CurrentArrow;
+  albaCursorType m_CurrentArrow;
 
 private:
   albaToolDICOMImporter(const albaToolDICOMImporter&);  // Not implemented.

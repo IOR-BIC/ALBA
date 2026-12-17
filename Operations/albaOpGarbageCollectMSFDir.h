@@ -49,7 +49,7 @@ class ALBA_EXPORT albaOpGarbageCollectMSFDir: public albaOp
 {
 public:
   /** constructor */
-  albaOpGarbageCollectMSFDir(const wxString &label = "Garbage Collect MSF Tree");
+  albaOpGarbageCollectMSFDir(const albaString &label = "Garbage Collect MSF Tree");
   
   /** destructor */
   ~albaOpGarbageCollectMSFDir(); 

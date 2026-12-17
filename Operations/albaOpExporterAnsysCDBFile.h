@@ -30,7 +30,7 @@ PURPOSE.  See the above copyright notice for more information.
 class ALBA_EXPORT albaOpExporterAnsysCDBFile : public albaOpExporterAnsysCommon
 {
 public:
-	albaOpExporterAnsysCDBFile(const wxString &label = "albaOpExporterAnsysCDBFile");
+	albaOpExporterAnsysCDBFile(const albaString &label = "albaOpExporterAnsysCDBFile");
 	~albaOpExporterAnsysCDBFile(); 
 	
   albaTypeMacro(albaOpExporterAnsysCDBFile, albaOpExporterAnsysCommon);

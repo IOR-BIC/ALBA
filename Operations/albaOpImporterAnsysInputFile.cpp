@@ -25,6 +25,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpImporterAnsysInputFile.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaSmartPointer.h"
 #include "albaTagItem.h"
@@ -47,7 +48,7 @@ albaCxxTypeMacro(albaOpImporterAnsysInputFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterAnsysInputFile::albaOpImporterAnsysInputFile(const wxString &label) :
+albaOpImporterAnsysInputFile::albaOpImporterAnsysInputFile(const albaString &label) :
 albaOpImporterAnsysCommon(label)
 {
 	SetWildc("Inp Files (*.inp)|*.inp|All Files (*.*)|*.*");

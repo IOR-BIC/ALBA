@@ -35,7 +35,7 @@
 #include "vtkPolyDataReader.h"
 #include "vtkRectilinearGrid.h"
 #include "vtkRectilinearGridReader.h"
-#include "vtkStructuredPointsReader.h"
+#include "vtkDataSetReader.h"
 
 #include <string.h>
 #include "vtkImageData.h"
@@ -152,7 +152,7 @@ void albaOpCropDeformableROITest::TestOpExecute()
   // volume input
   filename = ALBA_DATA_ROOT;
   filename<<"/VTK_Volumes/volume.vtk";
-  vtkALBASmartPointer<vtkStructuredPointsReader> volumeReader;
+  vtkALBASmartPointer<vtkDataSetReader> volumeReader;
   volumeReader->SetFileName(filename.GetCStr());
   volumeReader->Update();
 

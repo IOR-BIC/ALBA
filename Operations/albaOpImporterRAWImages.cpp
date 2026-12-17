@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -48,8 +49,8 @@
 #include "vtkTexture.h" 
 #include "vtkPolyDataMapper.h"
 #include "vtkPlaneSource.h"
-#include "vtkStructuredPoints.h"
-#include "vtkImageToStructuredPoints.h"
+#include "vtkImageData.h"
+#include "vtkImageTranslateExtent.h"
 #include "vtkWindowLevelLookupTable.h"
 #include "vtkOutlineFilter.h"
 #include "vtkProperty.h"
@@ -69,7 +70,7 @@ albaCxxTypeMacro(albaOpImporterRAWImages);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterRAWImages::albaOpImporterRAWImages(wxString label) : albaOp(label)
+albaOpImporterRAWImages::albaOpImporterRAWImages(albaString label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   m_OpType					= OPTYPE_IMPORTER;
@@ -232,8 +233,8 @@ void albaOpImporterRAWImages::CreateGui()
   {
     m_Dialog = new albaGUIDialogPreview(_("Raw importer"), albaCLOSEWINDOW | albaRESIZABLE | albaUSEGUI | albaUSERWI);
 
-    wxString bit_choices[4] = {_("8 bits"),_("16 bits Big Endian"),_("16 bits Little Endian"),_("24 bits (RGB)")};
-    wxString type_choices[2] = {_("interleaved"),_("not interleaved")};
+    albaString bit_choices[4] = {_("8 bits"),_("16 bits Big Endian"),_("16 bits Little Endian"),_("24 bits (RGB)")};
+    albaString type_choices[2] = {_("interleaved"),_("not interleaved")};
 
     m_Gui = new albaGUI(this);
     m_Gui->SetListener(this);
@@ -746,7 +747,9 @@ bool albaOpImporterRAWImages::Import()
   wxString path, name, ext;
 	wxFileName::SplitPath(slice_name, &path, &name, &ext);
 
-  vtkALBASmartPointer<vtkImageToStructuredPoints> convert;
+  // move the extent of the cropped images to zero, keeping their position
+  vtkALBASmartPointer<vtkImageTranslateExtent> convert;
+  convert->SetTranslation(-r->GetOutput()->GetExtent()[0], -r->GetOutput()->GetExtent()[2], -r->GetOutput()->GetExtent()[4]);
 
   vtkDoubleArray* ZDoubleArray = NULL;
   if (m_Rect)

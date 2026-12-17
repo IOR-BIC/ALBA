@@ -42,7 +42,7 @@ initialize the visual pipe according to the camera position that is passed throu
 class ALBA_EXPORT albaViewImage: public albaViewVTK
 {
 public:
-  albaViewImage(wxString label = "Image", int camera_position = CAMERA_FRONT, bool show_axes = false, bool show_grid = false, int stereo = 0);
+  albaViewImage(albaString label = "Image", int camera_position = CAMERA_FRONT, bool show_axes = false, bool show_grid = false, int stereo = 0);
   virtual ~albaViewImage(); 
 
   albaTypeMacro(albaViewImage, albaViewVTK);

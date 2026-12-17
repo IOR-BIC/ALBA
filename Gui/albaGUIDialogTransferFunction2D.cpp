@@ -30,6 +30,7 @@
 #include <fstream>
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaGUIRangeSlider.h"
 #include "albaGUIButton.h"
@@ -373,7 +374,7 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
   rightPaneU->Add(nameSizer, 0, wxEXPAND | wxALIGN_LEFT | wxALL, 5);
 
   // colour
-  this->m_WidgetColor.Set(this->m_Widget.Color[0] * 255, this->m_Widget.Color[1] * 255, this->m_Widget.Color[2] * 255);
+  this->m_WidgetColor.SetRGB(this->m_Widget.Color[0] * 255, this->m_Widget.Color[1] * 255, this->m_Widget.Color[2] * 255);
   wxString bmp_id = "NODE_BLUE";
   albaGUIPicButton *colorOpen = new albaGUIPicButton(this, bmp_id, ID_TF_COLOR);
 	wxTextCtrl   *colorBox = new wxTextCtrl  (this, ID_TF_COLOR, "", wxDefaultPosition, wxSize(-1,16), wxTE_READONLY|wxNO_BORDER);
@@ -508,7 +509,7 @@ void albaGUIDialogTransferFunction2D::InitializeControls()
 	{
     this->m_Widget = this->m_TransferFunction->GetWidget(this->m_CurrentWidget);
     this->m_WidgetName = this->m_TransferFunction->GetWidgetName(this->m_CurrentWidget);
-    this->m_WidgetColor.Set(this->m_Widget.Color[0] * 255.f, this->m_Widget.Color[1] * 255.f, this->m_Widget.Color[2] * 255.f);
+    this->m_WidgetColor.SetRGB(this->m_Widget.Color[0] * 255.f, this->m_Widget.Color[1] * 255.f, this->m_Widget.Color[2] * 255.f);
     
     TransferDataToWindow();
     this->m_ValueSlider->SetValue(0, this->m_Widget.Range[0][0]);
@@ -874,9 +875,9 @@ void albaGUIDialogTransferFunction2D::OnEvent(albaEventBase *alba_event)
     case ID_TF_COLOR:
       if (this->m_CurrentWidget >= 0 && this->m_CurrentWidget < this->m_TransferFunction->GetNumberOfWidgets()) 
 			{
-        this->m_Widget.Color[0] = this->m_WidgetColor.Red() / 255.f;
-        this->m_Widget.Color[1] = this->m_WidgetColor.Green() / 255.f;
-        this->m_Widget.Color[2] = this->m_WidgetColor.Blue() / 255.f;
+        this->m_Widget.Color[0] = this->m_WidgetColor.GetRed() / 255.f;
+        this->m_Widget.Color[1] = this->m_WidgetColor.GetGreen() / 255.f;
+        this->m_Widget.Color[2] = this->m_WidgetColor.GetBlue() / 255.f;
         this->m_TransferFunction->SetWidgetColor(this->m_CurrentWidget, this->m_Widget.Color);
         this->UpdatePreview();
       }

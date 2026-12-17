@@ -38,7 +38,7 @@ In the latter case the operation exports all the LCs in the input VME sub-tree. 
 class ALBA_EXPORT albaOpExporterLandmark: public albaOp
 {
 public:
-	albaOpExporterLandmark(const wxString &label = "Landmark Exporter");
+	albaOpExporterLandmark(const albaString &label = "Landmark Exporter");
 	~albaOpExporterLandmark(); 
 	albaOp* Copy();
 

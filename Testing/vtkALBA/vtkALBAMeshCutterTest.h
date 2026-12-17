@@ -27,12 +27,16 @@ class vtkALBAMeshCutterTest : public albaTest
 
     CPPUNIT_TEST_SUITE( vtkALBAMeshCutterTest );
     CPPUNIT_TEST( TestFixture );
+    CPPUNIT_TEST( TestCutWinding );
 
     CPPUNIT_TEST_SUITE_END();
 
   protected:
 
     void TestFixture();
+
+    /** the polygons of the cut must be wound as the plane normal on screen, also with a mirrored input transform */
+    void TestCutWinding();
 };
 
 #endif

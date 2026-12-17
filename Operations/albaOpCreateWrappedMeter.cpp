@@ -38,7 +38,7 @@ albaCxxTypeMacro(albaOpCreateWrappedMeter);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateWrappedMeter::albaOpCreateWrappedMeter(const wxString &label) :
+albaOpCreateWrappedMeter::albaOpCreateWrappedMeter(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

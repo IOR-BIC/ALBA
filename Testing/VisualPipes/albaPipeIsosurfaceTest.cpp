@@ -35,7 +35,6 @@
 
 #include "vtkMapper.h"
 #include "vtkPointData.h"
-#include "vtkStructuredPointsReader.h"
 #include "vtkCamera.h"
 #include "vtkRectilinearGrid.h"
 #include "vtkProp3DCollection.h"

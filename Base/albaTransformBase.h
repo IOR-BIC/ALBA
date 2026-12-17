@@ -133,7 +133,7 @@ public:
   virtual unsigned long GetUpdateTime() {return m_UpdateTime.GetMTime();}
 
   /** set the timestamp for the output matrix */
-  void SetTimeStamp(albaTimeStamp t) {if (!albaEquals(m_TimeStamp,t)){m_TimeStamp=t; Modified();}}
+  virtual void SetTimeStamp(albaTimeStamp t) {if (!albaEquals(m_TimeStamp,t)){m_TimeStamp=t; Modified();}}
 
   albaTimeStamp GetTimeStamp() {return m_TimeStamp;}
 

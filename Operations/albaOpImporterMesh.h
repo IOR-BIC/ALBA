@@ -36,7 +36,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpImporterMesh: public albaOp
 {
 public:
-	albaOpImporterMesh(const wxString &label = "MeshImporter");
+	albaOpImporterMesh(const albaString &label = "MeshImporter");
 	~albaOpImporterMesh(); 
 	
   albaTypeMacro(albaOpImporterMesh, albaOp);

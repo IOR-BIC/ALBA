@@ -70,7 +70,7 @@ public:
   void Update();
   bool SetUpWidget();
 
-  albaOpMML(const wxString &label = "MML");
+  albaOpMML(const albaString &label = "MML");
   virtual ~albaOpMML(); 
   void   OnEvent(albaEventBase *e);
   albaOp* Copy();

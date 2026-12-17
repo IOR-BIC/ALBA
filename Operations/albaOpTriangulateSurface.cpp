@@ -39,7 +39,7 @@ albaCxxTypeMacro(albaOpTriangulateSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpTriangulateSurface::albaOpTriangulateSurface(const wxString &label) :
+albaOpTriangulateSurface::albaOpTriangulateSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

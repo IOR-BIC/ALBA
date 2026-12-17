@@ -20,8 +20,6 @@
 //----------------------------------------------------------------------------
 // includes :
 //----------------------------------------------------------------------------
-#include <wx/accel.h>
-#include <wx/menu.h>
 #include "albaEvent.h"
 #include "albaObserver.h"
 #include "albaOpContextStack.h"
@@ -47,12 +45,14 @@ class vtkMatrix4x4;
 class albaGUISettings;
 class albaGUISettingsDialog;
 class albaUser;
+class albaGUIMainFrame;
+class albaGUIContextualMenu;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
 EXPORT_STL_VECTOR(ALBA_EXPORT,albaOp*);
 #endif
-#include "albaGUITreeContextualMenu.h"
+#include "albaTreeContextualMenu.h"
 
 //----------------------------------------------------------------------------
 // albaOpManager :
@@ -66,10 +66,10 @@ public:
 	virtual void OnEvent(albaEventBase *alba_event);
 
 	/** Add the operation 'op' to the list of available operations. */
-	virtual void OpAdd(albaOp *op, wxString menuPath = "", bool can_undo = true, albaGUISettings *setting = NULL);
+	virtual void OpAdd(albaOp *op, albaString menuPath = "", bool can_undo = true, albaGUISettings *setting = NULL);
 
-	/** Fill the application men with the operations name.	*/
-	virtual void FillMenu(wxMenu* import, wxMenu* mexport, wxMenu* operations);
+	/** Add the operations to the menus of the frame: Operations, File/Import and File/Export, when present */
+	virtual void FillMenu(albaGUIMainFrame *frame);
 
   /** Fill the setting dialog with the settings associated to the plugged operations.*/
   void FillSettingDialog(albaGUISettingsDialog *settingDialog);
@@ -114,12 +114,6 @@ public:
 	/** Set the flag for warning the user if the operation is undoable. */
   virtual void WarningIfCantUndo (bool warn) override {m_Warn = warn;};
 
-	/** Set a reference to the main toolbar. */
-  virtual void SetToolbar(wxToolBar *tb) {m_ToolBar = tb;};
-
-	/** Set a reference to the main men. */
-  virtual void SetMenubar(wxMenuBar *mb) {m_MenuBar = mb;};
-
 	/** return true if there is a running operation. */
   virtual bool Running()								 {return m_Context.Caller() != NULL;};
 
@@ -135,7 +129,7 @@ public:
 	/** Stop the current operation in any case - to be used as last resort. */
   virtual bool StopCurrentOperation();
 
-	void EnableContextualMenu(albaGUITreeContextualMenu *contextualMenu, albaVME *node, bool CanEnable = true);
+	void EnableContextualMenu(albaGUIContextualMenu *contextualMenu, albaVME *node, bool CanEnable = true);
 
   /** Return the current running operation. Return NULL if no operation is running.*/
   albaOp *GetRunningOperation();
@@ -184,18 +178,12 @@ protected:
 	/** Warn the user if the operation is undoable. */
   virtual bool WarnUser(albaOp *op);
 
-	/** Enable/Disable the toolbar's buttons. */
-	virtual void EnableToolbar(bool CanEnable = true);
-
   /** Fill the attribute for traceability events*/
   void FillTraceabilityAttribute(albaOp *op, albaVME *in_node, albaVME *out_node);
-
-  void SetAccelerator(albaOp *op);
 
   bool               m_Warn; ///< Flag to warn the user when an operation that can not undo is starting.
 	albaOpContextStack  m_Context;
   albaOp             *m_RunningOp; ///< Pointer to the current running operation.
-	wxMenu            *m_Menu[3]; ///< Array of pointers to the menu 'Operations', 'Importer' and 'Exporter'
   albaVME						*m_Selected; ///< Pointer to the current selected node.
   albaVME           	*m_NaturalNode; ///< Pointer to the NATURAL node on which is running a non-input preserving operation.
 
@@ -204,8 +192,6 @@ protected:
 	std::vector<albaOp *> m_OpList; ///< List of pointer of plugged operations.
 	std::vector<albaOpImporterFile *> m_OpImporterFileList; ///< List of pointer of plugged importer file operations.
 	int                m_NumOp; ///< Number of plugged operations.
-  wxAcceleratorEntry m_OpAccelEntries[MAXOP]; ///< List of Accelerators for menu items.
-  int                m_NumOfAccelerators;
 
   void *m_OpParameters; ///< Pointer to the operation's parameter list.
 
@@ -217,8 +203,7 @@ protected:
 	albaOpReparentTo		*m_OpReparent; ///< Pointer to the (always available) operation for reparenting VMEs
 	albaOpCreateGroup	*m_OpAddGroup; ///< Pointer to the (always available) operation for Adding Group VMEs
 	albaOpShowHistory *m_OpShowHistory;
-	wxMenuBar         *m_MenuBar; ///< Pointer to the Application's main men�
-	wxToolBar         *m_ToolBar; ///< Pointer to the application's Toolbal
+	albaGUIMainFrame  *m_Frame; ///< main frame with the menus and the toolbar
 	albaString				 m_BuildNum;
 
 

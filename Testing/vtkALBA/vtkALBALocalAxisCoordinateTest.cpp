@@ -29,7 +29,6 @@
 #include "vtkCamera.h"
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
-#include "vtkRenderWindowInteractor.h"
 
 
 void vtkALBALocalAxisCoordinateTest::TestFixture()
@@ -83,8 +82,6 @@ void vtkALBALocalAxisCoordinateTest::TestGetComputedUserDefinedValue()
 {
   vtkALBASmartPointer<vtkALBALocalAxisCoordinate> coord;
 
-  vtkALBASmartPointer<vtkRenderWindow> renWin;
-  vtkALBASmartPointer<vtkRenderer> ren1;
   vtkALBASmartPointer<vtkCamera> camera;
 
   vtkALBASmartPointer<vtkCubeSource> cube;
@@ -97,9 +94,9 @@ void vtkALBALocalAxisCoordinateTest::TestGetComputedUserDefinedValue()
 
   double *value;
 
-  ren1->SetActiveCamera (camera);
-  renWin->AddRenderer (ren1);
-  value = coord->GetComputedUserDefinedValue(ren1);
+  InitializeRenderWindow();
+  m_Renderer->SetActiveCamera (camera);
+  value = coord->GetComputedUserDefinedValue(m_Renderer);
 
   //this computation is equal to a world to display transformation using matrix and dataset derived parameters
   //control code
@@ -113,9 +110,9 @@ void vtkALBALocalAxisCoordinateTest::TestGetComputedUserDefinedValue()
   w[2] = v[0]*matrix->Element[2][0] + v[1]*matrix->Element[2][1] +  v[2]*matrix->Element[2][2] + v[3]*matrix->Element[2][3];
   
   double control[3];
-  ren1->SetWorldPoint(w);
-  ren1->WorldToDisplay();
-  ren1->GetDisplayPoint(control);
+  m_Renderer->SetWorldPoint(w);
+  m_Renderer->WorldToDisplay();
+  m_Renderer->GetDisplayPoint(control);
 
   bool result = false;
   result = ((value[0] == control[0]) &&

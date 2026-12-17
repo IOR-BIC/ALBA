@@ -28,7 +28,7 @@ PURPOSE. See the above copyright notice for more information.
 albaCxxTypeMacro(albaOpEmpty);
 
 //----------------------------------------------------------------------------
-albaOpEmpty::albaOpEmpty(wxString label) :albaOp(label)
+albaOpEmpty::albaOpEmpty(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_Canundo = true;

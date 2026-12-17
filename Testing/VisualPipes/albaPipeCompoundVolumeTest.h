@@ -19,13 +19,6 @@
 
 #include "albaTest.h"
 
-class vtkPolyData;
-class vtkRenderer;
-class vtkRenderWindow;
-class vtkRenderWindowInteractor;
-class vtkProp;
-class vtkPropCollection;
-
 class albaPipeCompoundVolumeTest : public albaTest
 {
 public: 
@@ -33,15 +26,13 @@ public:
   CPPUNIT_TEST_SUITE( albaPipeCompoundVolumeTest );
   CPPUNIT_TEST(TestFixture); // just to test that the fixture has no leaks
   CPPUNIT_TEST( TestAllocation );
-  CPPUNIT_TEST( TestCreateSceneNode );
-  CPPUNIT_TEST( TestOnEvent );
+  CPPUNIT_TEST( TestPipes );
   CPPUNIT_TEST_SUITE_END();
 
 protected:
   void TestFixture();
   void TestAllocation();
-  void TestCreateSceneNode();
-  void TestOnEvent();
+  void TestPipes();
 };
 
 #endif

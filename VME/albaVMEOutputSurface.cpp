@@ -113,7 +113,7 @@ albaGUI* albaVMEOutputSurface::CreateGui()
     int num = GetSurfaceData()->GetNumberOfPolys();
     m_NumTriangles = num;
   }*/
-  m_Gui->Label(_("Triangles:"), &m_NumTriangles, true, false, false, 0.35);
+  m_Gui->Label("Triangles:", &m_NumTriangles, true, false, false, 0.35);
   m_Gui->Divider();
 
 	return m_Gui;
@@ -131,7 +131,7 @@ void albaVMEOutputSurface::Update()
   }
   else
   {
-    m_NumTriangles = _("0");
+    m_NumTriangles = "0";
   }
   if (m_Gui)
   {

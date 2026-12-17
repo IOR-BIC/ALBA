@@ -32,7 +32,7 @@ class albaEvent;
 class ALBA_EXPORT albaOpDecimateSurface: public albaOp
 {
 public:
-	albaOpDecimateSurface(const wxString label = "FilterSurface");
+	albaOpDecimateSurface(const albaString label = "FilterSurface");
 	~albaOpDecimateSurface(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 

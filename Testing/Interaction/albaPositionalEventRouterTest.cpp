@@ -62,7 +62,7 @@ public:
     m_LastPickX = m_LastPickY = -1;
   };
 
-  virtual void SetBackgroundColor(wxColor color) {};
+  virtual void SetBackgroundColor(albaColor color) {};
 
   virtual bool Pick(int x, int y)
   {

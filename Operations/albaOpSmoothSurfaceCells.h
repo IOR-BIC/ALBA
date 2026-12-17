@@ -57,7 +57,7 @@ class ALBA_EXPORT albaOpSmoothSurfaceCells: public albaOp
 {
 public:
 
-	albaOpSmoothSurfaceCells(wxString label = "Smooth Cells");
+	albaOpSmoothSurfaceCells(albaString label = "Smooth Cells");
 	~albaOpSmoothSurfaceCells(); 
 
 	albaTypeMacro(albaOpSmoothSurfaceCells, albaOp);

@@ -25,6 +25,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpImporterAnsysCommon.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "albaSmartPointer.h"
 #include "albaTagItem.h"
@@ -47,7 +48,7 @@ PURPOSE.  See the above copyright notice for more information.
 albaCxxAbstractTypeMacro(albaOpImporterAnsysCommon);
 
 //----------------------------------------------------------------------------
-albaOpImporterAnsysCommon::albaOpImporterAnsysCommon(const wxString &label) :
+albaOpImporterAnsysCommon::albaOpImporterAnsysCommon(const albaString &label) :
 albaOpImporterFile(label)
 { 
   m_OpType  = OPTYPE_IMPORTER;
@@ -440,7 +441,7 @@ int albaOpImporterAnsysCommon::WriteElements(int comp)
   FILE* elementsFile = albaTryOpenFile(elementsfileName, "w");
   if (!elementsFile)
   {
-    albaLogMessage("Cannot Open: %s",elementsfileName);
+    albaLogMessage("Cannot Open: %s",elementsfileName.GetCStr());
     return ALBA_ERROR;
   }
 

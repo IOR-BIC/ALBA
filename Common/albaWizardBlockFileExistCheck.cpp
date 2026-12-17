@@ -59,10 +59,10 @@ void albaWizardBlockFileExistCheck::SetWindowTitle( const char *Title )
 
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockFileExistCheck::GetNextBlock()
+albaString albaWizardBlockFileExistCheck::GetNextBlock()
 //----------------------------------------------------------------------------
 {
-  wxString block;
+  albaString block;
   //Return the next block according on user choice
   if (m_TestPassed)
     block=m_NextBlock;
@@ -91,7 +91,7 @@ void albaWizardBlockFileExistCheck::ExcutionBegin()
 
   //Select the input VME for the operation
   if (m_SelectedVME)
-    m_SelectedVME=m_SelectedVME->GetByPath(m_VmeSelect.ToAscii());
+    m_SelectedVME=m_SelectedVME->GetByPath(m_VmeSelect.GetCStr());
   else
     return; 
 
@@ -99,7 +99,7 @@ void albaWizardBlockFileExistCheck::ExcutionBegin()
     GetLogicManager()->VmeSelect(m_SelectedVME);
   
     for (int i=0;i<m_AcceptedVmes.size();i++)
-      if (m_SelectedVME->IsA(m_AcceptedVmes[i].ToAscii()))
+      if (m_SelectedVME->IsA(m_AcceptedVmes[i].GetCStr()))
         m_TestPassed=true;
   }
 
@@ -121,7 +121,7 @@ void albaWizardBlockFileExistCheck::VmeSelect( const char *path )
 void albaWizardBlockFileExistCheck::AddAcceptedType( const char *label )
 //----------------------------------------------------------------------------
 {
-  wxString accept=label;
+  albaString accept=label;
   m_AcceptedVmes.push_back(accept);
 }
 

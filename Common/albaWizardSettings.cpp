@@ -24,7 +24,6 @@
 //----------------------------------------------------------------------------
 
 #include "albaWizardSettings.h"
-#include <wx/intl.h>
 #include "albaGUI.h"
 #include "albaGUIDialog.h"
 
@@ -52,7 +51,7 @@ void albaWizardSettings::CreateGui()
 
   //Creating Wizard Setting Gui
   m_Gui = new albaGUI(this);   
-  m_Gui->Label(_("Wizard Settings"));
+  m_Gui->Label("Wizard Settings");
   m_Gui->Label("");
   m_Gui->Label("");
   m_Gui->Label("");
@@ -68,8 +67,7 @@ void albaWizardSettings::OnEvent(albaEventBase *alba_event)
     case WIZARD_SETTINGS_ID:
     {
       //Save options on user changes
-      m_Config->Write("Wizard_info_boxes",m_ShowInformationBoxes);
-      m_Config->Flush();
+      WriteSetting("Wizard_info_boxes", m_ShowInformationBoxes);
     }
     break;
   }
@@ -80,10 +78,7 @@ void albaWizardSettings::InitializeSettings()
 //----------------------------------------------------------------------------
 {
   //On first run i cannot read configuration
-  if(!m_Config->Read("Wizard_info_boxes", &m_ShowInformationBoxes))
-    //So i will save default value
-    m_Config->Write("Wizard_info_boxes",m_ShowInformationBoxes);
-  m_Config->Flush();
+  ReadSetting("Wizard_info_boxes", m_ShowInformationBoxes);
 }
 
 //----------------------------------------------------------------------------
@@ -92,8 +87,7 @@ void albaWizardSettings::SetShowInformationBoxes( int value )
 {
   //Update value and store it to persistent memory
   m_ShowInformationBoxes=value;
-  m_Config->Write("Wizard_info_boxes",m_ShowInformationBoxes);
-  m_Config->Flush();
+  WriteSetting("Wizard_info_boxes", m_ShowInformationBoxes);
   if (m_Gui)
     m_Gui->Update();
 }

@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 class vtkLookupTable;
 class albaGUILutSwatch;
+class albaGUIComboBox;
 class albaGUILutSlider;
 class vtkDataSetMapper;
 class vtkScalarBarActor;
@@ -160,7 +161,7 @@ public:
 	void CreateHistogramDialog();
 
 
-	wxString GetScalarName(int id) const;
+	albaString GetScalarName(int id) const;
 
 	int GetComponentIndex() { return m_ComponentIndex; }
 	void SetComponentIndex(int val) { m_ComponentIndex = val; }
@@ -172,8 +173,8 @@ protected:
 	
 	albaGUILutSwatch *m_LutSwatch;
 	albaGUILutSlider		*m_LutSlider;
-	wxComboBox *m_ScalarComboBox;
-	wxComboBox *m_ComponentsComboBox;
+	albaGUIComboBox *m_ScalarComboBox;
+	albaGUIComboBox *m_ComponentsComboBox;
 
   void CreateFieldDataControlArrays();
 	
@@ -224,8 +225,8 @@ protected:
 
 
 
-  wxString                *m_ScalarsInComboBoxNames;
-  wxString                *m_ScalarsVTKName;
+  albaString                *m_ScalarsInComboBoxNames;
+  albaString                *m_ScalarsVTKName;
 
 	mmaMaterial             *m_ObjectMaterial;
 	vtkDataSetMapper        *m_Mapper; 

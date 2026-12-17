@@ -66,6 +66,24 @@ vtkMTimeType albaAbsMatrixPipe::GetMTime()
 }
 
 //----------------------------------------------------------------------------
+void albaAbsMatrixPipe::SetTimeStamp(albaTimeStamp t)
+//------------------------------------------------------------------------------
+{
+  if (albaEquals(m_TimeStamp,t))
+    return;
+
+  m_TimeStamp=t;
+
+  // the matrix computed for one time is valid at any time if no pose up to the root changes with time
+  for (albaVME *vme=m_VME;vme;vme=vme->GetParent())
+    if (vme->GetMatrixPipe() && vme->GetMatrixPipe()->IsTimeDependent())
+    {
+      Modified();
+      return;
+    }
+}
+
+//------------------------------------------------------------------------------
 int albaAbsMatrixPipe::SetVME(albaVME *vme)
 //----------------------------------------------------------------------------
 {

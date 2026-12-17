@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -43,8 +44,9 @@
 #include "vtkDataSet.h"
 #include "vtkDataSetReader.h"
 #include "vtkPolyDataReader.h"
-#include "vtkStructuredPointsReader.h"
 #include "vtkRectilinearGridReader.h"
+#include "vtkImageData.h"
+#include "vtkDataObjectTypes.h"
 #include "vtkUnstructuredGridReader.h"
 
 #include "wx\filename.h"
@@ -56,7 +58,7 @@
 albaCxxTypeMacro(albaOpImporterVTK);
 
 //----------------------------------------------------------------------------
-albaOpImporterVTK::albaOpImporterVTK(const wxString &label) :albaOpImporterFile(label)
+albaOpImporterVTK::albaOpImporterVTK(const albaString &label) :albaOpImporterFile(label)
 {
 	SetWildc("VTK Data (*.vtk)|*.vtk");
   m_OpType  = OPTYPE_IMPORTER;
@@ -135,9 +137,6 @@ int albaOpImporterVTK::ImportFile()
 	case VTK_POLY_DATA:
 		preader = vtkPolyDataReader::New();
 		break;
-	case VTK_STRUCTURED_POINTS:
-		preader = vtkStructuredPointsReader::New();
-		break;
 	case VTK_RECTILINEAR_GRID:
 		preader = vtkRectilinearGridReader::New();
 		break;
@@ -145,7 +144,10 @@ int albaOpImporterVTK::ImportFile()
 		preader = vtkUnstructuredGridReader::New();
 		break;
 	default:
-		return ALBA_ERROR;
+		// image data are read by the generic reader
+		if (!vtkDataObjectTypes::TypeIdIsA(reader->ReadOutputType(), VTK_IMAGE_DATA))
+			return ALBA_ERROR;
+		preader = vtkDataSetReader::New();
 	}
 	albaProgressBarHelper progressHelper;
 	progressHelper.BindToVTKFilter(preader);
@@ -158,6 +160,15 @@ int albaOpImporterVTK::ImportFile()
 		wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
 
     vtkDataSet *data = vtkDataSet::SafeDownCast(preader->GetOutputDataObject(0));
+
+		// the legacy reader returns image data as a subclass of vtkImageData: copy it into a vtkImageData
+		vtkALBASmartPointer<vtkImageData> image;
+		if (data && data->IsA("vtkImageData"))
+		{
+			image->ShallowCopy(data);
+			data = image;
+		}
+
 		if (data)
 		{
 			albaNEW(m_VmeLandmarkCloud);

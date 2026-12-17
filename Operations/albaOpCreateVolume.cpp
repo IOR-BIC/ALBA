@@ -51,7 +51,7 @@ enum VOLUME_CREATE_ID
 };
 
 //----------------------------------------------------------------------------
-albaOpCreateVolume::albaOpCreateVolume(const wxString &label) :albaOp(label)
+albaOpCreateVolume::albaOpCreateVolume(const albaString &label) :albaOp(label)
 {
   m_OpType	= OPTYPE_OP;
   m_Canundo = true;

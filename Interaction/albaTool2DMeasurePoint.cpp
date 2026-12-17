@@ -298,7 +298,7 @@ void albaTool2DMeasurePoint::GetMeasurePoint(int index, double *point)
 
 /// LOAD/SAVE ///////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasurePoint::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasurePoint::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasurePoint"))
 	{
@@ -331,7 +331,7 @@ bool albaTool2DMeasurePoint::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasurePoint::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasurePoint::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nPoints = GetMeasureCount();

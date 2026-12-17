@@ -38,7 +38,7 @@ albaCxxTypeMacro(albaOpCreateSurfaceParametric);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpCreateSurfaceParametric::albaOpCreateSurfaceParametric(const wxString &label) :
+albaOpCreateSurfaceParametric::albaOpCreateSurfaceParametric(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

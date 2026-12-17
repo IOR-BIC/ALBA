@@ -34,7 +34,7 @@ class albaVME;
 class ALBA_EXPORT albaOpExporterVTK: public albaOp
 {
 public:
-  albaOpExporterVTK(const wxString &label = "VTKExporter");
+  albaOpExporterVTK(const albaString &label = "VTKExporter");
  ~albaOpExporterVTK(); 
   
   albaTypeMacro(albaOpExporterVTK, albaOp);
@@ -76,6 +76,6 @@ protected:
 	int				m_Binary;
 	int				m_ABSMatrixFlag;
 	int       m_LegacyMode;
-  int       m_ForceUnsignedShortScalarOutputForStructuredPoints;
+  int       m_ForceUnsignedShortScalarOutputForImageData;
 };
 #endif

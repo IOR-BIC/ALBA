@@ -26,6 +26,7 @@
 
 #include "albaGUIVMETree.h" 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaView.h"
 #include "albaPics.h" 
 

@@ -65,7 +65,6 @@ SET(BASE_SRCS
 ../Base/albaUtility.h
 ../Base/vtkALBASmartPointer.h
 ../Base/vtkALBAToLinearTransform.h
-../Base/albaZipUtility.cpp		../Base/albaZipUtility.h
 )
 
 IF (ALBA_USE_VTK)
@@ -93,7 +92,6 @@ SET(CORE_SRCS
   ../Core/albaOpManager.cpp  			../Core/albaOpManager.h
   ../Core/albaOpSelect.cpp  				../Core/albaOpSelect.h
   ../Core/albaOpStack.cpp  				../Core/albaOpStack.h
-  ../Core/albaPrintManager.cpp  			../Core/albaPrintManager.h
   ../Core/albaTagArray.cpp  				../Core/albaTagArray.h
   ../Core/albaTagItem.cpp  				../Core/albaTagItem.h
   ../Core/albaTimeMap.h
@@ -104,12 +102,7 @@ SET(CORE_SRCS
   ../Core/albaVMEOutputNULL.cpp  		../Core/albaVMEOutputNULL.h
   ../Core/albaVMERoot.cpp  				../Core/albaVMERoot.h
   ../Core/albaVMEStorage.cpp  			../Core/albaVMEStorage.h
-  ../Core/mmaApplicationLayout.cpp  	../Core/mmaApplicationLayout.h
-  ../Core/albaGUIListCtrlBitmap.cpp  	../Core/albaGUIListCtrlBitmap.h
-  ../Core/albaGUIVMEChooser.cpp  		../Core/albaGUIVMEChooser.h
-  ../Core/albaGUIVMEChooserTree.cpp  	../Core/albaGUIVMEChooserTree.h
   ../Core/mmuTimeSet.cpp  				../Core/mmuTimeSet.h
-  ../Core/albaProgressBarHelper.cpp 		../Core/albaProgressBarHelper.h
 )
 
 IF (ALBA_USE_VTK)
@@ -121,8 +114,6 @@ IF (ALBA_USE_VTK)
   ../Core/albaPipe.cpp  					../Core/albaPipe.h
   ../Core/albaPipeBox.cpp  				../Core/albaPipeBox.h
   ../Core/albaPipeFactory.cpp  			../Core/albaPipeFactory.h
-  ../Core/albaRWI.cpp  					../Core/albaRWI.h
-  ../Core/albaRWIBase.cpp  				../Core/albaRWIBase.h
   ../Core/albaSceneGraph.cpp  			../Core/albaSceneGraph.h
   ../Core/albaSceneNode.cpp  			../Core/albaSceneNode.h
   ../Core/albaViewCompound.cpp  			../Core/albaViewCompound.h
@@ -132,10 +123,8 @@ IF (ALBA_USE_VTK)
   ../Core/albaViewVTK.cpp  				../Core/albaViewVTK.h
   ../Core/mmaMaterial.cpp  				../Core/mmaMaterial.h
   ../Core/mmaVolumeMaterial.cpp  		../Core/mmaVolumeMaterial.h
-  ../Core/albaGUIContextualMenu.cpp  	../Core/albaGUIContextualMenu.h
-  ../Core/albaGUIMaterialButton.cpp  	../Core/albaGUIMaterialButton.h
-  ../Core/albaGUIMaterialChooser.cpp  	../Core/albaGUIMaterialChooser.h
-  ../Core/albaGUITreeContextualMenu.cpp  ../Core/albaGUITreeContextualMenu.h
+  ../Core/albaViewContextualMenu.cpp  	../Core/albaViewContextualMenu.h
+  ../Core/albaTreeContextualMenu.cpp  ../Core/albaTreeContextualMenu.h
   ../Core/vtkALBAAssembly.cpp  ../Core/vtkALBAAssembly.h
   )
 ENDIF (ALBA_USE_VTK)
@@ -168,7 +157,6 @@ SET(COMMON_SRCS
   ../Common/albaWizardSettings.cpp  												../Common/albaWizardSettings.h  
   ../Common/albaHelpManager.cpp  													../Common/albaHelpManager.h  
 	../Common/albaSnapshotManager.cpp  											../Common/albaSnapshotManager.h
-	../Common/albaLicenceManager.cpp 												../Common/albaLicenceManager.h  
 	../Common/albaTextFileReaderHelper.cpp										../Common/albaTextFileReaderHelper.h
 )
 
@@ -201,6 +189,22 @@ SET(GUI_SRCS
   ../Gui/albaWXLog.cpp  					../Gui/albaWXLog.h
   ../Gui/albaGUIApplicationSettings.cpp  	../Gui/albaGUIApplicationSettings.h
   ../Gui/albaGUIButton.cpp  				../Gui/albaGUIButton.h
+  ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
+  ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
+  ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
+  ../Gui/albaGUIProgressBar.cpp  				../Gui/albaGUIProgressBar.h
+  ../Gui/albaProgressBarHelper.cpp  			../Gui/albaProgressBarHelper.h
+  ../Gui/albaGUIListCtrlBitmap.cpp  			../Gui/albaGUIListCtrlBitmap.h
+  ../Gui/albaPrintManager.cpp  			../Gui/albaPrintManager.h
+  ../Gui/albaRWIBase.cpp  			../Gui/albaRWIBase.h
+  ../Gui/albaRWI.cpp  			../Gui/albaRWI.h
+  ../Gui/albaGUIVMEChooser.cpp  			../Gui/albaGUIVMEChooser.h
+  ../Gui/albaGUIVMEChooserTree.cpp  			../Gui/albaGUIVMEChooserTree.h
+  ../Gui/albaGUIMaterialButton.cpp  			../Gui/albaGUIMaterialButton.h
+  ../Gui/albaGUIMaterialChooser.cpp  			../Gui/albaGUIMaterialChooser.h
+  ../Gui/albaGUIImage.cpp  					../Gui/albaGUIImage.h
+  ../Gui/albaLicenceManager.cpp  				../Gui/albaLicenceManager.h
+  ../Gui/albaGUIListBox.cpp  					../Gui/albaGUIListBox.h
   ../Gui/albaGUICheckListBox.cpp  			../Gui/albaGUICheckListBox.h
   ../Gui/albaGUIVMETree.cpp  				../Gui/albaGUIVMETree.h
   ../Gui/albaGUIColorSwatch.cpp  			../Gui/albaGUIColorSwatch.h
@@ -215,7 +219,6 @@ SET(GUI_SRCS
   ../Gui/albaGUI.cpp  						../Gui/albaGUI.h
   ../Gui/albaGUIHolder.cpp  				../Gui/albaGUIHolder.h
   ../Gui/albaGUILab.cpp  					../Gui/albaGUILab.h
-  ../Gui/albaGUIListBox.cpp  				../Gui/albaGUIListBox.h
   ../Gui/albaGUIListCtrl.cpp  				../Gui/albaGUIListCtrl.h
   ../Gui/albaGUIMovieCtrl.cpp  				../Gui/albaGUIMovieCtrl.h
   ../Gui/albaGUIMainFrame.cpp  				../Gui/albaGUIMainFrame.h
@@ -239,12 +242,12 @@ SET(GUI_SRCS
   ../Gui/albaGUIViewWin.cpp  				../Gui/albaGUIViewWin.h
   ../Gui/albaGUICrossIncremental.cpp  		../Gui/albaGUICrossIncremental.h
   ../Gui/albaGUIComboBox.cpp  				../Gui/albaGUIComboBox.h
+  ../Gui/albaGUIContextualMenu.cpp  	../Gui/albaGUIContextualMenu.h
   ../Gui/albaGUIWizard.cpp  				../Gui/albaGUIWizard.h
   ../Gui/albaGUIWizardPage.cpp  			../Gui/albaGUIWizardPage.h
   ../Gui/albaGUIWizardPageNew.cpp  			../Gui/albaGUIWizardPageNew.h
   ../Gui/albaGUIDicomSettings.cpp  			../Gui/albaGUIDicomSettings.h
   ../Gui/albaGUISettingsAdvanced.cpp  		../Gui/albaGUISettingsAdvanced.h
-  ../Gui/albaGUIDynamicVP.cpp  				../Gui/albaGUIDynamicVP.h
   ../Gui/albaGUILutHistogramSwatch.cpp  	../Gui/albaGUILutHistogramSwatch.h
   ../Gui/albaGUILutHistogramEditor.cpp  	../Gui/albaGUILutHistogramEditor.h
 	../Gui/albaGUIImageViewer.cpp							../Gui/albaGUIImageViewer.h
@@ -282,6 +285,14 @@ ENDIF (ALBA_USE_VTK)
 ###############################################
 #INTERACTION
 ###############################################
+IF (ALBA_USE_CRYPTO)
+SET(GUI_SRCS  ${GUI_SRCS}
+  ../Gui/albaCrypt.cpp  						../Gui/albaCrypt.h
+  )
+
+	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
+ENDIF (ALBA_USE_CRYPTO)
+
 SET(INTERACTION_SRCS
   ../Interaction/albaGizmoAutoscaleHelper.cpp  				../Interaction/albaGizmoAutoscaleHelper.h
   ../Interaction/albaGizmoBoundingBox.cpp  					../Interaction/albaGizmoBoundingBox.h
@@ -398,14 +409,6 @@ SET(VME_SRCS
   ../VME/albaVisualPipeVolumeRayCasting.cpp
   ../VME/albaVisualPipeVolumeRayCasting.h
 )
-
-IF (ALBA_USE_CRYPTO)
-  SET(VME_SRCS
-    ${VME_SRCS}
-    ../VME/albaCrypt.cpp
-    ../VME/albaCrypt.h
-  )
-ENDIF (ALBA_USE_CRYPTO)
 
   SET(VME_SRCS
     ${VME_SRCS}
@@ -537,14 +540,6 @@ SET(VME_SRCS
 	../VME/albaVMEPointCloud.cpp 					../VME/albaVMEPointCloud.h
 )
 
-IF (ALBA_USE_CRYPTO)
-SET(VME_SRCS  ${VME_SRCS}
-  ../VME/albaCrypt.cpp  							../VME/albaCrypt.h
-  )
-
-	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
-ENDIF (ALBA_USE_CRYPTO)
-
 IF (ALBA_USE_ITK)
 SET(VME_SRCS  ${VME_SRCS}
   ../VME/albaVMEOutputScalarMatrix.cpp  			../VME/albaVMEOutputScalarMatrix.h
@@ -635,18 +630,8 @@ SET(VISUAL_PIPES_SRCS
   ../VisualPipes/albaPipeSurfaceEditor.cpp  				../VisualPipes/albaPipeSurfaceEditor.h
   ../VisualPipes/albaVisualPipeSlicerSlice.cpp  			../VisualPipes/albaVisualPipeSlicerSlice.h  
   ../VisualPipes/albaVisualPipePolylineGraph.cpp  			../VisualPipes/albaVisualPipePolylineGraph.h
-  ../VisualPipes/albaPipeVectorField.cpp  					../VisualPipes/albaPipeVectorField.h
-  ../VisualPipes/albaPipeVectorFieldMapWithArrows.cpp  		../VisualPipes/albaPipeVectorFieldMapWithArrows.h
-  ../VisualPipes/albaPipeVectorFieldGlyphs.cpp  			../VisualPipes/albaPipeVectorFieldGlyphs.h
-  ../VisualPipes/albaPipeVectorFieldSurface.cpp  			../VisualPipes/albaPipeVectorFieldSurface.h
-  ../VisualPipes/albaPipeVectorFieldSlice.cpp  				../VisualPipes/albaPipeVectorFieldSlice.h
-  ../VisualPipes/albaPipeTensorField.cpp  					../VisualPipes/albaPipeTensorField.h
-  ../VisualPipes/albaPipeTensorFieldGlyphs.cpp  			../VisualPipes/albaPipeTensorFieldGlyphs.h
-  ../VisualPipes/albaPipeTensorFieldSurface.cpp  			../VisualPipes/albaPipeTensorFieldSurface.h
-  ../VisualPipes/albaPipeTensorFieldSlice.cpp  				../VisualPipes/albaPipeTensorFieldSlice.h
   ../VisualPipes/albaPipeCompound.cpp  						../VisualPipes/albaPipeCompound.h
   ../VisualPipes/albaPipeCompoundVolume.cpp  				../VisualPipes/albaPipeCompoundVolume.h
-  ../VisualPipes/albaPipeCompoundVolumeFixedScalars.cpp  	../VisualPipes/albaPipeCompoundVolumeFixedScalars.h
   ../VisualPipes/albaPipeSlice.cpp  						../VisualPipes/albaPipeSlice.h
   ../VisualPipes/albaPipeMeshSlice.cpp  					../VisualPipes/albaPipeMeshSlice.h
   ../VisualPipes/albaPipePolylineSlice.cpp  				../VisualPipes/albaPipePolylineSlice.h

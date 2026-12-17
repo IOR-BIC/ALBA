@@ -200,8 +200,8 @@ albaGUI *albaPipeIsosurface::CreateGui()
 
 	assert(m_Gui == NULL);
 	m_Gui = new albaGUI(this);
-	m_ContourSlider = m_Gui->FloatSlider(ID_CONTOUR_VALUE,_("contour"), &m_ContourValue,range[0],range[1]);
-	m_AlphaSlider = m_Gui->FloatSlider(ID_ALPHA_VALUE,_("alpha"), &m_AlphaValue,0.0,1.0);
+	m_ContourSlider = m_Gui->FloatSlider(ID_CONTOUR_VALUE,"contour", &m_ContourValue,range[0],range[1]);
+	m_AlphaSlider = m_Gui->FloatSlider(ID_ALPHA_VALUE,"alpha", &m_AlphaValue,0.0,1.0);
 	//m_Gui->Button(ID_GENERATE_ISOSURFACE,"generate iso");
 	return m_Gui;
 }
@@ -258,7 +258,7 @@ void albaPipeIsosurface::ExctractIsosurface(albaVMESurface *isoSurface /* = NULL
 
   if(m_ExtractIsosurfaceName.Equals(""))
   {
-    wxString name = albaString::Format(_("Isosurface %g"),m_ContourValue);
+    albaString name = albaString::Format("Isosurface %g",m_ContourValue);
     m_ExtractIsosurfaceName = name;
   }
 	

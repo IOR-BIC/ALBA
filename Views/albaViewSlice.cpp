@@ -14,6 +14,7 @@
 const bool DEBUG_MODE = false;
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -72,8 +73,8 @@ albaCxxTypeMacro(albaViewSlice);
 const int LAST_SLICE_ORIGIN_VALUE_NOT_INITIALIZED = 0;
 
 //----------------------------------------------------------------------------
-albaViewSlice::albaViewSlice(wxString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */)
-:albaViewVTK(label,camera_position,show_axes,show_grid, stereo)
+albaViewSlice::albaViewSlice(albaString label /* =  */, int camera_position /* = CAMERA_CT */, bool show_axes /* = false */, bool show_grid /* = false */,  int stereo /* = 0 */,bool showTICKs/* =false */,bool textureInterpolate/* =true */, int axesType /* = albaAxes::TRIAD */)
+:albaViewVTK(label,camera_position,show_axes,show_grid, stereo, false, axesType)
 {
   m_CurrentVolume = NULL;
   m_Border        = NULL;
@@ -109,7 +110,7 @@ albaViewSlice::~albaViewSlice()
 albaView *albaViewSlice::Copy(bool lightCopyEnabled)
 {
   m_LightCopyEnabled = lightCopyEnabled;
-  albaViewSlice *v = new albaViewSlice(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType,m_ShowVolumeTICKs,m_TextureInterpolate);
+  albaViewSlice *v = new albaViewSlice(m_Label, m_CameraPositionId, m_ShowAxes,m_ShowGrid, m_StereoType,m_ShowVolumeTICKs,m_TextureInterpolate, m_AxesType);
   v->m_Id = m_Id;
   v->m_PipeMap = m_PipeMap;
   v->m_LightCopyEnabled = lightCopyEnabled;
@@ -124,7 +125,7 @@ void albaViewSlice::Create()
 
   RWI_LAYERS num_layers = m_CameraPositionId != CAMERA_OS_P ? TWO_LAYER : ONE_LAYER;
   
-  m_Rwi = new albaRWI(albaGetFrame(), num_layers, m_ShowGrid, m_ShowAxes, m_StereoType);
+  m_Rwi = new albaRWI(albaGetFrame(), num_layers, m_ShowGrid, m_ShowAxes, m_StereoType, false, m_AxesType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
   m_Rwi->CameraSet(m_CameraPositionId);
   m_Win = m_Rwi->m_RwiBase;
@@ -139,7 +140,7 @@ void albaViewSlice::Create()
   // text stuff
   m_Text = "";
   m_TextMapper = vtkTextMapper::New();
-  m_TextMapper->SetInput(m_Text.ToAscii());
+  m_TextMapper->SetInput(m_Text.GetCStr());
 
   m_TextActor = vtkActor2D::New();
   m_TextActor->SetMapper(m_TextMapper);
@@ -183,13 +184,13 @@ void albaViewSlice::UpdateText(int ID)
 				default:
 					break;
 			}
-			m_TextMapper->SetInput(m_Text.ToAscii());
+			m_TextMapper->SetInput(m_Text.GetCStr());
 			m_TextMapper->Modified();
 		}
 		else
 		{
 			m_Text = "";
-			m_TextMapper->SetInput(m_Text.ToAscii());
+			m_TextMapper->SetInput(m_Text.GetCStr());
 			m_TextMapper->Modified();
 		}
 	}
@@ -211,11 +212,11 @@ void albaViewSlice::InitializeSlice(double* Origin)
 				m_SliceNormal[0] = 1;
 				break;
 			case CAMERA_OS_Y:
-				m_SliceNormal[1] = 1;
+				m_SliceNormal[1] = -1;
 				break;
 				//case CAMERA_OS_Z, CAMERA_OS_P
 			default:
-				m_SliceNormal[2] = 1;
+				m_SliceNormal[2] = -1;
 				break;
 		}
 	}
@@ -281,7 +282,7 @@ void albaViewSlice::SetSliceImageDataToVME(albaVMEImage *vmeImage)
 }
 
 //----------------------------------------------------------------------------
-wxString albaViewSlice::GenerateImageName(albaVME *slicesGroup)
+albaString albaViewSlice::GenerateImageName(albaVME *slicesGroup)
 {
 	char *baseName = "Slice";
 
@@ -389,19 +390,13 @@ void albaViewSlice::VmeCreatePipe(albaVME *vme)
         albaPipeSlice* spipe = albaPipeSlice::SafeDownCast(pipe);
         if (spipe != NULL)
         { 
-					albaPipeMeshSlice *meshPipe;
 					if(pipe->IsA("albaPipePolylineGraphEditor"))
           {
             if(m_CameraPositionId==CAMERA_OS_P)
               ((albaPipePolylineGraphEditor *)pipe)->SetModalityPerspective();
             else
-              ((albaPipePolylineGraphEditor *)pipe)->SetModalitySlice();				
+              ((albaPipePolylineGraphEditor *)pipe)->SetModalitySlice();
           }
-					else if (meshPipe = albaPipeMeshSlice::SafeDownCast(pipe))
-					{
-						if  (m_CameraPositionId == CAMERA_OS_X)
-							meshPipe->SetFlipNormalOn();
-					}
           //common stuff
 					m_SlicingVector.push_back(n);
           double positionSlice[3];
@@ -640,7 +635,7 @@ void albaViewSlice::BorderCreate(double col[3])
 
   if(m_Border) BorderDelete();
   int size[2];
-  this->GetWindow()->GetSize(&size[0],&size[1]);
+  this->GetSize(size[0], size[1]);
   vtkPlaneSource *ps = vtkPlaneSource::New();
   ps->SetOrigin(0, 0, 0);
   ps->SetPoint1(size[0]-1, 0, 0);

@@ -20,7 +20,6 @@ SET(PROJECT_SRCS
   albaOpManager.cpp  			albaOpManager.h
   albaOpSelect.cpp  				albaOpSelect.h
   albaOpStack.cpp  				albaOpStack.h
-  albaPrintManager.cpp  			albaPrintManager.h
   albaTagArray.cpp  				albaTagArray.h
   albaTagItem.cpp  				albaTagItem.h
   albaTimeMap.h
@@ -31,12 +30,7 @@ SET(PROJECT_SRCS
   albaVMEOutputNULL.cpp  		albaVMEOutputNULL.h
   albaVMERoot.cpp  				albaVMERoot.h
   albaVMEStorage.cpp  			albaVMEStorage.h
-  mmaApplicationLayout.cpp  	mmaApplicationLayout.h
-  albaGUIListCtrlBitmap.cpp  	albaGUIListCtrlBitmap.h
-  albaGUIVMEChooser.cpp  		albaGUIVMEChooser.h
-  albaGUIVMEChooserTree.cpp  	albaGUIVMEChooserTree.h
   mmuTimeSet.cpp  				mmuTimeSet.h
-  albaProgressBarHelper.cpp 		albaProgressBarHelper.h
 )
 
 IF (ALBA_USE_VTK)
@@ -48,8 +42,6 @@ IF (ALBA_USE_VTK)
   albaPipe.cpp  					albaPipe.h
   albaPipeBox.cpp  				albaPipeBox.h
   albaPipeFactory.cpp  			albaPipeFactory.h
-  albaRWI.cpp  					albaRWI.h
-  albaRWIBase.cpp  				albaRWIBase.h
   albaSceneGraph.cpp  			albaSceneGraph.h
   albaSceneNode.cpp  			albaSceneNode.h
   albaViewCompound.cpp  			albaViewCompound.h
@@ -58,10 +50,8 @@ IF (ALBA_USE_VTK)
   albaViewVTK.cpp  				albaViewVTK.h
   mmaMaterial.cpp  				mmaMaterial.h
   mmaVolumeMaterial.cpp  		mmaVolumeMaterial.h
-  albaGUIContextualMenu.cpp  	albaGUIContextualMenu.h
-  albaGUIMaterialButton.cpp  	albaGUIMaterialButton.h
-  albaGUIMaterialChooser.cpp  	albaGUIMaterialChooser.h
-  albaGUITreeContextualMenu.cpp  albaGUITreeContextualMenu.h
+  albaViewContextualMenu.cpp  	albaViewContextualMenu.h
+  albaTreeContextualMenu.cpp  albaTreeContextualMenu.h
   vtkALBAAssembly.cpp  vtkALBAAssembly.h
   )
 ENDIF (ALBA_USE_VTK)

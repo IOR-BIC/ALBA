@@ -70,7 +70,7 @@ void albaGUICheckListBox::Clear()
   m_CheckListBox->Clear();
 }
 //----------------------------------------------------------------------------
-void albaGUICheckListBox::AddItem(int id, wxString label)
+void albaGUICheckListBox::AddItem(int id, albaString label)
 //----------------------------------------------------------------------------
 {
   // SIL: 05-may-06
@@ -84,13 +84,13 @@ void albaGUICheckListBox::AddItem(int id, wxString label)
     return;
   }
   
-  m_CheckListBox->Append(label);
+  m_CheckListBox->Append(label.GetCStr());
 
   //m_Array[m_CheckListBox->Number()-1] = id;
   m_Array[m_CheckListBox->GetCount()-1] = id;
 }
 //----------------------------------------------------------------------------
-void albaGUICheckListBox::AddItem(int id, wxString label, bool check)
+void albaGUICheckListBox::AddItem(int id, albaString label, bool check)
 //----------------------------------------------------------------------------
 {
   // SIL: 05-may-06
@@ -104,7 +104,7 @@ void albaGUICheckListBox::AddItem(int id, wxString label, bool check)
     return;
   }
 
-  m_CheckListBox->Append(label);
+  m_CheckListBox->Append(label.GetCStr());
   //m_Array[m_CheckListBox->Number()-1] = id;
   m_Array[m_CheckListBox->GetCount()-1] = id;
 

@@ -499,7 +499,7 @@ void albaTool2DMeasureMidPoint::GetMeasureMidPoint(int index, double *point)
 
 /// LOAD/SAVE ///////////////////////////////////////////////////////////////
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureMidPoint::Load(albaVME *input, wxString tag)
+bool albaTool2DMeasureMidPoint::Load(albaVME *input, albaString tag)
 {
 	if (input->GetTagArray()->IsTagPresent(tag + "MeasureMidPoint1") && input->GetTagArray()->IsTagPresent(tag + "MeasureMidPoint2"))
 	{
@@ -537,7 +537,7 @@ bool albaTool2DMeasureMidPoint::Load(albaVME *input, wxString tag)
 	return false;
 }
 //---------------------------------------------------------------------------
-bool albaTool2DMeasureMidPoint::Save(albaVME *input, wxString tag)
+bool albaTool2DMeasureMidPoint::Save(albaVME *input, albaString tag)
 {
 	bool result = false;
 	int nLines = GetMeasureCount();

@@ -25,6 +25,7 @@
 
 
 #include "albaVMEItemVTK.h"
+#include "albaZipArchive.h"
 
 #include "albaVMEStorage.h"
 #include "albaIndent.h"
@@ -42,17 +43,22 @@
 #include "vtkStructuredGrid.h"
 #include "vtkStructuredGridReader.h"
 #include "vtkImageData.h"
-#include "vtkStructuredPoints.h"
-#include "vtkStructuredPointsReader.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkUnstructuredGridReader.h"
 #include "vtkDataSetReader.h"
 #include "vtkDataSetWriter.h"
 #include "vtkCharArray.h"
+#include "vtkDataObjectTypes.h"
+#include "vtkXMLDataObjectWriter.h"
+#include "vtkXMLWriter.h"
+#include "vtkXMLImageDataReader.h"
+#include "vtkXMLPolyDataReader.h"
+#include "vtkXMLUnstructuredGridReader.h"
+#include "vtkXMLStructuredGridReader.h"
+#include "vtkXMLRectilinearGridReader.h"
 
 #include <assert.h>
 
-const char *file_extension="vtk";
 int glo_VtkFileVersion = 0;
 
 
@@ -68,14 +74,12 @@ albaVMEItemVTK::albaVMEItemVTK()
   m_IOStatus    = ALBA_OK;
   m_Data        = NULL;
   m_DataReader  = NULL;
-  m_DataWriter  = NULL;
 }
 
 //-------------------------------------------------------------------------
 albaVMEItemVTK::~albaVMEItemVTK()
 //-------------------------------------------------------------------------
 {
-  vtkDEL(m_DataWriter);
   vtkDEL(m_DataReader);
 }
 
@@ -98,44 +102,6 @@ void albaVMEItemVTK::DeepCopy(albaVMEItem *a)
   }
   
 }
-
-//-------------------------------------------------------------------------
-void albaVMEItemVTK::DeepCopyVmeLarge(albaVMEItem *a)
-//-------------------------------------------------------------------------
-{
-  albaVMEItemVTK *vtk_item=albaVMEItemVTK::SafeDownCast(a);
-  assert(vtk_item);
-  Superclass::DeepCopy(vtk_item);
-  if (vtk_item->GetData())
-  {
-      vtkDataSetWriter *w;
-      vtkNEW(w);
-      w->SetFileName("TMP.vtk");
-      w->SetInputData(vtk_item->GetData());
-      w->SetFileTypeToBinary();
-      w->Write();
-      vtkDEL(w);
-
-      m_Data = vtk_item->GetData()->NewInstance();
-      m_Data->Delete(); // decrease reference count since VTK set it to 1 by default
-
-      vtk_item->ReleaseData();
-
-      albaString filename = albaGetAppDataDirectory();
-      filename<<"/TMP.vtk";
-      albaLogMessage("<<<<<Creating temp file : %s",filename);
-      this->ReadData(filename);
-      albaLogMessage("<<<<<Read temp file : %s",filename);
-
-      remove(filename);
-  }
-  else
-  {
-    m_Data = NULL;
-  }
-
-}
-
 
 //-------------------------------------------------------------------------
 void albaVMEItemVTK::ShallowCopy(albaVMEItem *a)
@@ -318,7 +284,56 @@ void albaVMEItemVTK::UpdateBounds()
 const char * albaVMEItemVTK::GetDataFileExtension()
 //-------------------------------------------------------------------------
 {
-  return file_extension;
+  // a VTK file version is set only to save files in legacy format for old applications
+  if (glo_VtkFileVersion != 0)
+    return "vtk";
+
+  // the data type, not the data, so the extension does not change when the data is loaded
+  int typeId = vtkDataObjectTypes::GetTypeIdFromClassName(m_DataType.GetCStr());
+
+  // image data and its subclasses, also the ones of old files
+  if (vtkDataObjectTypes::TypeIdIsA(typeId, VTK_IMAGE_DATA))
+    return "vti";
+
+  switch (typeId)
+  {
+    case VTK_POLY_DATA:
+      return "vtp";
+    case VTK_UNSTRUCTURED_GRID:
+      return "vtu";
+    case VTK_STRUCTURED_GRID:
+      return "vts";
+    case VTK_RECTILINEAR_GRID:
+      return "vtr";
+    default:
+      return "vtk";
+  }
+}
+
+//-------------------------------------------------------------------------
+bool albaVMEItemVTK::IsLegacyFile(const char *url)
+{
+  const char *ext = url ? strrchr(url, '.') : NULL;
+  return ext == NULL || _stricmp(ext, ".vtk") == 0;
+}
+
+//-------------------------------------------------------------------------
+vtkXMLReader *albaVMEItemVTK::NewXMLReader(const char *url)
+{
+  const char *ext = url ? strrchr(url, '.') : NULL;
+  if (ext == NULL)
+    return NULL;
+  if (_stricmp(ext, ".vti") == 0)
+    return vtkXMLImageDataReader::New();
+  if (_stricmp(ext, ".vtp") == 0)
+    return vtkXMLPolyDataReader::New();
+  if (_stricmp(ext, ".vtu") == 0)
+    return vtkXMLUnstructuredGridReader::New();
+  if (_stricmp(ext, ".vts") == 0)
+    return vtkXMLStructuredGridReader::New();
+  if (_stricmp(ext, ".vtr") == 0)
+    return vtkXMLRectilinearGridReader::New();
+  return NULL;
 }
 
 //-------------------------------------------------------------------------
@@ -377,6 +392,31 @@ int albaVMEItemVTK::ReadData(albaString &filename, int resolvedURL)
 #endif
     }
 
+    // the extension of the url tells the file format: the legacy one for .vtk files, the XML one otherwise
+    if (!IsLegacyFile(m_URL))
+    {
+      vtkXMLReader *xmlReader = NewXMLReader(m_URL);
+      if (xmlReader == NULL)
+      {
+        albaErrorMacro("Unknown data file format: " << m_URL);
+        return ALBA_ERROR;
+      }
+
+      int res = UpdateXMLReader(xmlReader, filename);
+      vtkDataSet *xmlData = xmlReader->GetOutputAsDataSet();
+      if (res != ALBA_OK || xmlData == NULL || xmlReader->GetErrorCode() != 0)
+      {
+        albaErrorMacro("Cannot read data file " << filename);
+        xmlReader->Delete();
+        return ALBA_ERROR;
+      }
+
+      SetData(xmlData);
+      m_IsLoadingData = false;
+      xmlReader->Delete();
+      return ALBA_OK;
+    }
+
     // Workaround for double read bug of the vtkDataSetReader class
     // Read immediately the data and destroy the reader to close the input file
     if (datatype == "vtkPolyData")
@@ -384,12 +424,6 @@ int albaVMEItemVTK::ReadData(albaString &filename, int resolvedURL)
       reader = vtkPolyDataReader::New();
       UpdateReader(reader, filename);
       data = ((vtkPolyDataReader *)reader)->GetOutput();
-    }
-    else if (datatype == "vtkImageData" || datatype == "vtkStructuredPoint")
-    {
-      reader = vtkStructuredPointsReader::New();
-      UpdateReader(reader, filename);
-      data = ((vtkStructuredPointsReader *)reader)->GetOutput();
     }
     else if (datatype == "vtkStructuredGrid")
     {
@@ -411,8 +445,7 @@ int albaVMEItemVTK::ReadData(albaString &filename, int resolvedURL)
     }
     else
     {
-      // using generic vtkDataSet reader...
-      albaWarningMacro("Unknown data type, using generic VTK dataset reader");
+      // generic vtkDataSet reader, also used for the legacy image data
       reader = vtkDataSetReader::New();
       UpdateReader(reader, filename);
       data = ((vtkDataSetReader *)reader)->GetOutput();
@@ -435,6 +468,14 @@ int albaVMEItemVTK::ReadData(albaString &filename, int resolvedURL)
     }
     else
     {
+      // the legacy reader returns image data as a subclass of vtkImageData: copy it into a vtkImageData
+      vtkALBASmartPointer<vtkImageData> image;
+      if (data->IsA("vtkImageData") && strcmp(data->GetClassName(), "vtkImageData") != 0)
+      {
+        image->ShallowCopy(data);
+        data = image;
+      }
+
       //BES: 23.5.2008 - detach data from its reader, so we can destroy the reader
       SetData(data);
       m_IsLoadingData = false;
@@ -498,6 +539,45 @@ int albaVMEItemVTK::UpdateReader(vtkDataReader *reader, albaString &filename)
   }
   return ALBA_OK;
 }
+
+//-------------------------------------------------------------------------
+int albaVMEItemVTK::UpdateXMLReader(vtkXMLReader *reader, albaString &filename)
+{
+  if (m_IOMode != MEMORY)
+  {
+    if (GetCrypting())
+    {
+#ifdef ALBA_USE_CRYPTO
+      reader->ReadFromInputStringOn();
+      reader->SetInputString(m_DecryptedFileString);
+      std::string().swap(m_DecryptedFileString); // the reader keeps its own copy
+#else
+      albaErrorMacro("Encrypted data not supported: ALBA not linked to Crypto library.");
+      return ALBA_ERROR;
+#endif
+    }
+    else
+      reader->SetFileName(filename);
+  }
+  else
+  {
+    // Extract the file from the archive before passing the string to the reader
+    if (ExtractFileFromArchive(filename, m_URL) != ALBA_OK)
+    {
+      albaErrorMacro("Error extracting item from the archive!");
+      return ALBA_ERROR;
+    }
+
+    reader->ReadFromInputStringOn();
+    reader->SetInputString(m_InputMemory, m_InputMemorySize);
+    delete[] m_InputMemory; // the reader keeps its own copy
+    m_InputMemory = NULL;
+    m_InputMemorySize = 0;
+  }
+
+  reader->Update();
+  return ALBA_OK;
+}
 //-------------------------------------------------------------------------
 int albaVMEItemVTK::InternalStoreData(const char *url)
 //-------------------------------------------------------------------------
@@ -555,8 +635,6 @@ int albaVMEItemVTK::InternalStoreData(const char *url)
 
     m_IOStatus=0;
     int ret = ALBA_OK; // value returned by StoreToURL() function at the end of saving to file
-    int vtk_err = VTK_OK;
-    int chk_res = ALBA_OK;
     if ((IsDataPresent()&&(!found||(m_URL!=url)))||((IsDataPresent()==found)&&(found==IsDataModified())))
     {       
       //if (!item->IsDataModified()&&found)
@@ -567,29 +645,17 @@ int albaVMEItemVTK::InternalStoreData(const char *url)
       // problems retrieving data... (e.g. when a file has been erroneously deleted or corrupted...)
       if (data == NULL)
       {
-        albaLogMessage(_("problems retrieving data... (e.g. when a file has been erroneously deleted or corrupted...)"));
+        albaLogMessage("problems retrieving data... (e.g. when a file has been erroneously deleted or corrupted...)");
         return ALBA_ERROR;
       }
 
-      // force release old writer if present
+      // force release old output memory if present
       ReleaseOutputMemory();
-
-      vtkALBASmartPointer<vtkDataSetWriter> writer;
-      writer->SetInputData(data);
-      writer->SetFileTypeToBinary();
-      if(glo_VtkFileVersion != 0)
-				writer->SetFileVersion(glo_VtkFileVersion);
-      writer->SetHeader("# ALBA data file - albaVMEItemVTK output\n");
 
       if (m_IOMode == MEMORY || GetCrypting())
       {
-        writer->WriteToOutputStringOn();
-        writer->Write();
-        vtk_err = writer->GetErrorCode();
-        if (vtk_err == VTK_ERROR)
-        {
+        if (WriteData(data, NULL) != ALBA_OK)
           return ALBA_ERROR;
-        }
       }
 
       if (m_IOMode == MEMORY)
@@ -598,55 +664,33 @@ int albaVMEItemVTK::InternalStoreData(const char *url)
         {
 #ifdef ALBA_USE_CRYPTO
           std::string encrypted_output;
-//          albaDefaultEncryptFromMemory(writer->GetOutputString(), writer->GetOutputStringLength(), encrypted_output);
-          albaDefaultEncryptFromMemory(writer->GetOutputString(), encrypted_output);
-          m_OutputMemory = encrypted_output.c_str();
-          m_OutputMemorySize = encrypted_output.size();
+          albaDefaultEncryptFromMemory(m_OutputString.c_str(), encrypted_output);
+          // the encrypted data must stay in a member until ReleaseOutputMemory(), it is written into the archive by StoreToArchive():
+          // swap moves it into m_OutputString without a copy, the local string gets the plain data and frees it when going out of scope
+          m_OutputString.swap(encrypted_output);
+          m_OutputMemory = m_OutputString.c_str();
+          m_OutputMemorySize = m_OutputString.size();
 #else
           albaErrorMacro("Encrypted data is not supported: Crypto library not linked to ALBA!");
           return ALBA_ERROR;
 #endif
         }
-        else
-        {
-          m_OutputMemory = writer->GetOutputString();
-          m_OutputMemorySize = writer->GetOutputStringLength();
-        }
-        m_DataWriter = writer;
-        m_DataWriter->Register(NULL);
-        
-        chk_res = CheckFile(m_OutputMemory, m_OutputMemorySize);
-        return chk_res != ALBA_OK ? ALBA_ERROR : ALBA_OK;
+        return ALBA_OK;
       }
       else
       {
         if (GetCrypting())
         {
 #ifdef ALBA_USE_CRYPTO
-          albaDefaultEncryptFileFromMemory(writer->GetOutputString(), writer->GetOutputStringLength(),filename);
+          albaDefaultEncryptFileFromMemory(m_OutputMemory, m_OutputMemorySize, filename);
+          ReleaseOutputMemory();
 #else
           albaErrorMacro("Encrypted data is not supported: Crypto library not linked to ALBA!");
           return ALBA_ERROR;
 #endif
         }
-        else
-        {
-          writer->SetFileName(filename);
-          writer->Write();
-          vtk_err = writer->GetErrorCode();
-          if (vtk_err == VTK_ERROR)
-          {
-            return ALBA_ERROR;
-          }
-#ifndef _DEBUG
-		  //file check is really slow in debug so is disabled
-          int chk_res = CheckFile(filename);
-          if (chk_res != ALBA_OK)
-          {
-            return ALBA_ERROR;
-          }
-#endif
-        }
+        else if (WriteData(data, filename) != ALBA_OK)
+          return ALBA_ERROR;
       }
       //writer->RemoveObserver(tag);
 
@@ -679,57 +723,54 @@ int albaVMEItemVTK::InternalStoreData(const char *url)
   return ALBA_NO_IO;
 }
 //-------------------------------------------------------------------------
-int albaVMEItemVTK::CheckFile(const char *filename)
-//-------------------------------------------------------------------------
+int albaVMEItemVTK::WriteData(vtkDataSet *data, const char *filename)
 {
-  // Check stored file correctness
-  vtkALBASmartPointer<vtkDataReader> file_chk;
-  file_chk->SetFileName(filename);
-  int res = file_chk->IsFileValid(m_DataType.GetCStr());
-  if (res == VTK_ERROR)
+  if (strcmp(GetDataFileExtension(), "vtk") == 0)
   {
-    albaMessage(_("File %s corrupted!!"), filename);
-    return ALBA_ERROR;
+    // VTK legacy format, to save files readable by old applications
+    vtkALBASmartPointer<vtkDataSetWriter> writer;
+    writer->SetInputData(data);
+    writer->SetFileTypeToBinary();
+    if (glo_VtkFileVersion != 0)
+      writer->SetFileVersion(glo_VtkFileVersion);
+    writer->SetHeader("# ALBA data file - albaVMEItemVTK output\n");
+    if (filename)
+      writer->SetFileName(filename);
+    else
+      writer->WriteToOutputStringOn();
+
+    if (!writer->Write() || writer->GetErrorCode())
+      return ALBA_ERROR;
+    if (filename == NULL)
+      m_OutputString.assign(writer->GetOutputString(), writer->GetOutputStringLength());
   }
-  std::string chk_result;
-  albaCalculateteChecksum(filename, chk_result);
-  m_ChecksumMD5 = chk_result.c_str();
-  if(!GetTagArray()->IsTagPresent("MD5Checksum"))
+  else
   {
-    albaTagItem ti;
-    ti.SetName("MD5Checksum");
-    GetTagArray()->SetTag(ti);
+    // VTK XML format: raw appended data with LZ4 compression, the fastest to write and read, and 64 bit headers for data over 4GB
+    vtkXMLWriter *writer = vtkXMLDataObjectWriter::NewWriter(data->GetDataObjectType());
+    writer->SetInputData(data);
+    writer->SetDataModeToAppended();
+    writer->EncodeAppendedDataOff();
+    writer->SetHeaderTypeToUInt64();
+    writer->SetCompressorTypeToLZ4();
+    if (filename)
+      writer->SetFileName(filename);
+    else
+      writer->WriteToOutputStringOn();
+
+    int res = writer->Write() && !writer->GetErrorCode();
+    if (res && filename == NULL)
+      m_OutputString = writer->GetOutputString();
+    writer->Delete();
+    if (!res)
+      return ALBA_ERROR;
   }
-  albaTagItem *md5tag = GetTagArray()->GetTag("MD5Checksum");
-  md5tag->SetValue(m_ChecksumMD5);
+
+  m_OutputMemory = m_OutputString.c_str();
+  m_OutputMemorySize = m_OutputString.size();
   return ALBA_OK;
 }
-//-------------------------------------------------------------------------
-int albaVMEItemVTK::CheckFile(const char *input_string, int input_len)
-//-------------------------------------------------------------------------
-{
-  vtkALBASmartPointer<vtkDataReader> file_chk;
-  file_chk->SetInputString(input_string, input_len);
-  file_chk->ReadFromInputStringOn();
-  int res = file_chk->IsFileValid(m_DataType.GetCStr());
-  if (res != 0)
-  {
-    albaMessage(_("String corrupted!!"));
-    return ALBA_ERROR;
-  }
-  std::string chk_result;
-  albaCalculateteChecksum(input_string, input_len, chk_result);
-  m_ChecksumMD5 = chk_result.c_str();
-  if(!GetTagArray()->IsTagPresent("MD5Checksum"))
-  {
-    albaTagItem ti;
-    ti.SetName("MD5Checksum");
-    GetTagArray()->SetTag(ti);
-  }
-  albaTagItem *md5tag = GetTagArray()->GetTag("MD5Checksum");
-  md5tag->SetValue(m_ChecksumMD5);
-  return ALBA_OK;
-}
+
 //-------------------------------------------------------------------------
 void albaVMEItemVTK::ReleaseData()
 //-------------------------------------------------------------------------
@@ -752,25 +793,14 @@ void albaVMEItemVTK::ErrorHandler(void *ptr)
 void albaVMEItemVTK::GetOutputMemory(const char *&out_str, int &size)
 //-------------------------------------------------------------------------
 {
-  if (m_DataWriter)
-  {
-    out_str = m_DataWriter->GetOutputString();
-    size = m_DataWriter->GetOutputStringLength();
-  }
-  else
-  {
-    out_str = NULL;
-    size = 0;
-  }
+  out_str = m_OutputMemory;
+  size = m_OutputMemorySize;
 }
 //-------------------------------------------------------------------------
-bool albaVMEItemVTK::StoreToArchive(wxZipOutputStream &zip)
+bool albaVMEItemVTK::StoreToArchive(albaZipArchive &zip)
 //-------------------------------------------------------------------------
 {
-  if (!zip.PutNextEntry(m_URL.GetCStr(), wxDateTime::Now(), m_OutputMemorySize) || !zip.Write(m_OutputMemory, m_OutputMemorySize))
-    return false;
-  bool write_res = zip.LastWrite() == m_OutputMemorySize;
-  return write_res;
+  return zip.AddEntry(m_URL, m_OutputMemory, m_OutputMemorySize);
 }
 
 //----------------------------------------------------------------------------
@@ -789,9 +819,9 @@ void albaVMEItemVTK::SetVTKFileVersion(int version)
 void albaVMEItemVTK::ReleaseOutputMemory()
 //-------------------------------------------------------------------------
 {
-  vtkDEL(m_DataWriter);
   vtkDEL(m_DataReader);
 
+  std::string().swap(m_OutputString);
   m_OutputMemory = NULL;
   m_OutputMemorySize = 0;
 }

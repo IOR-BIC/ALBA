@@ -57,7 +57,7 @@ class ALBA_EXPORT albaOpComputeInertialTensor: public albaOp
 {
 public:
   /** constructor */
-  albaOpComputeInertialTensor(const wxString &label = "ComputeInertialTensor");
+  albaOpComputeInertialTensor(const albaString &label = "ComputeInertialTensor");
   /** destructor */
   ~albaOpComputeInertialTensor();
 

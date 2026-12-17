@@ -58,6 +58,7 @@ public:
   CPPUNIT_TEST( GetStorageTest );
   CPPUNIT_TEST( MakeBakFileOnSaveTest );
   CPPUNIT_TEST( SetDirNameTest );
+  CPPUNIT_TEST( MSFSaveFormatTest );
 
   CPPUNIT_TEST_SUITE_END();
 
@@ -78,6 +79,7 @@ private:
   void SetGetFileNameTest();
   void GetRootTest();
   void GetStorageTest();
+  void MSFSaveFormatTest();
   void MakeBakFileOnSaveTest();
   void SetDirNameTest();
 

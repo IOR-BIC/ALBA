@@ -26,6 +26,7 @@
 #include "albaGuiTests.h"
 #include "albaGUISettingsAdvancedTest.h"
 #include "albaGUISettingsAdvanced.h"
+#include <wx/config.h>
 
 
 

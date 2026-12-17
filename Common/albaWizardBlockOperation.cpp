@@ -65,7 +65,7 @@ void albaWizardBlockOperation::SetViewToDelete( const char *View )
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockOperation::GetRequiredView()
+albaString albaWizardBlockOperation::GetRequiredView()
 //----------------------------------------------------------------------------
 {
   //return the required view
@@ -85,9 +85,9 @@ void albaWizardBlockOperation::VmeShowAdd( const char *path )
 //----------------------------------------------------------------------------
 {
   //push back the path of the vme showed before operation start
-  wxString wxPath;
-  wxPath=path;
-  m_VmeShow.push_back(wxPath);
+  albaString vmePath;
+  vmePath=path;
+  m_VmeShow.push_back(vmePath);
 }
 
 //----------------------------------------------------------------------------
@@ -95,9 +95,9 @@ void albaWizardBlockOperation::VmeHideAdd( const char *path )
 //----------------------------------------------------------------------------
 {
   //push back the path of the vme hided after operation end
-  wxString wxPath;
-  wxPath=path;
-  m_VmeHide.push_back(wxPath);
+  albaString vmePath;
+  vmePath=path;
+  m_VmeHide.push_back(vmePath);
 }
 
 
@@ -112,13 +112,13 @@ void albaWizardBlockOperation::ExcutionBegin()
   if (m_RequiredView!="")
   {
     //open or select the required view
-    GetViewManager()->ViewOpen(m_RequiredView.ToAscii());
+    GetViewManager()->ViewOpen(m_RequiredView.GetCStr());
   }
 
   ///////////////////////
   //Select the input VME for the operation
   if (m_SelectedVME)
-    m_SelectedVME=m_SelectedVME->GetByPath(m_VmeSelect.ToAscii());
+    m_SelectedVME=m_SelectedVME->GetByPath(m_VmeSelect.GetCStr());
   
   if (m_SelectedVME)
   {
@@ -129,7 +129,7 @@ void albaWizardBlockOperation::ExcutionBegin()
   else 
   {
     //If we cannot select the correct vme we need to abort the wizard
-    albaLogMessage("Wizard Error: unable to select VME, path:\"%s\" base:\"%s\"",m_VmeSelect.ToAscii(),m_SelectedVME->GetName());
+    albaLogMessage("Wizard Error: unable to select VME, path:\"%s\" base:\"%s\"",m_VmeSelect.GetCStr(),m_SelectedVME->GetName());
     Abort();
     //we stop execution now
     return;
@@ -148,7 +148,7 @@ void albaWizardBlockOperation::ExcutionBegin()
     for(int i=0;i<m_VmeShow.size();i++)
     {
       //detecting all other vme starting on selected vme and show it
-      albaVME *toShow=m_SelectedVME->GetByPath(m_VmeShow[i].ToAscii());
+      albaVME *toShow=m_SelectedVME->GetByPath(m_VmeShow[i].GetCStr());
       if (toShow != NULL)
         GetLogicManager()->VmeShow(toShow, true);
     }
@@ -186,7 +186,7 @@ void albaWizardBlockOperation::ExcutionEnd()
 }
 
 //----------------------------------------------------------------------------
-wxString albaWizardBlockOperation::GetRequiredOperation()
+albaString albaWizardBlockOperation::GetRequiredOperation()
 //----------------------------------------------------------------------------
 {
   //return the name of required operation

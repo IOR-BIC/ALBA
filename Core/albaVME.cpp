@@ -43,7 +43,6 @@
 #include "albaVMERoot.h"
 #include <assert.h>
 #include "albaStorage.h"
-#include "wx\tokenzr.h"
 #include "albaVMELandmarkCloud.h"
 #include "albaVMEFactory.h"
 #include <strstream>
@@ -369,6 +368,10 @@ int albaVME::SetParent(albaVME *parent)
 	 if (t<0)
     t=0;
 
+  // same time: pipes are already aligned, avoid a Modified() that re-executes the custom data pipes
+  if (t==m_CurrentTime)
+    return;
+
   m_CurrentTime = t;
 
   // Must keep a time variable also on the
@@ -384,7 +387,9 @@ int albaVME::SetParent(albaVME *parent)
   if (m_AbsMatrixPipe)
     m_AbsMatrixPipe->SetTimeStamp(t);
 
-  Modified();
+  // a VME constant in time does not change: Modified() would re-execute its pipes for nothing
+  if (IsAnimated())
+    Modified();
 }
 
 //-------------------------------------------------------------------------
@@ -1152,14 +1157,13 @@ albaVME *albaVME::FindInTreeByTag(const char *name, const char *value, int type)
 //-------------------------------------------------------------------------
 albaVME *albaVME::FindInTreeByName(const char *name, bool match_case, bool whole_word)
 {
-	wxString word_to_search;
-	word_to_search = name;
-	wxString myName = GetName();
+	albaString word_to_search = name;
+	albaString myName = GetName();
 
 	if (!match_case)
 	{
-		word_to_search.MakeLower();
-		myName.MakeLower();
+		word_to_search.ToLower();
+		myName.ToLower();
 	}
 
 	if (whole_word)
@@ -1171,7 +1175,7 @@ albaVME *albaVME::FindInTreeByName(const char *name, bool match_case, bool whole
 	}
 	else
 	{
-		if (myName.Find(word_to_search) != -1)
+		if (myName.FindFirst(word_to_search) != -1)
 		{
 			return this;
 		}
@@ -1862,16 +1866,11 @@ void albaVME::NodeOnEvent(albaEventBase *e)
 				std::stringstream ss1;
 
 				Print(ss1);
-				wxString message = ss1.str().c_str();
-
 				albaLogMessage("[VME PRINTOUT:]\n");
 
-				for (int pos = message.Find('\n'); pos >= 0; pos = message.Find('\n'))
-				{
-					wxString tmp = message.Mid(0, pos);
-					albaLogMessage(tmp.ToAscii());
-					message = message.Mid(pos + 1);
-				}
+				std::vector<albaString> lines = albaString(ss1.str().c_str()).Tokenize("\n");
+				for (int i = 0; i < lines.size(); i++)
+					albaLogMessage(lines[i].GetCStr());
 #else
 				std::strstream ss1, ss2;
 				Print(ss1);
@@ -1994,16 +1993,16 @@ void albaVME::UpdateId()
 //-------------------------------------------------------------------------
 albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 {
-	wxStringTokenizer tkz(path, wxT("/"));
+	std::vector<albaString> tokens = albaString(path).Tokenize("/");
 
 	albaVME *currentNode = this;
 	albaVME *tmpParent;
-	wxString tmpString;
+	albaString tmpString;
 	long tmpIndex;
 
-	while (tkz.HasMoreTokens() && currentNode != NULL)
+	for (int t = 0; t < tokens.size() && currentNode != NULL; t++)
 	{
-		wxString token = tkz.GetNextToken();
+		albaString &token = tokens[t];
 
 		if (token == "next")
 		{
@@ -2109,7 +2108,7 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 		else if (token.StartsWith("pair["))
 		{
 			//checking match bracket 
-			if (token[token.size() - 1] != ']')
+			if (token[token.Length() - 1] != ']')
 			{
 				albaLogMessage("Node path error: pair[] wrong format");
 				currentNode = NULL;
@@ -2117,7 +2116,7 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 			}
 
 			//getting the number substring
-			tmpString = token.SubString(5, token.size() - 2);
+			tmpString = token.SubString(5, token.Length() - 2);
 
 			tmpParent = currentNode->GetParent();
 			//Root case: root does not ave next
@@ -2129,14 +2128,12 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 			}
 
 			//Number checking
-			if (!tmpString.IsNumber())
+			if (!tmpString.ToLong(tmpIndex))
 			{
 				albaLogMessage("Node path error: wrong pair[] argument");
 				currentNode = NULL;
 				break;
 			}
-
-			tmpString.ToLong(&tmpIndex);
 
 			//Checking bounds
 			if (tmpIndex < 0 || tmpIndex > tmpParent->GetNumberOfChildren(onlyVisible) - 1)
@@ -2152,7 +2149,7 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 		else if (token.StartsWith("pair{"))
 		{
 			//checking match bracket 
-			if (token[token.size() - 1] != '}')
+			if (token[token.Length() - 1] != '}')
 			{
 				albaLogMessage("Node path error: pair{} wrong format");
 				currentNode = NULL;
@@ -2160,7 +2157,7 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 			}
 
 			//getting the number substring
-			tmpString = token.SubString(5, token.size() - 2);
+			tmpString = token.SubString(5, token.Length() - 2);
 
 			tmpParent = currentNode->GetParent();
 			//Root case: root does not ave next
@@ -2175,7 +2172,7 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 			tmpIndex = tmpParent->FindNodeIdx(tmpString, onlyVisible);
 			if (tmpIndex == -1)
 			{
-				albaLogMessage("Node path error: pair{%s}, not found", tmpString);
+				albaLogMessage("Node path error: pair{%s}, not found", tmpString.GetCStr());
 				currentNode = NULL;
 				break;
 			}
@@ -2186,7 +2183,7 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 		else if (token.StartsWith("child["))
 		{
 			//checking match bracket 
-			if (token[token.size() - 1] != ']')
+			if (token[token.Length() - 1] != ']')
 			{
 				albaLogMessage("Node path error: child[] wrong format");
 				currentNode = NULL;
@@ -2194,17 +2191,15 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 			}
 
 			//getting the number substring
-			tmpString = token.SubString(6, token.size() - 2);
+			tmpString = token.SubString(6, token.Length() - 2);
 
 			//Number checking
-			if (!tmpString.IsNumber())
+			if (!tmpString.ToLong(tmpIndex))
 			{
 				albaLogMessage("Node path error: wrong child[] argument");
 				currentNode = NULL;
 				break;
 			}
-
-			tmpString.ToLong(&tmpIndex);
 
 			//Checking bounds
 			if (tmpIndex < 0 || tmpIndex > currentNode->GetNumberOfChildren(onlyVisible) - 1)
@@ -2221,7 +2216,7 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 		else if (token.StartsWith("child{"))
 		{
 			//checking match bracket 
-			if (token[token.size() - 1] != '}')
+			if (token[token.Length() - 1] != '}')
 			{
 				albaLogMessage("Node path error: child{} wrong format");
 				currentNode = NULL;
@@ -2229,13 +2224,13 @@ albaVME * albaVME::GetByPath(const char *path, bool onlyVisible /*=true*/)
 			}
 
 			//getting the number substring
-			tmpString = token.SubString(6, token.size() - 2);
+			tmpString = token.SubString(6, token.Length() - 2);
 
 			//getting node index
 			tmpIndex = currentNode->FindNodeIdx(tmpString, onlyVisible);
 			if (tmpIndex == -1)
 			{
-				albaLogMessage("Node path error: pair{%s}, not found", tmpString);
+				albaLogMessage("Node path error: pair{%s}, not found", tmpString.GetCStr());
 				currentNode = NULL;
 				break;
 			}

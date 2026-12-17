@@ -27,7 +27,6 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUICheckListBox;
-class albaGUIFloatSlider;
 class albaGUIDialogPreview;
 class albaRWI;
 class albaVMEVolumeGray;
@@ -56,8 +55,11 @@ public:
 
 	albaTypeMacro(albaVMELabeledVolume,albaVME);
 
+  /** Return the name of the label (the first word of the label line). */
+  albaString GetLabelName(albaString &item);
+
   /** Return the value of the label. */
-  int GetLabelValue( wxString &item );  
+  int GetLabelValue( albaString &item );
 
   /**  Set a tag with the label values. */
   void SetLabelTag(albaString label, int component);
@@ -69,10 +71,10 @@ public:
   /*virtual*/ bool IsDataAvailable();
 
   /** Fill the vector of label. */
-  void FillLabelVector(wxString name, bool checked = true);
+  void FillLabelVector(albaString name, bool checked = true);
 
    /** Modify the vector of label. */
-  void ModifyLabelVector(int n, wxString name, bool checked);
+  void ModifyLabelVector(int n, albaString name, bool checked);
 
    /** Remove an item of the vector of label. */
   void RemoveItemLabelVector(int n);
@@ -127,16 +129,11 @@ protected:
     ID_EDIT_LABEL,
     ID_LABELS,
     ID_FIT,	
-    ID_SLICE,
     ID_SLICE_SLIDER,
-    ID_INCREASE_SLICE,
-    ID_DECREASE_SLICE,
     ID_OK,
     ID_CANCEL,
     ID_D_LABEL_NAME,
     ID_D_LABEL_VALUE,
-    ID_D_MIN,
-    ID_D_MAX,
     ID_SLIDER_MIN,
     ID_SLIDER_MAX,
     ID_LAST,
@@ -151,12 +148,6 @@ protected:
   /** Internally used to create a new instance of the GUI.*/
   virtual albaGUI *CreateGui();
   
-  wxSlider        *m_MinSlider;
-  wxSlider        *m_MaxSlider;
-
-  wxTextCtrl     *m_LabelNameCtrl;
-  wxTextCtrl     *m_LabelValueCtrl; 
-
   int m_MinAbsolute, m_MaxAbsolute;	
   int m_Min   , m_Max;
   int m_MinMin, m_MaxMin;
@@ -172,25 +163,23 @@ protected:
   bool m_DataCopied;
   
 
-  std::vector<wxString> m_LabelNameVector;
+  std::vector<albaString> m_LabelNameVector;
   std::vector<bool> m_CheckedVector;
 
 
   albaGUICheckListBox   *m_LabelCheckBox;  
   albaGUIDialogPreview  *m_Dlg;  
-  albaGUIFloatSlider    *m_SliceSlider;
+  albaGUI               *m_DlgGui;
   albaRWI            *m_Rwi;
   albaTagItem        *m_TagLabel;
   albaVME            *m_VolumeLink;
   albaTransform      *m_Transform;
 
-  wxString     m_LabelNameValue; 	
-  wxString     m_LabelValueValue;
+  albaString     m_LabelNameValue; 	
 
   double m_Slice;
   double m_SliceMin;
   double m_SliceMax;
-  double m_SliceStep;
   double m_Bounds[6];
 
   double        m_BBox[6];
@@ -198,7 +187,7 @@ protected:
   double        m_XVect[3];
   double        m_YVect[3];
   
-  wxString m_ItemLabel;
+  albaString m_ItemLabel;
 
   vtkWindowLevelLookupTable * m_LookUpTable;
   vtkWindowLevelLookupTable * m_LookUpTableColor;
@@ -245,9 +234,9 @@ protected:
   void UpdateSlice();  
 
   /** This method returns the min value from the label used as input. */
-  int GetMin( wxString &item );
+  int GetMin( albaString &item );
 
   /** This method returns the max value from the label used as input. */
-  int GetMax( wxString &item );
+  int GetMax( albaString &item );
 };
 #endif

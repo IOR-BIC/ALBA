@@ -33,7 +33,7 @@ class ALBA_EXPORT albaOpEmpty : public albaOp
 {
 public:
 	/** Constructor. */
-	albaOpEmpty(wxString label = "Op Empty");
+	albaOpEmpty(albaString label = "Op Empty");
 
 	/** Destructor. */
 	~albaOpEmpty();

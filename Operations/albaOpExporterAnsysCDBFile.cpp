@@ -25,6 +25,7 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpExporterAnsysCDBFile.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 
 #include "albaSmartPointer.h"
@@ -59,7 +60,7 @@ albaCxxTypeMacro(albaOpExporterAnsysCDBFile);
 #define max(a,b)  (((a) > (b)) ? (a) : (b))
 
 //----------------------------------------------------------------------------
-albaOpExporterAnsysCDBFile::albaOpExporterAnsysCDBFile(const wxString &label) :
+albaOpExporterAnsysCDBFile::albaOpExporterAnsysCDBFile(const albaString &label) :
 albaOpExporterAnsysCommon(label)
 {
 

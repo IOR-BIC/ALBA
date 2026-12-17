@@ -49,7 +49,7 @@ albaViewCompound doesn't have a Scenegraph, nor knowledge about VTK /sa albaView
 class ALBA_EXPORT albaViewCompound: public albaView
 {
 public:
-  albaViewCompound(const wxString &label = "View Compound", int num_row = 1, int num_col = 2);
+  albaViewCompound(const albaString &label = "View Compound", int num_row = 1, int num_col = 2);
   virtual ~albaViewCompound(); 
 
   albaTypeMacro(albaViewCompound, albaView);
@@ -114,7 +114,7 @@ public:
 	virtual void SetWindowSize(int w, int h);;
 
 	/** On size event*/
-  virtual void OnSize(wxSizeEvent &event);
+  virtual void OnSize(int width, int height);
 
   /** IDs for the GUI */
   enum VIEWCOMPOUND_WIDGET_ID
@@ -142,7 +142,7 @@ public:
 
   /** 
   Return a pointer to the image of all sub-views.*/
-  void GetImage(wxBitmap &bmp, int magnification = 1);
+  void GetImage(vtkImageData *image, int magnification = 1);
 
 
   /** 
@@ -184,10 +184,10 @@ public:
   /** Called to update all components that depends on Application Options.*/
   virtual void OptionsUpdate();
 
-	virtual void SetBackgroundColor(wxColor color);
+	virtual void SetBackgroundColor(albaColor color);
 
-	void SetSubViewBackgroundColor(int subView, wxColor color);
-	wxColor GetSubViewBackgroundColor(int subView);
+	void SetSubViewBackgroundColor(int subView, albaColor color);
+	albaColor GetSubViewBackgroundColor(int subView);
 
 
 	/** Returns LayoutConfiguration */
@@ -220,9 +220,9 @@ protected:
   int m_SubViewMaximized;  ///< contain the id of the sub-view to be maximized. -1 means that all sub-views are in normal size
   int m_LinkSubView;
 
-  wxSize  m_Size; ///< size of the compound view
+  int m_Width;  ///< width of the compound view
+  int m_Height; ///< height of the compound view
   albaGUI *m_GuiView;
-  wxWindow *m_GuiViewWindow;
 
 
   std::vector<albaView *> m_ChildViewList; ///< Child views vector

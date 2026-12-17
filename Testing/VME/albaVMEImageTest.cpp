@@ -69,6 +69,7 @@ void albaVMEImageTest::BeforeTest()
 //----------------------------------------------------------------------------
 {
   m_VmeRoot = NULL;
+  InitializeRenderWindow();
 }
 
 //----------------------------------------------------------------------------
@@ -104,21 +105,11 @@ void albaVMEImageTest::TestSetData()
 void albaVMEImageTest::TestVMEImageVisualization()
 //----------------------------------------------------------------------------
 {
-  vtkALBASmartPointer<vtkRenderWindow> renWin;
-  vtkALBASmartPointer<vtkRenderer> renderer;
-  vtkALBASmartPointer<vtkRenderWindowInteractor> iren;
+  m_Renderer->RemoveAllViewProps();
   vtkALBASmartPointer<vtkActor> actor;
   vtkALBASmartPointer<vtkDataSetMapper> mapper;
   actor->SetMapper(mapper);
-  renderer->AddActor(actor);
-
-  renWin->AddRenderer(renderer);
-  iren->SetRenderWindow(renWin);
-
-  renderer->SetBackground(0.1, 0.1, 0.1);
-  renWin->SetSize(640, 480);
-  renWin->SetPosition(400,0);
-  renWin->StereoCapableWindowOn();
+  m_Renderer->AddActor(actor);
 
   albaSmartPointer<albaVMEImage> imageVME;
 
@@ -142,7 +133,7 @@ void albaVMEImageTest::TestVMEImageVisualization()
   mapper->SetScalarModeToDefault();
   mapper->SetScalarRange(scalars->GetRange());
 
-  renWin->Render();
+  m_RenderWindow->Render();
 }
 
 //----------------------------------------------------------------------------
@@ -162,17 +153,7 @@ int albaVMEImageTest::PlayTree(albaVMERoot *root, bool ignoreVisibleToTraverse)
   // Test display of generic VME tree of surfaces
   //
 
-  vtkALBASmartPointer<vtkRenderWindow> renWin;
-  vtkALBASmartPointer<vtkRenderer> renderer;
-  vtkALBASmartPointer<vtkRenderWindowInteractor> iren;
-
-  renWin->AddRenderer(renderer);
-  iren->SetRenderWindow(renWin);
-
-  renderer->SetBackground(0.1, 0.1, 0.1);
-  renWin->SetSize(640, 480);
-  renWin->SetPosition(400,0);
-  renWin->StereoCapableWindowOn();
+  m_Renderer->RemoveAllViewProps();
 
   albaVMEIterator *iter=root->NewIterator();
   iter->IgnoreVisibleToTraverse(ignoreVisibleToTraverse);
@@ -197,7 +178,7 @@ int albaVMEImageTest::PlayTree(albaVMERoot *root, bool ignoreVisibleToTraverse)
         CPPUNIT_ASSERT(clientdata!=NULL);
         clientdata->m_Prop3D=vmeasm;
 
-        renderer->AddActor(vmeasm);
+        m_Renderer->AddActor(vmeasm);
       }
       else
       {
@@ -252,9 +233,8 @@ int albaVMEImageTest::PlayTree(albaVMERoot *root, bool ignoreVisibleToTraverse)
     // Update time into all the tree
     root->SetTreeTime(t*spacing);
 
-    renderer->ResetCameraClippingRange();
-    renWin->Render();
-    //iren->Start();
+    m_Renderer->ResetCameraClippingRange();
+    m_RenderWindow->Render();
   }
 
   // this destroy m_VmeRoot also... 

@@ -39,7 +39,7 @@ Extract data is based on geometric connectivity.*/
 class ALBA_EXPORT albaOpConnectivitySurface: public albaOp
 {
 public:
-	albaOpConnectivitySurface(const wxString &label = "Connectivity Surface");
+	albaOpConnectivitySurface(const albaString &label = "Connectivity Surface");
 	~albaOpConnectivitySurface(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 

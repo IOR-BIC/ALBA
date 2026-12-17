@@ -46,7 +46,7 @@ albaCxxTypeMacro(albaOpDecimateSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpDecimateSurface::albaOpDecimateSurface(const wxString label) :
+albaOpDecimateSurface::albaOpDecimateSurface(const albaString label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

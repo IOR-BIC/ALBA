@@ -62,8 +62,11 @@ void albaDataPipeInterpolator::SetTimeStamp(albaTimeStamp time)
     return;
 
   m_CurrentTime=time;
-  // Do not call Modified(), to avoid the pipeline
-  // to be automatically updated
+
+  // Modified() only when the new time selects another item: data constant in time does not re-execute the pipeline
+  albaVMEGenericAbstract *vme=(albaVMEGenericAbstract *)m_VME;
+  if (vme && vme->GetDataVector() && vme->GetDataVector()->GetItemBefore(time)!=m_CurrentItem)
+    Modified();
 }
 
 //----------------------------------------------------------------------------
@@ -133,6 +136,24 @@ void albaDataPipeInterpolator::UpdateBounds()
         m_Bounds.DeepCopy(m_CurrentItem->GetBounds());
     }
   }
+}
+
+//------------------------------------------------------------------------------
+void albaDataPipeInterpolator::GetBoundsAt(albaTimeStamp t, albaOBB &bounds)
+//------------------------------------------------------------------------------
+{
+  if (t==m_CurrentTime)
+  {
+    Superclass::GetBoundsAt(t,bounds);
+    return;
+  }
+
+  albaVMEGenericAbstract *vme=(albaVMEGenericAbstract *)m_VME;
+  albaVMEItem *item = vme && vme->GetDataVector() ? vme->GetDataVector()->GetItemBefore(t) : NULL;
+  if (item)
+    item->GetBounds(bounds);
+  else
+    bounds.Reset();
 }
 
 //------------------------------------------------------------------------------

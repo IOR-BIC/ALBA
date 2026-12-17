@@ -43,8 +43,8 @@ public:
 	/** Edit Measure*/
 	virtual void EditMeasure(int index, double *point);
 
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 protected:
 

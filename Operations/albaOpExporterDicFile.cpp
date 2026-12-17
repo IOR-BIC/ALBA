@@ -26,6 +26,7 @@
 #include "albaOpExporterDicFile.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUI.h"
 #include "vtkALBASmartPointer.h"
 #include "albaVMELandmarkCloud.h"
@@ -53,7 +54,7 @@ albaCxxTypeMacro(albaOpExporterDicFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterDicFile::albaOpExporterDicFile(const wxString &label) :
+albaOpExporterDicFile::albaOpExporterDicFile(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {
@@ -65,7 +66,6 @@ albaOp(label)
 	m_Binary        = 1;
 	m_ABSMatrixFlag = 0;
 
-	m_ForceUnsignedShortScalarOutputForStructuredPoints = false;
 }
 //----------------------------------------------------------------------------
 albaOpExporterDicFile::~albaOpExporterDicFile()

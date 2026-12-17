@@ -55,7 +55,7 @@ albaGUI *albaVMEOutputWrappedMeter::CreateGui()
 
   albaVMEWrappedMeter *wrappedMeter = (albaVMEWrappedMeter *)m_VME;
   m_Distance = wrappedMeter->GetDistance();
-  m_Gui->Label(_("Distance:"), &m_Distance, true);
+  m_Gui->Label("Distance:", &m_Distance, true);
 
 	double *coordinateFIRST = NULL;
 	double *coordinateLAST = NULL;
@@ -77,11 +77,11 @@ albaGUI *albaVMEOutputWrappedMeter::CreateGui()
     m_MiddlePoints[m_MiddlePoints.size()-1] = albaString::Format("%.2f %.2f %.2f", coordinateLAST[0], coordinateLAST[1], coordinateLAST[2]);
 
   
-	m_Gui->Label(_("First mp:"), &m_MiddlePoints[0], true);
-	m_Gui->Label(_("Last mp:"), &m_MiddlePoints[m_MiddlePoints.size()-1], true);
+	m_Gui->Label("First mp:", &m_MiddlePoints[0], true);
+	m_Gui->Label("Last mp:", &m_MiddlePoints[m_MiddlePoints.size()-1], true);
 
   m_Angle = wrappedMeter->GetAngle();
-  m_Gui->Label(_("Angle:"), &m_Angle, true);
+  m_Gui->Label("Angle:", &m_Angle, true);
 	m_Gui->Divider();
 
   return m_Gui;

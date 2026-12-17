@@ -60,7 +60,7 @@ void albaWizardBlockTypeCheckTest::TestAcceptList()
   block.AddAcceptedType("albaVMEVolumeGray");
   block.AddAcceptedType("albaVMEPolylineGraph");
 
-  std::vector < wxString > *listShow=block.GetAcceptedTypeList();
+  std::vector < albaString > *listShow=block.GetAcceptedTypeList();
 
   CPPUNIT_ASSERT(listShow->size()==3);
   CPPUNIT_ASSERT((*listShow)[0]=="albaVMESurface");

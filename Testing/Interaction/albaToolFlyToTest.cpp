@@ -40,7 +40,7 @@ public:
 
   albaFlyToTestView() : albaView("flyToTestView") {m_CanPick = true; m_CameraUpdates = 0;};
 
-  virtual void SetBackgroundColor(wxColor color) {};
+  virtual void SetBackgroundColor(albaColor color) {};
   virtual void CameraUpdate() {m_CameraUpdates++;};
 
   virtual bool Pick(int x, int y)

@@ -28,6 +28,7 @@
 #include "albaWizardManager.h"
 #include <cppunit/config/SourcePrefix.h>
 #include "albaWizard.h"
+#include <wx/config.h>
 
 //----------------------------------------------------------------------------
 void albaWizardManagerTest::AfterTest()

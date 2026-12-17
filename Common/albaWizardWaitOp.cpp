@@ -38,8 +38,8 @@ albaCxxTypeMacro(albaWizardWaitOp);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaWizardWaitOp::albaWizardWaitOp(const wxString &label) :
-albaOp(label)
+albaWizardWaitOp::albaWizardWaitOp(const albaString &label) :
+albaOp(label.GetCStr())
 //----------------------------------------------------------------------------
 {
   m_OpType	= OPTYPE_OP;
@@ -80,7 +80,7 @@ void albaWizardWaitOp::OpRun()
   m_Gui->Label("");
 
   //exit op button
-  m_Gui->TwoButtons(wxCANCEL,wxOK,"Cancel","To next step");
+  m_Gui->TwoButtons(ID_CANCEL, ID_NEXT_STEP, "Cancel", "To next step");
     
   m_Gui->Divider();
 
@@ -96,13 +96,13 @@ void albaWizardWaitOp::OnEvent(albaEventBase *alba_event)
   {
     switch(e->GetId())
     {
-    case wxOK:
+    case ID_NEXT_STEP:
 		{
 			//exit operation
 			OpStop(OP_RUN_OK);
 		}
     break;
-    case wxCANCEL:
+    case ID_CANCEL:
 		{
 			//exit operation
 			OpStop(OP_RUN_CANCEL);

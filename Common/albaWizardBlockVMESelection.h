@@ -46,13 +46,13 @@ public:
   void SetWindowTitle(const char *Title);
 
   /** Get The title of the selection window */
-  wxString GetWindowTitle(){return m_Title;};
+  albaString GetWindowTitle(){return m_Title;};
 
   /** Set The title of the selection window */
   void SetAcceptedVME(const char *VME);
 
   /** Set The title of the selection window */
-  wxString GetAcceptedVME(){return m_AcceptedVME;};
+  albaString GetAcceptedVME(){return m_AcceptedVME;};
 
   
 protected:
@@ -65,8 +65,8 @@ protected:
 
 private:
 
-  wxString m_AcceptedVME;
-  wxString m_Title;
-  wxString m_Description;
+  albaString m_AcceptedVME;
+  albaString m_Title;
+  albaString m_Description;
 };
 #endif

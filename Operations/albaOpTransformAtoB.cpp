@@ -39,7 +39,7 @@ albaCxxTypeMacro(albaOpTransformAtoB);
 
 
 //----------------------------------------------------------------------------
-albaOpTransformAtoB::albaOpTransformAtoB(wxString label) :albaOp(label)
+albaOpTransformAtoB::albaOpTransformAtoB(albaString label) :albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
 	m_Canundo = true;

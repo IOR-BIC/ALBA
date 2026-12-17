@@ -25,6 +25,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class vtkDoubleArray;
+class albaGUIListBox;
 class vtkALBAFillingHole;
 class albaVMEPointCloud;
 class vtkStaticCleanPolyData;
@@ -35,7 +36,7 @@ class vtkStaticCleanPolyData;
 class ALBA_EXPORT albaOpVOIDensity: public albaOp
 {
 public:
-	albaOpVOIDensity(const wxString &label = "VOIDensity");
+	albaOpVOIDensity(const albaString &label = "VOIDensity");
 	~albaOpVOIDensity(); 
 	virtual void OnEvent(albaEventBase *alba_event);
 
@@ -171,7 +172,7 @@ protected:
 	double				m_Median;
 	albaString		m_SurfaceAreaString;
 	double				m_SurfaceArea;
-	wxListBox			*m_VoxelList;
+	albaGUIListBox			*m_VoxelList;
 	int						m_EvaluateInSubRange;
 	double				m_SubRange[2];
 	int						m_CreateSegOutput;

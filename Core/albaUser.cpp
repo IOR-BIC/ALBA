@@ -23,9 +23,8 @@
 //----------------------------------------------------------------------------
 
 #include "albaUser.h"
-#include <wx/stdpaths.h>
-#include <wx/tokenzr.h>
-#include <wx/ffile.h>
+#include "albaGUIDecl.h"
+#include <sstream>
 #include "albaCrypt.h"
 #include "albaDecl.h"
 #include "albaGUIDialogLogin.h"
@@ -52,17 +51,17 @@ albaUser::~albaUser()
 {
 }
 //----------------------------------------------------------------------------
-int albaUser::ShowLoginDialog()
+bool albaUser::ShowLoginDialog()
 //----------------------------------------------------------------------------
 {
   if (!m_Initialized)
   {
     InitializeUserInformations();
   }
-  albaGUIDialogLogin login_dialog(_("User authentication"));
+  albaGUIDialogLogin login_dialog("User authentication");
   login_dialog.SetUserCredentials(m_Username, m_Password, m_ProxyFlag, m_ProxyHost, m_ProxyPort, m_RememberCredentials);
   int result = login_dialog.ShowModal();
-  if(result != wxID_OK) return wxID_CANCEL;
+  if(result != albaDIALOG_OK) return false;
   m_Username = login_dialog.GetUser();
   m_Password = login_dialog.GetPwd();
   m_ProxyFlag = login_dialog.GetProxyFlag();
@@ -70,7 +69,7 @@ int albaUser::ShowLoginDialog()
   m_ProxyPort = login_dialog.GetProxyPort();
   m_RememberCredentials = login_dialog.GetRememberUserCredentials();
   UpdateUserCredentialsFile();
-  return wxID_OK;
+  return true;
 }
 //----------------------------------------------------------------------------
 bool albaUser::CheckUserCredentials()
@@ -83,7 +82,7 @@ bool albaUser::CheckUserCredentials()
   bool res = true;
   if (m_Username.IsEmpty() && m_Password.IsEmpty())
   {
-    res = ShowLoginDialog() != wxID_CANCEL;
+    res = ShowLoginDialog();
   }
   // Check only username and not password.
   // This can be valid for anonymous (or guest) user without password
@@ -104,8 +103,8 @@ void albaUser::InitializeUserInformations()
   // if not initialized, m_UserHome will be initialized to the LocalSettings user folder.
   InitUserInfoHome();
 
-  wxString credentials = "";
-  if (wxFileExists(m_UserInfoFile.GetCStr()))
+  albaString credentials = "";
+  if (albaFileExists(m_UserInfoFile))
   {
 #ifdef ALBA_USE_CRYPTO
     bool decrypt_success = false;
@@ -115,14 +114,15 @@ void albaUser::InitializeUserInformations()
     if (!decrypt_success)
 
     {
-      albaLogMessage(_("Error on Decryption!!"));
+      albaLogMessage("Error on Decryption!!");
       return;
     }
     credentials = decrypt_credentials.c_str();
 #else
-    wxFFile f_in(m_UserInfoFile.GetCStr(), "r");
-    f_in.ReadAll(&credentials);
-    f_in.Close();
+    std::ifstream f_in(m_UserInfoFile.GetCStr());
+    std::stringstream content;
+    content << f_in.rdbuf();
+    credentials = content.str().c_str();
 #endif
   }
 
@@ -134,24 +134,17 @@ void albaUser::InitializeUserInformations()
     albaString proxyPort;
     albaString useProxy;
     
-    wxStringTokenizer tkz(credentials, "\n");
-    usr = tkz.GetNextToken();
-    if (tkz.HasMoreTokens())
-    {
-      pwd = tkz.GetNextToken();
-    }
-    if (tkz.HasMoreTokens())
-    {
-      proxyHost = tkz.GetNextToken();
-    }
-    if (tkz.HasMoreTokens())
-    {
-      proxyPort = tkz.GetNextToken();
-    }
-    if (tkz.HasMoreTokens())
-    {
-      useProxy = tkz.GetNextToken();
-    }
+    std::vector<albaString> lines = credentials.Tokenize("\n");
+    if (lines.size() > 0)
+      usr = lines[0];
+    if (lines.size() > 1)
+      pwd = lines[1];
+    if (lines.size() > 2)
+      proxyHost = lines[2];
+    if (lines.size() > 3)
+      proxyPort = lines[3];
+    if (lines.size() > 4)
+      useProxy = lines[4];
 
     m_Username = usr;
     m_Password = pwd;
@@ -162,7 +155,7 @@ void albaUser::InitializeUserInformations()
   }
   else
   {
-    m_Username = wxGetUserName();
+    m_Username = albaGetUserName();
     m_Password = "";
     m_RememberCredentials = 0;
   }
@@ -262,7 +255,7 @@ void albaUser::UpdateUserCredentialsFile()
 {
   if (m_RememberCredentials != 0)
   {
-    wxString credentials;
+    albaString credentials;
     credentials = m_Username;
     credentials << "\n";
     credentials << m_Password;
@@ -274,20 +267,19 @@ void albaUser::UpdateUserCredentialsFile()
     credentials << m_ProxyFlag;
 #ifdef ALBA_USE_CRYPTO
     bool encrypt_success = false;
-    encrypt_success = albaDefaultEncryptFileFromMemory(credentials.ToAscii(), credentials.Length(), m_UserInfoFile.GetCStr());
+    encrypt_success = albaDefaultEncryptFileFromMemory(credentials.GetCStr(), credentials.Length(), m_UserInfoFile.GetCStr());
     if (!encrypt_success)
     {
-      albaLogMessage(_("Error on Encryption!!"));
+      albaLogMessage("Error on Encryption!!");
     }
 #else
-    wxFFile f_out(m_UserInfoFile.GetCStr(), "w");
-    f_out.Write(credentials);
-    f_out.Close();
+    std::ofstream f_out(m_UserInfoFile.GetCStr());
+    f_out << credentials.GetCStr();
 #endif
   }
   else
   {
-    wxRemoveFile(m_UserInfoFile.GetCStr());
+    albaRemoveFile(m_UserInfoFile);
   }
 }
 //----------------------------------------------------------------------------
@@ -295,10 +287,10 @@ void albaUser::InitUserInfoHome()
 //----------------------------------------------------------------------------
 {
   
-  m_UserHome = wxStandardPaths::Get().GetUserLocalDataDir();
-  if (!wxDirExists(m_UserHome.GetCStr()))
+  m_UserHome = albaGetUserLocalDataDir();
+  if (!albaDirExists(m_UserHome))
   {
-    wxMkdir(m_UserHome.GetCStr());
+    albaMkdir(m_UserHome);
   }
   m_UserInfoFile = m_UserHome;
   m_UserInfoFile << "/.usrInfo";

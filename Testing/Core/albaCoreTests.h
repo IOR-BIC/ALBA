@@ -72,7 +72,7 @@ class albaOpDummyHelper: public albaOp
 //-------------------------------------------------------------------------
 {
 public:
-	albaOpDummyHelper(wxString label = "DummyOp",  bool canundo = false, int opType = OPTYPE_OP, bool inputPreserving = false);
+	albaOpDummyHelper(albaString label = "DummyOp",  bool canundo = false, int opType = OPTYPE_OP, bool inputPreserving = false);
 };
 
 //----------------------------------------------------------------------------

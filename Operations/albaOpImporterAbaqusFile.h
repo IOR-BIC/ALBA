@@ -69,7 +69,7 @@ struct AbaqusPart
 class ALBA_EXPORT albaOpImporterAbaqusFile : public albaTextFileReaderHelper, public albaOpImporterFile
 {
 public:
-  albaOpImporterAbaqusFile(const wxString &label = "AbaqusImporter");
+  albaOpImporterAbaqusFile(const albaString &label = "AbaqusImporter");
   ~albaOpImporterAbaqusFile(); 
 
   albaTypeMacro(albaOpImporterAbaqusFile, albaOpImporterFile);

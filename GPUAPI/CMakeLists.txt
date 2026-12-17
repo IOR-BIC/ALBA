@@ -4,12 +4,6 @@ PROJECT(GPUAPI)
 SET(PROJECT_SRCS
 	GPU_OGL.cpp
 	GPU_OGL.h
-	FBO/framebufferObject.cpp
-	FBO/framebufferObject.h
-	FBO/glErrorUtil.cpp
-	FBO/glErrorUtil.h
-	FBO/renderbuffer.cpp
-	FBO/renderbuffer.h
 	GLEW/glew.h
 	GLEW/glxew.h
 	GLEW/wglew.h

@@ -28,6 +28,10 @@
 #include "albaMatrix.h"
 #include "albaVME.h"
 #include "albaGUI.h"
+#include "albaGUIViewWin.h"
+#include "albaGUIViewPage.h"
+#include "albaGUIViewArea.h"
+#include "albaColor.h"
 
 #include "vtkALBAAssembly.h"
 #include "vtkCellPicker.h"
@@ -43,7 +47,7 @@ albaCxxAbstractTypeMacro(albaView);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaView::albaView(const wxString &label)
+albaView::albaView(const albaString &label)
 {
 	m_Label					= label;
   m_Name					= "";
@@ -64,7 +68,7 @@ albaView::albaView(const wxString &label)
   m_PickedVME         = NULL;
   m_PickedPosition[0] = m_PickedPosition[1] = m_PickedPosition[2] = 0.0;
 
-	m_BackgroundColor = wxColour(DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255);
+	m_BackgroundColor = albaColor(DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255, DEFAULT_BG_COLOR * 255);
 
 	m_CanSpin = true;
   m_HTMLText = "";
@@ -101,6 +105,80 @@ void albaView::OnEvent(albaEventBase *alba_event)
 
     }
   }
+}
+
+//----------------------------------------------------------------------------
+void albaView::SetSize(int width, int height, int x, int y)
+{
+  if (m_Win == NULL)
+    return;
+  if (x == -1 || y == -1)
+    m_Win->SetSize(width, height);
+  else
+    m_Win->SetSize(x, y, width, height);
+}
+//----------------------------------------------------------------------------
+void albaView::ShowInsideView(albaView *container)
+{
+  if (m_Win == NULL || container->m_Win == NULL)
+    return;
+  m_Win->Reparent(container->m_Win);
+  m_Win->Show(true);
+}
+//----------------------------------------------------------------------------
+bool albaView::ClosePage(bool force)
+{
+  albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(m_Frame);
+  if (page == NULL)
+    return false;
+  page->Close(force);
+  return true;
+}
+//----------------------------------------------------------------------------
+void albaView::ActivatePage()
+{
+  albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(m_Frame);
+  if (page)
+    page->GetViewArea()->ActivateView(page);
+}
+//----------------------------------------------------------------------------
+void albaView::CloseFrame()
+{
+  if (m_Frame == NULL)
+    return;
+  m_Frame->Show(false);
+  m_Frame->Close();
+}
+//----------------------------------------------------------------------------
+void albaView::DestroyFrame()
+{
+  if (m_Frame)
+    m_Frame->Destroy();
+}
+//----------------------------------------------------------------------------
+void albaView::CreateContainerWindow(const albaColor &background)
+{
+  albaGUIViewWin *w = new albaGUIViewWin(albaGetFrame(), -1);
+  w->SetBackgroundColour(wxColour(background.GetRed(), background.GetGreen(), background.GetBlue()));
+  w->m_Owner = this;
+  w->Show(false);
+  m_Win = w;
+}
+
+//----------------------------------------------------------------------------
+void albaView::GetSize(int &width, int &height)
+{
+  width = height = 0;
+  if (m_Win)
+    m_Win->GetSize(&width, &height);
+}
+
+//----------------------------------------------------------------------------
+void albaView::GetPosition(int &x, int &y)
+{
+  x = y = 0;
+  if (m_Win)
+    m_Win->GetPosition(&x, &y);
 }
 
 //-------------------------------------------------------------------------

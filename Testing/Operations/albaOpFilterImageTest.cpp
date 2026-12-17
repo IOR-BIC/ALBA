@@ -29,13 +29,13 @@
 #include "vtkALBASmartPointer.h"
 #include "albaVMEImage.h"
 #include "albaOpFilterImage.h"
-#include "vtkStructuredPointsReader.h"
-#include "vtkStructuredPoints.h"
+#include "vtkDataSetReader.h"
+#include "vtkImageData.h"
 
 //----------------------------------------------------------------------------
 void albaOpFilterImageTest::BeforeTest()
 {
-	vtkStructuredPointsReader *preader = NULL;
+	vtkDataSetReader *preader = NULL;
 
 	albaString fileName = ALBA_DATA_ROOT;
 	fileName << "/ImageFilters\\TestImage.vtk";

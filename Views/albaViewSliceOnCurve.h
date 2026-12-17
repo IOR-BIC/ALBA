@@ -47,7 +47,7 @@ class ALBA_EXPORT albaViewSliceOnCurve: public albaViewCompound
 {
 public:
 
-  albaViewSliceOnCurve(wxString label = "View Slice on Curve");
+  albaViewSliceOnCurve(albaString label = "View Slice on Curve");
   virtual ~albaViewSliceOnCurve(); 
 
   albaTypeMacro(albaViewSliceOnCurve, albaViewCompound);

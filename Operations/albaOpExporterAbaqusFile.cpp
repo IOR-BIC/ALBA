@@ -22,6 +22,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 
 #include "albaOpExporterAbaqusFile.h"
 
@@ -57,7 +58,7 @@ albaCxxTypeMacro(albaOpExporterAbaqusFile);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpExporterAbaqusFile::albaOpExporterAbaqusFile(const wxString &label) :
+albaOpExporterAbaqusFile::albaOpExporterAbaqusFile(const albaString &label) :
 	albaOpExporterFEMCommon(label)
 {
 	m_OpType = OPTYPE_EXPORTER;

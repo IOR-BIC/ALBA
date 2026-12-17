@@ -39,9 +39,6 @@ class vtkALBARemoveCellsFilterTest : public albaTest
     void TestMarkCell();
     void TestRemoveMarkedCells();
   	void TestUndoMarks();
-
-    void RenderData(vtkPolyData *data);
-    
 };
 
 #endif

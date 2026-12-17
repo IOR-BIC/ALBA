@@ -21,6 +21,7 @@
 // includes :
 //----------------------------------------------------------------------------
 #include "albaEvent.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaGUISettings.h"
 #include "albaServiceClient.h"
@@ -33,6 +34,7 @@ class albaVMERoot;
 class albaView;
 class albaGUIViewPanel;
 class albaRWIBase;
+class albaGUIMainFrame;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
@@ -61,8 +63,8 @@ public:
  ~albaViewManager(); 
   virtual void OnEvent(albaEventBase *alba_event);
 
-  /** Fill the main men� with plugged views. */
-	void FillMenu (wxMenu* menu);
+  /** Add the plugged views to the menu of the frame at the given path */
+	void FillMenu(albaGUIMainFrame *frame, const char *path);
 
   /** Check if the view 'v' should be hidden from the 'View' menu.*/
   bool IsVisibleInMenu(albaView* v);
@@ -95,7 +97,7 @@ public:
   virtual albaView *ViewCreate(int id) override;
   
 	/** Create a view given the type. */
-  virtual albaView *ViewCreate(wxString label);
+  virtual albaView *ViewCreate(albaString label);
   
 	/** Insert the view into the view-list, fill the view with the vme tree and select the selected vme. */
   void ViewInsert(albaView *view);
@@ -179,7 +181,7 @@ protected:
 
 	albaGUI *m_SettingsGui;
 
-	wxColour m_ViewColorBackground;
+	albaColor m_ViewColorBackground;
 	int m_ViewOpenOnlyOne;
 	int m_SkipCameraUpdate; ///< nesting level of EnableCameraUpdateSkip
 	bool m_CameraUpdateRequested; ///< true when a camera update arrived during a skip

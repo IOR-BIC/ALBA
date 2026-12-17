@@ -27,6 +27,7 @@
 #include "albaCommonTests.h"
 #include "albaWizardSettings.h"
 #include "albaWizardSettingsTest.h"
+#include <wx/config.h>
 
 
 

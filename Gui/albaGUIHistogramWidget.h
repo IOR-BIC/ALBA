@@ -48,6 +48,8 @@ public:
   /** Constructor */
   albaGUIHistogramWidget(wxWindow* parent, wxWindowID id = -1, const wxPoint& pos = wxDefaultPosition, 
            const wxSize& size = wxSize(400,300), long style = wxTAB_TRAVERSAL /*| wxSUNKEN_BORDER */, bool showThresholds = false);
+  /** Creates a widget of the given size. */
+  albaGUIHistogramWidget(wxWindow* parent, int id, int width, int height, bool showThresholds);
   /** Destructor. */
   virtual ~albaGUIHistogramWidget();
 

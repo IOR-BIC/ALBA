@@ -27,6 +27,7 @@
 
 #include "albaDecl.h"
 #include "albaGUI.h"
+#include <wx/config.h>
 
 //#include "albaMemDbg.h"
 
@@ -87,4 +88,18 @@ void albaGUISettings::InitializeSettings()
   }
   m_Config->Flush();
 */
+}
+//----------------------------------------------------------------------------
+bool albaGUISettings::ReadSetting(const char *key, int &value)
+{
+  if (m_Config->Read(key, &value))
+    return true;
+  WriteSetting(key, value);
+  return false;
+}
+//----------------------------------------------------------------------------
+void albaGUISettings::WriteSetting(const char *key, int value)
+{
+  m_Config->Write(key, value);
+  m_Config->Flush();
 }

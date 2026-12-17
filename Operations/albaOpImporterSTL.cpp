@@ -26,6 +26,7 @@
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaTagItem.h"
 #include "albaTagArray.h"
 #include "albaVME.h"
@@ -46,7 +47,7 @@ albaCxxTypeMacro(albaOpImporterSTL);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpImporterSTL::albaOpImporterSTL(const wxString &label) :albaOpImporterFile(label)
+albaOpImporterSTL::albaOpImporterSTL(const albaString &label) :albaOpImporterFile(label)
 {
 	SetWildc("Stereo Litography (*.stl)|*.stl");
   m_OpType  = OPTYPE_IMPORTER;

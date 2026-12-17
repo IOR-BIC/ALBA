@@ -47,7 +47,7 @@ typedef struct ExportElementStruct
 class ALBA_EXPORT albaOpExporterAnsysCommon : public albaOpExporterFEMCommon
 {
 public:
-	albaOpExporterAnsysCommon(const wxString &label = "albaOpExporterAnsysCommon");
+	albaOpExporterAnsysCommon(const albaString &label = "albaOpExporterAnsysCommon");
 	~albaOpExporterAnsysCommon(); 
 
 	albaAbstractTypeMacro(albaOpExporterAnsysCommon, albaOpExporterFEMCommon);

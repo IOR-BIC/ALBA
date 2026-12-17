@@ -85,6 +85,7 @@
 #include "albaOpImporterVRMLTest.h"
 #include "albaOpImporterVTKTest.h"
 #include "albaOpImporterVTKXMLTest.h"
+#include "albaOpImporterScancoImageIOTest.h"
 #include "albaOpInteractionDebuggerTest.h"
 #include "albaOpInteractiveClipSurfaceTest.h"
 #include "albaOpIterativeRegistrationTest.h"
@@ -268,6 +269,7 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaDicomClassesTest::suite()); 
 	runner.addTest(albaOpFillHolesTest::suite());
 	runner.addTest(albaOpImporterVTKXMLTest::suite());
+	runner.addTest(albaOpImporterScancoImageIOTest::suite());
 	runner.addTest(albaOpInteractiveClipSurfaceTest::suite());
 	runner.addTest(albaOpCreateEditSkeletonTest::suite());
 	runner.addTest(albaOpRegisterClustersTest::suite()); 

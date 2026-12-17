@@ -45,7 +45,7 @@ albaCxxTypeMacro(albaOpFilterSurface);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpFilterSurface::albaOpFilterSurface(const wxString &label) :
+albaOpFilterSurface::albaOpFilterSurface(const albaString &label) :
 albaOp(label)
 //----------------------------------------------------------------------------
 {

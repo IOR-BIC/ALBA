@@ -61,10 +61,10 @@ public:
   void Clear();
 
   /** Add the item to the checked listbox. */
-  void AddItem(int id, wxString label);
+  void AddItem(int id, albaString label);
 
   /** Add the item to the checked listbox and allow to check it. */
-  void AddItem(int id, wxString label, bool checked);
+  void AddItem(int id, albaString label, bool checked);
 
   /** Remove the item from the checked listbox. */
   void RemoveItem(int id);

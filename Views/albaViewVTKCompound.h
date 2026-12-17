@@ -49,7 +49,7 @@ class ALBA_EXPORT albaViewVTKCompound: public albaViewCompoundWindowing
 {
 public:
   /** constructor. */
-  albaViewVTKCompound(wxString label = "View Compound with Windowing", int num_row = 1, int num_col = 1);
+  albaViewVTKCompound(albaString label = "View Compound with Windowing", int num_row = 1, int num_col = 1);
   /** destructor. */
   virtual ~albaViewVTKCompound(); 
 
@@ -65,9 +65,6 @@ public:
 
   /** Function that clones instance of the object. */
   virtual albaView *Copy(bool lightCopyEnabled = false);
-
-  /** Update camera */
-  virtual void CameraUpdate();
 
 protected:
   /**

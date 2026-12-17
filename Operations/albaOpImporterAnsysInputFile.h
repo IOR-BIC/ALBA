@@ -30,7 +30,7 @@ PURPOSE.  See the above copyright notice for more information.
 class ALBA_EXPORT albaOpImporterAnsysInputFile : public albaOpImporterAnsysCommon
 {
 public:
-	albaOpImporterAnsysInputFile(const wxString &label = "MeshImporter");
+	albaOpImporterAnsysInputFile(const albaString &label = "MeshImporter");
 	~albaOpImporterAnsysInputFile(); 
 	
   albaTypeMacro(albaOpImporterAnsysInputFile, albaOpImporterAnsysCommon);

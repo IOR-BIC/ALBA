@@ -49,6 +49,9 @@ public:
   /** Set the VME to be used as input for this PIPE */
   virtual int SetVME(albaVME *vme);
 
+  /** Set the current time: Modified() only if a pose in the chain up to the root can change with time */
+  virtual void SetTimeStamp(albaTimeStamp t);
+
   /** 
     Overridden to take into consideration the internal transform
     object MTime. */

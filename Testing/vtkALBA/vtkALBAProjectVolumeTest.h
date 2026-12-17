@@ -42,7 +42,12 @@ class vtkALBAProjectVolumeTest : public albaTest
     CPPUNIT_TEST_SUITE_END();
 
   protected:
- 
+
+    /** Enable multithreading: vtkALBAProjectVolume runs with vtkSMPTools */
+    void BeforeTest();
+    /** Disable multithreading as the other tests */
+    void AfterTest();
+
     /** Allocate and Deallocate filter */
     void TestDynamicAllocation();
     /** Test for projection on X and validate the result */
@@ -63,7 +68,7 @@ class vtkALBAProjectVolumeTest : public albaTest
 		void TestExecutionProjectionMaxY();
 		/** Test for projection max and validate the result */
 		void TestExecutionProjectionMaxZ();
-		/** Create a new StructuredPoints for Testing*/
+		/** Create a new vtkImageData for Testing*/
 		vtkImageData *CreateNewSPWithScalars();
 };
 

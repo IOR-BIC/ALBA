@@ -45,7 +45,7 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,int);
 class ALBA_EXPORT albaOpImporterSTL: public albaOpImporterFile
 {
 public:
-	albaOpImporterSTL(const wxString &label = "STLImporter");
+	albaOpImporterSTL(const albaString &label = "STLImporter");
 	~albaOpImporterSTL(); 
 	
   albaTypeMacro(albaOpImporterSTL, albaOpImporterFile);

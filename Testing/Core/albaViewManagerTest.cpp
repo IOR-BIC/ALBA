@@ -54,7 +54,7 @@ public:
 
   albaTypeMacro(albaViewDummy, albaView);
 
-  albaViewDummy(wxString label="viewDummy");
+  albaViewDummy(albaString label="viewDummy");
   ~albaViewDummy(){m_NodeVector.clear();};
   albaView *Copy(bool enableLightCopy = false);
   void VmeAdd(albaVME *vme){m_NodeVector.push_back(vme);};
@@ -67,7 +67,7 @@ public:
 
   // The following methods are added for test albaViewManager automation
   albaVME *GetVME(albaID vmeID); // Not a albaView method!
-	virtual void SetBackgroundColor(wxColor color);
+	virtual void SetBackgroundColor(albaColor color);
 	albaVME *GetSelectedVME() { return m_SelectedVme; }; // Not a albaView method!
   albaVME *GetShownVME(){return m_ShownVme;}; // Not a albaView method!
   bool GetCameraReset(){return m_CameraReset;}; // Not a albaView method!
@@ -85,7 +85,7 @@ protected:
 
 albaCxxTypeMacro(albaViewDummy);
 
-albaViewDummy::albaViewDummy(wxString label):albaView(label)
+albaViewDummy::albaViewDummy(albaString label):albaView(label)
 {
   m_SelectedVme=NULL;
   m_ShownVme=NULL;
@@ -142,7 +142,7 @@ albaVME *albaViewDummy::GetVME(albaID vmeID) // New method for test stuff
     return NULL;
   }
 }
-void albaViewDummy::SetBackgroundColor(wxColor color)
+void albaViewDummy::SetBackgroundColor(albaColor color)
 {
 	m_BackgroundColor = color;
 }

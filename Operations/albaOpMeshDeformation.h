@@ -140,7 +140,7 @@ protected:
 #pragma endregion //Help structures
 
 public:
-	albaOpMeshDeformation(const wxString &label = "Mesh deformation");
+	albaOpMeshDeformation(const albaString &label = "Mesh deformation");
 	~albaOpMeshDeformation(); 
 
 	/*virtual*/ void OnEvent(albaEventBase *alba_event);

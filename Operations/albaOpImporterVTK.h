@@ -45,7 +45,7 @@ to the user and no data will be imported.*/
 class ALBA_EXPORT albaOpImporterVTK : public albaOpImporterFile
 {
 public:
-	albaOpImporterVTK(const wxString &label = "VTKImporter");
+	albaOpImporterVTK(const albaString &label = "VTKImporter");
 	~albaOpImporterVTK();
 
 	albaTypeMacro(albaOpImporterVTK, albaOpImporterFile);

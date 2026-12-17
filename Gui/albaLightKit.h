@@ -21,6 +21,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaEvent.h"
+#include "albaColor.h"
 #include "albaObserver.h"
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
@@ -31,6 +32,7 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUIButton;
+class albaGUIListBox;
 class vtkLight;
 class vtkRenderer;
 class albaGUI;
@@ -82,14 +84,14 @@ protected:
 	albaGUIButton  *m_ButtonRemove;
 
 	int				 m_LightCounter;
-	wxListBox	*m_LightList;
+	albaGUIListBox	*m_LightList;
 	LightItem *m_SelectedLight;
 	LightItem *m_LightItemList[MAX_NUM_LIGHT];
 	double		 m_LightAzimuth;
 	double		 m_LightElevation;
 	double		 m_LightIntensity;
 	int				 m_LightOnOff;
-	wxColour	 m_LightColor;
+	albaColor	 m_LightColor;
 
 	vtkRenderer	*m_LightRenderer;
 	

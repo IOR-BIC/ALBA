@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -29,16 +30,18 @@
 #include "albaRWI.h"
 #include "albaSceneGraph.h"
 #include "albaSceneNode.h"
-#include "albaGUIViewWin.h"
 #include "albaGUI.h"
 #include "albaInteractionBehavior.h"
+
+#include "vtkALBASmartPointer.h"
+#include "vtkImageData.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaViewCompound);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaViewCompound::albaViewCompound(const wxString &label, int num_row, int num_col)
+albaViewCompound::albaViewCompound(const albaString &label, int num_row, int num_col)
 : albaView(label)
 //----------------------------------------------------------------------------
 {
@@ -51,7 +54,8 @@ albaViewCompound::albaViewCompound(const wxString &label, int num_row, int num_c
   m_ChildViewList.clear();
   m_PluggedChildViewList.clear();
   m_GuiView = NULL;
-  m_GuiViewWindow = NULL;
+  m_Width = 0;
+  m_Height = 0;
   m_SubViewMaximized = -1;
   m_LayoutConfiguration = GRID_LAYOUT;
 }
@@ -100,27 +104,17 @@ void albaViewCompound::PlugChildView(albaView *child)
 void albaViewCompound::Create()
 //----------------------------------------------------------------------------
 {
-  albaGUIViewWin *w = new albaGUIViewWin(albaGetFrame(),-1);
-  w->SetBackgroundColour(wxColour(102,102,102));
-  w->m_Owner = this;
-  w->Show(false);
-  m_Win = w;
+  CreateContainerWindow(albaColor(102, 102, 102));
 
   for(int i=0; i<m_NumOfPluggedChildren; i++)
   {
     m_ChildViewList.push_back(m_PluggedChildViewList[i]->Copy(m_LightCopyEnabled));
-    if(m_ChildViewList[i]->GetWindow()) {//MOD_DAN_LIGHT
-      m_ChildViewList[i]->GetWindow()->Reparent(m_Win);
-      m_ChildViewList[i]->GetWindow()->Show(true);
-    }
+    m_ChildViewList[i]->ShowInsideView(this);
   }
   for (int f=m_NumOfPluggedChildren; f < m_ViewColNum * m_ViewRowNum; f++)
   {
     m_ChildViewList.push_back(m_PluggedChildViewList[m_NumOfPluggedChildren-1]->Copy(m_LightCopyEnabled));
-    if(m_ChildViewList[f]->GetWindow()) {//MOD_DAN_LIGHT
-        m_ChildViewList[f]->GetWindow()->Reparent(m_Win);
-        m_ChildViewList[f]->GetWindow()->Show(true);
-    }
+    m_ChildViewList[f]->ShowInsideView(this);
   }
   m_NumOfChildView = m_ChildViewList.size();
 
@@ -255,7 +249,7 @@ albaGUI* albaViewCompound::CreateGui()
   albaString childview_tooltip;
   childview_tooltip = "set the default child view";
 
-  wxString layout_choices[4] = {"default","layout 1","layout 2", "custom"};
+  albaString layout_choices[4] = {"default","layout 1","layout 2", "custom"};
 
   assert(m_Gui == NULL);
 	m_Gui = albaView::CreateGui();
@@ -268,17 +262,18 @@ albaGUI* albaViewCompound::CreateGui()
 //----------------------------------------------------------------------------
 void albaViewCompound::SetWindowSize(int w, int h)
 {
-	m_Size.SetWidth(w);
-	m_Size.SetHeight(h);
-	m_Win->SetSize(w, h);
+	m_Width = w;
+	m_Height = h;
+	SetSize(w, h);
 	OnLayout();
 }
 
 //----------------------------------------------------------------------------
-void albaViewCompound::OnSize(wxSizeEvent &event)
+void albaViewCompound::OnSize(int width, int height)
 //----------------------------------------------------------------------------
 {
-  m_Size = event.GetSize();
+  m_Width = width;
+  m_Height = height;
   OnLayout();
 }
 //----------------------------------------------------------------------------
@@ -291,28 +286,16 @@ void albaViewCompound::OnLayout()
     return;
   }
 
-  int sw = m_Size.GetWidth();
-  int sh = m_Size.GetHeight();
+  int sw = m_Width;
+  int sh = m_Height;
   int gh = 0;
-
-  if (m_GuiViewWindow)
-  {
-    wxSize gui_size = m_GuiViewWindow->GetBestSize();
-    gh = gui_size.GetHeight();
-    if(sw<gh || sh<gh) return;
-    sh -= gh;
-    m_GuiViewWindow->SetMinSize(wxSize(sw,gh));
-    m_GuiViewWindow->SetSize(0,sh,sw,gh);
-  }
 
   if (m_GuiView)
   {
-    wxSize gui_size = m_GuiView->GetBestSize();
-    gh = gui_size.GetHeight();
+    gh = m_GuiView->GetBestHeight();
     if(sw<gh || sh<gh) return;
     sh -= gh;
-    m_GuiView->SetMinSize(wxSize(sw,gh));
-    m_GuiView->SetSize(0,sh,sw,gh);
+    m_GuiView->PlaceAt(0, sh, sw, gh);
   }
 
   if (m_SubViewMaximized == -1)
@@ -328,14 +311,14 @@ void albaViewCompound::OnLayout()
       {
         if (i == m_SubViewMaximized)
         {
-          m_ChildViewList[m_SubViewMaximized]->GetWindow()->SetSize(0,0,sw,sh);
+          m_ChildViewList[m_SubViewMaximized]->SetSize(sw, sh, 0, 0);
 					#ifndef WIN32
 						m_ChildViewList[m_SubViewMaximized]->SetWindowSize(sw,sh);
 					#endif
         }
         else
         {
-          m_ChildViewList[i]->GetWindow()->SetSize(0,0,0,0);
+          m_ChildViewList[i]->SetSize(0, 0, 0, 0);
 					#ifndef WIN32
 						m_ChildViewList[i]->SetWindowSize(0,0);
 					#endif
@@ -365,7 +348,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
       {
         x_pos = c*(step_width + border);
         y_pos = r*(step_height + border);
-        m_ChildViewList[i]->GetWindow()->SetSize(x_pos,y_pos,step_width,step_height);
+        m_ChildViewList[i]->SetSize(step_width, step_height, x_pos, y_pos);
 				#ifndef WIN32
 					m_ChildViewList[i]->SetWindowSize(step_width,step_height);
 				#endif
@@ -377,7 +360,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
   {
     int step_width  = (width-border)  / (m_NumOfChildView - 1);
     int step_height = (height-2*border)/ 3*2;
-    m_ChildViewList[0]->GetWindow()->SetSize(0,0,width,step_height);
+    m_ChildViewList[0]->SetSize(width, step_height, 0, 0);
 		#ifndef WIN32
 			m_ChildViewList[0]->SetWindowSize(width,step_height);
 		#endif
@@ -386,7 +369,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
     {
       x_pos = c*(step_width + border);
       y_pos = step_height;
-      m_ChildViewList[i]->GetWindow()->SetSize(x_pos,y_pos,step_width,height - step_height);
+      m_ChildViewList[i]->SetSize(step_width, height - step_height, x_pos, y_pos);
 			#ifndef WIN32
 				m_ChildViewList[i]->SetWindowSize(step_width,height - step_height);
 			#endif
@@ -397,7 +380,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
   {
     int step_width  = (width-border)  / 3*2;
     int step_height = (height-2*border)/ (m_NumOfChildView - 1);
-    m_ChildViewList[0]->GetWindow()->SetSize(0,0,step_width, height);
+    m_ChildViewList[0]->SetSize(step_width, height, 0, 0);
 		#ifndef WIN32
 			m_ChildViewList[0]->SetWindowSize(step_width,height);
 		#endif
@@ -406,7 +389,7 @@ void albaViewCompound::LayoutSubView(int width, int height)
     {
       x_pos = step_width;
       y_pos = r*(step_height + border);
-      m_ChildViewList[i]->GetWindow()->SetSize(x_pos,y_pos,width - step_width,step_height);
+      m_ChildViewList[i]->SetSize(width - step_width, step_height, x_pos, y_pos);
 				#ifndef WIN32
 					m_ChildViewList[i]->SetWindowSize(width - step_width,step_height);
 				#endif
@@ -526,33 +509,52 @@ albaVME *albaViewCompound::GetPickedVme()
   return NULL;
 }
 //----------------------------------------------------------------------------
-void albaViewCompound::GetImage(wxBitmap &bmp, int magnification)
+void albaViewCompound::GetImage(vtkImageData *image, int magnification)
 //----------------------------------------------------------------------------
 {
-  wxSize vsz = this->GetWindow()->GetSize();
-  bmp = wxBitmap(magnification*vsz.GetWidth(),magnification*vsz.GetHeight(),24);
-  wxMemoryDC compoundDC;
-  compoundDC.SelectObject(bmp);
-  compoundDC.SetBackground(*wxGREY_BRUSH);
-  compoundDC.Clear();
-  // this implement the Fixed SubViews Print
+  int width, height;
+  GetSize(width, height);
+  width *= magnification;
+  height *= magnification;
 
-  int x_pos, y_pos;
-  wxMemoryDC subViewDC;
+  image->SetDimensions(width, height, 1);
+  image->AllocateScalars(VTK_UNSIGNED_CHAR, 3);
+  if (width <= 0 || height <= 0)
+    return;
+
+  // grey background where no sub view is drawn
+  unsigned char *data = (unsigned char *)image->GetScalarPointer();
+  memset(data, 128, width * height * 3);
+
+  // this implement the Fixed SubViews Print
   for (int i=0; i<m_NumOfChildView; i++)
   {
-    wxSize win_size = m_ChildViewList[i]->GetWindow()->GetSize();
-    if (win_size.GetWidth() == 0 || win_size.GetHeight() == 0) continue;
-    wxBitmap image;
-    m_ChildViewList[i]->GetImage(image, magnification);
-    float iw = image.GetWidth();
-    float ih = image.GetHeight();
-    m_ChildViewList[i]->GetWindow()->GetPosition(&x_pos,&y_pos);
-    subViewDC.SelectObject(image);
-    compoundDC.Blit(magnification * x_pos,magnification * y_pos,iw,ih,&subViewDC,0,0);
-  }
+    int childWidth, childHeight;
+    m_ChildViewList[i]->GetSize(childWidth, childHeight);
+    if (childWidth == 0 || childHeight == 0) continue;
 
-  compoundDC.SelectObject(wxNullBitmap);
+    vtkALBASmartPointer<vtkImageData> childImage;
+    m_ChildViewList[i]->GetImage(childImage, magnification);
+    int dims[3];
+    childImage->GetDimensions(dims);
+    if (dims[0] <= 0 || dims[1] <= 0 || childImage->GetNumberOfScalarComponents() != 3) continue;
+
+    int x, y;
+    m_ChildViewList[i]->GetPosition(x, y);
+    x *= magnification;
+    y *= magnification;
+    int columns = MIN(dims[0], width - x);
+    if (x < 0 || columns <= 0) continue;
+
+    // window positions start from the top, image rows start from the bottom
+    unsigned char *childData = (unsigned char *)childImage->GetScalarPointer();
+    for (int row = 0; row < dims[1]; row++)
+    {
+      int targetRow = height - y - dims[1] + row;
+      if (targetRow >= 0 && targetRow < height)
+        memcpy(data + (targetRow * width + x) * 3, childData + row * dims[0] * 3, columns * 3);
+    }
+  }
 }
 
 //----------------------------------------------------------------------------
@@ -563,7 +565,7 @@ void albaViewCompound::OptionsUpdate()
 }
 
 //----------------------------------------------------------------------------
-void albaViewCompound::SetBackgroundColor(wxColor color)
+void albaViewCompound::SetBackgroundColor(albaColor color)
 {
 	m_BackgroundColor = color;
 
@@ -573,15 +575,15 @@ void albaViewCompound::SetBackgroundColor(wxColor color)
 	}
 }
 //----------------------------------------------------------------------------
-void albaViewCompound::SetSubViewBackgroundColor(int subView, wxColor color)
+void albaViewCompound::SetSubViewBackgroundColor(int subView, albaColor color)
 {
 	if (subView >= 0 && subView < m_NumOfChildView)
 		m_ChildViewList[subView]->SetBackgroundColor(color);
 }
 //----------------------------------------------------------------------------
-wxColor albaViewCompound::GetSubViewBackgroundColor(int subView)
+albaColor albaViewCompound::GetSubViewBackgroundColor(int subView)
 {
-	wxColor color = wxColor();
+	albaColor color;
 
 	if (subView >= 0 && subView < m_NumOfChildView)
 		color = m_ChildViewList[subView]->GetBackgroundColor();

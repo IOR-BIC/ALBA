@@ -23,12 +23,10 @@
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaWizardBlockInformation.h"
 #include "albaGUIDialog.h"
 #include "albaGUI.h"
-#include <wx/image.h>
-#include <wx/statline.h>
-#include "albaGUIPicButton.h"
 #include "albaWizard.h"
 #include "albaWizardManager.h"
 
@@ -40,7 +38,7 @@ albaWizardBlockInformation::albaWizardBlockInformation(const char *name):albaWiz
 {
   //setting image on top by default
   m_HorizontalImage=true;
-  m_ImagesPath=(albaGetApplicationDirectory() + "\\WizardImages\\").ToAscii();
+  m_ImagesPath=(albaGetApplicationDirectory() + "\\WizardImages\\").GetCStr();
 }
 
 //----------------------------------------------------------------------------
@@ -81,110 +79,27 @@ void albaWizardBlockInformation::ExcutionBegin()
   //Show information box only if is enabled in options
   if (m_ShowBoxes)
   {
-    albaWizardBlock::ExcutionBegin();
-    albaGUIPicButton *previewImageButton;
+    albaGUIDialog *dialog = new albaGUIDialog(m_Title.GetCStr(), albaRESIZABLE | albaOK);
+    albaGUI *gui = new albaGUI(this);
 
-    wxBoxSizer *mainVertSizer = new wxBoxSizer(wxVERTICAL);
-    albaGUIDialog *dialog=new albaGUIDialog(m_Title,albaRESIZABLE);
-	wxColour col(232, 249, 253);
-	dialog->SetBackgroundColour(col);
-    wxBoxSizer * mainInfoSizer;
-  
-    //Setting the frames order base
-    if (m_HorizontalImage)
-      mainInfoSizer = new wxBoxSizer(wxVERTICAL);
-    else
-      mainInfoSizer = new wxBoxSizer(wxHORIZONTAL);
-  
-    //check if there is an image to show
-    if (m_ImageFilename != "")
-    {
-      wxImage *previewImage;
-      wxBitmap *previewBitmap;
-    
-      //load and show the image
-      previewImage=new wxImage();
-      wxString imgPath=m_ImagesPath;
-      imgPath=imgPath+m_ImageFilename;
-      previewImage->LoadFile(imgPath.ToAscii(), wxBITMAP_TYPE_ANY );
+    //image on the left of the description, or above it
+    if (!m_HorizontalImage)
+      gui->BeginRow();
+    if (!m_ImageFilename.IsEmpty())
+      gui->Image(m_ImagesPath + m_ImageFilename);
 
-      previewBitmap=new wxBitmap(*previewImage);
-      previewImageButton=new albaGUIPicButton(dialog,previewBitmap,-1);
-      mainInfoSizer->Add(previewImageButton, 0,wxALL | wxALIGN_CENTER, 5);
-      delete previewBitmap;
-    }
-  
-  
-    //Creating the static text area
-    wxStaticText* guiLabel = new wxStaticText(dialog, -1, m_Description,wxPoint(-1,-1),wxSize(-1,-1),wxALIGN_LEFT);
-    wxFont fixedFont= guiLabel->GetFont();
+    gui->BeginGroup(m_BoxLabel);
+    gui->Label(m_Description, false, true);
+    gui->EndGroup();
+    if (!m_HorizontalImage)
+      gui->EndRow();
 
-    //setting font to fixed size to avoid wx non-sense 
-    fixedFont.SetFamily(wxFONTFAMILY_DECORATIVE);
-    //fixedFont.SetFaceName("Courier");
-    guiLabel->SetFont(fixedFont);
-    
-    const char *charPointer=m_Description.ToAscii();
-    int xsize=0,ysize=0,currentX;
-    int x,y;
-  
+    gui->Divider(true);
+    gui->Bool(WIZARD_INFO_SHOW_ID, "Show information boxes", &m_ShowBoxes, true);
 
-    x=guiLabel->GetCharWidth()-1;
-    y=guiLabel->GetCharHeight();
-    
-    //Calculating space required by text area
-    while (*charPointer!='\0')
-    {
-      currentX=0;
-      while (*charPointer!='\n' && *charPointer!='\0')
-      {
-        charPointer++;
-        currentX+=x;
-      }
-      xsize=MAX(xsize,currentX);
-      ysize+=y;
-      charPointer++;
-    }
-
-    //setting the min size for the area
-    guiLabel->SetMinSize(wxSize(xsize,ysize));
-
-  
-    //merging sizers into dialog
-    wxStaticBoxSizer * modelSizer = new wxStaticBoxSizer(wxVERTICAL,dialog,m_BoxLabel);
-    modelSizer->Add(guiLabel,0,wxALL|wxEXPAND,5);
-    mainInfoSizer->Add(modelSizer,0,wxALL|wxEXPAND,5);
-  
-    mainVertSizer->Add(mainInfoSizer,0,wxTOP|wxLEFT|wxRIGHT|wxEXPAND, 15);
-    
-    
-    mainVertSizer->Add(new wxStaticLine(dialog,-1),0,wxEXPAND | wxALL, 7);
-    
-
-    wxBoxSizer *buttonSizer =  new wxBoxSizer( wxHORIZONTAL );
-
-    //Creating button stuff to disable information box 
-    //and ok button
-    albaGUI *checkGUI=new albaGUI(this);
-    checkGUI->Bool(WIZARD_INFO_SHOW_ID,"Show information boxes",&m_ShowBoxes,true);
-    checkGUI->Reparent(dialog);
-    buttonSizer->Add(checkGUI,0,wxLEFT,5);
-
-    wxButton *okButton = new wxButton(dialog,wxID_OK,"Ok");
-    buttonSizer->Add(okButton,0,wxALIGN_CENTER,5);
-    
-
-    mainVertSizer->Add(buttonSizer,0,wxALL,5);
-    dialog->Add(mainVertSizer,0,wxALL);
-	
-	dialog->Fit();
-    //show dialog
-	wxSize s = albaGetFrame()->GetSize();
-	wxPoint p = albaGetFrame()->GetPosition();
-	int posX = p.x + s.GetWidth() * .5 - dialog->GetSize().GetWidth() * .5 ;
-	int posY = p.y + s.GetHeight() * .5 - dialog->GetSize().GetHeight() * .5;
-	dialog->SetPosition(wxPoint(posX, posY));
+    dialog->Add(gui);
     dialog->ShowModal();
+    cppDEL(dialog);
   }
 }
 

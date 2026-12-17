@@ -93,7 +93,7 @@ enum
 albaCxxTypeMacro(albaOpMML);
 
 //----------------------------------------------------------------------------
-albaOpMML::albaOpMML(const wxString &label) : albaOp(label)
+albaOpMML::albaOpMML(const albaString &label) : albaOp(label)
 //----------------------------------------------------------------------------
 {
   //
@@ -2188,7 +2188,7 @@ void albaOpMML::CreateRegistrationDlg()
   m_UndoButton->SetListener(this);
   OperationHorizontalBoxSizer->Add(m_UndoButton,0,wxALL, 5);
 
-  //wxString choices[4];
+  //albaString choices[4];
   //choices[0] = "PLACE       >>>";
   //choices[1] = "TRANSLATE   >>>";
   //choices[2] = "ROTATE     >>>";

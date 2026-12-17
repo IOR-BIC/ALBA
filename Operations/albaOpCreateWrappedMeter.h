@@ -38,7 +38,7 @@ class ALBA_EXPORT albaOpCreateWrappedMeter: public albaOp
 {
 public:
   /** constructor */
-  albaOpCreateWrappedMeter(const wxString &label = "Create Wrapped Meter");
+  albaOpCreateWrappedMeter(const albaString &label = "Create Wrapped Meter");
   /** destructor */
   ~albaOpCreateWrappedMeter(); 
 

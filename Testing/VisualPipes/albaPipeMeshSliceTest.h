@@ -39,7 +39,6 @@ class albaPipeMeshSliceTest : public albaTest
 	CPPUNIT_TEST( TestPipeExecution );
   CPPUNIT_TEST( TestPipeExecution_Wireframe );
   CPPUNIT_TEST( TestPipeExecution_WiredActorVisibility );
-  CPPUNIT_TEST( TestPipeExecution_FlipNormal );
   CPPUNIT_TEST( TestPipeExecution_UseVTKProperty );
 
   //TODO REENABLE THIS TEST 
@@ -53,7 +52,6 @@ protected:
 	void TestPipeExecution();
   void TestPipeExecution_Wireframe();
   void TestPipeExecution_WiredActorVisibility();
-  void TestPipeExecution_FlipNormal();
   void TestPipeExecution_UseVTKProperty();
   void TestPipeExecution_Thickness_PickActor();
 

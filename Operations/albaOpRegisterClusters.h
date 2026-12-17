@@ -128,7 +128,7 @@ protected:
 	};
 #pragma endregion
 public:
-  albaOpRegisterClusters(wxString label = _("Register Landmark Cloud"));
+  albaOpRegisterClusters(albaString label = _("Register Landmark Cloud"));
  ~albaOpRegisterClusters(); 
 
  albaTypeMacro(albaOpRegisterClusters, albaOp);

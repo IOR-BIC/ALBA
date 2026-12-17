@@ -45,7 +45,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "vtkPolyData.h"
 #include "vtkActor.h"
 #include "vtkOutlineCornerFilter.h"
-#include "vtkStructuredPoints.h"
 #include "vtkRectilinearGrid.h"
 #include "vtkProperty.h"
 #include "vtkDataSet.h"

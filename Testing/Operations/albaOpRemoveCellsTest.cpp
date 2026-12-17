@@ -31,11 +31,7 @@
 #include "albaVME.h"
 #include "albaVMESurface.h"
 
-#include "vtkRenderer.h"
-#include "vtkRenderWindow.h"
-#include "vtkRenderWindowInteractor.h"
 #include "vtkPolyData.h"
-#include "vtkPolyDataMapper.h"
 
 #include "vtkSphereSource.h"
 #include "vtkALBASmartPointer.h"
@@ -87,32 +83,6 @@ void albaOpRemoveCellsTest::TestConstructor()
 	
   albaDEL(removeCells);
 
-}
-
-void albaOpRemoveCellsTest::RenderData( vtkPolyData *data )
-{
-  vtkALBASmartPointer<vtkRenderer> renderer;
-  renderer->SetBackground(0.1, 0.1, 0.1);
-
-  vtkALBASmartPointer<vtkRenderWindow> renderWindow;
-  renderWindow->AddRenderer(renderer);
-  renderWindow->SetSize(640, 480);
-  renderWindow->SetPosition(400,0);
-
-  vtkALBASmartPointer<vtkRenderWindowInteractor> renderWindowInteractor;
-  renderWindowInteractor->SetRenderWindow(renderWindow);
-
-  vtkALBASmartPointer<vtkPolyDataMapper> mapper;
-  mapper->SetInputData(data);
-  mapper->ScalarVisibilityOn();
-
-  vtkALBASmartPointer<vtkActor> actor;
-  actor->SetMapper(mapper);
-
-  renderer->AddActor(actor);
-  renderWindow->Render();
-
-  renderWindowInteractor->Start();
 }
 
 void albaOpRemoveCellsTest::TestRemoveCells()

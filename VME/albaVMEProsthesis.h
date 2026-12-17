@@ -24,6 +24,7 @@ PURPOSE. See the above copyright notice for more information.
 // forward declarations :
 //----------------------------------------------------------------------------
 class mmaMaterial;
+class albaGUIListBox;
 class vtkAppendPolyData;
 class vtkOutlineSource;
 class vtkTransform;
@@ -148,8 +149,8 @@ protected:
 	albaGUI *m_ContentGui;
 
 	int m_ShowComponents[100]; //need to use an array because vector pointers can change at runtime
-	wxString m_NameComponents[100];
-	std::vector <wxListBox *> m_ComponentListBox;
+	albaString m_NameComponents[100];
+	std::vector <albaGUIListBox *> m_ComponentListBox;
 	
 	vtkAppendPolyData *m_AppendPolydata;
 	albaProDBProsthesis *m_Prosthesis;

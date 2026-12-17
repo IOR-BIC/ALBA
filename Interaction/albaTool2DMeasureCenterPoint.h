@@ -63,8 +63,8 @@ public:
 
 	void GetCenter(int index, double *center);
 	
-	bool Load(albaVME *input, wxString tag);
-	bool Save(albaVME *input, wxString tag);
+	bool Load(albaVME *input, albaString tag);
+	bool Save(albaVME *input, albaString tag);
 
 protected:
 

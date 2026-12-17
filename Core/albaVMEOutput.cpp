@@ -147,20 +147,11 @@ void albaVMEOutput::GetVME4DBounds(albaOBB &bounds) const
 
     for (int i=0;i<timestamps.size();i++)
     {
-      dpipe->SetTimeStamp(timestamps[i]);
-      dpipe->UpdateBounds();
-
-      // must make a copy, otherwise I would transform the bounds inside the data pipe
-      transformed_bounds.DeepCopy(dpipe->GetBounds());
+      dpipe->GetBoundsAt(timestamps[i],transformed_bounds);
       GetAbsMatrix(itemAbsPose,timestamps[i]);
-    
       transformed_bounds.ApplyTransform(itemAbsPose);
-
       bounds.MergeBounds(transformed_bounds);
     }
-
-    dpipe->SetTimeStamp(m_VME->GetTimeStamp());
-    dpipe->UpdateBounds();
   }
   else
   {
@@ -218,35 +209,11 @@ void albaVMEOutput::GetVMELocalBounds(albaOBB &bounds,albaTimeStamp t, albaVMEIt
 void albaVMEOutput::GetDataBounds(albaOBB &bounds,albaTimeStamp t) const
 {
   assert(m_VME);
-  if (m_VME->GetDataPipe()) // allocate data pipe if not done yet
-  {
-    // We call directly the albaDataPipe::UpdateBounds() since this should simply update the
-    // DataPipe "bounds" structure but not the output data when not necessary.
-    // We must call explicitly UpdateBounds() method, since data pipes
-    // do not update automatically the bounds when time changes.
-    albaDataPipe *dpipe=m_VME->GetDataPipe();
-    albaTimeStamp old_time=dpipe->GetTimeStamp();
-    
-    //if (t!=old_time)
-    //{
-      dpipe->SetTimeStamp(t);
-      dpipe->UpdateBounds();
-    //}
-
-    bounds.DeepCopy(dpipe->GetBounds());
-
-    if (t!=old_time)
-    {
-      // Restore the right bounds for current time... 
-      // TODO: modify the GetBounds to make it call UpdateCurentBounds explicitly!
-      dpipe->SetTimeStamp(m_VME->GetTimeStamp());
-      dpipe->UpdateBounds();
-    }
-  }
+  // the data pipe updates only the bounds, not the output data
+  if (albaDataPipe *dpipe=m_VME->GetDataPipe())
+    dpipe->GetBoundsAt(t,bounds);
   else
-  {
     bounds=m_Bounds;
-  }
 }
 //-------------------------------------------------------------------------
 void albaVMEOutput::GetBounds(double bounds[6]) const

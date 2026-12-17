@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaPipeSurface.h"
+#include "albaVMEOutputSurface.h"
 #include "albaVME.h"
 #include "vtkPolyData.h"
 
@@ -45,7 +46,11 @@ vtkAlgorithmOutput* albaPipeSurface::GetPolyDataOutputPort()
 {
 	if (!m_PolydataConnection)
 	{
-		m_PolydataConnection = m_Vme->GetOutput()->GetVTKOutputPort();
+		assert(m_Vme->GetOutput()->IsALBAType(albaVMEOutputSurface));
+		albaVMEOutputSurface *surface_output = albaVMEOutputSurface::SafeDownCast(m_Vme->GetOutput());
+		assert(surface_output);
+		surface_output->Update();
+		m_PolydataConnection = surface_output->GetVTKOutputPort();
 	}
 
 	return m_PolydataConnection;

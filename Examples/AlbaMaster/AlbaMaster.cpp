@@ -26,6 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "AlbaMasterVersion.h"
 
 #include "albaDecl.h"
+#include "albaGUIDecl.h"
 #include "albaGUIMainFrame.h"
 #include "albaPics.h"
 #include "albaPipeFactoryVME.h"
@@ -126,7 +127,7 @@ bool AlbaMaster::OnInit()
 	// Splash Screen
 	albaString splashImageName = "AlbaMasterSplash.bmp";
 
-	wxString splashDir = albaGetConfigDirectory().ToAscii();
+	wxString splashDir = albaGetConfigDirectory().GetCStr();
 	wxBitmap splashBitmap;
 	wxString splashFileName = splashDir + "\\" + splashImageName;
 	if (wxFileExists(splashFileName))

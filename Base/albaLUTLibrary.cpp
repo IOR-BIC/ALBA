@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaLUTLibrary.h"
+#include "albaDecl.h"
 
 #include "albaGUILutPreset.h"
 
@@ -61,8 +62,8 @@ void albaLUTLibrary::Clear(bool removeLibraryFromDisk)
 
   if (removeLibraryFromDisk)
   {
-    assert(wxDirExists(m_LibraryDir.GetCStr()));
-    wxRmdir(m_LibraryDir.GetCStr());
+    assert(albaDirExists(m_LibraryDir.GetCStr()));
+    albaRmdir(m_LibraryDir.GetCStr());
   }
 }
 
@@ -128,7 +129,7 @@ void albaLUTLibrary::SaveLUT( vtkLookupTable *inLut, const char *outFileName)
 
   output.close();
 
-  assert(wxFileExists(outFileName));
+  assert(albaFileExists(outFileName));
 
 }
 
@@ -220,7 +221,7 @@ void albaLUTLibrary::LoadLUT( const char *lutFileName, vtkLookupTable *targetLut
 
   input.close();
 
-  assert(wxFileExists(lutFileName));
+  assert(albaFileExists(lutFileName));
 
 }
 
@@ -248,13 +249,13 @@ void albaLUTLibrary::Add( vtkLookupTable *inputLUT, const char *lutName )
   albaString lutFileName = m_LibraryDir + "/" + lutName + ".lut";
   SaveLUT(newLut, lutFileName.GetCStr());
 
-  assert(wxFileExists(lutFileName.GetCStr()));
+  assert(albaFileExists(lutFileName.GetCStr()));
 }
 
 void albaLUTLibrary::Save()
 {
-  wxMkdir(m_LibraryDir.GetCStr());
-  assert(wxDirExists(m_LibraryDir.GetCStr()));
+  albaMkdir(m_LibraryDir.GetCStr());
+  assert(albaDirExists(m_LibraryDir.GetCStr()));
 
   std::map<std::string, vtkLookupTable *>::iterator it;
 
@@ -306,7 +307,7 @@ void albaLUTLibrary::Load()
     {
       cout << "found .lut at: " << int(foundPosition) << " in " << lutLocalFileName << std::endl;
       std::string lutAbsFileName = std::string(m_LibraryDir.GetCStr()) + lutLocalFileName;
-      assert(wxFileExists(lutAbsFileName.c_str()));
+      assert(albaFileExists(lutAbsFileName.c_str()));
 
       std::string lutName = lutLocalFileName.erase(foundPosition);
       vtkLookupTable *vtkLut = vtkLookupTable::New();
@@ -353,8 +354,8 @@ int albaLUTLibrary::Remove( const char *lutName )
 void albaLUTLibrary::RemoveLUTFromDisk(const char *lutName)
 {
   albaString lutFileName = m_LibraryDir + "/" + lutName + ".lut";
-  assert(wxFileExists(lutFileName.GetCStr()));
-  wxRemoveFile(lutFileName.GetCStr());
+  assert(albaFileExists(lutFileName.GetCStr()));
+  albaRemoveFile(lutFileName.GetCStr());
 }
 
 int albaLUTLibrary::GetNumberOfLuts()

@@ -20,6 +20,7 @@
 #include "albaDefines.h"
 #include "albaBase.h" 
 #include <string.h>
+#include <vector>
 #include "wx/string.h"
 
 //----------------------------------------------------------
@@ -63,6 +64,23 @@ public:
   /**  Erase characters from start position to end position. If end
     is not specified erase to the end of the string.*/
   void Erase(int start,int end=-1);
+
+  /** Remove the white spaces at the end of the string, or at its start if fromRight is false */
+  void Trim(bool fromRight = true);
+
+  /** Return the characters from position from to position to, both included */
+  albaString SubString(int from, int to) const;
+
+  /** Convert the string to lower case */
+  void ToLower();
+
+  /** Convert the whole string to an integer; return false, leaving value unchanged, if it is not an integer */
+  bool ToLong(long &value) const;
+
+  /** Split the string at any of the delimiters characters. As wxStringTokenizer:
+      with only white space delimiters empty tokens are skipped, otherwise they are
+      returned, except the one after a delimiter at the end of the string */
+  std::vector<albaString> Tokenize(const char *delimiters) const;
 
   /**
     This method makes a duplicate of a c-string similar to C function
@@ -282,6 +300,16 @@ protected:
   const char *m_ConstCStr;
   albaID m_Size;
 };
+
+/** Concatenation */
+ALBA_EXPORT albaString operator+(const albaString &s1, const albaString &s2);
+ALBA_EXPORT albaString operator+(const albaString &s1, const char *s2);
+ALBA_EXPORT albaString operator+(const char *s1, const albaString &s2);
+#ifdef ALBA_USE_WX
+/** Concatenation with wxString, as before the operators above (to be removed with the other wxString conversions) */
+ALBA_EXPORT wxString operator+(const albaString &s1, const wxString &s2);
+ALBA_EXPORT wxString operator+(const wxString &s1, const albaString &s2);
+#endif
 
 /**
      Class Name : albaCString.

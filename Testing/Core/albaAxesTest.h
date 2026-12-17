@@ -47,10 +47,7 @@ class albaAxesTest : public albaTest
   	void TestSetVisibility();
     void TestSetPose();
 
-    void RenderData(vtkDataSet *data);
-    
     albaVMESurface *m_VMESurfaceSphere;
-    vtkRenderer *m_Renderer;
 };
 
 

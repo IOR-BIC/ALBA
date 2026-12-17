@@ -48,9 +48,6 @@ class vtkALBAExtrudeToCircleTest : public albaTest
     // Create test polydata
     void CreateTestData() ;
 
-    // render input and output data
-    void RenderExtrusion() ;
-
     vtkPolyData *m_testData ;
     vtkPolyData *m_extrusion ;
 };

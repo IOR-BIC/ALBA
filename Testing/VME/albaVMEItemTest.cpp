@@ -48,14 +48,12 @@ public:
   void UpdateBounds(){return;};
   void UpdateData(){return;};
   int ReadData(albaString &filename, int resolvedURL = ALBA_OK){return ALBA_ERROR;};
-  bool StoreToArchive(wxZipOutputStream &zip){return false;};
+  bool StoreToArchive(albaZipArchive &zip){return false;};
 
   int GetIOMode(){return m_IOMode;}; // Redefined in order to test SetIOMode()
 
 protected:
 
-  int CheckFile(const char *input_string, int input_len){return 0;};
-  int CheckFile(const char *filename){return 0;};
   int InternalRestoreData(){return 0;};
   int InternalStoreData(const char *url){return 0;}; 
 };
