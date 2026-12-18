@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpEditNormals.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -205,7 +206,6 @@ void albaOpEditNormals::OnGenerateNormals()
 {
 	if(!m_TestMode)
 	{
-		wxBusyCursor wait;
 		m_Gui->Enable(ID_NORMALS_ANGLE,false);
 		m_Gui->Enable(ID_EDGE_SPLITTING,false);
 		m_Gui->Enable(ID_FLIP_NORMALS,false);
@@ -218,6 +218,9 @@ void albaOpEditNormals::OnGenerateNormals()
 	RemoveNormals(m_ResultPolydata->GetCellData());
 
 	vtkALBASmartPointer<vtkPolyDataNormals> normalFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(normalFilter);
 	normalFilter->SetInputData(m_ResultPolydata);
 
 	normalFilter->ComputeCellNormalsOn();
@@ -277,7 +280,6 @@ void albaOpEditNormals::OnResetNormals()
 void albaOpEditNormals::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
@@ -294,7 +296,6 @@ void albaOpEditNormals::OnPreview()
 void albaOpEditNormals::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 

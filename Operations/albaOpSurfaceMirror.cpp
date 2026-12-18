@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpSurfaceMirror.h"
+#include "albaProgressBarHelper.h"
 #include <albaGUIBusyInfo.h>
 
 #include "albaDecl.h"
@@ -207,11 +208,9 @@ void albaOpSurfaceMirror::OpStop(int result)
 void albaOpSurfaceMirror::Preview()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor *wait=NULL;
-	if(!m_TestMode)
-	{
-		wait=new wxBusyCursor();
-	}
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 
   m_MirrorFilter->SetMirrorXCoordinate(m_MirrorX);
   m_MirrorFilter->SetMirrorYCoordinate(m_MirrorY);
@@ -224,7 +223,4 @@ void albaOpSurfaceMirror::Preview()
   ((albaVMESurface *)m_Input)->SetData(m_OutputPolydata,m_Input->GetTimeStamp());
 
 	GetViewManager()->CameraUpdate();
-
-	if (wait)
-		delete wait;
 }

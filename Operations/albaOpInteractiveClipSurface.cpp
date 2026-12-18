@@ -26,6 +26,7 @@ bool DEBUG_MODE = true;
 
 
 #include "albaOpInteractiveClipSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
@@ -689,17 +690,15 @@ void albaOpInteractiveClipSurface::OpUndo()
 int albaOpInteractiveClipSurface::Clip()
 //----------------------------------------------------------------------------
 {
-	if(!m_TestMode)
-	{
-    wxBusyCursor wait;
-	}
-
   if(m_ClipModality == albaOpInteractiveClipSurface::MODE_SURFACE)
 	{
     if(m_ClipperVME == NULL)
       return ALBA_ERROR;
 
     vtkALBASmartPointer<vtkTransformPolyDataFilter> transform_data_input;
+    albaProgressBarHelper progressHelper;
+    progressHelper.SetTextMode(m_TestMode);
+    progressHelper.BindToVTKFilter(transform_data_input);
     transform_data_input->SetTransform((vtkAbstractTransform *)m_Input->GetAbsMatrixPipe()->GetVTKTransform());
     transform_data_input->SetInputData((vtkPolyData *)((albaVME *)m_Input)->GetOutput()->GetVTKData());
     transform_data_input->Update();

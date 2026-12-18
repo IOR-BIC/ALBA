@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpConnectivitySurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -271,7 +272,6 @@ void albaOpConnectivitySurface::OnVtkConnect()
 {
   if(!m_TestMode)
   {
-	  wxBusyCursor wait;
 	  m_Gui->Enable(ID_VTK_CONNECT,false);
 	  m_Gui->Update();
   }
@@ -303,6 +303,9 @@ void albaOpConnectivitySurface::OnVtkConnect()
 //     return;
 //   }
 	vtkALBASmartPointer<vtkPolyDataConnectivityFilter> connectivityFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(connectivityFilter);
 	connectivityFilter->SetInputData(m_OriginalPolydata);
 	int regionNumbers;
 	if(m_ExtractBiggestSurface == 1)

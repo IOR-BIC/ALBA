@@ -209,7 +209,6 @@ enum EXTRACT_ISOSURFACE_ID
 void albaOpFlipNormals::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Flip Normals", albaCLOSEWINDOW | albaRESIZABLE);

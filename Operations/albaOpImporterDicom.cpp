@@ -623,13 +623,8 @@ void albaOpImporterDicom::GuiUpdate()
 //----------------------------------------------------------------------------
 bool albaOpImporterDicom::OpenDir(const char *dirPath)
 {
-	wxBusyCursor *busyCursor = NULL; 
-	if (!m_TestMode)
-		busyCursor = new wxBusyCursor();
 
 	bool successful = LoadDicomFromDir(dirPath);
-
-	cppDEL(busyCursor);
 
 	if (!successful)
 		return false;
@@ -1289,9 +1284,9 @@ void albaOpImporterDicom::SelectSeries(albaDicomSeries * selectedSeries)
 {
 	if (m_SelectedSeries != selectedSeries)
 	{
-		wxBusyCursor *busyCursor = NULL;
-		if (!m_TestMode)
-			busyCursor = new wxBusyCursor();
+		albaProgressBarHelper progressHelper;
+		progressHelper.SetTextMode(m_TestMode);
+		progressHelper.InitProgressBar("Loading series: please wait...");
 
 		selectedSeries->SortSlices();
 		m_SelectedSeries = selectedSeries;
@@ -1343,7 +1338,6 @@ void albaOpImporterDicom::SelectSeries(albaDicomSeries * selectedSeries)
 		SetPlaneDims();
 		CameraReset();
 		
-		cppDEL(busyCursor);
 	}
 }
 //----------------------------------------------------------------------------

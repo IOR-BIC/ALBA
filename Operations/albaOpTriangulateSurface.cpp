@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpTriangulateSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -177,13 +178,15 @@ void albaOpTriangulateSurface::OnTriangle()
 {
   if(!m_TestMode)
   {
-	  wxBusyCursor wait;
 	  m_Gui->Enable(ID_SMOOTH,false);
 	  m_Gui->Enable(ID_ITERACTION,false);
 	  m_Gui->Update();
   }
 
 	vtkALBASmartPointer<vtkTriangleFilter> smoothFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(smoothFilter);
 	smoothFilter->SetInputData(m_ResultPolydata);
 	smoothFilter->Update();
 
@@ -205,7 +208,6 @@ void albaOpTriangulateSurface::OnTriangle()
 void albaOpTriangulateSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
@@ -222,7 +224,6 @@ void albaOpTriangulateSurface::OnPreview()
 void albaOpTriangulateSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 

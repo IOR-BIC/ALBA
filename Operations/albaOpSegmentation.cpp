@@ -264,7 +264,6 @@ void albaOpSegmentation::OpRun()
 void albaOpSegmentation::OpDo()
 {
 	//GENERATIN SURFACE OUTPUT
-  wxBusyCursor wait_cursor;
   albaGUIBusyInfo wait(_("Wait! Generating Surface Output"), m_TestMode);
 
 	if (m_CurrentPhase == INIT_SEGMENTATION)
@@ -276,6 +275,9 @@ void albaOpSegmentation::OpDo()
 	}
 	  
   vtkALBASmartPointer<vtkALBAVolumeToClosedSmoothSurface> volToSurface;
+  albaProgressBarHelper progressHelper;
+  progressHelper.SetTextMode(m_TestMode);
+  progressHelper.BindToVTKFilter(volToSurface);
   volToSurface->SetInputData(m_SegmentationVolume->GetOutput()->GetVTKData());
   volToSurface->SetContourValue(127.5);
   volToSurface->Update();
@@ -496,7 +498,6 @@ void albaOpSegmentation::CreateOpDialog()
 	// . Progress . SnipLabs   . Ok/Canc .
 	// ...................................
 
-	wxBusyCursor wait;
 	wxPoint defPos = wxDefaultPosition;
 	wxSize defSize = wxDefaultSize;
 
@@ -1757,6 +1758,7 @@ void albaOpSegmentation::OnLoadMask()
 	maskPolydataFilter->SetMask(transformedMaskPolydata);
 
 	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
 	progressHelper.BindToVTKFilter(maskPolydataFilter);
 	maskPolydataFilter->Update();
 

@@ -213,7 +213,6 @@ enum REMOVE_CELL_ID
 void albaOpRemoveCells::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-  wxBusyCursor wait;
 
   //===== setup interface ====
   m_Dialog = new albaGUIDialog("Remove Cells", albaCLOSEWINDOW | albaRESIZABLE);

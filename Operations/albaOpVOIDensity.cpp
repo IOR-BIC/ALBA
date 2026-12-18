@@ -588,9 +588,6 @@ void albaOpVOIDensity::SortSubRange()
 //----------------------------------------------------------------------------
 void albaOpVOIDensity::EvaluateSurface()
 {
-	if (!this->m_TestMode)
-		wxBusyCursor wait;
-
 	double b[6];
 	double point[3], insideScalar = 0.0, sumScalars = 0.0;
 	int numberVoxels, pointId;

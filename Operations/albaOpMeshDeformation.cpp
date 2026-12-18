@@ -251,7 +251,6 @@ void albaOpMeshDeformation::OpUndo()
 void albaOpMeshDeformation::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-  wxBusyCursor wait;
 
   //===== setup interface ====
   m_Dialog = new albaGUIDialog("Mesh Deformation", albaCLOSEWINDOW | albaRESIZABLE);  

@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpCleanSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -177,13 +178,15 @@ void albaOpCleanSurface::OnClean()
 {
   if(!m_TestMode)
   {
-	  wxBusyCursor wait;
 	  m_Gui->Enable(ID_SMOOTH,false);
 	  m_Gui->Enable(ID_ITERACTION,false);
 	  m_Gui->Update();
   }
 
 	vtkALBASmartPointer<vtkCleanPolyData> cleanFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(cleanFilter);
 	cleanFilter->SetTolerance(0.0); // aacc expose from GUI?
 	cleanFilter->SetInputData(m_ResultPolydata);
 	cleanFilter->Update();
@@ -207,7 +210,6 @@ void albaOpCleanSurface::OnClean()
 void albaOpCleanSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
@@ -224,7 +226,6 @@ void albaOpCleanSurface::OnPreview()
 void albaOpCleanSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 

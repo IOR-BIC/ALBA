@@ -345,7 +345,6 @@ void albaOpImporterRAWImages::CreateGui()
     if(res == OP_RUN_OK)
     { 
       albaGUIBusyInfo wait(_("Importing RAW data, please wait..."),m_TestMode);
-      wxBusyCursor waitCursor;
 
       if( !Import() ) res = OP_RUN_CANCEL; // se l'import fallisce devi ritornare OP_RUN_CANCEL, cosi non verra chiamato DO
     }

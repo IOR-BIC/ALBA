@@ -229,7 +229,6 @@ char ** albaOpExtractIsosurface::GetIcon()
 //----------------------------------------------------------------------------
 void albaOpExtractIsosurface::CreateOpDialog()
 {
-  wxBusyCursor wait;
  
   vtkDataSet *dataset = m_Input->GetOutput()->GetVTKData();
   double sr[2];

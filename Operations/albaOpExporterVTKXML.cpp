@@ -189,18 +189,8 @@ int albaOpExporterVTKXML::ExportVTK()
 void albaOpExporterVTKXML::SaveVTKData()
 //----------------------------------------------------------------------------
 {
-  wxBusyCursor *busyCursor = NULL;
-
-  try
-  {
-    busyCursor = new wxBusyCursor();
-  }
-  catch (...)
-  {
-    std::ostringstream stringStream;
-    stringStream << "cannot render busy cursor..."  << std::endl;
-    albaLogMessage(stringStream.str().c_str());
-  }
+  albaProgressBarHelper progressHelper;
+  progressHelper.SetTextMode(m_TestMode);
 
   // a landmark cloud exports its points, not the spheres of its output
   vtkDataSet *inputData;
@@ -226,6 +216,7 @@ void albaOpExporterVTKXML::SaveVTKData()
 			vtkALBASmartPointer<vtkTransformFilter> v_tpdf;
 			v_tpdf->SetInputData((vtkUnstructuredGrid *)inputData);
 			v_tpdf->SetTransform(tra);
+			progressHelper.BindToVTKFilter(v_tpdf);
 			v_tpdf->Update();
 			writer->SetInputConnection(v_tpdf->GetOutputPort());
 		}
@@ -234,6 +225,7 @@ void albaOpExporterVTKXML::SaveVTKData()
 			vtkALBASmartPointer<vtkTransformPolyDataFilter> v_tpdf;
 			v_tpdf->SetInputData((vtkPolyData *)inputData);
 			v_tpdf->SetTransform(tra);
+			progressHelper.BindToVTKFilter(v_tpdf);
 			v_tpdf->Update();
 			writer->SetInputConnection(v_tpdf->GetOutputPort());
 		}
@@ -248,14 +240,8 @@ void albaOpExporterVTKXML::SaveVTKData()
   else
     writer->SetDataModeToAscii();
 
-  albaProgressBarHelper progressHelper;
   progressHelper.BindToVTKFilter(writer);
 
   writer->SetFileName(m_File.GetCStr());
   writer->Write();
-  
-  if (busyCursor)
-  {
-    delete busyCursor;
-  }
 }

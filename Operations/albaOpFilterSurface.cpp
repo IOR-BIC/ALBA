@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpFilterSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -237,12 +238,10 @@ void albaOpFilterSurface::OnEvent(albaEventBase *alba_event)
 void albaOpFilterSurface::OnClean()
 //----------------------------------------------------------------------------
 {
-	if (!m_TestMode)
-	{
-		wxBusyCursor wait;
-	}
-
 	vtkALBASmartPointer<vtkCleanPolyData> cleanPolydata;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(cleanPolydata);
   cleanPolydata->SetTolerance(0.0);
 	cleanPolydata->SetInputData(m_ResultPolydata);
 	cleanPolydata->Update();
@@ -263,12 +262,10 @@ void albaOpFilterSurface::OnClean()
 void albaOpFilterSurface::OnVtkConnect()
 //----------------------------------------------------------------------------
 {
-	if (!m_TestMode)
-	{
-		wxBusyCursor wait;
-	}
-
 	vtkALBASmartPointer<vtkPolyDataConnectivityFilter> connectivityFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(connectivityFilter);
 	connectivityFilter->SetInputData(m_ResultPolydata);
 	connectivityFilter->Update();
 
@@ -290,13 +287,15 @@ void albaOpFilterSurface::OnSmooth()
 {
 	if (!m_TestMode)
 	{
-		wxBusyCursor wait;
 		m_Gui->Enable(ID_SMOOTH,false);
 		m_Gui->Enable(ID_ITERATION,false);
 		m_Gui->Update();
 	}
 
 	vtkALBASmartPointer<vtkSmoothPolyDataFilter> smoothFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(smoothFilter);
 	smoothFilter->SetInputData(m_ResultPolydata);
 	smoothFilter->SetNumberOfIterations(m_Iterations);
 	smoothFilter->FeatureEdgeSmoothingOn();
@@ -322,7 +321,6 @@ void albaOpFilterSurface::OnDecimate()
 {
 	if (!m_TestMode)
 	{
-		wxBusyCursor wait;
 		m_Gui->Enable(ID_DECIMATE,false);
 		m_Gui->Enable(ID_PRESERVE_TOPOLOGY,false);
 		m_Gui->Enable(ID_REDUCTION,false);
@@ -330,6 +328,9 @@ void albaOpFilterSurface::OnDecimate()
 	}
 
 	vtkALBASmartPointer<vtkDecimatePro> decimate;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(decimate);
 	decimate->SetInputData(m_ResultPolydata);
 	decimate->SetPreserveTopology(m_TopologyFlag); 
 	decimate->SetTargetReduction(m_Reduction/100.0);
@@ -355,12 +356,10 @@ void albaOpFilterSurface::OnDecimate()
 void albaOpFilterSurface::OnStripper()
 //----------------------------------------------------------------------------
 {
-	if (!m_TestMode)
-	{
-		wxBusyCursor wait;
-	}
-
   vtkALBASmartPointer<vtkStripper> stripper;
+  albaProgressBarHelper progressHelper;
+  progressHelper.SetTextMode(m_TestMode);
+  progressHelper.BindToVTKFilter(stripper);
 	stripper->SetInputData(m_ResultPolydata);
 	stripper->Update();
 
@@ -380,12 +379,10 @@ void albaOpFilterSurface::OnStripper()
 void albaOpFilterSurface::OnTriangulate()
 //----------------------------------------------------------------------------
 {
-	if (!m_TestMode)
-	{
-		wxBusyCursor wait;
-	}
-
 	vtkALBASmartPointer<vtkTriangleFilter> triangleFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(triangleFilter);
 	triangleFilter->SetInputData(m_ResultPolydata);
 	triangleFilter->Update();
 
@@ -407,7 +404,6 @@ void albaOpFilterSurface::OnGenerateNormals()
 {
 	if (!m_TestMode)
 	{
-		wxBusyCursor wait;
 		m_Gui->Enable(ID_NORMALS_ANGLE,false);
 		m_Gui->Enable(ID_EDGE_SPLITTING,false);
 		m_Gui->Enable(ID_FLIP_NORMALS,false);
@@ -416,6 +412,9 @@ void albaOpFilterSurface::OnGenerateNormals()
 	}
 
 	vtkALBASmartPointer<vtkPolyDataNormals> normalFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(normalFilter);
 	normalFilter->SetInputData(m_ResultPolydata);
 
 	if (m_FlipNormals) 
@@ -450,7 +449,6 @@ void albaOpFilterSurface::OnGenerateNormals()
 void albaOpFilterSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 	
   ((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 	
@@ -466,7 +464,6 @@ void albaOpFilterSurface::OnPreview()
 void albaOpFilterSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
   ((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 	

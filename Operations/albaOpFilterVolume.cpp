@@ -237,11 +237,9 @@ void albaOpFilterVolume::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 void albaOpFilterVolume::OnSmooth()
 {
-	wxBusyCursor *wait_cursor = NULL;
 
 	if (!m_TestMode)
 	{
-		wait_cursor = new wxBusyCursor();
 		m_Gui->Enable(ID_SMOOTH,false);
 	  m_Gui->Enable(ID_MEDIAN,false);
 	  m_Gui->Enable(ID_REPLACE,false);
@@ -255,6 +253,7 @@ void albaOpFilterVolume::OnSmooth()
   smoothFilter->SetStandardDeviations(m_StandardDeviation);
 
 	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
 	progressHelper.BindToVTKFilter(smoothFilter);
 	
 	smoothFilter->Update();
@@ -274,18 +273,15 @@ void albaOpFilterVolume::OnSmooth()
 		m_Gui->Update();
 
 		
-		cppDEL(wait_cursor);
   }
 }
 
 //----------------------------------------------------------------------------
 void albaOpFilterVolume::OnMedian()
 {
-	wxBusyCursor *wait_cursor = NULL;
 
 	if (!m_TestMode)
 	{
-		wait_cursor = new wxBusyCursor();
 		m_Gui->Enable(ID_SMOOTH, false);
 		m_Gui->Enable(ID_MEDIAN, false);
 		m_Gui->Enable(ID_REPLACE, false);
@@ -296,6 +292,7 @@ void albaOpFilterVolume::OnMedian()
   medianFilter->SetKernelSize(m_KernelSize[0],m_KernelSize[1],m_KernelSize[2]);
 
 	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
 	progressHelper.BindToVTKFilter(medianFilter);
 
   medianFilter->Update();
@@ -314,18 +311,15 @@ void albaOpFilterVolume::OnMedian()
 	  m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 
-		cppDEL(wait_cursor);
   }
 }
 
 //----------------------------------------------------------------------------
 void albaOpFilterVolume::OnReplace()
 {
-	wxBusyCursor *wait_cursor = NULL;
 
 	if (!m_TestMode)
 	{
-		wait_cursor = new wxBusyCursor();
 		m_Gui->Enable(ID_SMOOTH, false);
 		m_Gui->Enable(ID_MEDIAN, false);
 		m_Gui->Enable(ID_REPLACE, false);
@@ -352,9 +346,14 @@ void albaOpFilterVolume::OnReplace()
 	}
 
 	int nTuples=outputScalars->GetNumberOfTuples();
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 
 	for (int i = 0; i < nTuples; i++)
 	{
+		if (i % 100000 == 0)
+			progressHelper.UpdateProgressBar(i * 100.0 / nTuples);
 		double value;
 		inputScalars->GetTuple(i, &value);
 
@@ -389,7 +388,6 @@ void albaOpFilterVolume::OnReplace()
 		m_Gui->Enable(ID_GUI_OK, true);
 		m_Gui->Update();
 
-		cppDEL(wait_cursor);
 	}
 }
 

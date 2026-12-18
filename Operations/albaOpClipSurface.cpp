@@ -636,16 +636,14 @@ int albaOpClipSurface::Clip()
 //----------------------------------------------------------------------------
 {
 
-	wxBusyCursor *wait_cursor=NULL;
-
-	if(!m_TestMode)
-		wait_cursor = new wxBusyCursor();
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 
   if(m_ClipModality == albaOpClipSurface::MODE_SURFACE)
 	{
     if(m_ClipperVME == NULL)
 		{
-			cppDEL(wait_cursor);
       return ALBA_ERROR;
 		}
 
@@ -678,7 +676,6 @@ int albaOpClipSurface::Clip()
 		if(m_ClipBoundBox)
 		{
 			ClipBoundingBox();
-			cppDEL(wait_cursor);
 			return ALBA_OK;
 		}
 		else
@@ -703,7 +700,6 @@ int albaOpClipSurface::Clip()
 		}
 	}
 
-	albaProgressBarHelper progressHelper;
 	progressHelper.BindToVTKFilter(m_Clipper);
 
 	m_Clipper->SetGenerateClipScalars(0); // 0 outputs input data scalars, 1 outputs implicit function values
@@ -726,7 +722,6 @@ int albaOpClipSurface::Clip()
 	if(!m_TestMode) 
 		m_Gui->Enable(ID_GUI_OK,true);
 
-	cppDEL(wait_cursor);
   return ALBA_OK;
 }
 //----------------------------------------------------------------------------

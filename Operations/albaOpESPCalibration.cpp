@@ -20,6 +20,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaOpESPCalibration.h"
+#include "albaProgressBarHelper.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -129,8 +130,9 @@ albaOp* albaOpESPCalibration::Copy()
 //----------------------------------------------------------------------------
 void albaOpESPCalibration::OpRun()
 {
-	albaGUIBusyInfo wait(_("Extracting calibration info.\nPlease wait..."),m_TestMode);
-	wxBusyCursor waitCursor;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar("Extracting calibration info.\nPlease wait...");
 
 	m_Volume = albaVMEVolumeGray::SafeDownCast(m_Input);
 	

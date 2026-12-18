@@ -32,6 +32,7 @@
 #include "vtkALBASmartPointer.h"
 
 #include "albaOpClassicICPRegistration.h"
+#include "albaProgressBarHelper.h"
 
 #include "albaVME.h"
 #include "albaVMELandmarkCloud.h"
@@ -165,11 +166,9 @@ void albaOpClassicICPRegistration::OnEvent(albaEventBase *alba_event)
 void albaOpClassicICPRegistration::OpDo()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor *busyCursor = NULL;
-  if (!m_TestMode)
-  {
-		busyCursor = new wxBusyCursor();
-  }
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 	
   assert( m_Target);
 	assert(!m_Registered);
@@ -296,7 +295,6 @@ void albaOpClassicICPRegistration::OpDo()
     wxMessageBox(regString);
   }
 
-	cppDEL(busyCursor);
 }
 //----------------------------------------------------------------------------
 void albaOpClassicICPRegistration::OnChooseTarget()   

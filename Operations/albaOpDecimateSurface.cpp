@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpDecimateSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -223,7 +224,6 @@ void albaOpDecimateSurface::OnDecimate()
 {
 	if(!m_TestMode)
 	{
-		wxBusyCursor wait;
 		m_Gui->Enable(ID_DECIMATE,false);
 		m_Gui->Enable(ID_PRESERVE_TOPOLOGY,false);
 		m_Gui->Enable(ID_REDUCTION,false);
@@ -231,6 +231,9 @@ void albaOpDecimateSurface::OnDecimate()
 	}
 
 	vtkALBASmartPointer<vtkDecimatePro> decimate;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(decimate);
 	decimate->SetInputData(m_ResultPolydata);
 	decimate->SetPreserveTopology(m_TopologyFlag); 
 	decimate->SetTargetReduction(m_Reduction/100.0);
@@ -256,9 +259,6 @@ void albaOpDecimateSurface::OnDecimate()
 void albaOpDecimateSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	if(!m_TestMode)
-		wxBusyCursor wait;
-	
   ((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
 	if(!m_TestMode)
@@ -280,7 +280,6 @@ void albaOpDecimateSurface::OnPreview()
 void albaOpDecimateSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
   ((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 	

@@ -431,7 +431,6 @@ void albaOpExtrusionHoles::DeleteOpDialog()
 void albaOpExtrusionHoles::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Extrusion", albaCLOSEWINDOW | albaRESIZABLE);

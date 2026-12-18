@@ -24,6 +24,7 @@
 
 #include "albaPositionalEventRouter.h"
 #include "albaOpFillHoles.h"
+#include "albaProgressBarHelper.h"
 #include "albaGUIBusyInfo.h"
 
 #include "albaGUIDialog.h"
@@ -278,7 +279,6 @@ void albaOpFillHoles::DeleteOpDialog()
 void albaOpFillHoles::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Fill Holes", albaCLOSEWINDOW | albaRESIZABLE);
@@ -392,14 +392,13 @@ void albaOpFillHoles::CreateOpDialog()
 void albaOpFillHoles::Fill()
 //----------------------------------------------------------------------------
 {
-  if (!m_TestMode)
-  {
-    wxBusyCursor busy;
-  }
 
 	//fill the boundary polydata
 	vtkALBAFillingHole *fillingHoleFilter;
 	vtkNEW(fillingHoleFilter);
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(fillingHoleFilter);
 	//fillingHoleFilter->SetInput(m_ResultPolydata);
   fillingHoleFilter->SetInputData(m_VTKResult[m_VTKResult.size()-1]);
 	if(m_AllHoles)

@@ -25,6 +25,7 @@
 #include "albaDefines.h"
 
 #include "albaOpSegmentationRegionGrowingConnectedThreshold.h"
+#include "albaProgressBarHelper.h"
 #include "albaOpVolumeResample.h"
 #include "albaGUIBusyInfo.h"
 
@@ -225,11 +226,9 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::OpStop(int result)
 void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
 //----------------------------------------------------------------------------
 {
-  wxBusyCursor *wait = NULL;
-  albaGUIBusyInfo busy("Please wait", m_TestMode);
-
-  if (!m_TestMode)
-    wait = new wxBusyCursor;
+  albaProgressBarHelper progressHelper;
+  progressHelper.SetTextMode(m_TestMode);
+  progressHelper.InitProgressBar("Please wait");
 
   // In test mode resampling is performed here because it is not created before
   // calling the algorithm.
@@ -240,7 +239,6 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
 
   if (inputImage == NULL)
   {
-    cppDEL(wait);
     return;
   }
 
@@ -255,7 +253,6 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
 
   if (sizeX <= 0 || sizeY <= 0 || sizeZ <= 0)
   {
-    cppDEL(wait);
     return;
   }
 
@@ -265,7 +262,6 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
 
   if (seedX < extent[0] || seedX > extent[1] || seedY < extent[2] || seedY > extent[3] || seedZ < extent[4] || seedZ > extent[5])
   {
-    cppDEL(wait);
     return;
   }
 
@@ -292,6 +288,7 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
   connectedFilter->SetLabelModeToConstantValue();
   connectedFilter->SetLabelConstantValue(m_Replace);
   connectedFilter->SetLabelScalarTypeToInt();
+  progressHelper.BindToVTKFilter(connectedFilter);
   connectedFilter->Update();
 
   // The filter output is a label image. Voxels outside the connected region
@@ -323,6 +320,7 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
   vtkALBASmartPointer<vtkALBAVolumeToClosedSmoothSurface> volToSurface;
   volToSurface->SetInputData(m_VolumeOut->GetOutput()->GetVTKData());
   volToSurface->SetContourValue(m_Replace / 2.0);
+  progressHelper.BindToVTKFilter(volToSurface);
   volToSurface->Update();
 
   vtkPolyData *surface = vtkPolyData::SafeDownCast(volToSurface->GetOutput());
@@ -343,7 +341,6 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::Algorithm()
 
   m_Output = m_SurfaceOut;
 
-  cppDEL(wait);
 }
 //----------------------------------------------------------------------------
 void albaOpSegmentationRegionGrowingConnectedThreshold::OnEvent(albaEventBase *alba_event)
@@ -464,7 +461,6 @@ int albaOpSegmentationRegionGrowingConnectedThreshold::CreateResample()
   // if the volume is a rectilinear grid we resample it 
   if(m_Input->GetOutput()->GetVTKData()->IsA("vtkRectilinearGrid"))
   { 
-		wxBusyCursor *wait = NULL;
 
     m_Resample=new albaOpVolumeResample();
     m_Resample->SetInput(m_Input);
@@ -484,10 +480,9 @@ int albaOpSegmentationRegionGrowingConnectedThreshold::CreateResample()
       }
     }
 
-    if(!m_TestMode)
-      wait = new wxBusyCursor;
-    
-		albaGUIBusyInfo busy("Waiting for volume to be resampled",m_TestMode);
+		albaProgressBarHelper progressHelper;
+		progressHelper.SetTextMode(m_TestMode);
+		progressHelper.InitProgressBar("Waiting for volume to be resampled");
 
     m_Resample->Resample();
      
@@ -500,7 +495,6 @@ int albaOpSegmentationRegionGrowingConnectedThreshold::CreateResample()
     GetLogicManager()->VmeSelect(m_ResampleInput);
 		GetViewManager()->CameraUpdate();
      
-    cppDEL(wait);
   }
   else 
   {

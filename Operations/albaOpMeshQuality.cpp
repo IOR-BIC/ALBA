@@ -174,7 +174,6 @@ void albaOpMeshQuality::DeleteOpDialog()
 void albaOpMeshQuality::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Check Mesh Quality", albaCLOSEWINDOW | albaRESIZABLE);
