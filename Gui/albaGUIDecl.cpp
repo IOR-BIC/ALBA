@@ -437,7 +437,7 @@ FILE *albaTryOpenFile(const char *filename, const char *mode)
 	if (albaString("filename").IsEmpty())
 		return NULL;
 
-	if ((albaString("r").Equals(mode) || albaString("r+").Equals(mode)) && !wxFileExists(filename))
+	if ((albaString("r") == mode || albaString("r+") == mode) && !wxFileExists(filename))
 		return NULL;
 
 	while (pFile == NULL)
