@@ -128,14 +128,14 @@ void albaOpImageCalibration::CreateGui()
 
 	albaString unitChoices[2] =	{ "Cm", "Inches" };
 
-	m_Gui->Radio(ID_ITERATOR, _("Iterator"), &m_SelectedIterator, 4, iteratorChoices);
+	m_Gui->Radio(ID_ITERATOR, "Iterator", &m_SelectedIterator, 4, iteratorChoices);
 	m_Gui->Label("");
 
-	m_Gui->Radio(ID_UNITS, _("Units"), &m_Units, 2, unitChoices);
+	m_Gui->Radio(ID_UNITS, "Units", &m_Units, 2, unitChoices);
 
-	m_Gui->Double(ID_DISTANCE, _("Distance"), &m_Distance, 0.0, 1000000.0);
-	m_Gui->Double(ID_DIAMETER, _("Diameter"), &m_Diameter, 0.0, 1000000.0);
-	m_Gui->Double(ID_RADIUS, _("Radius"), &m_Radius, 0.0, 1000000.0);
+	m_Gui->Double(ID_DISTANCE, "Distance", &m_Distance, 0.0, 1000000.0);
+	m_Gui->Double(ID_DIAMETER, "Diameter", &m_Diameter, 0.0, 1000000.0);
+	m_Gui->Double(ID_RADIUS, "Radius", &m_Radius, 0.0, 1000000.0);
 
 	m_Gui->OkCancel();
 
@@ -166,11 +166,11 @@ void albaOpImageCalibration::UpdateGui()
 			iterDist = m_DistanceTool->GetDistance(0);
 			guiDist = m_Distance;
 		}
-		m_Gui->Enable(wxOK, iterDist != 0 && guiDist !=0);
+		m_Gui->Enable(ID_GUI_OK, iterDist != 0 && guiDist !=0);
 	}
 	else
 	{
-		m_Gui->Enable(wxOK, false);
+		m_Gui->Enable(ID_GUI_OK, false);
 	}
 
 	m_Gui->Update();
@@ -229,11 +229,11 @@ void albaOpImageCalibration::OnEvent(albaEventBase *alba_event)
 			m_Radius = m_Diameter / 2.0;
 			UpdateGui();
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			OpStop(OP_RUN_OK);
 			break;
 
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);
 			break;
 		}

@@ -9,6 +9,7 @@ ENDIF(ALBA_BUILD_ALBADLL)
 SET(PROJECT_SRCS 
 	albaBaseTests.h 					albaBaseTests.cpp
 	albaStringTest.h 				albaStringTest.cpp
+	albaDeclTest.h 				albaDeclTest.cpp
 	albaTransformTest.h 				albaTransformTest.cpp
 	albaTransformFrameTest.h 		albaTransformFrameTest.cpp
 	albaMatrixTest.h 				albaMatrixTest.cpp

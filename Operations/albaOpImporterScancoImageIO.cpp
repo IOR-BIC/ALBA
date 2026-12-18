@@ -266,7 +266,7 @@ void albaOpImporterScancoImageIO::OpRun()
 	albaString f;
 	if (m_FileName.IsEmpty())
 	{
-		f = albaGetOpenFile(albaGetLastUserFolder(), m_Wildc, _("Choose SCANCO file"));
+		f = albaGetOpenFile(albaGetLastUserFolder(), m_Wildc, "Choose SCANCO file");
 		m_FileName = f;
 	}
 
@@ -276,7 +276,7 @@ void albaOpImporterScancoImageIO::OpRun()
 		if (ReadImageInformation() == ALBA_ERROR)
 		{
 			if (!this->m_TestMode)
-				albaMessage(_("Unsupported file format"), _("I/O Error"), wxICON_ERROR);
+				albaErrorMessage("Unsupported file format");
 		}
 		else
 		{
@@ -290,7 +290,7 @@ void albaOpImporterScancoImageIO::OpRun()
 				if (BuildVolume() == ALBA_OK)
 					result = OP_RUN_OK;
 				else if (!this->m_TestMode)
-					albaMessage(_("Unable to read the file"), _("I/O Error"), wxICON_ERROR);
+					albaErrorMessage("Unable to read the file");
 			}
 		}
 	}
@@ -333,7 +333,7 @@ void albaOpImporterScancoImageIO::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 int albaOpImporterScancoImageIO::RunCropWizard()
 {
-	m_Wizard = new albaGUIWizard(_("SCANCO Importer"));
+	m_Wizard = new albaGUIWizard("SCANCO Importer");
 	m_Wizard->SetListener(this);
 
 	CreateSlicePipeline();
@@ -347,7 +347,7 @@ int albaOpImporterScancoImageIO::RunCropWizard()
 	m_ZCropBounds[1] = m_Dims[2] - 1;
 
 	m_CropGui = new albaGUI(this);
-	m_CropGui->Slider(ID_SCAN_SLICE, _("Slice #"), &m_CurrentSlice, 0, m_Dims[2] - 1, "", true);
+	m_CropGui->Slider(ID_SCAN_SLICE, "Slice #", &m_CurrentSlice, 0, m_Dims[2] - 1, "", true);
 	m_CropGui->Enable(ID_SCAN_SLICE, m_Dims[2] > 1);
 	m_CropPage->AddGuiLowerLeft(m_CropGui);
 
@@ -1463,10 +1463,10 @@ int albaOpImporterScancoImageIO::BuildVolume()
 	albaVMEVolumeGray *volume;
 	albaNEW(volume);
 
-	wxString path, name, ext;
-	wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
+	albaString path, name, ext;
+	albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
 	
-	volume->SetName(name.c_str());
+	volume->SetName(name);
 	// the volume is owned only by this function: no copy, micro CT volumes can take several GB
 	volume->SetDataByDetaching(data, 0);
 	volume->GetTagArray()->DeepCopy(m_TagArray);

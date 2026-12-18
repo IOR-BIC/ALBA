@@ -53,7 +53,7 @@ public:
 	/** Execute the operation. */
 	/*virtual*/ void OpDo();
 
-	int ImportDB(wxString dbFile);
+	int ImportDB(albaString dbFile);
 
 
 	/** Returns ProsthesesDBManager */
@@ -69,10 +69,8 @@ protected:
 	bool InternalAccept(albaVME *node);
 
 
-	int ImportDBFromZip(wxString &dbZipFile);
-	int ImportDBFromXml(wxString &dbXmlFile);
-	
-	std::vector<albaString> ExtractZipFiles(const wxString &ZipFile, const wxString &TargetDir);
+	int ImportDBFromZip(albaString &dbZipFile);
+	int ImportDBFromXml(albaString &dbXmlFile);
 
 	bool IsInDB(albaProDBProducer *producer);
 	bool IsInDB(albaProDBType *type);

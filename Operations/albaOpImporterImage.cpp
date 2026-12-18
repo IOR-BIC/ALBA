@@ -46,7 +46,6 @@
 
 #include <algorithm>
 #include "albaProgressBarHelper.h"
-#include "wx/filename.h"
 #include "vtkDataSet.h"
 #include "vtkPointData.h"
 #include "vtkDataSetAttributes.h"
@@ -111,12 +110,12 @@ void albaOpImporterImage::OpRun()
     m_Files.clear();
 	  m_Gui = new albaGUI(this);
 
-		std::vector<wxString> files;
+		std::vector<albaString> files;
 			
-		albaGetOpenMultiFiles((const char *)albaGetLastUserFolder().ToAscii(), m_Wildc, files);
+		albaGetOpenMultiFiles((const char *)albaGetLastUserFolder().GetCStr(), m_Wildc, files);
 
 		for (int i = 0; i < files.size(); i++)
-			m_Files.push_back(files[i].ToAscii());
+			m_Files.push_back(files[i].GetCStr());
   }
 
   int numFiles = m_Files.size();
@@ -129,12 +128,12 @@ void albaOpImporterImage::OpRun()
   {
     if (!m_TestMode)
     {
-			const albaString outputTypes[] = { _("Images"), _("Volume") };
+			const albaString outputTypes[] = { "Images", "Volume" };
 
 			m_Gui->Label("");
 
 			if (numFiles > 1)
-				m_Gui->Radio(ID_BUILD_VOLUME, _("Output Type"), &m_BuildVolumeFlag, 2, outputTypes);
+				m_Gui->Radio(ID_BUILD_VOLUME, "Output Type", &m_BuildVolumeFlag, 2, outputTypes);
 			else
 				m_BuildVolumeFlag = false;
 
@@ -179,11 +178,11 @@ void albaOpImporterImage::OnEvent(albaEventBase *alba_event)
 				m_Gui->Enable(ID_SPACING, !m_UniformSpacing);
 				m_Gui->Enable(ID_SINGLE_SPACING, m_UniformSpacing);
 			break;
-      case wxOK:
+      case ID_GUI_OK:
         Import();
         OpStop(OP_RUN_OK);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
 			default:
@@ -205,7 +204,7 @@ void albaOpImporterImage::SetSpacing(double* spacing)
 void albaOpImporterImage::Import()
 //----------------------------------------------------------------------------
 {
-	wxString path, name, ext;
+	albaString path, name, ext;
 	std::vector<vtkImageData *> images;
 
 	albaGUIBusyInfo busy("Importing Images.\nPlease wait...", m_TestMode);
@@ -238,7 +237,7 @@ void albaOpImporterImage::Import()
 
 		progressHelper.UpdateProgressBar((i * 100) / numFiles);
 
-		if (!wxFileExists(m_Files[index].c_str()))
+		if (!albaFileExists(m_Files[index].c_str()))
 		{
 			if (m_TestMode)
 				albaLogMessage("Error file %s does not exists", m_Files[index].c_str());
@@ -250,8 +249,8 @@ void albaOpImporterImage::Import()
 		}
 
 
-		wxFileName::SplitPath(m_Files[index].c_str(), &path, &name, &ext);
-		ext.MakeUpper();
+		albaSplitFileName(m_Files[index].c_str(), path, name, ext);
+		ext.ToUpper();
 
 		albaSmartPointer <albaVMEImage> importedImage;
 
@@ -338,7 +337,7 @@ void albaOpImporterImage::Import()
 
 			if (m_BuildVolumeFlag)
 			{
-				AddImageToList(images, finalImage, name.ToAscii());
+				AddImageToList(images, finalImage, name.GetCStr());
 			}
 			else
 			{

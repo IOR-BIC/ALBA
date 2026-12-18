@@ -170,14 +170,14 @@ void albaOpScaleDataset::OnEventThis(albaEventBase *alba_event)
 	  }
     break;
  
-    case wxOK:
+    case ID_GUI_OK:
     {
 			this->OpStop(OP_RUN_OK);
       return;
     }
     break;
 
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
     {
 			Reset();
 			this->OpStop(OP_RUN_CANCEL);

@@ -1973,21 +1973,21 @@ void albaOpMML3ModelView::CalculateCenterOfVtkPlane(double sizx, double sizy, do
 
 
 //----------------------------------------------------------------------------
-void albaOpMML3ModelView::Print(vtkObject *obj, wxString msg) const
+void albaOpMML3ModelView::Print(vtkObject *obj, albaString msg) const
 //----------------------------------------------------------------------------
 {
-  wxLogMessage("%s",msg);
+  albaLogMessage("%s", msg.GetCStr());
   std::stringstream ss1;
 
   obj->Print(ss1);
-  wxString message=ss1.str().c_str();
-  wxLogMessage("[%s PRINTOUT:]\n", obj->GetClassName());
+  albaString message=ss1.str().c_str();
+  albaLogMessage("[%s PRINTOUT:]\n", obj->GetClassName());
 
-  for (int pos=message.Find('\n');pos>=0;pos=message.Find('\n'))
+  for (int pos = message.FindChr('\n'); pos >= 0; pos = message.FindChr('\n'))
   {
-    wxString tmp=message.Mid(0,pos);
-    wxLogMessage(tmp);
-    message=message.Mid(pos+1);
+    albaString tmp = message.SubString(0, pos - 1);
+    albaLogMessage("%s", tmp.GetCStr());
+    message = message.SubString(pos + 1, message.Length() - 1);
   }
 
 }

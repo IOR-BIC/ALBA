@@ -40,8 +40,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include <iostream>
 #include <fstream>
 
-#include "wx/filename.h"
-#include "wx/stdpaths.h"
 #include "albaGUIBusyInfo.h"
 #define min(a,b)  (((a) < (b)) ? (a) : (b))
 
@@ -59,7 +57,7 @@ albaOpImporterFile(label)
   m_NodesFileName = "";
   m_MaterialsFileName = "";
 
-	wxString userPath= wxStandardPaths::Get().GetUserDataDir();
+	albaString userPath= albaGetAppDataDirectory();
 
 	m_DataDir = userPath + "\\Data";
   m_CacheDir = m_DataDir + "\\AnsysReaderCache";
@@ -96,9 +94,9 @@ void albaOpImporterAnsysCommon::OpRun()
   int result = OP_RUN_CANCEL;
   m_FileName = "";
 
-  wxString f;
-  f = albaGetOpenFile("", m_Wildc).ToAscii(); 
-  if(!f.IsEmpty() && wxFileExists(f))
+  albaString f;
+  f = albaGetOpenFile("", m_Wildc).GetCStr(); 
+  if(!f.IsEmpty() && albaFileExists(f))
   {
     m_FileName = f;
     ImportFile();
@@ -114,13 +112,13 @@ void albaOpImporterAnsysCommon::OnEvent(albaEventBase *alba_event)
   {
     switch(e->GetId())
     {
-    case wxOK:
+    case ID_GUI_OK:
       {
         this->ImportFile();
         this->OpStop(OP_RUN_OK);
       }
       break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       {
         this->OpStop(OP_RUN_CANCEL);
       }
@@ -140,14 +138,14 @@ int albaOpImporterAnsysCommon::ImportFile()
   // Create tmp path
   mkdir(m_DataDir);
 	
-	if(!wxDirExists(m_DataDir.GetCStr()))
+	if(!albaDirExists(m_DataDir.GetCStr()))
 	{
 		albaLogMessage("Cloud not create \"Data\" Directory");
 		return ALBA_ERROR;
 	}
 
 	mkdir(m_CacheDir);
-	if(!wxDirExists(m_DataDir.GetCStr()))
+	if(!albaDirExists(m_DataDir.GetCStr()))
 	{
 		albaLogMessage("Cloud not create Read Cache Directory");
 		return ALBA_ERROR;
@@ -161,8 +159,8 @@ int albaOpImporterAnsysCommon::ImportFile()
 
   albaGUIBusyInfo("Please wait importing VME Mesh AnsysText...",m_TestMode);
   
-  wxString name, path, ext;
-  wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
+  albaString name, path, ext;
+  albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
 
   int returnValue = ALBA_OK;  
   
@@ -180,9 +178,9 @@ int albaOpImporterAnsysCommon::ImportFile()
   for (int c=0; c<m_Components.size(); c++)
   {
     albaVMEMeshAnsysTextImporter *reader = new albaVMEMeshAnsysTextImporter;
-    reader->SetNodesFileName(m_NodesFileName.ToAscii());
+    reader->SetNodesFileName(m_NodesFileName.GetCStr());
 		if (m_Materials.size() > 0)
-			reader->SetMaterialsFileName(m_MaterialsFileName.ToAscii());
+			reader->SetMaterialsFileName(m_MaterialsFileName.GetCStr());
 		else
 			reader->SetMode(albaVMEMeshAnsysTextImporter::WITHOUT_MAT_MODE);
 		
@@ -195,7 +193,7 @@ int albaOpImporterAnsysCommon::ImportFile()
 		if (returnValue == ALBA_ERROR)
 		{
 			if (!m_TestMode)
-        albaMessage(_("Error parsing input files! See log window for details..."),_("Error"));
+        albaErrorMessage("Error parsing input files! See log window for details...");
 		  else
 			  printf("Error parsing input files!");
     } 
@@ -388,8 +386,8 @@ int albaOpImporterAnsysCommon::ReadCMBLOCK()
 
 	if (compType == "ELEM,")
 	{
-		wxString fname, fpath, fext;
-		wxFileName::SplitPath(m_FileName.GetCStr(), &fpath, &fname, &fext);
+		albaString fname, fpath, fext;
+		albaSplitFileName(m_FileName.GetCStr(), fpath, fname, fext);
 
 		// Create Component
 		AnsysComponent comp;
@@ -484,7 +482,7 @@ int albaOpImporterAnsysCommon::WriteMaterials()
 	FILE *materialsFile = albaTryOpenFile(m_MaterialsFileName, "w");
 	if (!materialsFile)
 	{
-		albaLogMessage("Cannot Open: %s", m_MaterialsFileName.ToAscii());
+		albaLogMessage("Cannot Open: %s", m_MaterialsFileName.GetCStr());
 		return ALBA_ERROR;
 	}
 	for (int i = 0; i < m_Materials.size(); i++)

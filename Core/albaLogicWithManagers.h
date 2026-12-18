@@ -26,6 +26,7 @@
 #include "albaGUIMainFrame.h"
 #include "albaSideBar.h"
 #include "albaAbsLogicManager.h"
+#include "albaColor.h"
 
 
 //----------------------------------------------------------------------------
@@ -39,14 +40,12 @@ class albaInteractionManager;
 class albaPrintManager;
 class albaGUISettingsDialog;
 class albaGUIAboutDialog;
-class albaGUISplashScreen;
 class albaGUISettings;
 class albaUser;
 class albaWizardManager;
 class albaWizard;
 class albaGUIProgressBar;
 class albaGUITimeBar;
-class albaWXLog;
 class albaVTKLog;
 class albaGUIApplicationSettings;
 class albaGUISettingsTimeBar;
@@ -176,8 +175,8 @@ public:
 	/** Manage application exception and allow to save at least the tree. */
 	virtual void HandleException();
 
-	/** Manage application Events */
-	int AppEventFilter(wxEvent& event);
+	/** Send the key pressed (down true) or released to the interaction tools: return true if a tool used it */
+	bool OnKey(int keyCode, bool down);
 
 
 	/** Set ALBA Expert Mode*/
@@ -201,11 +200,9 @@ public:
 	void PlugLogbar(bool plug) { m_PlugLogPanel = plug; };
 
 	
-	/**
-	Used to give a splash screen image directly from the bitmap without converting it in xpm.*/
-	virtual void ShowSplashScreen(wxBitmap &splashImage, wxString message ="", int pos=2, wxColour color = *wxBLACK);
-
-	static void ShowWebSite(wxString url);
+	/** Show the bmp image file as splash screen with the message (by default: the application is not a medical device)
+	at the given position (a albaGUISplashScreen::SPLASH_SCREEN_POSITION value) */
+	virtual void ShowSplashScreen(const char *imageFile, albaString message = "", int pos = 2, albaColor color = albaColor(0, 0, 0));
 	
 	/** Returns true if there is a Running Operation */
 	bool IsOperationRunning() { return m_RunningOperation; }
@@ -485,7 +482,6 @@ protected:
 	bool m_RunningOperation;
 	albaGUIProgressBar *m_WizardProgressBar;
 	bool m_CancelledBeforeOpStarting;
-	albaGUISplashScreen* m_SplashScreen;
 
 	albaGUIMainFrame	*m_Win;
 	albaGUITimeBar			*m_TimePanel;
@@ -493,7 +489,6 @@ protected:
 	albaString				m_AboutImage;
 
 	bool							m_LogToFile;
-	albaWXLog          *m_Logger;
 	albaVTKLog         *m_VtkLog;
 
 	

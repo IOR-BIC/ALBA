@@ -72,15 +72,15 @@ protected:
 	/** Return true for the acceptable vme type. */
 	bool InternalAccept(albaVME*node) { return true; };
 
-  int GetFilesToRemove(set<wxString> &filesToRemoveSet);
+  int GetFilesToRemove(set<albaString> &filesToRemoveSet);
 
   /** 
   Return s1 - s2 */
-  set<wxString> SetDifference( set<wxString> &s1, set<wxString> &s2 );
+  set<albaString> SetDifference( set<albaString> &s1, set<albaString> &s2 );
  
-  set<wxString> GetMSFDirABSFileNamesSet();
+  set<albaString> GetMSFDirABSFileNamesSet();
 
-  void PrintSet(set<wxString> inputSet);
+  void PrintSet(set<albaString> inputSet);
 
   /** Log errors into the log area according to the error number reported.*/
   void ErrorLog(int error_num, const char *node_name, const char *description = NULL);
@@ -90,7 +90,7 @@ protected:
   albaString GetMSFXMLFileAbsFileName(albaVME *anyTreeNode);
  
   /** files linked to vme in trees */
-  set<wxString> m_MSFTreeBinaryFilesSet;
-  set<wxString> m_MSFDirABSFileNamesSet;
+  set<albaString> m_MSFTreeBinaryFilesSet;
+  set<albaString> m_MSFDirABSFileNamesSet;
 };
 #endif

@@ -94,7 +94,7 @@ void albaOpExporterAnsysInputFile::AddSpecificGui()
 int albaOpExporterAnsysInputFile::Write()
 {
   FILE *outFile;
-  outFile = albaTryOpenFile(m_AnsysOutputFileNameFullPath.ToAscii(), "w");
+  outFile = albaTryOpenFile(m_AnsysOutputFileNameFullPath.GetCStr(), "w");
 
   albaVMEMesh *input = albaVMEMesh::SafeDownCast(m_Input);
 
@@ -266,10 +266,10 @@ int albaOpExporterAnsysInputFile::WriteMaterialsFile(FILE *file)
 
     int fakeMaterialID = 1;
     double fakeMaterialTemperature = 0.0000; 
-    wxString fakeMaterialPropertyName = "FAKEMATERIALUSEDFOREXPORTTOWARDANSYS";
+    albaString fakeMaterialPropertyName = "FAKEMATERIALUSEDFOREXPORTTOWARDANSYS";
     int fakeMaterialPropertyValue = 1;
 
-    fprintf(file,"MP,%s,%d,             %f\n",fakeMaterialPropertyName, fakeMaterialID, fakeMaterialPropertyValue);
+    fprintf(file,"MP,%s,%d,             %f\n",fakeMaterialPropertyName.GetCStr(), fakeMaterialID, fakeMaterialPropertyValue);
   }
   else
   {
@@ -280,10 +280,10 @@ int albaOpExporterAnsysInputFile::WriteMaterialsFile(FILE *file)
     int numberOfMaterialProperties = materialData->GetNumberOfArrays() - 1; // 1 is the materialsIDArray
 
     // gather material properties array names
-    std::vector<wxString> materialProperties;
+    std::vector<albaString> materialProperties;
     for (int arrayID = 0; arrayID < materialData->GetNumberOfArrays(); arrayID++)
     {
-      wxString arrayName = materialData->GetArray(arrayID)->GetName();
+      albaString arrayName = materialData->GetArray(arrayID)->GetName();
       if (arrayName != "material_id")
       {
         materialProperties.push_back(arrayName);
@@ -302,10 +302,10 @@ int albaOpExporterAnsysInputFile::WriteMaterialsFile(FILE *file)
       // for each property
       for (int j = 0; j < numberOfMaterialProperties; j++)
       {
-        wxString arrayName = materialProperties[j];
-        vtkDataArray *array = materialData->GetArray(arrayName.ToAscii());
+        albaString arrayName = materialProperties[j];
+        vtkDataArray *array = materialData->GetArray(arrayName.GetCStr());
 
-        fprintf(file,"MP,%s,%d,             %.8lf\n",arrayName.ToAscii(), materialID, array->GetTuple(i)[0]);
+        fprintf(file,"MP,%s,%d,             %.8lf\n",arrayName.GetCStr(), materialID, array->GetTuple(i)[0]);
       }
 
       fprintf(file,"\n");

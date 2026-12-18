@@ -91,13 +91,13 @@ void albaOpExporterSTL::OnEvent(albaEventBase *alba_event)
 	{
     switch(e->GetId())
     {
-      case wxOK:
+      case ID_GUI_OK:
         if(ExportSurface() == ALBA_OK)
           OpStop(OP_RUN_OK);
         else
           OpStop(OP_RUN_CANCEL);
       break;
-        case wxCANCEL:
+        case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
       default:
@@ -115,7 +115,7 @@ int albaOpExporterSTL::ExportSurface()
 		m_FileDir = albaGetLastUserFolder();
 		m_File = m_FileDir + "\\" + m_Input->GetName() + ".stl";
 
-		m_File = albaGetSaveFile(m_File, "Stereo Litography (*.stl)|*.stl", _("Choose STL file"));
+		m_File = albaGetSaveFile(m_File, "Stereo Litography (*.stl)|*.stl", "Choose STL file");
 
 		if (m_File.IsEmpty())
 			return ALBA_ERROR;

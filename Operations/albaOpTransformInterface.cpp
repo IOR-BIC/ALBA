@@ -208,8 +208,8 @@ void albaOpTransformInterface::OpDo()
       tf->SetTransform(scaleTransform);
 
       // progress bar stuff
-      wxString progress_string("Applying scaling to data...");
-      albaGUIBusyInfo wait(progress_string.ToAscii(),m_TestMode);
+      albaString progress_string("Applying scaling to data...");
+      albaGUIBusyInfo wait(progress_string.GetCStr(),m_TestMode);
 
       albaProgressBarHelper progressHelper;
       progressHelper.BindToVTKFilter(tf.GetPointer());

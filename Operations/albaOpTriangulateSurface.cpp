@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpTriangulateSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -107,15 +108,15 @@ void albaOpTriangulateSurface::CreateGui()
   m_Gui = new albaGUI(this);
 
   m_Gui->Label("");
-  m_Gui->Label(_("Triangulate Surface"),true);
-  m_Gui->Button(ID_SMOOTH,_("Triangulate"));
+  m_Gui->Label("Triangulate Surface",true);
+  m_Gui->Button(ID_SMOOTH,"Triangulate");
 
   m_Gui->Divider(2);
   m_Gui->Label("");
-  m_Gui->Button(ID_PREVIEW,_("preview"));
-  m_Gui->Button(ID_CLEAR,_("clear"));
+  m_Gui->Button(ID_PREVIEW,"preview");
+  m_Gui->Button(ID_CLEAR,"clear");
   m_Gui->OkCancel();
-  m_Gui->Enable(wxOK,false);
+  m_Gui->Enable(ID_GUI_OK,false);
 
   m_Gui->Enable(ID_PREVIEW,false);
   m_Gui->Enable(ID_CLEAR,false);
@@ -155,12 +156,12 @@ void albaOpTriangulateSurface::OnEvent(albaEventBase *alba_event)
 		case ID_CLEAR:
 			OnClear(); 
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			if(m_PreviewResultFlag)
 				OnPreview();
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			if(m_ClearInterfaceFlag)
 				OnClear();
 			OpStop(OP_RUN_CANCEL);        
@@ -177,13 +178,15 @@ void albaOpTriangulateSurface::OnTriangle()
 {
   if(!m_TestMode)
   {
-	  wxBusyCursor wait;
 	  m_Gui->Enable(ID_SMOOTH,false);
 	  m_Gui->Enable(ID_ITERACTION,false);
 	  m_Gui->Update();
   }
 
 	vtkALBASmartPointer<vtkTriangleFilter> smoothFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(smoothFilter);
 	smoothFilter->SetInputData(m_ResultPolydata);
 	smoothFilter->Update();
 
@@ -196,7 +199,7 @@ void albaOpTriangulateSurface::OnTriangle()
 
 	  m_Gui->Enable(ID_PREVIEW,true);
 	  m_Gui->Enable(ID_CLEAR,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
   }
 
 	m_PreviewResultFlag = true;
@@ -205,13 +208,12 @@ void albaOpTriangulateSurface::OnTriangle()
 void albaOpTriangulateSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 
 	m_PreviewResultFlag   = false;
 	m_ClearInterfaceFlag	= true;
@@ -222,7 +224,6 @@ void albaOpTriangulateSurface::OnPreview()
 void albaOpTriangulateSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 
@@ -234,7 +235,7 @@ void albaOpTriangulateSurface::OnClear()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	m_Gui->Update();
 
 	m_PreviewResultFlag = false;

@@ -22,6 +22,7 @@
 #include "albaBaseTests.h"
 
 #include "albaStringTest.h"
+#include "albaDeclTest.h"
 #include "albaTransformTest.h"
 #include "albaTransformFrameTest.h"
 #include "albaMatrixTest.h"
@@ -89,6 +90,7 @@ int	main( int argc, char* argv[] )
 	CPPUNIT_NS::TestRunner runner;
 
 	runner.addTest(albaStringTest::suite());
+	runner.addTest(albaDeclTest::suite());
 	runner.addTest(albaTransformTest::suite());
 	runner.addTest(albaTransformFrameTest::suite());
 	runner.addTest(albaMatrixTest::suite());

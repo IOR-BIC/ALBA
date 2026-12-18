@@ -77,7 +77,7 @@ void albaOpImporterMSF1x::OpRun()
   int result = OP_RUN_CANCEL;
   if(!m_File.IsEmpty())
 	{
-    wxSetWorkingDirectory(wxString(m_File.GetCStr()));
+    albaSetWorkingDirectory(albaString(m_File.GetCStr()));
     ImportMSF();
 	  result = OP_RUN_OK;
 	}

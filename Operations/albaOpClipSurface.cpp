@@ -212,26 +212,26 @@ void albaOpClipSurface::CreateGui()
 	m_Gui = new albaGUI(this);
 	m_Gui->Divider();
 	albaString clip_by_choices[2] = {"surface","implicit function"};
-	m_Gui->Combo(ID_CLIP_BY,_("clip by"),&m_ClipModality,2,clip_by_choices);
-	m_Gui->Bool(ID_USE_GIZMO,_("use gizmo"),&m_UseGizmo,1);
+	m_Gui->Combo(ID_CLIP_BY,"clip by",&m_ClipModality,2,clip_by_choices);
+	m_Gui->Bool(ID_USE_GIZMO,"use gizmo",&m_UseGizmo,1);
 	albaString gizmo_name[3] = {"translate","rotate","scale"};
-	m_Gui->Combo(ID_CHOOSE_GIZMO,_("gizmo"),&m_GizmoType,3,gizmo_name);
-	m_Gui->Button(ID_CHOOSE_SURFACE,_("clipper surface"));
+	m_Gui->Combo(ID_CHOOSE_GIZMO,"gizmo",&m_GizmoType,3,gizmo_name);
+	m_Gui->Button(ID_CHOOSE_SURFACE,"clipper surface");
 	albaString geomModality[2] = { "Convex","Concave" };
 	m_Gui->Radio(ID_GEOMETRY_MOD, "", &m_GeometryModality, 2, geomModality);
-	m_Gui->Bool(ID_CLIP_INSIDE,_("Reverse clipping"),&m_ClipInside,1);
-	m_Gui->Bool(ID_CLIP_PLANE_BBOX, _("Clip Plane Bound Box"), &m_ClipBoundBox, 1,"Disable to clip the entire plane");
+	m_Gui->Bool(ID_CLIP_INSIDE,"Reverse clipping",&m_ClipInside,1);
+	m_Gui->Bool(ID_CLIP_PLANE_BBOX, "Clip Plane Bound Box", &m_ClipBoundBox, 1,"Disable to clip the entire plane");
 	
 	double b[6];
 	m_Input->GetOutput()->GetVMEBounds(b);
 	// bounding box dim
 	m_PlaneWidth = b[1] - b[0];
 	m_PlaneHeight = b[3] - b[2];
-	//m_Gui->Double(ID_PLANE_WIDTH,_("plane w."),&m_PlaneWidth,0.0);
-	//m_Gui->Double(ID_PLANE_HEIGHT,_("plane h."),&m_PlaneHeight,0.0);
+	//m_Gui->Double(ID_PLANE_WIDTH,"plane w.",&m_PlaneWidth,0.0);
+	//m_Gui->Double(ID_PLANE_HEIGHT,"plane h.",&m_PlaneHeight,0.0);
 	//m_Gui->Divider();
-	m_Gui->Bool(ID_GENERATE_CLIPPED_OUTPUT, _("Generate clipped output"), &m_GenerateClippedOutput, 1);
-	m_Gui->Bool(ID_APPLY_CONNECTIVITY, _("Extract only the largest surface"), &m_ApplyConnectivity, 1);
+	m_Gui->Bool(ID_GENERATE_CLIPPED_OUTPUT, "Generate clipped output", &m_GenerateClippedOutput, 1);
+	m_Gui->Bool(ID_APPLY_CONNECTIVITY, "Extract only the largest surface", &m_ApplyConnectivity, 1);
 
 	m_Gui->OkCancel();
 
@@ -239,7 +239,7 @@ void albaOpClipSurface::CreateGui()
 	m_Gui->Enable(ID_CLIP_PLANE_BBOX, m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
 	m_Gui->Enable(ID_CHOOSE_SURFACE, m_ClipModality == albaOpClipSurface::MODE_SURFACE);
 	m_Gui->Enable(ID_GEOMETRY_MOD, m_ClipModality == albaOpClipSurface::MODE_SURFACE);
-	m_Gui->Enable(wxOK,m_ResultPolyData != NULL);
+	m_Gui->Enable(ID_GUI_OK,m_ResultPolyData != NULL);
 
 	m_Gui->Divider();
 }
@@ -270,7 +270,7 @@ void albaOpClipSurface::OnEventThis(albaEventBase *alba_event)
 			m_Gui->Enable(ID_CLIP_PLANE_BBOX, m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
 			m_Gui->Enable(ID_CHOOSE_GIZMO, m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION  && m_UseGizmo);
 			m_Gui->Enable(ID_USE_GIZMO,m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
-			m_Gui->Enable(wxOK,m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
+			m_Gui->Enable(ID_GUI_OK,m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
 			if (m_ClipModality == albaOpClipSurface::MODE_SURFACE && m_ClipperVME == NULL)
 				ChooseSurface();
 			m_ClipInside = m_ClipModality;
@@ -309,12 +309,12 @@ void albaOpClipSurface::OnEventThis(albaEventBase *alba_event)
 				ChangeGizmo();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			{
 				int clip_result = Clip();
 				if (clip_result == ALBA_ERROR)
 				{
-					wxMessageBox("Error while clipping surface!!", "Clipping Error");
+					albaErrorMessage("Error while clipping surface!!");
 				}
 				else
 					OpStop(OP_RUN_OK);
@@ -322,7 +322,7 @@ void albaOpClipSurface::OnEventThis(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 			}
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);
 			break;
 		default:
@@ -340,7 +340,7 @@ void albaOpClipSurface::ChooseSurface()
 	currentVME = NULL;
 	if (m_ClipperVME == NULL)
 		return;
-	m_Gui->Enable(wxOK, true);
+	m_Gui->Enable(ID_GUI_OK, true);
 }
 
 //----------------------------------------------------------------------------
@@ -374,7 +374,7 @@ void albaOpClipSurface::ClipBoundingBox()
 	}
 
 	if(!m_TestMode)
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 }
 //----------------------------------------------------------------------------
 void albaOpClipSurface::OnEventGizmoTranslate(albaEventBase *alba_event)
@@ -636,16 +636,14 @@ int albaOpClipSurface::Clip()
 //----------------------------------------------------------------------------
 {
 
-	wxBusyCursor *wait_cursor=NULL;
-
-	if(!m_TestMode)
-		wait_cursor = new wxBusyCursor();
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 
   if(m_ClipModality == albaOpClipSurface::MODE_SURFACE)
 	{
     if(m_ClipperVME == NULL)
 		{
-			cppDEL(wait_cursor);
       return ALBA_ERROR;
 		}
 
@@ -678,7 +676,6 @@ int albaOpClipSurface::Clip()
 		if(m_ClipBoundBox)
 		{
 			ClipBoundingBox();
-			cppDEL(wait_cursor);
 			return ALBA_OK;
 		}
 		else
@@ -703,7 +700,6 @@ int albaOpClipSurface::Clip()
 		}
 	}
 
-	albaProgressBarHelper progressHelper;
 	progressHelper.BindToVTKFilter(m_Clipper);
 
 	m_Clipper->SetGenerateClipScalars(0); // 0 outputs input data scalars, 1 outputs implicit function values
@@ -724,9 +720,8 @@ int albaOpClipSurface::Clip()
 	}
 
 	if(!m_TestMode) 
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 
-	cppDEL(wait_cursor);
   return ALBA_OK;
 }
 //----------------------------------------------------------------------------

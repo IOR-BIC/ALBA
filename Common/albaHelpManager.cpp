@@ -24,7 +24,7 @@
 
 #include "albaDecl.h"
 #include "albaHelpManager.h"
-#include "albaLogicWithManagers.h"
+#include "albaGUIDecl.h"
 
 //buffer size 1024*1024 
 #define READ_BUFFER_SIZE 1048576 
@@ -98,7 +98,7 @@ void albaHelpManager::ShowHelpEntry(albaString typeName)
 		albaString url = m_HelpUrl + "#";
 		url += typeName;
 
-		albaLogicWithManagers::ShowWebSite(url.GetCStr());
+		albaShowWebSite(url.GetCStr());
 	}
 }
 
@@ -106,7 +106,7 @@ void albaHelpManager::ShowHelpEntry(albaString typeName)
 void albaHelpManager::ShowHelp()
 {
 	if(albaFileExists(m_HelpFileName))
-		albaLogicWithManagers::ShowWebSite(m_HelpUrl.GetCStr());
+		albaShowWebSite(m_HelpUrl.GetCStr());
 }
 
 //----------------------------------------------------------------------------

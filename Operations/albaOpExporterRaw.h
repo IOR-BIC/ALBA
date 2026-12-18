@@ -72,7 +72,7 @@ protected:
 	bool InternalAccept(albaVME*node);
 
 
-  wxString		m_ProposedDirectory;///<Default directory where to save file .raw
+  albaString		m_ProposedDirectory;///<Default directory where to save file .raw
   albaString		m_FileName;///<Name of the file/files where the exporter will save raw data
 	albaString		m_FileNameZ;///<Name of the file txt where save z coordinates
   int		m_SingleFile;///<Flag: false if the exporter will create a single file; true if the exporter will create raw slices

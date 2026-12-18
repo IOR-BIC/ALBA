@@ -94,7 +94,7 @@ void albaOpSubdivide::OpRun()
     if(polydataInput->GetCell(i)->GetNumberOfPoints()!=3)
     {
       if(m_TestMode == false)
-        wxMessageBox(_("The mesh will be triangolarized to be subdivide"));
+        albaMessage("The mesh will be triangolarized to be subdivide");
 
       vtkTriangleFilter *triangleFilter;
       vtkNEW(triangleFilter);
@@ -126,11 +126,11 @@ void albaOpSubdivide::CreateGui()
   // ToDO: add your custom widgets...
 
   m_NumberOfSubdivision = 1;
-  m_Gui->Label(_("num. subdivision"));
+  m_Gui->Label("num. subdivision");
   m_Gui->Integer(ID_NUMBER_OF_SUBDIVISION,"",&m_NumberOfSubdivision,0);
 
-  m_Gui->Button(ID_SUBDIVIDE,_("subdivide"));
-  m_Gui->Button(ID_PREVIEW,_("preview"));
+  m_Gui->Button(ID_SUBDIVIDE,"subdivide");
+  m_Gui->Button(ID_PREVIEW,"preview");
 
   m_Gui->OkCancel();
   m_Gui->Divider();
@@ -155,7 +155,7 @@ void albaOpSubdivide::OnEvent(albaEventBase *alba_event)
           if (m_NumberOfSubdivision >5)
           {
             if(m_TestMode == false)
-              wxMessageBox("Warning! the number of subdivision is hight, it could require too many memory!");
+              albaMessage("Warning! the number of subdivision is hight, it could require too many memory!");
           }
         }
         break;
@@ -164,10 +164,10 @@ void albaOpSubdivide::OnEvent(albaEventBase *alba_event)
           Algorithm();
         }
         break;
-      case wxOK:
+      case ID_GUI_OK:
         OpStop(OP_RUN_OK);        
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);        
       break;
       default:

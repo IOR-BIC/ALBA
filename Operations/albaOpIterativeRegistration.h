@@ -82,7 +82,7 @@ class ALBA_EXPORT albaOpIterativeRegistration : public albaOp
     void OnRegister(albaEventBase *alba_event);
 
     /** 
-    This method is called at the end of the operation and result contain the wxOK or wxCANCEL. */
+    This method is called at the end of the operation and result is OP_RUN_OK or OP_RUN_CANCEL. */
     void OpStop(int result);
 
     /** Create GUI binding Guilandmark */

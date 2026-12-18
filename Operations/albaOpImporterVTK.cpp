@@ -101,7 +101,7 @@ void albaOpImporterVTK::OpRun()
   albaString f;
   if (m_FileName.IsEmpty())
   {
-    f = albaGetOpenFile(m_FileDir, m_Wildc, _("Choose VTK file"));
+    f = albaGetOpenFile(m_FileDir, m_Wildc, "Choose VTK file");
     m_FileName = f;
   }
 
@@ -115,7 +115,7 @@ void albaOpImporterVTK::OpRun()
     else
     {
       if(!this->m_TestMode)
-        albaMessage(_("Unsupported file format"), _("I/O Error"), wxICON_ERROR );
+        albaErrorMessage("Unsupported file format");
     }
 	}
 
@@ -125,7 +125,7 @@ void albaOpImporterVTK::OpRun()
 int albaOpImporterVTK::ImportFile()
 {
 	bool success = false;
-	albaGUIBusyInfo wait(_("Loading file..."),m_TestMode);
+	albaGUIBusyInfo wait("Loading file...",m_TestMode);
 
 	vtkALBASmartPointer<vtkDataSetReader> reader;
 	reader->SetFileName(m_FileName);
@@ -156,8 +156,8 @@ int albaOpImporterVTK::ImportFile()
 
   if (preader->GetNumberOfOutputPorts()>0)
 	{
-		wxString path, name, ext;
-		wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
+		albaString path, name, ext;
+		albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
 
     vtkDataSet *data = vtkDataSet::SafeDownCast(preader->GetOutputDataObject(0));
 
@@ -223,7 +223,7 @@ int albaOpImporterVTK::ImportFile()
 				tag_Nature.SetValue("NATURAL");
 				m_Output->GetTagArray()->SetTag(tag_Nature);
 				m_Output->ReparentTo(m_Input);
-				m_Output->SetName(name.ToAscii());
+				m_Output->SetName(name.GetCStr());
 
 				success = true;
 			}

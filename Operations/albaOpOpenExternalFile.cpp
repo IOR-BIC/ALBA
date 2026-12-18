@@ -24,7 +24,7 @@
 
 #include "albaOpOpenExternalFile.h"
 
-#include <wx/mimetype.h>
+#include "albaGUIDecl.h"
 
 #include "albaDecl.h"
 #include "albaEvent.h"
@@ -66,37 +66,17 @@ bool albaOpOpenExternalFile::InternalAccept(albaVME*node)
 void albaOpOpenExternalFile::OpRun()   
 //----------------------------------------------------------------------------
 {
-	wxString file, ext, mime, command2execute;
+	albaString file = ((albaVMEExternalData *)(this->m_Input))->GetAbsoluteFileName();
+	albaString ext = ((albaVMEExternalData *)(this->m_Input))->GetExtension();
 
-	file = ((albaVMEExternalData *)(this->m_Input))->GetAbsoluteFileName().GetCStr();
-  
-  ext = ((albaVMEExternalData *)(this->m_Input))->GetExtension();
-
-	wxFileType *filetype;
-	filetype = wxTheMimeTypesManager->GetFileTypeFromExtension(ext);
-	if (filetype == NULL)
-  {
-		wxMessageBox("Don't know how to handle this type of file");
-		NotifyOpEnd(OP_RUN_CANCEL);
-		return;
-	}
-	
-	filetype->GetMimeType(&mime);
-
-	if (filetype->GetOpenCommand(&command2execute, wxFileType::MessageParameters(file, mime)))
+	m_Pid = albaOpenWithAssociatedApp(file, ext);
+	if (m_Pid == 0)
 	{
-    command2execute.Replace("/", "\\");
-    albaLogMessage("Executing command: '%s'", command2execute.ToAscii());
-		m_Pid = wxExecute(command2execute); //,false
-		cppDEL(filetype);
-		NotifyOpEnd(OP_RUN_OK);
+		albaMessage("Don't know how to handle this type of file");
+		NotifyOpEnd(OP_RUN_CANCEL);
 	}
 	else
-	{
-		wxMessageBox("Don't know how to handle this type of file");
-		cppDEL(filetype);
-		NotifyOpEnd(OP_RUN_CANCEL);
-	}	
+		NotifyOpEnd(OP_RUN_OK);
 }
 //----------------------------------------------------------------------------
 long albaOpOpenExternalFile::GetPid()   

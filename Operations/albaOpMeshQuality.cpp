@@ -135,7 +135,7 @@ void albaOpMeshQuality::OnEvent(albaEventBase *alba_event)
 		case ID_OK:
 			m_Dialog->EndModal(wxID_OK);
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			OpStop(OP_RUN_OK);        
 			break;
     default:
@@ -174,7 +174,6 @@ void albaOpMeshQuality::DeleteOpDialog()
 void albaOpMeshQuality::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Check Mesh Quality", albaCLOSEWINDOW | albaRESIZABLE);
@@ -200,13 +199,13 @@ void albaOpMeshQuality::CreateOpDialog()
 
 	wxPoint p = wxDefaultPosition;
 
-	wxStaticText *labelAspectRatio = new wxStaticText(m_Dialog,   -1, _("Aspect ratio: "));
-	m_LabelAverageAspectRatio  = new wxStaticText(m_Dialog,   -1, _(" average : "));
-	m_LabelMaxAspectRatio  = new wxStaticText(m_Dialog,   -1, _(" max : "));
-	m_LabelMinAspectRatio  = new wxStaticText(m_Dialog,   -1, _(" min : "));
+	wxStaticText *labelAspectRatio = new wxStaticText(m_Dialog,   -1, "Aspect ratio: ");
+	m_LabelAverageAspectRatio  = new wxStaticText(m_Dialog,   -1, " average : ");
+	m_LabelMaxAspectRatio  = new wxStaticText(m_Dialog,   -1, " max : ");
+	m_LabelMinAspectRatio  = new wxStaticText(m_Dialog,   -1, " min : ");
 
-  wxStaticText *labelAngle = new wxStaticText(m_Dialog, -1, _("Angle"),p, wxSize(80, 16 ));
-  wxTextCtrl *angleText		= new wxTextCtrl(m_Dialog,ID_RADIUS, _("Angle"),p,wxSize(50, 16 ), wxNO_BORDER );
+  wxStaticText *labelAngle = new wxStaticText(m_Dialog, -1, "Angle",p, wxSize(80, 16 ));
+  wxTextCtrl *angleText		= new wxTextCtrl(m_Dialog,ID_RADIUS, "Angle",p,wxSize(50, 16 ), wxNO_BORDER );
 
   angleText->SetValidator(albaGUIValidator(this,ID_RADIUS,angleText,&m_Angle,0.0,999.0));
 
@@ -250,7 +249,7 @@ void albaOpMeshQuality::CreatePolydataPipeline()
 	{
 		if(dataset->GetCell(i)->GetNumberOfPoints()!=3)
 		{
-			wxMessageBox(_("The mesh should be triangolarized"));
+			albaMessage("The mesh should be triangolarized");
 			return;
 		}
 	}

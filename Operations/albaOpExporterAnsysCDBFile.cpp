@@ -88,7 +88,7 @@ albaString albaOpExporterAnsysCDBFile::GetWildcard()
 int albaOpExporterAnsysCDBFile::Write()
 {
   FILE *outFile;
-  outFile = albaTryOpenFile(m_AnsysOutputFileNameFullPath.ToAscii(), "w");
+  outFile = albaTryOpenFile(m_AnsysOutputFileNameFullPath.GetCStr(), "w");
 
   albaVMEMesh *input = albaVMEMesh::SafeDownCast(m_Input);
 
@@ -290,10 +290,10 @@ int albaOpExporterAnsysCDBFile::WriteMaterialsFile(FILE *file)
     int numberOfMaterialProperties = materialData->GetNumberOfArrays() - 1; // 1 is the materialsIDArray
 
     // gather material properties array names
-    std::vector<wxString> materialProperties;
+    std::vector<albaString> materialProperties;
     for (int arrayID = 0; arrayID < materialData->GetNumberOfArrays(); arrayID++)
     {
-      wxString arrayName = materialData->GetArray(arrayID)->GetName();
+      albaString arrayName = materialData->GetArray(arrayID)->GetName();
       if (arrayName != "material_id")
       {
         materialProperties.push_back(arrayName);
@@ -313,11 +313,11 @@ int albaOpExporterAnsysCDBFile::WriteMaterialsFile(FILE *file)
       // For each property
       for (int j = 0; j < numberOfMaterialProperties; j++)
       {
-        wxString arrayName = materialProperties[j];
-        vtkDataArray *array = materialData->GetArray(arrayName.ToAscii());
+        albaString arrayName = materialProperties[j];
+        vtkDataArray *array = materialData->GetArray(arrayName.GetCStr());
 
         fprintf(file,"MPTEMP,R5.0, 1, 1,  0.00000000    ,\n");
-        fprintf(file,"MPDATA,R5.0, 1,%s,     %d, 1, %.8lf    ,",arrayName.ToAscii(), materialID, array->GetTuple(i)[0]);
+        fprintf(file,"MPDATA,R5.0, 1,%s,     %d, 1, %.8lf    ,",arrayName.GetCStr(), materialID, array->GetTuple(i)[0]);
         
         fprintf(file,"\n");
       }

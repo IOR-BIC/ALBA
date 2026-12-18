@@ -19,6 +19,7 @@
 #define __albaOpMML3ModelView_H__
 
 #include "albaDefines.h"
+#include "albaString.h"
 
 #include "vtkRenderer.h"
 #include "vtkRenderWindow.h"
@@ -370,7 +371,7 @@ protected:
   //----------------------------------------------------------------------------
   // print debug info
   //----------------------------------------------------------------------------
-  void Print(vtkObject *obj, wxString msg = "") const ; //SIL. 24-12-2004: 
+  void Print(vtkObject *obj, albaString msg = "") const ; //SIL. 24-12-2004: 
 
 
 

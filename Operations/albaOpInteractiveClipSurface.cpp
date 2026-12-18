@@ -26,6 +26,7 @@ bool DEBUG_MODE = true;
 
 
 #include "albaOpInteractiveClipSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
@@ -238,12 +239,12 @@ void albaOpInteractiveClipSurface::CreateGui()
 	m_Gui->Divider();
 	albaString clip_by_choices[2] = {"surface","implicit function"};
 
-	m_Gui->Combo(ID_CLIP_BY,_("clip by"),&m_ClipModality,2,clip_by_choices);
+	m_Gui->Combo(ID_CLIP_BY,"clip by",&m_ClipModality,2,clip_by_choices);
   m_Gui->Divider(2);
 
-  m_Gui->Bool(ID_USE_GIZMO,_("use gizmo"),&m_UseGizmo,1);
+  m_Gui->Bool(ID_USE_GIZMO,"use gizmo",&m_UseGizmo,1);
 	albaString gizmo_name[3] = {"translate","rotate","scale"};
-	m_Gui->Combo(ID_CHOOSE_GIZMO,_("gizmo"),&m_GizmoType,3,gizmo_name);
+	m_Gui->Combo(ID_CHOOSE_GIZMO,"gizmo",&m_GizmoType,3,gizmo_name);
   
   m_Gui->AddGui(m_GizmoTranslate->GetGui());
   m_Gui->AddGui(m_GizmoRotate->GetGui());
@@ -259,11 +260,11 @@ void albaOpInteractiveClipSurface::CreateGui()
   m_Gui->AddGui(m_CASH->GetGui());
   m_CASH->EnableWidgets(false);
   m_Gui->Divider();
-	m_Gui->Button(ID_CHOOSE_SURFACE,_("clipper surface"));
-	m_Gui->Bool(ID_CLIP_INSIDE,_("reverse clipping"),&m_ClipInside,1);
+	m_Gui->Button(ID_CHOOSE_SURFACE,"clipper surface");
+	m_Gui->Bool(ID_CLIP_INSIDE,"reverse clipping",&m_ClipInside,1);
 	
-  m_Gui->Button(ID_CLIP,_("clip"));
-	m_Gui->Button(ID_UNDO,_("undo"));
+  m_Gui->Button(ID_CLIP,"clip");
+	m_Gui->Button(ID_UNDO,"undo");
   m_Gui->OkCancel();
 
   GuiEnable();
@@ -282,8 +283,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 		{
     case ID_CHOOSE_CONSTRAINT_VME:
       {
-        int result = wxMessageBox("the current position will be reset: continue?","Warning", wxOK|wxCANCEL);
-        if (result == wxOK)
+        if (albaAskYesNo("the current position will be reset: continue?", "Warning"))
         {
           // continue and change constraint...
         } 
@@ -291,7 +291,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
         {
           return;
         }
-        albaVME *vme = GetLogicManager()->ChooseVME(_("Choose Constrain"), &albaOpInteractiveClipSurface::ConstrainAccept);
+        albaVME *vme = GetLogicManager()->ChooseVME("Choose Constrain", &albaOpInteractiveClipSurface::ConstrainAccept);
         if(vme != NULL)
         {
           OnChooseConstrainVme(vme);
@@ -305,7 +305,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 				m_ClipperVME = albaVMESurface::SafeDownCast(GetLogicManager()->ChooseVME("Choose m_Clipper Surface", &albaOpInteractiveClipSurface::SurfaceAccept));
 				if(m_ClipperVME == NULL)
 					return;
-				m_Gui->Enable(wxOK,true);
+				m_Gui->Enable(ID_GUI_OK,true);
 			}
 			break;
 		case ID_CLIP_INSIDE:
@@ -320,7 +320,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 			m_Gui->Enable(ID_CHOOSE_GIZMO, m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION  && m_UseGizmo);
 			m_Gui->Enable(ID_GENERATE_CLIPPED_OUTPUT, m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
 			m_Gui->Enable(ID_USE_GIZMO,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
-			m_Gui->Enable(wxOK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
+			m_Gui->Enable(ID_GUI_OK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
 			m_ClipInside = m_ClipModality;
 			m_Gui->Update();
 			ShowClipPlane(m_ClipModality != albaOpInteractiveClipSurface::MODE_SURFACE);
@@ -356,7 +356,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 				int clip_result = Clip();
 				if (clip_result == ALBA_ERROR)
 				{
-					wxMessageBox("Error while clipping surface!!", "Clipping Error");
+					albaErrorMessage("Error while clipping surface!!");
 				}
 				GetViewManager()->CameraUpdate();
 			}
@@ -367,12 +367,12 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			{
 				OpStop(OP_RUN_OK);
 			}
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);
 			break;
     
@@ -444,7 +444,7 @@ void albaOpInteractiveClipSurface::ClipBoundingBox()
 	if (!m_TestMode)
   {
     m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	  m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);
+	  m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);
   }
 }
 //----------------------------------------------------------------------------
@@ -689,17 +689,15 @@ void albaOpInteractiveClipSurface::OpUndo()
 int albaOpInteractiveClipSurface::Clip()
 //----------------------------------------------------------------------------
 {
-	if(!m_TestMode)
-	{
-    wxBusyCursor wait;
-	}
-
   if(m_ClipModality == albaOpInteractiveClipSurface::MODE_SURFACE)
 	{
     if(m_ClipperVME == NULL)
       return ALBA_ERROR;
 
     vtkALBASmartPointer<vtkTransformPolyDataFilter> transform_data_input;
+    albaProgressBarHelper progressHelper;
+    progressHelper.SetTextMode(m_TestMode);
+    progressHelper.BindToVTKFilter(transform_data_input);
     transform_data_input->SetTransform((vtkAbstractTransform *)m_Input->GetAbsMatrixPipe()->GetVTKTransform());
     transform_data_input->SetInputData((vtkPolyData *)((albaVME *)m_Input)->GetOutput()->GetVTKData());
     transform_data_input->Update();
@@ -775,7 +773,7 @@ int albaOpInteractiveClipSurface::Clip()
 	if (!m_TestMode)
   {
     m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	  m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);
+	  m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);
   }
   return ALBA_OK;
 }
@@ -790,7 +788,7 @@ void albaOpInteractiveClipSurface::Undo()
 		((albaVMESurface*)m_Input)->SetData((vtkPolyData*)m_ResultPolyData[m_ResultPolyData.size()-1],m_Input->GetTimeStamp());
 	}
 	m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);
+	m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);
 }
 //----------------------------------------------------------------------------
 void albaOpInteractiveClipSurface::PostMultiplyEventMatrix(albaEventBase *alba_event)
@@ -988,5 +986,5 @@ void albaOpInteractiveClipSurface::GuiEnable()
   m_Gui->Enable(ID_CHOOSE_GIZMO, m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
   m_Gui->Enable(ID_CHOOSE_SURFACE, m_ClipModality == albaOpInteractiveClipSurface::MODE_SURFACE);
   m_Gui->Enable(ID_CHOOSE_CONSTRAINT_VME, m_UseGizmo?false:true);
-  m_Gui->Enable(wxOK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
+  m_Gui->Enable(ID_GUI_OK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
 }

@@ -115,11 +115,11 @@ void albaOpCreateVolume::OnEvent( albaEventBase *alba_event )
     case ID_ORIGIN:
     case ID_SCALA_VALUE:
     break;
-    case wxOK:
+    case ID_GUI_OK:
       CreateVolume();
       OpStop(OP_RUN_OK);        
     break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       OpStop(OP_RUN_CANCEL);        
     break;
   }

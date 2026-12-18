@@ -9,3 +9,5 @@ VME
 VisualPipes
 Interaction
 Views
+Core
+Common

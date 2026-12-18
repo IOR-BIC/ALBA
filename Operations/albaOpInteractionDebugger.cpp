@@ -123,12 +123,12 @@ void albaOpInteractionDebugger::OnEvent(albaEventBase *alba_event)
   {
     switch(e->GetId())
     {
-      case wxOK:
+      case ID_GUI_OK:
       {
         this->OpStop(OP_RUN_OK);
       }
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
       {
         this->OpStop(OP_RUN_OK);
       }
@@ -142,7 +142,7 @@ void albaOpInteractionDebugger::OnEvent(albaEventBase *alba_event)
       break;
       case ID_CHOOSE:
       {
-        albaVME *vme = GetLogicManager()->ChooseVME(_("Choose Constrain"), &albaOpInteractionDebugger::ConstrainAccept);
+        albaVME *vme = GetLogicManager()->ChooseVME("Choose Constrain", &albaOpInteractionDebugger::ConstrainAccept);
         if(vme != NULL)
         {
           OnChooseConstrainVme(vme);

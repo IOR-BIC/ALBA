@@ -86,7 +86,7 @@ void albaOpImporterMesh::OpRun()
 //----------------------------------------------------------------------------
 int albaOpImporterMesh::Read()
 {
-  albaGUIBusyInfo wait(_("Loading file..."),m_TestMode);
+  albaGUIBusyInfo wait("Loading file...",m_TestMode);
   	
   albaVMEMeshAnsysTextImporter *reader = new albaVMEMeshAnsysTextImporter;
 	reader->SetNodesFileName(m_NodesFileName.GetCStr());
@@ -108,7 +108,7 @@ int albaOpImporterMesh::Read()
   {
     if (!m_TestMode)
     {
-      albaMessage(_("Error parsing input files! See log window for details..."),_("Error"));
+      albaErrorMessage("Error parsing input files! See log window for details...");
     }
   } 
   else if (returnValue == ALBA_OK)
@@ -117,7 +117,8 @@ int albaOpImporterMesh::Read()
 		albaString tmp, name;
 		name = m_NodesFileName.BaseName();
 		
-		tmp = wxString(name.GetCStr()).MakeUpper().ToAscii();
+		tmp = name;
+		tmp.ToUpper();
 		
 		int first;
 		first = tmp.FindFirst(".");
@@ -165,17 +166,17 @@ void albaOpImporterMesh::CreateGui()
   m_Gui->SetListener(this);
 
 	m_Gui->Label("");
-	m_Gui->Label(_("Nodes file:"),true);
+	m_Gui->Label("Nodes file:",true);
   m_Gui->FileOpen (ID_NodesFileName,	"",	&m_NodesFileName, wildcard);
   m_Gui->Divider();
  
-  m_Gui->Label(_("Elements file:"),true);
+  m_Gui->Label("Elements file:",true);
   m_Gui->FileOpen (ID_ElementsFileName,	"",	&m_ElementsFileName, wildcard);
   m_Gui->Divider();
 
 	m_Gui->Bool(ID_ImportMaterials, "Import Materials", &m_ImportMaterials, true);
   
-	m_Gui->Label(_("Materials file:"),true);
+	m_Gui->Label("Materials file:",true);
   m_Gui->FileOpen (ID_MaterialsFileName,	"",	&m_MaterialsFileName, wildcard);
   m_Gui->Divider(2);
   //////////////////////////////////////////////////////////////////////////
@@ -184,7 +185,7 @@ void albaOpImporterMesh::CreateGui()
 	m_Gui->OkCancel();
 
 	m_Gui->Enable(ID_MaterialsFileName, m_ImportMaterials);
-	m_Gui->Enable(wxOK, false);
+	m_Gui->Enable(ID_GUI_OK, false);
 
   
   m_Gui->FitGui();
@@ -203,15 +204,15 @@ void albaOpImporterMesh::OnEvent(albaEventBase *alba_event)
 			case ID_MaterialsFileName:
 			case ID_ImportMaterials:
 				m_Gui->Enable(ID_MaterialsFileName, m_ImportMaterials);
-				m_Gui->Enable(wxOK, !m_NodesFileName.IsEmpty() && !m_ElementsFileName.IsEmpty() && (!m_ImportMaterials || !m_MaterialsFileName.IsEmpty()));
+				m_Gui->Enable(ID_GUI_OK, !m_NodesFileName.IsEmpty() && !m_ElementsFileName.IsEmpty() && (!m_ImportMaterials || !m_MaterialsFileName.IsEmpty()));
 			break;
-      case wxOK:
+      case ID_GUI_OK:
       {
         if(this->Read() == ALBA_OK)
 					this->OpStop(OP_RUN_OK);
       }
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
       {
         this->OpStop(OP_RUN_CANCEL);
       }

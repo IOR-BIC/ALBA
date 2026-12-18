@@ -24,9 +24,7 @@
 
 #include "albaOpApplyTrajectory.h"
 #include <albaGUIBusyInfo.h>
-#include <wx/txtstrm.h>
-#include <wx/tokenzr.h>
-#include <wx/wfstream.h>
+#include <fstream>
 
 #include "albaDecl.h"
 
@@ -36,7 +34,6 @@
 #include "albaMatrix.h"
 #include "albaMatrixVector.h"
 #include "albaSmartPointer.h"
-#include "wx/filename.h"
 
 #include <iostream>
 #include <fstream>
@@ -119,7 +116,7 @@ void albaOpApplyTrajectory::OpRun()
 void albaOpApplyTrajectory::CreateGui()
 //----------------------------------------------------------------------------
 {
-  wxString pgd_wildc	= "txt (*.txt)|*.txt";
+  albaString pgd_wildc	= "txt (*.txt)|*.txt";
 
   m_Gui = new albaGUI(this);
 
@@ -142,19 +139,19 @@ void albaOpApplyTrajectory::OpDo()
   // CASE 1: Read trajectories from a file
   if (m_VME==NULL)
   {
-    wxString f = m_File;
-    if(!f.IsEmpty() && wxFileExists(f))
+    albaString f = m_File;
+    if(!f.IsEmpty() && albaFileExists(f))
 	  {
       if (Read() != ALBA_OK)
       {
         if(!this->m_TestMode)
-          albaMessage(_("Unsupported file format."), _("I/O Error"), wxICON_ERROR );
+          albaErrorMessage("Unsupported file format.");
       }
 	  }
     else
     {
       if(!this->m_TestMode)
-        albaMessage(_("File empty or file not found."), _("I/O Error"), wxICON_ERROR );
+        albaErrorMessage("File empty or file not found.");
     }
   }
   // CASE 2: Apply trajectories from a time-varying VME 
@@ -163,7 +160,7 @@ void albaOpApplyTrajectory::OpDo()
     if (ApplyTrajectoriesFromVME() != ALBA_OK)
     {
       if(!this->m_TestMode)
-        albaMessage(_("An error occurred while applying trajectories"), _("I/O Error"), wxICON_ERROR );
+        albaErrorMessage("An error occurred while applying trajectories");
     }
   }
 }
@@ -197,11 +194,11 @@ void albaOpApplyTrajectory::OnEvent(albaEventBase *alba_event)
     switch(e->GetId())
     {
     
-	case wxOK:
+	case ID_GUI_OK:
       {
         if (!m_VME && m_File.Compare("")==0)
         {
-          albaMessage(_("No input has been selected."), _("I/O Error"), wxICON_ERROR );
+          albaErrorMessage("No input has been selected.");
           OpStop(OP_RUN_CANCEL);
         }
         else
@@ -210,7 +207,7 @@ void albaOpApplyTrajectory::OnEvent(albaEventBase *alba_event)
         }
       }
       break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       OpStop(OP_RUN_CANCEL);
       break;
     case ID_OPEN_FILE:
@@ -253,38 +250,36 @@ int albaOpApplyTrajectory::Read()
   albaNEW(m_OriginalMatrix);
   m_OriginalMatrix->DeepCopy(m_Input->GetOutput()->GetAbsMatrix());
 
-  wxString path, name, ext;
-  wxFileName::SplitPath(m_File.GetCStr(),&path,&name,&ext);
+  albaString path, name, ext;
+  albaSplitFileName(m_File.GetCStr(), path, name, ext);
 
   double time;
   double newPosition[3];
   double newOrientation[3];
 
-  wxString s_file = m_File.GetCStr();
-  wxFileInputStream inputFile( s_file );
-  wxTextInputStream text( inputFile );
-  
-  wxString line;
-  line = text.ReadLine(); //Ignore textual information
+  std::ifstream inputFile(m_File.GetCStr());
+  std::string textLine;
+  std::getline(inputFile, textLine); //Ignore textual information
   do 
   {
-    line = text.ReadLine();
+    std::getline(inputFile, textLine);
+    albaString line = textLine.c_str();
     line.Replace(" ","\t");
-    wxStringTokenizer tkz(line,wxT("\t"),wxTOKEN_RET_EMPTY_ALL);
+    std::vector<albaString> tokens = line.Tokenize("\t");
+    tokens.resize(8); // missing values are read as 0, an eighth value is an error
 
-    time = atof(tkz.GetNextToken());
-    newPosition[0] = atof(tkz.GetNextToken());
-    newPosition[1] = atof(tkz.GetNextToken());
-    newPosition[2] = atof(tkz.GetNextToken());
-    newOrientation[0] = atof(tkz.GetNextToken());
-    newOrientation[1] = atof(tkz.GetNextToken());
-    newOrientation[2] = atof(tkz.GetNextToken());
+    time = atof(tokens[0]);
+    newPosition[0] = atof(tokens[1]);
+    newPosition[1] = atof(tokens[2]);
+    newPosition[2] = atof(tokens[3]);
+    newOrientation[0] = atof(tokens[4]);
+    newOrientation[1] = atof(tokens[5]);
+    newOrientation[2] = atof(tokens[6]);
     
-    wxString token = tkz.GetNextToken();
-    if (!token.IsEmpty())
+    if (!tokens[7].IsEmpty())
     {
       if(!this->m_TestMode)
-        albaMessage(_("Error reading trajectory file. Incorrect number of parameter."), _("I/O Error"), wxICON_ERROR );
+        albaErrorMessage("Error reading trajectory file. Incorrect number of parameter.");
       return ALBA_ERROR;
     }
 
@@ -296,7 +291,7 @@ int albaOpApplyTrajectory::Read()
 
     m_Input->SetAbsMatrix(boxPose->GetMatrix(), time);
 
-  } while (!inputFile.Eof());
+  } while (!inputFile.eof());
 
   GetLogicManager()->VmeModified(m_Input);
 	GetViewManager()->CameraUpdate();

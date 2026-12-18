@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpEditNormals.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -126,7 +127,7 @@ void albaOpEditNormals::OpRun()
 		m_Gui->Button(ID_PREVIEW,"preview");
 		m_Gui->Button(ID_RESET_ALL,"clear");
 		m_Gui->OkCancel();
-		m_Gui->Enable(wxOK,false);
+		m_Gui->Enable(ID_GUI_OK,false);
 
 		m_Gui->Enable(ID_PREVIEW,false);
 		m_Gui->Enable(ID_RESET_ALL,false);
@@ -172,12 +173,12 @@ void albaOpEditNormals::OnEvent(albaEventBase *alba_event)
 		case ID_RESET_NORMALS:
 			OnResetNormals();
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			if(m_PreviewResultFlag)
 				OnPreview();
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			if(m_ClearInterfaceFlag)
 				OnClear();
 			OpStop(OP_RUN_CANCEL);        
@@ -205,7 +206,6 @@ void albaOpEditNormals::OnGenerateNormals()
 {
 	if(!m_TestMode)
 	{
-		wxBusyCursor wait;
 		m_Gui->Enable(ID_NORMALS_ANGLE,false);
 		m_Gui->Enable(ID_EDGE_SPLITTING,false);
 		m_Gui->Enable(ID_FLIP_NORMALS,false);
@@ -218,6 +218,9 @@ void albaOpEditNormals::OnGenerateNormals()
 	RemoveNormals(m_ResultPolydata->GetCellData());
 
 	vtkALBASmartPointer<vtkPolyDataNormals> normalFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(normalFilter);
 	normalFilter->SetInputData(m_ResultPolydata);
 
 	normalFilter->ComputeCellNormalsOn();
@@ -245,7 +248,7 @@ void albaOpEditNormals::OnGenerateNormals()
 
 		m_Gui->Enable(ID_PREVIEW,true);
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 	}
 
 	m_PreviewResultFlag = true;
@@ -271,19 +274,18 @@ void albaOpEditNormals::OnResetNormals()
 
 	m_Gui->Enable(ID_PREVIEW,true);
 	m_Gui->Enable(ID_RESET_ALL,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 }
 //----------------------------------------------------------------------------
 void albaOpEditNormals::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_RESET_ALL,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 
 	m_PreviewResultFlag   = false;
 	m_ClearInterfaceFlag	= true;
@@ -294,7 +296,6 @@ void albaOpEditNormals::OnPreview()
 void albaOpEditNormals::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 
@@ -311,7 +312,7 @@ void albaOpEditNormals::OnClear()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_RESET_ALL,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	m_Gui->Update();
 
 	m_PreviewResultFlag = false;

@@ -131,11 +131,11 @@ void albaOpMeasureAxisRotations::OnEvent(albaEventBase *alba_event)
 				UpdateRotations();
 			}
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 				break;
 
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 				break;
 
@@ -188,7 +188,7 @@ void albaOpMeasureAxisRotations::CreateGui()
 
 	m_Gui->Label("");
 	m_Gui->Divider(1);
-	m_Gui->Button(wxOK,"Ok");
+	m_Gui->Button(ID_GUI_OK,"Ok");
 	m_Gui->Label("");
 
 	ShowGui();

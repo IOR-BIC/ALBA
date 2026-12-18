@@ -34,7 +34,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "vtkPointData.h"
 #include "vtkPolyData.h"
 #include "vtkCellArray.h"
-#include "wx/filename.h"
 #include "albaTagArray.h"
 
 
@@ -74,9 +73,9 @@ int albaOpImporterDicFile::ImportFile()
 		return ALBA_ERROR;
 	}
 
-	wxString path, name, ext;
+	albaString path, name, ext;
 
-	wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
+	albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
 
 	
 	albaVMEPointCloud *pointCloudVME;
@@ -229,9 +228,9 @@ void albaOpImporterDicFile::OpRun()
 	int result = OP_RUN_CANCEL;
 	m_FileName = "";
 
-	wxString f;
-	f = albaGetOpenFile("", m_Wildc).ToAscii(); 
-	if(!f.IsEmpty() && wxFileExists(f))
+	albaString f;
+	f = albaGetOpenFile("", m_Wildc).GetCStr(); 
+	if(!f.IsEmpty() && albaFileExists(f))
 	{
 		m_FileName = f;
 		if(ImportFile()==ALBA_OK)

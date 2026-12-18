@@ -188,12 +188,12 @@ void albaWizardManager::EnableWizardMenus( bool CanEnable /*= true*/ )
 }
 
 //----------------------------------------------------------------------------
-void albaWizardManager::WizardSwitch(wxString wizardName)
+void albaWizardManager::WizardSwitch(albaString wizardName)
 //----------------------------------------------------------------------------
 {
   int i;
   for(i=0;i<m_NumWizard;i++)
-    if (wizardName==m_WizardList[i]->GetName())
+    if (wizardName == m_WizardList[i]->GetName())
     {
       WizardRun(WIZARD_START+i);
       break;

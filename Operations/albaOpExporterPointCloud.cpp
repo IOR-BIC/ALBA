@@ -67,12 +67,12 @@ void albaOpExporterPointCloud::OpRun()
 	// Ask the user to choose the output file when one has not already been set.
 	if (m_File.IsEmpty())
 	{
-		wxString proposed = albaGetLastUserFolder();
-		proposed += wxString("\\") + m_Input->GetName();
+		albaString proposed = albaGetLastUserFolder();
+		proposed += albaString("\\") + m_Input->GetName();
 		proposed += ".txt";
 
-		wxString wildcard = "Text file (*.txt)|*.txt";
-		m_File = albaGetSaveFile(proposed, wildcard).ToAscii();
+		albaString wildcard = "Text file (*.txt)|*.txt";
+		m_File = albaGetSaveFile(proposed, wildcard).GetCStr();
 	}
 
 	// Export the point cloud and report whether the operation succeeded.
@@ -85,7 +85,7 @@ void albaOpExporterPointCloud::OpRun()
 //----------------------------------------------------------------------------
 bool albaOpExporterPointCloud::ExportPointCloud()
 {
-	albaGUIBusyInfo wait(_("Saving point cloud: Please wait"), m_TestMode);
+	albaGUIBusyInfo wait("Saving point cloud: Please wait", m_TestMode);
 
 	albaVMEPointCloud *pointCloud = (albaVMEPointCloud *)m_Input;
 	vtkDataSet *data = pointCloud->GetOutput()->GetVTKData();
@@ -94,10 +94,10 @@ bool albaOpExporterPointCloud::ExportPointCloud()
 	if (data == NULL)
 		return false;
 
-	FILE *outFile = albaTryOpenFile(m_File.ToAscii(), "w");
+	FILE *outFile = albaTryOpenFile(m_File.GetCStr(), "w");
 	if (outFile == NULL)
 	{
-		albaErrorMessage("Cannot open file: %s", m_File.ToAscii());
+		albaErrorMessage("Cannot open file: %s", m_File.GetCStr());
 		return false;
 	}
 

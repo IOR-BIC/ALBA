@@ -92,7 +92,7 @@ public:
 	/** Builds operation's interface calling CreateGui() method. */
 	virtual void OpRun();
 
-	/** This method is called at the end of the operation and result contain the wxOK or wxCANCEL. */
+	/** This method is called at the end of the operation and result is OP_RUN_OK or OP_RUN_CANCEL. */
 	virtual void OpStop	(int result);
 
 	/** Execute the operation. */

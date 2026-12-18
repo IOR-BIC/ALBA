@@ -49,14 +49,13 @@ PURPOSE. See the above copyright notice for more information.
 #include "xercesc\util\PlatformUtils.hpp"
 #include "xercesc\util\XercesDefs.hpp"
 #include <set>
-#include "wx/wx.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpAddLandmark);
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-albaOpAddLandmark::albaOpAddLandmark(const albaString &label, const wxString dictionary, const wxString cloudName, ADD_LM_LINK_TYPE linkType) :
+albaOpAddLandmark::albaOpAddLandmark(const albaString &label, const albaString dictionary, const albaString cloudName, ADD_LM_LINK_TYPE linkType) :
 albaOp(label)
 {
 	m_OpType = OPTYPE_OP;
@@ -229,12 +228,12 @@ void albaOpAddLandmark::OpRun()
 	m_AuxLandmarkCloud->GetTagArray()->SetTag(albaTagItem("VISIBLE_IN_THE_TREE", 0.0));
 	m_AuxLandmarkCloud->ReparentTo(m_PickedVme);
 	m_AuxLandmarkCloud->SetRadius(m_Cloud->GetRadius() + 0.01);
-	m_AuxLandmarkCloud->SetName(_("Aux Cloud"));
+	m_AuxLandmarkCloud->SetName("Aux Cloud");
 	if (m_TestMode) m_AuxLandmarkCloud->TestModeOn();
 	SetCloudColor(m_AuxLandmarkCloud, 0, 0, 1, 0.8);
 
 	albaNEW(m_AuxLandmark);
-	m_AuxLandmark->SetName(_("Aux Landmark"));
+	m_AuxLandmark->SetName("Aux Landmark");
 	m_AuxLandmark->ReparentTo(m_AuxLandmarkCloud);
 
 	if (!m_Dictionary.IsEmpty())
@@ -364,14 +363,14 @@ void albaOpAddLandmark::CreateGui()
 
 	m_Gui->Divider(2);
 
-	m_Gui->Label(_("Landmark Props"));
-	m_Gui->String(ID_LANDMARK_NAME, _("Name"), &m_LandmarkName);
-	m_Gui->Vector(ID_LANDMARK_POSITION, _("Position"), m_LandmarkPosition, MINFLOAT, MAXFLOAT, 2, _("Landmark position"));
+	m_Gui->Label("Landmark Props");
+	m_Gui->String(ID_LANDMARK_NAME, "Name", &m_LandmarkName);
+	m_Gui->Vector(ID_LANDMARK_POSITION, "Position", m_LandmarkPosition, MINFLOAT, MAXFLOAT, 2, "Landmark position");
 
 	if (GetLogicManager()->IsTimeVaringEnabled())
 	{
-		albaString tooltip(_("If checked, add the landmark to the current time. \nOtherwise add the landmark at time = 0"));
-		m_Gui->Bool(ID_CHANGE_TIME, _("Current time"), &m_AddToCurrentTime, 1, tooltip);
+		albaString tooltip("If checked, add the landmark to the current time. \nOtherwise add the landmark at time = 0");
+		m_Gui->Bool(ID_CHANGE_TIME, "Current time", &m_AddToCurrentTime, 1, tooltip);
 	}
 
 	m_Gui->Divider(2);
@@ -382,10 +381,10 @@ void albaOpAddLandmark::CreateGui()
 
 	if (m_Dictionary.IsEmpty())
 	{
-		m_Gui->Label(_("Dictionary"));
-		m_Gui->Button(ID_LOAD_DICTIONARY, _("Load dictionary"));
-		m_Gui->Button(ID_LOAD_DICTIONARY_FROM_CLOUD, _("Load dictionary from Cloud"));
-		m_Gui->Button(ID_SAVE_DICTIONARY, _("Save dictionary"));
+		m_Gui->Label("Dictionary");
+		m_Gui->Button(ID_LOAD_DICTIONARY, "Load dictionary");
+		m_Gui->Button(ID_LOAD_DICTIONARY_FROM_CLOUD, "Load dictionary from Cloud");
+		m_Gui->Button(ID_SAVE_DICTIONARY, "Save dictionary");
 	}
 
 	m_Gui->Divider(2);
@@ -454,7 +453,7 @@ void albaOpAddLandmark::UpdateGui(bool rebuildDict /*= false*/)
 		// Check Enable Ok Condition
 		if (m_SelectedGroup == 0)
 		{
-			m_Gui->Enable(wxOK, true);
+			m_Gui->Enable(ID_GUI_OK, true);
 		}
 		else
 		{
@@ -470,7 +469,7 @@ void albaOpAddLandmark::UpdateGui(bool rebuildDict /*= false*/)
 					}
 				}
 
-			m_Gui->Enable(wxOK, res);
+			m_Gui->Enable(ID_GUI_OK, res);
 		}
 
 		m_Gui->Update();
@@ -502,8 +501,8 @@ void albaOpAddLandmark::OnEvent(albaEventBase *alba_event)
 
 	  break;
 
-	  case wxOK: OpStop(OP_RUN_OK); break;
-	  case wxCANCEL: OpStop(OP_RUN_CANCEL); break;
+	  case ID_GUI_OK: OpStop(OP_RUN_OK); break;
+	  case ID_GUI_CANCEL: OpStop(OP_RUN_CANCEL); break;
 
 	  default:
 		  Superclass::OnEvent(alba_event);
@@ -588,16 +587,12 @@ void albaOpAddLandmark::RestoreLandmarkVect(std::vector<albaVMELandmark*> &landm
 //----------------------------------------------------------------------------
 void albaOpAddLandmark::AddLandmark(double pos[3])
  {
-	wxString landmarkName = albaString::Format("New_Landmark_%d", m_LandmarkNameVect.size() + 1);
+	albaString landmarkName = albaString::Format("New_Landmark_%d", m_LandmarkNameVect.size() + 1);
 
 	if (m_Gui && !GetTestMode() && !m_AddLandmarkFromDef)
 	{
-		wxTextEntryDialog *dlg = new wxTextEntryDialog(NULL, "Name", "Edit Landmark Name", landmarkName);
-		int result = dlg->ShowModal();
-		wxString stringValue = dlg->GetValue();
-		cppDEL(dlg);
-
-		if (result == wxID_OK && !stringValue.IsEmpty())
+		albaString stringValue = landmarkName;
+		if (albaAskText("Name", "Edit Landmark Name", stringValue) && !stringValue.IsEmpty())
 		{
 			if (m_Cloud->FindInTreeByName(stringValue) == NULL)
 			{
@@ -766,7 +761,7 @@ void albaOpAddLandmark::SetLandmarkName(albaString name)
 {
 	if (m_Cloud && m_SelectedLandmark)
 	{
-		wxString oldName = m_SelectedLandmark->GetName();
+		albaString oldName = m_SelectedLandmark->GetName();
 		m_SelectedLandmark->SetName(name); // If name is present, restore old name
 
 		ReplaceItem(oldName, m_SelectedLandmark->GetName());
@@ -864,15 +859,15 @@ void albaOpAddLandmark::SelectGroup(int index, int item)
 
 /// SAVE-LOAD LANDMARK DEFINITIONS
 //----------------------------------------------------------------------------
-void albaOpAddLandmark::LoadDictionary(wxString fileName)
+void albaOpAddLandmark::LoadDictionary(albaString fileName)
 {
 	if (fileName.IsEmpty())
 	{
 		// Select Dictionary file
-		wxString wild_dict = "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
-		wxString dict = albaGetLastUserFolder();
+		albaString wild_dict = "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
+		albaString dict = albaGetLastUserFolder();
 
-		fileName = albaGetOpenFile(dict, wild_dict, "Choose Dictionary File").ToAscii();
+		fileName = albaGetOpenFile(dict, wild_dict, "Choose Dictionary File").GetCStr();
 	}
 
 	if (!fileName.IsEmpty())
@@ -893,7 +888,7 @@ void albaOpAddLandmark::LoaDictionaryFromCloud(albaVMELandmarkCloud *cloud)
 {
 	if (cloud == NULL)
 	{
-		cloud = (albaVMELandmarkCloud *)GetLogicManager()->ChooseVME(_("Choose Landmark Cloud"), &albaOpAddLandmark::LandmarkCloudAccept);
+		cloud = (albaVMELandmarkCloud *)GetLogicManager()->ChooseVME("Choose Landmark Cloud", &albaOpAddLandmark::LandmarkCloudAccept);
 	}
 
 	if (cloud)
@@ -923,7 +918,7 @@ void albaOpAddLandmark::LoaDictionaryFromCloud(albaVMELandmarkCloud *cloud)
 	}
 }
 //----------------------------------------------------------------------------
-int albaOpAddLandmark::SaveDictionary(wxString fileName)
+int albaOpAddLandmark::SaveDictionary(albaString fileName)
 {
 	if (fileName.IsEmpty())
 	{
@@ -933,7 +928,7 @@ int albaOpAddLandmark::SaveDictionary(wxString fileName)
 		initialFileName.Append("\\newLandmarkDictionary.dic");
 
 		albaString wildc = "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
-		fileName = albaGetSaveFile(initialFileName.GetCStr(), wildc).ToAscii();
+		fileName = albaGetSaveFile(initialFileName.GetCStr(), wildc).GetCStr();
 	}
 
 	if (!fileName.IsEmpty())
@@ -941,12 +936,12 @@ int albaOpAddLandmark::SaveDictionary(wxString fileName)
 }
 
 //----------------------------------------------------------------------------
-int albaOpAddLandmark::LoadLandmarksDefinitions(wxString fileName)
+int albaOpAddLandmark::LoadLandmarksDefinitions(albaString fileName)
 {
 
-	if (!wxFileExists(fileName))
+	if (!albaFileExists(fileName))
 	{
-		albaErrorMessage("Dictionary file %s does not exists", fileName.ToAscii());
+		albaErrorMessage("Dictionary file %s does not exists", fileName.GetCStr());
 		return ALBA_ERROR;
 	}
 	m_LandmarkGroupVect.clear();
@@ -976,7 +971,7 @@ int albaOpAddLandmark::LoadLandmarksDefinitions(wxString fileName)
 
 	try
 	{
-		XMLParser->parse(fileName.ToAscii());
+		XMLParser->parse(fileName.GetCStr());
 		int errorCount = XMLParser->getErrorCount();
 
 		if (errorCount != 0)
@@ -1017,7 +1012,7 @@ int albaOpAddLandmark::LoadLandmarksDefinitions(wxString fileName)
 
 			if (CheckNodeElement(typeNode, "Group"))
 			{
-				wxString dicName = GetElementAttribute(typeNode, "Name");
+				albaString dicName = GetElementAttribute(typeNode, "Name");
 
 				m_GroupsNameVect.push_back(dicName);
 
@@ -1032,8 +1027,9 @@ int albaOpAddLandmark::LoadLandmarksDefinitions(wxString fileName)
 
 					if (CheckNodeElement(typeNode, "Landmark"))
 					{
-						newVect.push_back(typeNode->getTextContent());
-						PushUniqueItem(typeNode->getTextContent());
+						albaXMLString landmarkName(typeNode->getTextContent());
+						newVect.push_back(landmarkName.GetCStr());
+						PushUniqueItem(landmarkName.GetCStr());
 					}
 				}
 
@@ -1060,7 +1056,7 @@ int albaOpAddLandmark::LoadLandmarksDefinitions(wxString fileName)
 	// terminate the XML library
 	XERCES_CPP_NAMESPACE_QUALIFIER XMLPlatformUtils::Terminate();
 
-	albaLogMessage(_("Configuration file Loaded"));
+	albaLogMessage("Configuration file Loaded");
 
 	return ALBA_OK;
 }
@@ -1106,7 +1102,7 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 	firtsGroup->setAttribute(albaXMLString("Name"), albaXMLString(m_Cloud->GetName()));
 
 	// Create all items List - Local items + Dictionary (if loaded)
-	std::set<wxString> allItems;
+	std::set<albaString> allItems;
 
 	for (int i = 0; i < m_LandmarkNameVect.size(); i++)
 	{
@@ -1119,13 +1115,13 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 			allItems.insert(m_LandmarkGroupVect[0][i]);
 		}
 
-	std::set<wxString>::iterator it;
+	std::set<albaString>::iterator it;
 	for (it=allItems.begin(); it != allItems.end(); it++)
 	{
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *elem = doc->createElement(albaXMLString("Landmark"));
 
 		XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node = doc->createTextNode(albaXMLString("Landmark"));
-		node->setNodeValue(albaXMLString((const char *)(*it).ToAscii()));
+		node->setNodeValue(albaXMLString((const char *)(*it).GetCStr()));
 		elem->appendChild(node);
 
 		firtsGroup->appendChild(elem);
@@ -1149,7 +1145,7 @@ int albaOpAddLandmark::SaveLandmarksDefinitions(const char *landmarksFileName)
 			XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *elem = doc->createElement(albaXMLString("Landmark"));
 
 			XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node = doc->createTextNode(albaXMLString("Landmark"));
-			node->setNodeValue(albaXMLString((const char *)m_LandmarkGroupVect[i][j].ToAscii()));
+			node->setNodeValue(albaXMLString((const char *)m_LandmarkGroupVect[i][j].GetCStr()));
 			elem->appendChild(node);
 
 			group->appendChild(elem);
@@ -1221,7 +1217,7 @@ albaString albaOpAddLandmark::GetElementAttribute(XERCES_CPP_NAMESPACE_QUALIFIER
 
 /// VECTOR UTILITIES
 //---------------------------------------------------------------------------
-void albaOpAddLandmark::PushUniqueItem(wxString item)
+void albaOpAddLandmark::PushUniqueItem(albaString item)
 {
 	for (int i = 0; i < m_LandmarkNameVect.size(); i++)
 	{
@@ -1232,7 +1228,7 @@ void albaOpAddLandmark::PushUniqueItem(wxString item)
 	m_LandmarkNameVect.push_back(item);
 }
 //---------------------------------------------------------------------------
-void albaOpAddLandmark::ReplaceItem(wxString oldItem, wxString newItem)
+void albaOpAddLandmark::ReplaceItem(albaString oldItem, albaString newItem)
 {
 	for (int i = 0; i < m_LandmarkNameVect.size(); i++)
 	{
@@ -1253,7 +1249,7 @@ void albaOpAddLandmark::ReplaceItem(wxString oldItem, wxString newItem)
 	}
 }
 //---------------------------------------------------------------------------
-void albaOpAddLandmark::RemoveItem(wxString item)
+void albaOpAddLandmark::RemoveItem(albaString item)
 {
 	for (int i = 0; i < m_LandmarkNameVect.size(); i++)
 	{

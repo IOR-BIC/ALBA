@@ -143,7 +143,7 @@ void albaOpBooleanSurface::OpRun()
 	vtkALBASmartPointer<vtkPolyData> poly;
 	poly->DeepCopy((vtkPolyData*)m_Input->GetOutput()->GetVTKData());
   m_ResultVME->SetData(poly,m_Input->GetTimeStamp());
-  albaString name = _("bool_");
+  albaString name = "bool_";
   name << m_Input->GetName();
   m_ResultVME->SetAbsMatrix(*m_Input->GetOutput()->GetAbsMatrix());
   m_ResultVME->SetName(name);
@@ -164,23 +164,23 @@ void albaOpBooleanSurface::OpRun()
 	//m_Gui->Combo(ID_MODALITY,"Modality",&m_Modality,2,clip_by_choices);
 
 	m_Gui->Label("Surface:",true);
-	m_Gui->Button(ID_CHOOSE_UNION,_("Union VME"));
-	m_Gui->Button(ID_CHOOSE_INTERSECTION,_("Intersect VME"));
-	m_Gui->Button(ID_CHOOSE_DIFFERENCE,_("Difference VME"));
-	m_Gui->Integer(ID_SUBDIVISION,_("Subdivide"), &m_Subdivision,1,10);
+	m_Gui->Button(ID_CHOOSE_UNION,"Union VME");
+	m_Gui->Button(ID_CHOOSE_INTERSECTION,"Intersect VME");
+	m_Gui->Button(ID_CHOOSE_DIFFERENCE,"Difference VME");
+	m_Gui->Integer(ID_SUBDIVISION,"Subdivide", &m_Subdivision,1,10);
 
 	/*m_Gui->Label("Implicit:",true);
-	m_Gui->Button(ID_CLIP,_("Clip"));
+	m_Gui->Button(ID_CLIP,"Clip");
 	m_Gui->Bool(ID_CLIP_INSIDE,"Clip Inside",&m_ClipInside,1);
 	m_Gui->Enable(ID_CLIP,m_Modality == MODE_IMPLICIT_FUNCTION);
 	m_Gui->Enable(ID_CLIP_INSIDE,m_Modality == MODE_IMPLICIT_FUNCTION);*/
 
-	m_Gui->Button(ID_UNDO,_("Undo"));
+	m_Gui->Button(ID_UNDO,"Undo");
 	m_Gui->Enable(ID_UNDO,false);
 
 	m_Gui->OkCancel();
 
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 
 	ShowClipPlane(m_Modality == MODE_IMPLICIT_FUNCTION);
 
@@ -217,7 +217,7 @@ void albaOpBooleanSurface::OnEvent(albaEventBase *alba_event)
 				VmeChoose("Choose Union Surface");
         if(m_FirstOperatorVME == m_SecondOperatorVME || m_Input == m_SecondOperatorVME)
         {
-          albaMessage(_("Can't operate over the same VME"));
+          albaMessage("Can't operate over the same VME");
           return;
         }
 				Union();
@@ -226,10 +226,10 @@ void albaOpBooleanSurface::OnEvent(albaEventBase *alba_event)
 			break;
 		case ID_CHOOSE_INTERSECTION:
 			{
-				VmeChoose(_("Choose Intersect Surface"));
+				VmeChoose("Choose Intersect Surface");
         if(m_FirstOperatorVME == m_SecondOperatorVME || m_Input == m_SecondOperatorVME)
         {
-          albaMessage(_("Can't operate over the same VME"));
+          albaMessage("Can't operate over the same VME");
           return;
         }
 				Intersection();
@@ -239,10 +239,10 @@ void albaOpBooleanSurface::OnEvent(albaEventBase *alba_event)
 			break;
 		case ID_CHOOSE_DIFFERENCE:
 			{
-				VmeChoose(_("Choose Difference Surface"));
+				VmeChoose("Choose Difference Surface");
         if(m_FirstOperatorVME == m_SecondOperatorVME || m_Input == m_SecondOperatorVME)
         {
-          albaMessage(_("Can't operate over the same VME"));
+          albaMessage("Can't operate over the same VME");
           return;
         }
 				Difference();
@@ -297,10 +297,10 @@ void albaOpBooleanSurface::OnEvent(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);        
 			break;
 		default:
@@ -345,13 +345,13 @@ void albaOpBooleanSurface::Clip()
 
 	if(result == ALBA_ERROR)
 	{
-		albaMessage(_("The result surface hasn't any points"),_("Warning"),wxICON_EXCLAMATION);
+		albaWarningMessage("The result surface hasn't any points");
 		vtkDEL(resultPolydata);
 	}
 	else
 	{
 		m_Gui->Enable(ID_UNDO,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 		m_VTKResult.push_back(resultPolydata);
 	}
 
@@ -373,7 +373,7 @@ void albaOpBooleanSurface::Undo()
 		m_FirstOperatorVME->SetData((vtkPolyData*)m_VTKResult[m_VTKResult.size()-1],m_Input->GetTimeStamp());
 	}
 	m_Gui->Enable(ID_UNDO,m_VTKResult.size()>1);
-	m_Gui->Enable(wxOK,m_VTKResult.size()>1);
+	m_Gui->Enable(ID_GUI_OK,m_VTKResult.size()>1);
 }
 //----------------------------------------------------------------------------
 void albaOpBooleanSurface::Union()
@@ -421,7 +421,7 @@ void albaOpBooleanSurface::Union()
 		if(!m_TestMode)
 		{
 			m_Gui->Enable(ID_UNDO,true);
-			m_Gui->Enable(wxOK,true);
+			m_Gui->Enable(ID_GUI_OK,true);
 		}
 	}
 }
@@ -494,7 +494,7 @@ void albaOpBooleanSurface::Intersection()
 
 			if(result == ALBA_ERROR)
 			{
-				albaMessage(_("The result surface hasn't any points"),_("Warning"),wxICON_EXCLAMATION);
+				albaWarningMessage("The result surface hasn't any points");
 				albaDEL(resultPolydata);
 			}
 			else
@@ -502,7 +502,7 @@ void albaOpBooleanSurface::Intersection()
 				if(!m_TestMode)
 				{
 					m_Gui->Enable(ID_UNDO,true);
-					m_Gui->Enable(wxOK,true);
+					m_Gui->Enable(ID_GUI_OK,true);
 				}
 				m_VTKResult.push_back(resultPolydata);
 			}
@@ -695,7 +695,7 @@ void albaOpBooleanSurface::Difference()
 			int result=m_FirstOperatorVME->SetData(resultPolydata,m_Input->GetTimeStamp());
 			if(result == ALBA_ERROR)
 			{
-				albaMessage(_("The result surface hasn't any points"),_("Warning"),wxICON_EXCLAMATION);
+				albaWarningMessage("The result surface hasn't any points");
 				albaDEL(resultPolydata);
 			}
 			else
@@ -703,7 +703,7 @@ void albaOpBooleanSurface::Difference()
 				if(!m_TestMode)
 				{
 					m_Gui->Enable(ID_UNDO,true);
-					m_Gui->Enable(wxOK,true);
+					m_Gui->Enable(ID_GUI_OK,true);
 				}
 				m_VTKResult.push_back(resultPolydata);
 			}

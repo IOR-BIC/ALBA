@@ -125,15 +125,15 @@ void albaOpFilterVolume::CreateGui()
   m_Gui = new albaGUI(this);
 		 
 	m_Gui->Divider(2);
-	m_Gui->Label(_("Smooth"),true);
-  m_Gui->Vector(ID_STANDARD_DEVIATION,_("Sd: "),m_StandardDeviation,0.1,100,2,_("standard deviation for smooth filter"));
-  m_Gui->Vector(ID_RADIUS_FACTOR,_("Radius: "),m_SmoothRadius,1,10,2,_("radius for smooth filter"));
-  m_Gui->Button(ID_SMOOTH,_("Apply smooth"));
+	m_Gui->Label("Smooth",true);
+  m_Gui->Vector(ID_STANDARD_DEVIATION,"Sd: ",m_StandardDeviation,0.1,100,2,"standard deviation for smooth filter");
+  m_Gui->Vector(ID_RADIUS_FACTOR,"Radius: ",m_SmoothRadius,1,10,2,"radius for smooth filter");
+  m_Gui->Button(ID_SMOOTH,"Apply smooth");
 
 	m_Gui->Divider(2);
-  m_Gui->Label(_("Median"),true);
-  m_Gui->Vector(ID_KERNEL_SIZE,_("Kernel: "),m_KernelSize,1,10,_("Size of kernel"));
-  m_Gui->Button(ID_MEDIAN,_("Apply median"));
+  m_Gui->Label("Median",true);
+  m_Gui->Vector(ID_KERNEL_SIZE,"Kernel: ",m_KernelSize,1,10,"Size of kernel");
+  m_Gui->Button(ID_MEDIAN,"Apply median");
 	
 	double *dataRange = m_InputData->GetScalarRange();
 	m_ReplaceRange[0] = dataRange[0];
@@ -142,13 +142,13 @@ void albaOpFilterVolume::CreateGui()
 
 	m_Gui->Divider(2);
 	m_Gui->Label("Replace values",true);
-	m_Gui->FloatSlider(ID_REPLACE_MIN, _("From: "), &m_ReplaceRange[0], dataRange[0],dataRange[1]);
-	m_Gui->FloatSlider(ID_REPLACE_MAX, _("To: "), &m_ReplaceRange[1], dataRange[0], dataRange[1]);
-	m_Gui->Double(ID_REPLACE_VALUE, _("Value: "), &m_ReplaceValue);
-	m_Gui->Button(ID_REPLACE, _("Apply replace"));
+	m_Gui->FloatSlider(ID_REPLACE_MIN, "From: ", &m_ReplaceRange[0], dataRange[0],dataRange[1]);
+	m_Gui->FloatSlider(ID_REPLACE_MAX, "To: ", &m_ReplaceRange[1], dataRange[0], dataRange[1]);
+	m_Gui->Double(ID_REPLACE_VALUE, "Value: ", &m_ReplaceValue);
+	m_Gui->Button(ID_REPLACE, "Apply replace");
 	
   m_Gui->Divider(2);
-  m_Gui->Button(ID_RESET,_("Reset"));
+  m_Gui->Button(ID_RESET,"Reset");
 
 	//////////////////////////////////////////////////////////////////////////
 	m_Gui->Label("");
@@ -157,7 +157,7 @@ void albaOpFilterVolume::CreateGui()
 	m_Gui->Label("");
 
 	m_Gui->Enable(ID_RESET, false);
-	m_Gui->Enable(wxOK, false);
+	m_Gui->Enable(ID_GUI_OK, false);
 }
 
 //----------------------------------------------------------------------------
@@ -220,10 +220,10 @@ void albaOpFilterVolume::OnEvent(albaEventBase *alba_event)
       case ID_RESET:
         OnReset(); 
       break;
-      case wxOK:
+      case ID_GUI_OK:
         OpStop(OP_RUN_OK);        
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
          OpStop(OP_RUN_CANCEL);        
       break;
       default:
@@ -237,11 +237,9 @@ void albaOpFilterVolume::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 void albaOpFilterVolume::OnSmooth()
 {
-	wxBusyCursor *wait_cursor = NULL;
 
 	if (!m_TestMode)
 	{
-		wait_cursor = new wxBusyCursor();
 		m_Gui->Enable(ID_SMOOTH,false);
 	  m_Gui->Enable(ID_MEDIAN,false);
 	  m_Gui->Enable(ID_REPLACE,false);
@@ -255,6 +253,7 @@ void albaOpFilterVolume::OnSmooth()
   smoothFilter->SetStandardDeviations(m_StandardDeviation);
 
 	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
 	progressHelper.BindToVTKFilter(smoothFilter);
 	
 	smoothFilter->Update();
@@ -270,22 +269,19 @@ void albaOpFilterVolume::OnSmooth()
 	  m_Gui->Enable(ID_REPLACE,true);
 	
 		m_Gui->Enable(ID_RESET,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 
 		
-		cppDEL(wait_cursor);
   }
 }
 
 //----------------------------------------------------------------------------
 void albaOpFilterVolume::OnMedian()
 {
-	wxBusyCursor *wait_cursor = NULL;
 
 	if (!m_TestMode)
 	{
-		wait_cursor = new wxBusyCursor();
 		m_Gui->Enable(ID_SMOOTH, false);
 		m_Gui->Enable(ID_MEDIAN, false);
 		m_Gui->Enable(ID_REPLACE, false);
@@ -296,6 +292,7 @@ void albaOpFilterVolume::OnMedian()
   medianFilter->SetKernelSize(m_KernelSize[0],m_KernelSize[1],m_KernelSize[2]);
 
 	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
 	progressHelper.BindToVTKFilter(medianFilter);
 
   medianFilter->Update();
@@ -311,21 +308,18 @@ void albaOpFilterVolume::OnMedian()
 		m_Gui->Enable(ID_REPLACE, true);
 
 	  m_Gui->Enable(ID_RESET,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 
-		cppDEL(wait_cursor);
   }
 }
 
 //----------------------------------------------------------------------------
 void albaOpFilterVolume::OnReplace()
 {
-	wxBusyCursor *wait_cursor = NULL;
 
 	if (!m_TestMode)
 	{
-		wait_cursor = new wxBusyCursor();
 		m_Gui->Enable(ID_SMOOTH, false);
 		m_Gui->Enable(ID_MEDIAN, false);
 		m_Gui->Enable(ID_REPLACE, false);
@@ -352,9 +346,14 @@ void albaOpFilterVolume::OnReplace()
 	}
 
 	int nTuples=outputScalars->GetNumberOfTuples();
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 
 	for (int i = 0; i < nTuples; i++)
 	{
+		if (i % 100000 == 0)
+			progressHelper.UpdateProgressBar(i * 100.0 / nTuples);
 		double value;
 		inputScalars->GetTuple(i, &value);
 
@@ -386,10 +385,9 @@ void albaOpFilterVolume::OnReplace()
 		m_Gui->Enable(ID_REPLACE, true);
 
 		m_Gui->Enable(ID_RESET, true);
-		m_Gui->Enable(wxOK, true);
+		m_Gui->Enable(ID_GUI_OK, true);
 		m_Gui->Update();
 
-		cppDEL(wait_cursor);
 	}
 }
 
@@ -407,7 +405,7 @@ void albaOpFilterVolume::OnReset()
 		m_Gui->Enable(ID_REPLACE, true);
 
 		m_Gui->Enable(ID_RESET, false);
-		m_Gui->Enable(wxOK, false);
+		m_Gui->Enable(ID_GUI_OK, false);
 		m_Gui->Update();
 	}
 

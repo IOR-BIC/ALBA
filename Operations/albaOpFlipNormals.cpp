@@ -209,7 +209,6 @@ enum EXTRACT_ISOSURFACE_ID
 void albaOpFlipNormals::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Flip Normals", albaCLOSEWINDOW | albaRESIZABLE);
@@ -510,7 +509,7 @@ void albaOpFlipNormals::ModifyAllNormal()
 
   if(m_CellFilter->GetNumberOfMarkedCells() == 0)
   {
-    wxMessageBox("Must select at least one cell");
+    albaMessage("Must select at least one cell");
     return;
   }
 

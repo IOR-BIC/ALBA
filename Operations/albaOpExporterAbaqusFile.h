@@ -46,7 +46,7 @@ public:
 
   /** Set/Get output file name*/
   void SetOutputFileName(const char *outputFileName) {m_AbaqusOutputFileNameFullPath = outputFileName;};
-  const char *GetOutputFileName() {return m_AbaqusOutputFileNameFullPath.ToAscii();};
+  const char *GetOutputFileName() {return m_AbaqusOutputFileNameFullPath.GetCStr();};
 
   /** Export the input mesh by writing it in Abaqus .inp format */
   int Write();
@@ -67,7 +67,7 @@ protected:
 
   int m_IntCharSize;
   
-  wxString m_AbaqusOutputFileNameFullPath;
+  albaString m_AbaqusOutputFileNameFullPath;
 
   albaVMEMesh *m_ImportedVmeMesh;
 

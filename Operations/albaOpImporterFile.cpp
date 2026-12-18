@@ -51,14 +51,14 @@ void albaOpImporterFile::SetFileName(albaString fileName)
 //----------------------------------------------------------------------------
 int albaOpImporterFile::AcceptFile(albaString fileName)
 {
-		wxString file(fileName.GetCStr());
-		wxString ext = "." + file.AfterLast('.');
+		albaString file(fileName.GetCStr());
+		albaString ext = "." + file.AfterLast('.');
 
-		ext.MakeLower();
+		ext.ToLower();
 					
-		wxString wildcards(m_Wildc.GetCStr());
+		albaString wildcards(m_Wildc.GetCStr());
 		
-		return wildcards.Contains(ext);
+		return wildcards.FindFirst(ext) >= 0;
 }
 
 //----------------------------------------------------------------------------

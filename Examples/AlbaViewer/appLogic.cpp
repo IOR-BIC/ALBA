@@ -214,9 +214,7 @@ void appLogic::OnQuit()
 
 	albaYield();
 	if (m_PlugLogPanel)
-	{
-		delete wxLog::SetActiveTarget(NULL);
-	}
+		m_Win->DeleteLog();
 
 	vtkTimerLog::CleanupLog();
 	vtkDEL(m_VtkLog);
@@ -260,8 +258,8 @@ int appLogic::FileOpen(const char *file_to_open)
 		}
 		else
 		{
-			wxString lastFolder = albaGetLastUserFolder().ToAscii();
-			file = albaGetOpenFile(lastFolder, wildc).ToAscii();
+			wxString lastFolder = albaGetLastUserFolder().GetCStr();
+			file = albaGetOpenFile(lastFolder, wildc).GetCStr();
 		}
 
 		if (file.IsEmpty())

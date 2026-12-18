@@ -40,7 +40,7 @@ albaGUISettings(label)
 
 	//creating user app directory if does not exist
   if(!albaDirExists(albaGetAppDataDirectory()))
-    albaMkdir(albaGetAppDataDirectory());
+    albaCreateDir(albaGetAppDataDirectory());
 
   //creating Logs directory if does not exist
   if(!wxDirExists(m_LogFolder.GetCStr()))

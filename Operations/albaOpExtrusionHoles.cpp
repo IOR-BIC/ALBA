@@ -281,7 +281,7 @@ void albaOpExtrusionHoles::SaveExtrusion()
   }
   else
   {
-    wxMessageBox(_("An hole must be selected!"));
+    albaMessage("An hole must be selected!");
     m_Rwi->CameraUpdate();
   }
 }
@@ -431,7 +431,6 @@ void albaOpExtrusionHoles::DeleteOpDialog()
 void albaOpExtrusionHoles::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Extrusion", albaCLOSEWINDOW | albaRESIZABLE);
@@ -461,8 +460,8 @@ void albaOpExtrusionHoles::CreateOpDialog()
 
 	wxPoint p = wxDefaultPosition;
 
-	m_ButtonOk = new albaGUIButton(m_Dialog, ID_OK,_("ok"), p, wxSize(80,20));
-	albaGUIButton  *b_cancel	= new albaGUIButton(m_Dialog, ID_CANCEL,_("cancel"), p, wxSize(80,20));
+	m_ButtonOk = new albaGUIButton(m_Dialog, ID_OK,"ok", p, wxSize(80,20));
+	albaGUIButton  *b_cancel	= new albaGUIButton(m_Dialog, ID_CANCEL,"cancel", p, wxSize(80,20));
 
 
 	m_ButtonOk->SetValidator(albaGUIValidator(this,ID_OK,m_ButtonOk));
@@ -473,19 +472,19 @@ void albaOpExtrusionHoles::CreateOpDialog()
 	h_sizer3->Add(m_ButtonOk,0,wxRIGHT);
 	h_sizer3->Add(b_cancel,0,wxRIGHT);
 
-	wxStaticText *label1 = new wxStaticText(m_Dialog, -1, _("sphere radius"),p, wxSize(80, 16 ));
-	wxTextCtrl *radius		= new wxTextCtrl(m_Dialog,ID_RADIUS, _("sphere radius"),p,wxSize(50, 16 ), wxNO_BORDER );
+	wxStaticText *label1 = new wxStaticText(m_Dialog, -1, "sphere radius",p, wxSize(80, 16 ));
+	wxTextCtrl *radius		= new wxTextCtrl(m_Dialog,ID_RADIUS, "sphere radius",p,wxSize(50, 16 ), wxNO_BORDER );
 	
-	wxStaticText *label2 = new wxStaticText(m_Dialog, -1, _("extrusion factor (diameters)"),p, wxSize(150, 16 ));
-	wxTextCtrl *extrusion = new wxTextCtrl(m_Dialog,ID_EXTRUSION_FACTOR, _("extrusion factor"),p,wxSize(50, 16 ), wxNO_BORDER );
-	albaGUIButton  *b_extrude	= new albaGUIButton(m_Dialog, ID_EXTRUDE,_("apply extrusion"), p, wxSize(90,20));
+	wxStaticText *label2 = new wxStaticText(m_Dialog, -1, "extrusion factor (diameters)",p, wxSize(150, 16 ));
+	wxTextCtrl *extrusion = new wxTextCtrl(m_Dialog,ID_EXTRUSION_FACTOR, "extrusion factor",p,wxSize(50, 16 ), wxNO_BORDER );
+	albaGUIButton  *b_extrude	= new albaGUIButton(m_Dialog, ID_EXTRUDE,"apply extrusion", p, wxSize(90,20));
 
-  wxStaticText *label3 = new wxStaticText(m_Dialog, -1, _("num. vertices"),p, wxSize(150, 16 ));
-  wxTextCtrl *num_vertices = new wxTextCtrl(m_Dialog,ID_NUM_VERTICES, _("num. vertices"),p,wxSize(50, 16 ), wxNO_BORDER );
+  wxStaticText *label3 = new wxStaticText(m_Dialog, -1, "num. vertices",p, wxSize(150, 16 ));
+  wxTextCtrl *num_vertices = new wxTextCtrl(m_Dialog,ID_NUM_VERTICES, "num. vertices",p,wxSize(50, 16 ), wxNO_BORDER );
   num_vertices->SetValidator(albaGUIValidator(this,ID_NUM_VERTICES,num_vertices,&m_NumVertices,0.0,999.0));
 
-  //wxStaticText *label3 = new wxStaticText(m_Dialog, -1, _("extrusion factor (diameters)"),p, wxSize(150, 16 ));
-  wxCheckBox *chk_reverse =   new wxCheckBox(m_Dialog, ID_REVERSE,_("reverse"), p, wxSize(80,20));
+  //wxStaticText *label3 = new wxStaticText(m_Dialog, -1, "extrusion factor (diameters)",p, wxSize(150, 16 ));
+  wxCheckBox *chk_reverse =   new wxCheckBox(m_Dialog, ID_REVERSE,"reverse", p, wxSize(80,20));
   chk_reverse->SetValidator( albaGUIValidator(this, ID_REVERSE, chk_reverse, &m_ReverseExtrusion));
 
 	b_extrude->SetValidator(albaGUIValidator(this,ID_EXTRUDE,b_extrude));

@@ -874,7 +874,7 @@ vtkPolyData *albaComputeHausdorffDistance::GetOutput()
   vtkCleanPolyData *cleaner = vtkCleanPolyData::New();
   vtkTriangleFilter *triangulator = vtkTriangleFilter::New();
   
-	albaGUIBusyInfo wait(_("albaComputeHausdorffDistance: computing Hausdorff distance..."));
+	albaGUIBusyInfo wait("albaComputeHausdorffDistance: computing Hausdorff distance...");
 
 	m_ProgBarHelper = new albaProgressBarHelper();
 	m_ProgBarHelper->InitProgressBar();

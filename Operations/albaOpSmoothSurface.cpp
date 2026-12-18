@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpSmoothSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -118,16 +119,16 @@ void albaOpSmoothSurface::CreateGui()
 
   m_Gui->Label("");
   m_Gui->Label("smooth",true);
-  m_Gui->Slider(ID_ITERACTION,_("n.iteraction: "),&m_Iterations,0,500);
-  m_Gui->Button(ID_SMOOTH,_("apply smooth"));
-  m_Gui->Bool(ID_BOUNDARY,_("Boundary"),&m_BoundarySmoothing,0,_("Boundary Smoothing On/Off"));
+  m_Gui->Slider(ID_ITERACTION,"n.iteraction: ",&m_Iterations,0,500);
+  m_Gui->Button(ID_SMOOTH,"apply smooth");
+  m_Gui->Bool(ID_BOUNDARY,"Boundary",&m_BoundarySmoothing,0,"Boundary Smoothing On/Off");
 
   m_Gui->Divider(2);
   m_Gui->Label("");
   m_Gui->Button(ID_PREVIEW,"preview");
   m_Gui->Button(ID_CLEAR,"clear");
   m_Gui->OkCancel();
-  m_Gui->Enable(wxOK,false);
+  m_Gui->Enable(ID_GUI_OK,false);
 
   m_Gui->Enable(ID_PREVIEW,false);
   m_Gui->Enable(ID_CLEAR,false);
@@ -167,12 +168,12 @@ void albaOpSmoothSurface::OnEvent(albaEventBase *alba_event)
 		case ID_CLEAR:
 			OnClear(); 
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			if(m_PreviewResultFlag)
 				OnPreview();
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			if(m_ClearInterfaceFlag)
 				OnClear();
 			OpStop(OP_RUN_CANCEL);        
@@ -189,7 +190,6 @@ void albaOpSmoothSurface::OnSmooth()
 {
   if(!m_TestMode)
   {
-	  wxBusyCursor wait;
 	  m_Gui->Enable(ID_SMOOTH,false);
 	  m_Gui->Enable(ID_ITERACTION,false);
 	  m_Gui->Enable(ID_BOUNDARY, false);
@@ -197,6 +197,9 @@ void albaOpSmoothSurface::OnSmooth()
   }
 
 	vtkALBASmartPointer<vtkSmoothPolyDataFilter> smoothFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(smoothFilter);
 	smoothFilter->SetInputData(m_ResultPolydata);
 	smoothFilter->SetNumberOfIterations(m_Iterations);
 	smoothFilter->FeatureEdgeSmoothingOn();
@@ -213,7 +216,7 @@ void albaOpSmoothSurface::OnSmooth()
 
 	  m_Gui->Enable(ID_PREVIEW,true);
 	  m_Gui->Enable(ID_CLEAR,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
   }
 
 	m_PreviewResultFlag = true;
@@ -222,13 +225,12 @@ void albaOpSmoothSurface::OnSmooth()
 void albaOpSmoothSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 
 	m_PreviewResultFlag   = false;
 	m_ClearInterfaceFlag	= true;
@@ -239,7 +241,6 @@ void albaOpSmoothSurface::OnPreview()
 void albaOpSmoothSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 
@@ -254,7 +255,7 @@ void albaOpSmoothSurface::OnClear()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	m_Gui->Update();
 
 	m_PreviewResultFlag = false;

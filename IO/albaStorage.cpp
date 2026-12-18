@@ -33,13 +33,13 @@ albaStorage::albaStorage()
 	
   //Creating user app data directory if does not exist
   if(!albaDirExists(albaGetAppDataDirectory()))
-    albaMkdir(albaGetAppDataDirectory());
+    albaCreateDir(albaGetAppDataDirectory());
 
   //Creating user app tmp directory if does not exist
 	m_TmpFolder=(albaGetAppDataDirectory()+"\\tmp");
 
 	if(!albaDirExists(m_TmpFolder))
-		albaMkdir(m_TmpFolder);
+		albaCreateDir(m_TmpFolder);
   m_NeedsUpgrade    = false;
 }
 

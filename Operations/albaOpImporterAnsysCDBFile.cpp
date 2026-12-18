@@ -70,7 +70,7 @@ int albaOpImporterAnsysCDBFile::ParseAnsysFile(albaString fileName)
 	
 	if (ReadInit(fileName, GetTestMode(), true, "Please wait parsing CDBAnsys File...", m_Listener) == ALBA_ERROR)
 	{
-		albaLogMessage("Cannot Open: %s", fileName);
+		albaLogMessage("Cannot Open: %s", fileName.GetCStr());
 		ReadFinalize();
 		return ALBA_ERROR;
 	}
@@ -79,7 +79,7 @@ int albaOpImporterAnsysCDBFile::ParseAnsysFile(albaString fileName)
   nodesFile = albaTryOpenFile(m_NodesFileName, "w");
 	if (!nodesFile)
 	{
-		albaLogMessage("Cannot Open: %s",m_NodesFileName.ToAscii());
+		albaLogMessage("Cannot Open: %s",m_NodesFileName.GetCStr());
 		ReadFinalize();
 		return ALBA_ERROR;
 	}

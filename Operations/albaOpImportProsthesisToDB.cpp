@@ -27,11 +27,8 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaProsthesesDBManager.h"
 #include "albaVME.h"
 
-#include "wx/wfstream.h"
-#include "wx/zipstrm.h"
+#include "albaZipArchive.h"
 #include <albaGUIBusyInfo.h>
-#include <wx/fs_zip.h>
-#include <wx/zstream.h>
 #include <fstream>
 #include <iosfwd>
 #include <xmemory>
@@ -85,7 +82,7 @@ void albaOpImportProsthesisToDB::OpRun()
 
 	// Select File
 	albaString wildc = "ZIP file (*.zip)|*.zip|XML file (*.xml)|*.xml";
-	wxString prosthesisFile = albaGetOpenFile(albaGetLastUserFolder(), wildc, "Select file").ToAscii();
+	albaString prosthesisFile = albaGetOpenFile(albaGetLastUserFolder(), wildc, "Select file").GetCStr();
 
 	int result = ImportDB(prosthesisFile);
 
@@ -95,7 +92,7 @@ void albaOpImportProsthesisToDB::OpRun()
 		nProducer = m_ProsthesesDBManager->GetProducers().size() - nProducer;
 		nType = m_ProsthesesDBManager->GetTypes().size() - nType;
 
-		wxString message = albaString::Format("Added %d Prostheses, %d Producers, %d Types\nUpdated %d Prostheses", nProsthesis, nProducer, nType, m_UpdatedProthesesNum);
+		albaString message = albaString::Format("Added %d Prostheses, %d Producers, %d Types\nUpdated %d Prostheses", nProsthesis, nProducer, nType, m_UpdatedProthesesNum);
 		albaMessage(message);
 	}
 
@@ -107,14 +104,14 @@ void albaOpImportProsthesisToDB::OpDo()
 }
 
 //----------------------------------------------------------------------------
-int albaOpImportProsthesisToDB::ImportDB(wxString dbFile)
+int albaOpImportProsthesisToDB::ImportDB(albaString dbFile)
 {
 	int result = OP_RUN_CANCEL;
 
-	if (wxFileExists(dbFile))
+	if (albaFileExists(dbFile))
 	{
-		wxString path, name, ext;
-		wxFileName::SplitPath(dbFile, &path, &name, &ext);
+		albaString path, name, ext;
+		albaSplitFileName(dbFile, path, name, ext);
 
 		if (ext == "zip")
 		{
@@ -148,15 +145,15 @@ albaProsthesesDBManager * albaOpImportProsthesisToDB::GetAuxProsthesesDBManager(
 }
 
 //----------------------------------------------------------------------------
-int albaOpImportProsthesisToDB::ImportDBFromZip(wxString &dbZipFile)
+int albaOpImportProsthesisToDB::ImportDBFromZip(albaString &dbZipFile)
 {
-	wxString dest = GetProsthesesDBManager()->GetDBDir().GetCStr();
+	albaString dest = GetProsthesesDBManager()->GetDBDir().GetCStr();
 	
 	// Open the zip file to read the prosthesis information
-	std::vector<albaString> filesVect = ExtractZipFiles(dbZipFile, dest);
+	std::vector<albaString> filesVect = albaZipArchive::ExtractAll(dbZipFile, dest);
 	if (filesVect.size() == 0)
 	{
-		wxMessageBox("Error Open DB!");
+		albaMessage("Error Open DB!");
 		return OP_RUN_CANCEL;
 	}
 
@@ -165,23 +162,23 @@ int albaOpImportProsthesisToDB::ImportDBFromZip(wxString &dbZipFile)
 	
 	for (int i = 0; i < filesVect.size(); i++)
 	{
-		wxString path, name, ext;
-		wxFileName::SplitPath(filesVect[i].GetCStr(), &path, &name, &ext);
+		albaString path, name, ext;
+		albaSplitFileName(filesVect[i].GetCStr(), path, name, ext);
 
 		if (ext == "xml")
 		{
-			wxString xmlFile = filesVect[i].GetCStr();
+			albaString xmlFile = filesVect[i].GetCStr();
 			result = ImportDBFromXml(xmlFile);
 
 			// Destroy xml file
-			wxRemoveFile(xmlFile);
+			albaRemoveFile(xmlFile);
 		}
 	}
 
 	return result;
 }
 //----------------------------------------------------------------------------
-int albaOpImportProsthesisToDB::ImportDBFromXml(wxString &dbXmlFile)
+int albaOpImportProsthesisToDB::ImportDBFromXml(albaString &dbXmlFile)
 {	
 	GetAuxProsthesesDBManager()->SetDBDir(GetProsthesesDBManager()->GetDBDir());
 	GetAuxProsthesesDBManager()->LoadDBFromFile(dbXmlFile);
@@ -224,67 +221,6 @@ int albaOpImportProsthesisToDB::ImportDBFromXml(wxString &dbXmlFile)
 
 	return OP_RUN_OK;
 }
-//----------------------------------------------------------------------------
-std::vector<albaString> albaOpImportProsthesisToDB::ExtractZipFiles(const wxString &ZipFile, const wxString &TargetDir)
-{
-	bool ret = true;
-	std::vector<albaString> listFiles;
-
-	wxFileSystem::AddHandler(new wxZipFSHandler);
-	wxFileSystem fs;
-	std::auto_ptr<wxZipEntry> entry(new wxZipEntry);
-
-	do {
-		wxFileInputStream in(ZipFile);
-		if (!in)
-		{
-			wxLogError(_T("Can not open file '") + ZipFile + _T("'."));
-			ret = false;
-			break;
-		}
-		wxZipInputStream zip(in);
-
-		while (entry.reset(zip.GetNextEntry()), entry.get() != NULL)
-		{
-			// Access meta-data
-			wxString name = entry->GetName();
-			name = TargetDir + name;
-
-			// Read 'zip' to access the entry's data
-			if (entry->IsDir())
-			{
-				int perm = entry->GetMode();
-				wxFileName::Mkdir(name, perm, wxPATH_MKDIR_FULL);
-			}
-			else // it is a file
-			{
-				zip.OpenEntry(*entry.get());
-				if (!zip.CanRead())
-				{
-					wxLogError(_T("Can not read zip entry '") + entry->GetName() + _T("'."));
-					ret = false;
-					break;
-				}
-				wxFileOutputStream file(name);
-				if (!file)
-				{
-					wxLogError(_T("Can not create file '") + name + _T("'."));
-					ret = false;
-					break;
-				}
-				else
-				{
-					listFiles.push_back(name);
-				}
-
-				zip.Read(file);
-			}
-		}
-	} while (false);
-
-	return listFiles;
-}
-
 // Utilities
 //----------------------------------------------------------------------------
 bool albaOpImportProsthesisToDB::IsInDB(albaProDBProducer *producer)

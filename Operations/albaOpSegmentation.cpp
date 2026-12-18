@@ -264,8 +264,7 @@ void albaOpSegmentation::OpRun()
 void albaOpSegmentation::OpDo()
 {
 	//GENERATIN SURFACE OUTPUT
-  wxBusyCursor wait_cursor;
-  albaGUIBusyInfo wait(_("Wait! Generating Surface Output"), m_TestMode);
+  albaGUIBusyInfo wait("Wait! Generating Surface Output", m_TestMode);
 
 	if (m_CurrentPhase == INIT_SEGMENTATION)
 	{
@@ -276,6 +275,9 @@ void albaOpSegmentation::OpDo()
 	}
 	  
   vtkALBASmartPointer<vtkALBAVolumeToClosedSmoothSurface> volToSurface;
+  albaProgressBarHelper progressHelper;
+  progressHelper.SetTextMode(m_TestMode);
+  progressHelper.BindToVTKFilter(volToSurface);
   volToSurface->SetInputData(m_SegmentationVolume->GetOutput()->GetVTKData());
   volToSurface->SetContourValue(127.5);
   volToSurface->Update();
@@ -285,7 +287,8 @@ void albaOpSegmentation::OpDo()
 
   //Generating Surface VME
   albaNEW(m_OutputSurface);
-  m_OutputSurface->SetName(albaString::Format("Segmentation Surface (%s)",m_Volume->GetName()).ToAscii());
+  albaString surfaceName = albaString::Format("Segmentation Surface (%s)", m_Volume->GetName());
+  m_OutputSurface->SetName(surfaceName);
   m_OutputSurface->SetData(surface,albaVMEVolumeGray::SafeDownCast(m_Input)->GetTimeStamp());
   m_OutputSurface->ReparentTo(m_Input);
   m_OutputSurface->Modified();
@@ -371,7 +374,8 @@ void albaOpSegmentation::InitSegmentationVolume()
 	albaNEW(m_SegmentationVolume);
 	glo_CurrSeg = m_SegmentationVolume;
 
-	m_SegmentationVolume->SetName(albaString::Format("Segmentation Output (%s)", m_Volume->GetName()).ToAscii());
+	albaString volumeName = albaString::Format("Segmentation Output (%s)", m_Volume->GetName());
+	m_SegmentationVolume->SetName(volumeName);
 	//lutPreset(4, m_SegmentationVolume->GetMaterial()->m_ColorLut);
 	/*
 	m_SegmentationVolume->GetMaterial()->m_ColorLut->SetTableRange(0, 255);
@@ -496,7 +500,6 @@ void albaOpSegmentation::CreateOpDialog()
 	// . Progress . SnipLabs   . Ok/Canc .
 	// ...................................
 
-	wxBusyCursor wait;
 	wxPoint defPos = wxDefaultPosition;
 	wxSize defSize = wxDefaultSize;
 
@@ -535,7 +538,7 @@ void albaOpSegmentation::CreateOpDialog()
 	//////////////////////////////////////////////////////////////////////////
 	// Label to indicate the threshold of the slice  
 	vtkNEW(m_AutomaticThresholdTextMapper);
-	m_AutomaticThresholdTextMapper->SetInput(_("Threshold  = "));
+	m_AutomaticThresholdTextMapper->SetInput("Threshold  = ");
 	m_AutomaticThresholdTextMapper->GetTextProperty()->SetColor(0.0, 1.0, 1.0);
 	
 	vtkNEW(m_AutomaticThresholdTextActor);
@@ -549,7 +552,7 @@ void albaOpSegmentation::CreateOpDialog()
 	// Label to indicate the scalar value
 
 	vtkNEW(m_AutomaticScalarTextMapper);
-	m_AutomaticScalarTextMapper->SetInput(_("Scalar  = "));
+	m_AutomaticScalarTextMapper->SetInput("Scalar  = ");
 	m_AutomaticScalarTextMapper->GetTextProperty()->SetColor(0.0, 1.0, 0.0);
 
 	vtkNEW(m_AutomaticScalarTextActor);
@@ -563,7 +566,7 @@ void albaOpSegmentation::CreateOpDialog()
 	// Label to indicate the current slice
 
 	vtkNEW(m_AutomaticSliceTextMapper);
-	wxString text = albaString::Format("Slice = %d of %d", m_GUISliceIndex, m_VolumeDims[m_SlicePlane]);
+	albaString text = albaString::Format("Slice = %d of %d", m_GUISliceIndex, m_VolumeDims[m_SlicePlane]);
 
 	m_AutomaticSliceTextMapper->SetInput(text);
 	m_AutomaticSliceTextMapper->GetTextProperty()->SetColor(1.0, 1.0, 0.0);
@@ -618,15 +621,15 @@ void albaOpSegmentation::CreateOpDialog()
 	wxFont boldFont = wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT));
 	boldFont.SetWeight(wxBOLD);
 	m_SnippetsLabel->SetFont(boldFont);
-	m_SnippetsLabel->SetLabel(_(" Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold."));
+	m_SnippetsLabel->SetLabel(" Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold.");
 
 	m_ProgressBar = new wxGauge(m_Dialog, -1, 100, defPos, wxSize(200, 10));
 
-	m_OkButton = new albaGUIButton(m_Dialog, ID_OK, _("Ok"), defPos);
+	m_OkButton = new albaGUIButton(m_Dialog, ID_OK, "Ok", defPos);
 	m_OkButton->SetListener(this);
 	m_OkButton->SetValidator(albaGUIValidator(this, ID_OK, m_OkButton));
 
-	m_CancelButton = new albaGUIButton(m_Dialog, ID_CANCEL, _("Cancel"), defPos);
+	m_CancelButton = new albaGUIButton(m_Dialog, ID_CANCEL, "Cancel", defPos);
 	m_CancelButton->SetListener(this);
 	m_CancelButton->SetValidator(albaGUIValidator(this, ID_CANCEL, m_CancelButton));
 
@@ -664,7 +667,7 @@ void albaOpSegmentation::CreateOpDialog()
 	// Segmentation Operations Phase Buttons
 	if (!m_DisableInit)
 	{
-		m_GuiDialog->TwoButtons(ID_BUTTON_INIT, ID_BUTTON_EDIT, _("Init"), _("Edit"), GUI_EXPAND_WIDTH);
+		m_GuiDialog->TwoButtons(ID_BUTTON_INIT, ID_BUTTON_EDIT, "Init", "Edit", GUI_EXPAND_WIDTH);
 		m_GuiDialog->Enable(ID_BUTTON_INIT, false);
 		m_GuiDialog->Enable(ID_BUTTON_EDIT, true);
 		m_GuiDialog->Divider(1);
@@ -766,7 +769,7 @@ void albaOpSegmentation::CreateInitSegmentationGui()
 
 	currentGui->Label("Init Modality type", true);
 
-	wxString choices[4] = { _("Global"),_("Z-Split"), _("Load"), _("Mask") };
+	wxString choices[4] = { "Global","Z-Split", "Load", "Mask" };
 	int w_id = currentGui->GetWidgetId(ID_INIT_MODALITY);
 
 	m_InitModalityRadioBox = new wxRadioBox(currentGui, w_id, "", wxDefaultPosition, wxSize(200, -1), 4, choices, 2, wxRA_SPECIFY_COLS | wxTAB_TRAVERSAL);
@@ -780,7 +783,7 @@ void albaOpSegmentation::CreateInitSegmentationGui()
 
 	// THRESHOLD GLOBAL
 
-	currentGui->Label(_("Threshold"), true);
+	currentGui->Label("Threshold", true);
 
 	std::vector<const char*> increaseLabels = { "+","+","+" };
 	std::vector<const char*> decreaseLabels = { "-","-","-" };
@@ -811,10 +814,10 @@ void albaOpSegmentation::CreateInitSegmentationGui()
 
 	// THRESHOLD RANGES
 
-	currentGui->Label(_("Slice split settings:"), true);
+	currentGui->Label("Slice split settings:", true);
 
 	m_RangesGuiList = currentGui->ListBox(ID_RANGE_SELECTION, "");
-	currentGui->TwoButtons(ID_SPLIT_RANGE, ID_REMOVE_RANGE, ("Split"), _("Remove"));
+	currentGui->TwoButtons(ID_SPLIT_RANGE, ID_REMOVE_RANGE, ("Split"), "Remove");
 	currentGui->Divider(1);
 
 	// LOAD SEGMENTATION
@@ -1086,7 +1089,7 @@ void albaOpSegmentation::UpdateSlice()
 void albaOpSegmentation::UpdateSliceLabel()
 {
 	// Update slice text actor   
-	wxString text = albaString::Format("Slice = %d of %d", m_SliceIndex, m_VolumeDims[m_SlicePlane]);
+	albaString text = albaString::Format("Slice = %d of %d", m_SliceIndex, m_VolumeDims[m_SlicePlane]);
 	m_AutomaticSliceTextMapper->SetInput(text);
 }
 //----------------------------------------------------------------------------
@@ -1340,7 +1343,7 @@ void albaOpSegmentation::OnEditStep()
 	//gui stuff
 	//set brush cursor - enable drawing
 	// brush size slider: min = 1; max = slice size
-	m_SnippetsLabel->SetLabel(_(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size."));
+	m_SnippetsLabel->SetLabel(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size.");
 
 	m_BrushSize = 10;
 	m_BrushSizeSlider->Update();
@@ -1377,13 +1380,12 @@ void albaOpSegmentation::OnEditStep()
 //----------------------------------------------------------------------------
 void albaOpSegmentation::OnPreviousStep()
 {
-	int answer = wxMessageBox(_("Current changes will be lost if you go on previous Step \nDo you want to continue?"), _("Warning"), wxYES_NO | wxCENTER);
-	if (answer == wxNO)
+	if (!albaAskYesNo("Current changes will be lost if you go on previous Step \nDo you want to continue?", "Warning"))
 		return;
 
 	OnEditStepExit();
 
-	m_SnippetsLabel->SetLabel(_(" Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold."));
+	m_SnippetsLabel->SetLabel(" Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold.");
 	m_CurrentPhase = INIT_SEGMENTATION;
 
 	m_AppendingOpGui->Remove(m_SegmentationOperationsGui[EDIT_SEGMENTATION]);
@@ -1757,6 +1759,7 @@ void albaOpSegmentation::OnLoadMask()
 	maskPolydataFilter->SetMask(transformedMaskPolydata);
 
 	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
 	progressHelper.BindToVTKFilter(maskPolydataFilter);
 	maskPolydataFilter->Update();
 
@@ -1836,7 +1839,7 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 			m_ManualSegmentationTools = SWITCH_PLANE;
 			m_SwitchTO = e->GetId();
 
-			m_SnippetsLabel->SetLabel(_(" Click on the image to switch to the selected plane"));
+			m_SnippetsLabel->SetLabel(" Click on the image to switch to the selected plane");
 		
 			SetCursor(CUR_DEFAULT);
 
@@ -1892,7 +1895,7 @@ void albaOpSegmentation::OnToolBrush()
 {
 	m_ManualSegmentationTools = DRAW_EDIT;
 
-	m_SnippetsLabel->SetLabel(_(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size."));
+	m_SnippetsLabel->SetLabel(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size.");
 
 	if (m_BrushFillErase)
 		SetCursor(CUR_ERASE);
@@ -1909,7 +1912,7 @@ void albaOpSegmentation::OnConnectivity3d()
 {
 	m_ManualSegmentationTools = CONNECTIVITY_3D;
 
-	m_SnippetsLabel->SetLabel(_(" 'Left Click' Select connected area"));
+	m_SnippetsLabel->SetLabel(" 'Left Click' Select connected area");
 
 	SetCursor(CUR_FILL);
 
@@ -1988,7 +1991,7 @@ void albaOpSegmentation::OnEditStepExit()
   GetPositionalEventRouter()->PopTool(m_EditTool);
   GetPositionalEventRouter()->PushTool(m_ThresholdTool);
    
-  m_SnippetsLabel->SetLabel( _(""));
+  m_SnippetsLabel->SetLabel( "");
 }
 
 
@@ -2434,7 +2437,7 @@ void albaOpSegmentation::OnFillEdit()
 {
 	m_ManualSegmentationTools = FILL_EDIT;
 
-	m_SnippetsLabel->SetLabel(_(" 'Left Click' Fill. | Ctrl + 'Left Click' Erase. | Shift + Scroll set threshold."));
+	m_SnippetsLabel->SetLabel(" 'Left Click' Fill. | Ctrl + 'Left Click' Erase. | Shift + Scroll set threshold.");
 
 	SetCursor(CUR_FILL);
 

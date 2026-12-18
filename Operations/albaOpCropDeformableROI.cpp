@@ -136,12 +136,12 @@ void albaOpCropDeformableROI::OnEvent(albaEventBase *alba_event)
 			case ID_MODALITY:
 				EnableDisableGui();
 				break;
-			case wxOK:
+			case ID_GUI_OK:
 				//Run algorithm and stop operation
 				Algorithm(m_PNode);
 				OpStop(OP_RUN_OK);
 				break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 				break;
 			default:
@@ -261,15 +261,15 @@ void albaOpCropDeformableROI::CreateGui()
 	m_Gui->Label("");
 
 	//Distance is disabled until a fix
-	//m_Gui->Double(ID_DISTANCE, _("Distance"), &m_Distance, 0.0);
+	//m_Gui->Double(ID_DISTANCE, "Distance", &m_Distance, 0.0);
 
 	m_Gui->Label("Values:", true); 
-	m_Gui->Double(ID_INSIDE_VALUE, _("Inside"), &m_InsideValue);
-	m_Gui->Double(ID_OUTSIDE_VALUE, _("Outside"), &m_OutsideValue);
+	m_Gui->Double(ID_INSIDE_VALUE, "Inside", &m_InsideValue);
+	m_Gui->Double(ID_OUTSIDE_VALUE, "Outside", &m_OutsideValue);
 	m_Gui->Label("");
 
 	m_Gui->Label("Modality:", true);
-	albaString modality_strs[3] = { _("Mask Outside"), _("Mask Inside"), _("Binarize") };
+	albaString modality_strs[3] = { "Mask Outside", "Mask Inside", "Binarize" };
 	m_Gui->Radio(ID_MODALITY, "", &m_Modality, 3, modality_strs);
 	m_Gui->Label("");
 	m_Gui->Bool(ID_TRIPLE_PASS, "Reduce Glitch", &m_TriplePass, true);
@@ -291,5 +291,5 @@ void albaOpCropDeformableROI::EnableDisableGui()
 
 void albaOpCropDeformableROI::MaskSelection()
 {
-	m_PNode = GetLogicManager()->ChooseVME(_("Choose mask"), &albaOpCropDeformableROI::OutputSurfaceAccept);
+	m_PNode = GetLogicManager()->ChooseVME("Choose mask", &albaOpCropDeformableROI::OutputSurfaceAccept);
 }

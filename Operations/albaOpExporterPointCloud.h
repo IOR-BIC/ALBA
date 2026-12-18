@@ -42,7 +42,7 @@ protected:
 	/** Return true only for albaVMEPointCloud inputs. */
 	bool InternalAccept(albaVME *node);
 
-	wxString m_File;
+	albaString m_File;
 };
 
 #endif

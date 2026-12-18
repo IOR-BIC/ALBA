@@ -189,7 +189,7 @@ void albaAnimate::OnEvent(albaEventBase *alba_event)
 
     wxString wildcard = "xml file (*.xml)|*.xml|all files (*.*)|*.*";
     albaString fileName = "";
-    wxString lastFolder = albaGetLastUserFolder().ToAscii();
+    wxString lastFolder = albaGetLastUserFolder().GetCStr();
 
     switch(e->GetId())
     {

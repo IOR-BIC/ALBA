@@ -222,21 +222,21 @@ void albaOpLabelizeSurface::CreateGui()
 {
 	m_Gui = new albaGUI(this);
 
-	m_Gui->Bool(ID_USE_GIZMO,_("use gizmo"),&m_UseGizmo,1);
+	m_Gui->Bool(ID_USE_GIZMO,"use gizmo",&m_UseGizmo,1);
 	albaString gizmo_name[3] = {"translate","rotate","scale"};
-	m_Gui->Combo(ID_CHOOSE_GIZMO,_("gizmo"),&m_GizmoType,3,gizmo_name);
+	m_Gui->Combo(ID_CHOOSE_GIZMO,"gizmo",&m_GizmoType,3,gizmo_name);
 
-	m_Gui->Double(ID_LABEL_VALUE,_("Label"),&m_LabelValue);
+	m_Gui->Double(ID_LABEL_VALUE,"Label",&m_LabelValue);
 	m_Gui->Lut(ID_LUT,"lut",m_VmeEditor->GetMaterial()->m_ColorLut);
 	double b[6];
 	m_Input->GetOutput()->GetVMEBounds(b);
 	// bounding box dim
 	m_PlaneWidth = b[1] - b[0];
 	m_PlaneHeight = b[3] - b[2];
-	//m_Gui->Double(ID_PLANE_WIDTH,_("plane w."),&m_PlaneWidth,0.0);
-	//m_Gui->Double(ID_PLANE_HEIGHT,_("plane h."),&m_PlaneHeight,0.0);
+	//m_Gui->Double(ID_PLANE_WIDTH,"plane w.",&m_PlaneWidth,0.0);
+	//m_Gui->Double(ID_PLANE_HEIGHT,"plane h.",&m_PlaneHeight,0.0);
 	m_Gui->Divider();
-	m_Gui->Button(ID_UNDO,_("Undo"));
+	m_Gui->Button(ID_UNDO,"Undo");
 
 	m_Gui->Divider(1);
 	m_Gui->OkCancel();
@@ -428,12 +428,12 @@ void albaOpLabelizeSurface::OnEventThis(albaEventBase *alba_event)
 				ChangeGizmo();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			{
 				OpStop(OP_RUN_OK);
 			}
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			{
 				OpStop(OP_RUN_CANCEL);
 			}
@@ -690,7 +690,7 @@ void albaOpLabelizeSurface::Labelize()
 	((albaVMESurface*)m_VmeEditor)->InvokeEvent(this, VME_OUTPUT_DATA_UPDATE);
 
 	/*m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);*/
+	m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);*/
 }
 //----------------------------------------------------------------------------
 void albaOpLabelizeSurface::ChangeGizmo()

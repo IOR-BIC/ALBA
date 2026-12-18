@@ -102,13 +102,13 @@ void albaOpExporterMetaImage::OnEvent(albaEventBase *alba_event)
 	{
     switch(e->GetId())
     {
-      case wxOK:
+      case ID_GUI_OK:
 				if (ExportMetaImage() == ALBA_OK)
 					OpStop(OP_RUN_OK);
 				else
 					OpStop(OP_RUN_CANCEL);
 			break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
 			case ID_ABS_MATRIX:
@@ -130,7 +130,7 @@ int albaOpExporterMetaImage::ExportMetaImage()
 		m_FileDir = albaGetLastUserFolder();
 		m_File = m_FileDir + "\\" + m_Input->GetName() + ".mha";
 
-		m_File = albaGetSaveFile(m_File, "Meta Data Image (*.mha)|*.mha", _("Choose MHA file"));
+		m_File = albaGetSaveFile(m_File, "Meta Data Image (*.mha)|*.mha", "Choose MHA file");
 
 		if (m_File.IsEmpty())
 			return ALBA_ERROR;

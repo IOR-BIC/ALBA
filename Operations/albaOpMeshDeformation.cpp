@@ -251,7 +251,6 @@ void albaOpMeshDeformation::OpUndo()
 void albaOpMeshDeformation::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-  wxBusyCursor wait;
 
   //===== setup interface ====
   m_Dialog = new albaGUIDialog("Mesh Deformation", albaCLOSEWINDOW | albaRESIZABLE);  
@@ -292,20 +291,20 @@ void albaOpMeshDeformation::CreateOpDialog()
   wxBoxSizer* bSizer21;
   bSizer21 = new wxBoxSizer( wxHORIZONTAL );
 
-  m_BttnReset = new wxButton( m_Dialog, ID_RESET, wxT("Reset"), wxDefaultPosition, wxDefaultSize, 0 );
-  m_BttnReset->SetToolTip( wxT("Resets every change to control curves.") );
+  m_BttnReset = new wxButton( m_Dialog, ID_RESET, "Reset", wxDefaultPosition, wxDefaultSize, 0 );
+  m_BttnReset->SetToolTip( "Resets every change to control curves." );
   m_BttnReset->Enable(false);
 
   bSizer21->Add( m_BttnReset, 0, wxALL, 5 );
 
-  m_BttnUndo = new wxButton( m_Dialog, ID_UNDO, wxT("Undo"), wxDefaultPosition, wxDefaultSize, 0 );
-  m_BttnUndo->SetToolTip( wxT("Undoes the last change to control curves.") );
+  m_BttnUndo = new wxButton( m_Dialog, ID_UNDO, "Undo", wxDefaultPosition, wxDefaultSize, 0 );
+  m_BttnUndo->SetToolTip( "Undoes the last change to control curves." );
   m_BttnUndo->Enable(false);
 
   bSizer21->Add( m_BttnUndo, 0, wxALL, 5 );
 
-  m_BttnPreview = new wxButton( m_Dialog, ID_PREVIEW, wxT("Preview"), wxDefaultPosition, wxDefaultSize, 0 );
-  m_BttnPreview->SetToolTip( wxT("Deforms the mesh according to the current configuration of control curves.") );
+  m_BttnPreview = new wxButton( m_Dialog, ID_PREVIEW, "Preview", wxDefaultPosition, wxDefaultSize, 0 );
+  m_BttnPreview->SetToolTip( "Deforms the mesh according to the current configuration of control curves." );
   m_BttnPreview->Enable(false);
 
   bSizer21->Add( m_BttnPreview, 0, wxALL, 5 );
@@ -322,50 +321,50 @@ void albaOpMeshDeformation::CreateOpDialog()
 
   wxStaticBoxSizer* sbSizer2;
   sbSizer2 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, 
-    wxT("Create Control Curves") ), wxVERTICAL );
+    "Create Control Curves" ), wxVERTICAL );
   
-  m_BttnGenCurves = new wxButton( m_Dialog, ID_CREATE_CURVES, wxT("Generate Curves"), 
+  m_BttnGenCurves = new wxButton( m_Dialog, ID_CREATE_CURVES, "Generate Curves", 
     wxDefaultPosition, wxDefaultSize, 0 );
-  m_BttnGenCurves->SetToolTip( wxT("Automatically creates all control curves for the mesh.") );
+  m_BttnGenCurves->SetToolTip( "Automatically creates all control curves for the mesh." );
 
   sbSizer2->Add( m_BttnGenCurves, 0, wxALL, 5 );
 
   wxStaticBoxSizer* sbSizer1;
   sbSizer1 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, 
-    wxT("Add Control Curve") ), wxVERTICAL );
+    "Add Control Curve" ), wxVERTICAL );
 
   wxBoxSizer* bSizer5;
   bSizer5 = new wxBoxSizer( wxHORIZONTAL );  
-  bSizer5->Add(new wxStaticText( m_Dialog, wxID_ANY, wxT("Original Curve:"), 
+  bSizer5->Add(new wxStaticText( m_Dialog, wxID_ANY, "Original Curve:", 
     wxDefaultPosition, wxSize( 85,-1 ), wxALIGN_RIGHT ), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
-  m_OCNameCtrl = new wxStaticText( m_Dialog, wxID_ANY, wxEmptyString,
+  m_OCNameCtrl = new wxStaticText( m_Dialog, wxID_ANY, "",
     wxDefaultPosition, wxDefaultSize, 0|wxSTATIC_BORDER );  
   bSizer5->Add( m_OCNameCtrl, 1, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
   wxButton* bttnSelOC = new wxButton( m_Dialog, ID_SELECT_OC, 
-    wxT("Select"), wxDefaultPosition, wxDefaultSize, 0 );
-  bttnSelOC->SetToolTip( wxT("Selects VME with the control curve (or graph) related to the original mesh.\n\n"
+    "Select", wxDefaultPosition, wxDefaultSize, 0 );
+  bttnSelOC->SetToolTip( "Selects VME with the control curve (or graph) related to the original mesh.\n\n"
     "Note: the mesh deformation is governed by the difference between the original "
-    "and deformed control curve.") );
+    "and deformed control curve." );
 
   bSizer5->Add( bttnSelOC, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
   sbSizer1->Add( bSizer5, 0, wxEXPAND, 5 );
 
   wxBoxSizer* bSizer51;
   bSizer51 = new wxBoxSizer( wxHORIZONTAL );
-  bSizer51->Add( new wxStaticText( m_Dialog, wxID_ANY, wxT("Deformed Curve:"), 
+  bSizer51->Add( new wxStaticText( m_Dialog, wxID_ANY, "Deformed Curve:", 
     wxDefaultPosition, wxSize( 85,-1 ), wxALIGN_RIGHT ), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
-  m_DCNameCtrl = new wxStaticText( m_Dialog, wxID_ANY, wxEmptyString, 
+  m_DCNameCtrl = new wxStaticText( m_Dialog, wxID_ANY, "", 
     wxDefaultPosition, wxDefaultSize, 0|wxSTATIC_BORDER );  
   bSizer51->Add( m_DCNameCtrl, 1, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
-  m_BttnSelDC = new wxButton( m_Dialog, ID_SELECT_DC, wxT("Select"), wxDefaultPosition, wxDefaultSize, 0 );
-  m_BttnSelDC->SetToolTip( wxT("[OPTIONAL] Selects VME with the corresponding deformed curve (or graph). "
+  m_BttnSelDC = new wxButton( m_Dialog, ID_SELECT_DC, "Select", wxDefaultPosition, wxDefaultSize, 0 );
+  m_BttnSelDC->SetToolTip( "[OPTIONAL] Selects VME with the corresponding deformed curve (or graph). "
     "The deformed curve may contain different number of vertices. If the deformed curve is not specified, "
     "it is automatically created from the original curve. \n\nNote: the mesh deformation is governed by "
-    "the difference between the original and deformed control curve.") );
+    "the difference between the original and deformed control curve." );
   m_BttnSelDC->Enable(false);
   bSizer51->Add( m_BttnSelDC, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
   sbSizer1->Add( bSizer51, 0, wxEXPAND, 5 );
@@ -373,17 +372,17 @@ void albaOpMeshDeformation::CreateOpDialog()
   wxBoxSizer* bSizer511;
   bSizer511 = new wxBoxSizer( wxHORIZONTAL );
 
-  bSizer511->Add( new wxStaticText( m_Dialog, wxID_ANY, wxT("Correspondence:"), 
+  bSizer511->Add( new wxStaticText( m_Dialog, wxID_ANY, "Correspondence:", 
     wxDefaultPosition, wxSize( 85,-1 ), wxALIGN_RIGHT ), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
-  m_CCCtrl = new wxTextCtrl( m_Dialog, ID_CORRESPONDENCE, wxEmptyString, 
+  m_CCCtrl = new wxTextCtrl( m_Dialog, ID_CORRESPONDENCE, "", 
     wxDefaultPosition, wxDefaultSize, 0 );
-  m_CCCtrl->SetToolTip( wxT("[OPTIONAL] Specifies the correspondence between vertices of original "
+  m_CCCtrl->SetToolTip( "[OPTIONAL] Specifies the correspondence between vertices of original "
     "and deformed curves in the form: \"id1_oc,id1_dc;id2_oc,id2_dc\", e.g., \"0,3;1,12\" "
     "means that the vertex with the index 0 in the original curve corresponds to the vertex 3 "
     "in the deformed curve and the vertex 1 corresponds to the vertex 12. N.B. It is not "
     "necessary to specify the correspondence for every vertex.\n\nIf correspondence is ommitted, "
-    "it is automatically detected.\n") );
+    "it is automatically detected.\n" );
   m_CCCtrl->Enable(false);
   bSizer511->Add( m_CCCtrl, 1, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
   sbSizer1->Add( bSizer511, 0, wxEXPAND, 5 );
@@ -393,10 +392,10 @@ void albaOpMeshDeformation::CreateOpDialog()
   bSizer12->Add( new wxPanel( m_Dialog, wxID_ANY, wxDefaultPosition, wxDefaultSize, 
     wxTAB_TRAVERSAL ), 1, wxALL|wxEXPAND, 5 );
 
-  m_BttnResetCurve = new wxButton( m_Dialog, ID_RESETCURVE, wxT("Reset"), wxDefaultPosition, wxDefaultSize, 0 );
+  m_BttnResetCurve = new wxButton( m_Dialog, ID_RESETCURVE, "Reset", wxDefaultPosition, wxDefaultSize, 0 );
   bSizer12->Add( m_BttnResetCurve, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
 
-  m_BttnAddCurve = new wxButton( m_Dialog, ID_ADDCURVE, wxT("Add"), wxDefaultPosition, wxDefaultSize, 0 );
+  m_BttnAddCurve = new wxButton( m_Dialog, ID_ADDCURVE, "Add", wxDefaultPosition, wxDefaultSize, 0 );
   bSizer12->Add( m_BttnAddCurve, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
   m_BttnAddCurve->Enable(false);
 
@@ -406,72 +405,72 @@ void albaOpMeshDeformation::CreateOpDialog()
 
   //Right panel - Edit Control Curves
   wxStaticBoxSizer* sbSizer3;
-  sbSizer3 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, wxT("Edit Control Curves") ), wxVERTICAL );
+  sbSizer3 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, "Edit Control Curves" ), wxVERTICAL );
 
   wxBoxSizer* bSizer13;
   bSizer13 = new wxBoxSizer( wxHORIZONTAL );
 
-  bSizer13->Add( new wxStaticText( m_Dialog, wxID_ANY, wxT("Edit Mode:"), 
+  bSizer13->Add( new wxStaticText( m_Dialog, wxID_ANY, "Edit Mode:", 
     wxDefaultPosition, wxDefaultSize, 0 ), 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
-  wxComboBox* editMode = new wxComboBox( m_Dialog, ID_EDITMODE, wxEmptyString, 
+  wxComboBox* editMode = new wxComboBox( m_Dialog, ID_EDITMODE, "", 
     wxDefaultPosition, wxDefaultSize, 0, NULL, wxCB_READONLY );
 
   //this must correspond to EDIT_MODES
-  editMode->Append( wxT("select") );
-  editMode->Append( wxT("move point") );
-  editMode->Append( wxT("add point") );
-  editMode->Append( wxT("delete point") );
-  editMode->Append( wxT("add correspondence") );
-  editMode->Append( wxT("delete correspondence") );
-  editMode->Append( wxT("delete curve") );
+  editMode->Append( "select" );
+  editMode->Append( "move point" );
+  editMode->Append( "add point" );
+  editMode->Append( "delete point" );
+  editMode->Append( "add correspondence" );
+  editMode->Append( "delete correspondence" );
+  editMode->Append( "delete curve" );
 #ifdef DEBUG_albaOpMeshDeformation
-  editMode->Append( wxT("select mesh vertex") );
+  editMode->Append( "select mesh vertex" );
 #endif
-  editMode->SetToolTip( wxT("Selects edit mode. ") );
+  editMode->SetToolTip( "Selects edit mode. " );
 
   bSizer13->Add( editMode, 1, wxALL|wxEXPAND|wxALIGN_CENTER_VERTICAL, 5 );
   sbSizer3->Add( bSizer13, 0, wxEXPAND, 5 );
 
-  m_EditModeHelp = new wxTextCtrl( m_Dialog, ID_EDITMODE_HELP, wxEmptyString, 
+  m_EditModeHelp = new wxTextCtrl( m_Dialog, ID_EDITMODE_HELP, "", 
     wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE|wxTE_READONLY|wxTE_WORDWRAP );
   m_EditModeHelp->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_INACTIVEBORDER ) );  
   sbSizer3->Add( m_EditModeHelp, 0, wxALL|wxEXPAND, 5 );
 
-  m_EditModeInfo = new wxStaticText( m_Dialog, ID_EDITMODE_INFO, wxEmptyString,
+  m_EditModeInfo = new wxStaticText( m_Dialog, ID_EDITMODE_INFO, "",
     wxDefaultPosition, wxDefaultSize, 0/*|wxSIMPLE_BORDER */);  
   sbSizer3->Add( m_EditModeInfo, 0, wxALL|wxEXPAND, 5 );
 
   m_ChckEditOC = new wxCheckBox( m_Dialog, ID_ENABLE_OC_EDIT, 
-    wxT("Enable Editing of Original Curves"), wxDefaultPosition, wxDefaultSize, 0 );
+    "Enable Editing of Original Curves", wxDefaultPosition, wxDefaultSize, 0 );
 
-  m_ChckEditOC->SetToolTip( wxT("If checked, the user can modify also the original control curves.") );
+  m_ChckEditOC->SetToolTip( "If checked, the user can modify also the original control curves." );
 
   sbSizer3->Add( m_ChckEditOC, 0, wxALL, 5 );
   bSizer3->Add( sbSizer3, 0, wxEXPAND, 5 );
 
   //Right panel - Visual Options
   wxStaticBoxSizer* sbSizer4;
-  sbSizer4 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, wxT("Visual Options") ), wxVERTICAL );
+  sbSizer4 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, "Visual Options" ), wxVERTICAL );
 
   wxBoxSizer* bSizer14;
   bSizer14 = new wxBoxSizer( wxHORIZONTAL );
 
   wxCheckBox* chckShowOC = new wxCheckBox( m_Dialog, ID_SHOW_OC, 
-    wxT("Show Original Curves"), wxDefaultPosition, wxDefaultSize, 0 );
+    "Show Original Curves", wxDefaultPosition, wxDefaultSize, 0 );
   chckShowOC->SetValue(true);
 
   bSizer14->Add( chckShowOC, 0, wxALL, 5 );
 
   wxCheckBox* chckShowDC = new wxCheckBox( m_Dialog, ID_SHOW_DC, 
-    wxT("Show Deformed Curves"), wxDefaultPosition, wxDefaultSize, 0 );
+    "Show Deformed Curves", wxDefaultPosition, wxDefaultSize, 0 );
   chckShowDC->SetValue(true);
 
   bSizer14->Add( chckShowDC, 0, wxALL, 5 );
   sbSizer4->Add( bSizer14, 0, wxEXPAND, 5 );
 
   wxCheckBox* chckShowCC = new wxCheckBox( m_Dialog, ID_SHOW_CC, 
-    wxT("Show Correspondences"), wxDefaultPosition, wxDefaultSize, 0 );
+    "Show Correspondences", wxDefaultPosition, wxDefaultSize, 0 );
   chckShowCC->SetValue(true);
 
   sbSizer4->Add( chckShowCC, 0, wxALL, 5 );
@@ -480,13 +479,13 @@ void albaOpMeshDeformation::CreateOpDialog()
   bSizer141 = new wxBoxSizer( wxHORIZONTAL );
 
   wxCheckBox* chckShowOM = new wxCheckBox( m_Dialog, ID_SHOW_OM, 
-    wxT("Show Original Mesh"), wxDefaultPosition, wxDefaultSize, 0 );
+    "Show Original Mesh", wxDefaultPosition, wxDefaultSize, 0 );
   chckShowOM->SetValue(true);
 
   bSizer141->Add( chckShowOM, 0, wxALL, 5 );
 
   wxCheckBox* chckShowDM = new wxCheckBox( m_Dialog, ID_SHOW_DM, 
-    wxT("Show Deformed Mesh"), wxDefaultPosition, wxDefaultSize, 0 );
+    "Show Deformed Mesh", wxDefaultPosition, wxDefaultSize, 0 );
   chckShowDM->SetValue(true);
 
   bSizer141->Add( chckShowDM, 0, wxALL, 5 );
@@ -496,27 +495,27 @@ void albaOpMeshDeformation::CreateOpDialog()
   //Right panel - Deformation mode
   wxStaticBoxSizer* bSizer41;
   bSizer41 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, 
-    wxT("Deformation Options") ), wxVERTICAL );
+    "Deformation Options" ), wxVERTICAL );
 
   wxBoxSizer* bSizer131;
   bSizer131 = new wxBoxSizer( wxHORIZONTAL );
 
-  wxStaticText* staticText201 = new wxStaticText( m_Dialog, wxID_ANY, wxT("Method:"), 
+  wxStaticText* staticText201 = new wxStaticText( m_Dialog, wxID_ANY, "Method:", 
     wxDefaultPosition, wxDefaultSize, 0 );
   staticText201->Wrap( -1 );
   bSizer131->Add( staticText201, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
   wxComboBox* defMode = new wxComboBox( m_Dialog, ID_DEFORMATIONMODE, 
-    wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, NULL, wxCB_READONLY );
-  defMode->Append( wxT("orthogonal mapping (M1)") );
-  defMode->Append( wxT("accurate ROI mapping (M2)") );
-  defMode->Append( wxT("simple warping (M3)") );
+    "", wxDefaultPosition, wxDefaultSize, 0, NULL, wxCB_READONLY );
+  defMode->Append( "orthogonal mapping (M1)" );
+  defMode->Append( "accurate ROI mapping (M2)" );
+  defMode->Append( "simple warping (M3)" );
   bSizer131->Add( defMode, 1, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
   bSizer41->Add( bSizer131, 0, wxEXPAND, 5 );
 
   m_DeformationModeHelp = new wxTextCtrl( m_Dialog, ID_DEFORMATIONMODE_HELP, 
-    wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE|wxTE_READONLY|wxTE_WORDWRAP );
+    "", wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE|wxTE_READONLY|wxTE_WORDWRAP );
   m_DeformationModeHelp->SetBackgroundColour( 
     wxSystemSettings::GetColour( wxSYS_COLOUR_INACTIVEBORDER ) );
 
@@ -531,28 +530,28 @@ void albaOpMeshDeformation::CreateOpDialog()
   
   wxStaticBoxSizer* sbSizer5;
   sbSizer5 = new wxStaticBoxSizer( new wxStaticBox( m_Dialog, wxID_ANY, 
-    wxT("Save options") ), wxVERTICAL );
+    "Save options" ), wxVERTICAL );
 
   wxBoxSizer* bSizer15;
   bSizer15 = new wxBoxSizer( wxHORIZONTAL );
 
-  wxCheckBox* chckSaveOC = new wxCheckBox( m_Dialog, ID_SAVEOC, wxT("Save Original Curves"),
+  wxCheckBox* chckSaveOC = new wxCheckBox( m_Dialog, ID_SAVEOC, "Save Original Curves",
     wxDefaultPosition, wxDefaultSize, 0 );
 
   chckSaveOC->SetToolTip( 
-    wxT("If checked, a new VME (reparent to the deformed mesh VME) is "
+    "If checked, a new VME (reparent to the deformed mesh VME) is "
     "constructed for every original curve when OK button is clicked. \n"
-    "N.B. This option is NOT automatically checked when the user generates original curves or modifies them.") );
+    "N.B. This option is NOT automatically checked when the user generates original curves or modifies them." );
 
   bSizer15->Add( chckSaveOC, 1, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
-  wxCheckBox* chckSaveDC = new wxCheckBox( m_Dialog, ID_SAVEDC, wxT("Save Defomed Curves"), 
+  wxCheckBox* chckSaveDC = new wxCheckBox( m_Dialog, ID_SAVEDC, "Save Defomed Curves", 
     wxDefaultPosition, wxDefaultSize, 0 );
 
   chckSaveDC->SetToolTip( 
-    wxT("If checked, a new VME (reparent to the deformed mesh VME) is "
+    "If checked, a new VME (reparent to the deformed mesh VME) is "
     "constructed for every deformed curve when OK button is clicked. \n"
-    "N.B. This option is automatically checked when the user generates deformed curves or modifies them.") );
+    "N.B. This option is automatically checked when the user generates deformed curves or modifies them." );
 
   bSizer15->Add( chckSaveDC, 1, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
@@ -566,13 +565,13 @@ void albaOpMeshDeformation::CreateOpDialog()
   wxBoxSizer* bSizer16;
   bSizer16 = new wxBoxSizer( wxHORIZONTAL );
   
-  m_BttnOK = new wxButton( m_Dialog, ID_OK, wxT("OK"), wxDefaultPosition, wxDefaultSize, 0 );
-  m_BttnOK->SetToolTip( wxT("Deforms the mesh according to the current configuration of control "
-    "curves and creates new VMEs for the deformed mesh and optionally for deformed control curves.") );  
+  m_BttnOK = new wxButton( m_Dialog, ID_OK, "OK", wxDefaultPosition, wxDefaultSize, 0 );
+  m_BttnOK->SetToolTip( "Deforms the mesh according to the current configuration of control "
+    "curves and creates new VMEs for the deformed mesh and optionally for deformed control curves." );  
   m_BttnOK->Enable(false);
   bSizer16->Add( m_BttnOK, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
 
-  wxButton* bttnCancel = new wxButton( m_Dialog, ID_CANCEL, wxT("Cancel"), 
+  wxButton* bttnCancel = new wxButton( m_Dialog, ID_CANCEL, "Cancel", 
     wxDefaultPosition, wxDefaultSize, 0 );
   bSizer16->Add( bttnCancel, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
   bSizer142->Add( bSizer16, 1, wxEXPAND, 5 );
@@ -876,9 +875,9 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
 /*virtual*/ void albaOpMeshDeformation::OnResetCurve()
 //------------------------------------------------------------------------
 {
-  m_OCNameCtrl->SetLabel(wxEmptyString);
-  m_DCNameCtrl->SetLabel(wxEmptyString);
-  m_CCCtrl->SetValue(wxEmptyString);
+  m_OCNameCtrl->SetLabel("");
+  m_DCNameCtrl->SetLabel("");
+  m_CCCtrl->SetValue("");
 
   m_BttnSelDC->Enable(false);
   m_CCCtrl->Enable(false);
@@ -905,7 +904,7 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
   {
     //if the deformation curve is specified, 
     //we need to perform few checks       
-    wxString szCor = m_CCCtrl->GetValue().Trim();
+    albaString szCor = m_CCCtrl->GetValue().Trim();
     if (!szCor.IsEmpty())
     {
       //the user has specified correspondence
@@ -913,8 +912,8 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
       vtkIdList* pCC2 = vtkIdList::New();
       pCC2->Allocate(10);       //they should not be many
 
-      char* szBuf =  new char[szCor.Len() + 1];
-      strcpy(szBuf, szCor.ToAscii());
+      char* szBuf =  new char[szCor.Length() + 1];
+      strcpy(szBuf, szCor.GetCStr());
 
       const static char delims[] = {',',';'};
       int iNextDelim = 0;
@@ -932,8 +931,7 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
         if (*szStr != '\0')
         {
           //error => display an error and continue
-          wxMessageBox(_("Invalid format of the specified correspondence string."), 
-            _("Error"), wxOK | wxICON_EXCLAMATION);  
+          albaErrorMessage("Invalid format of the specified correspondence string.");  
 
           pCC2->Delete();
           return;
@@ -954,8 +952,7 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
       if ((nCount % 2) != 0)
       {
         //error => display an error and continue
-        wxMessageBox(_("Incomplete list of correspondences.\nOne index is missing."), 
-          _("Error"), wxOK | wxICON_EXCLAMATION);  
+        albaErrorMessage("Incomplete list of correspondences.\nOne index is missing.");  
 
         pCC2->Delete();
         return;
@@ -985,11 +982,11 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
         else
         {
           //error => display an error and continue
-          if (wxMessageBox(albaString::Format(
-            _("The %s curve does not contain vertex with index %d.\n"
-            "Do you want to ignore this problem?"),
-            ((i % 2) == 0 ? _("original") : _("deformed")), ids[i]),
-            _("Warning"), wxYES_NO | wxICON_EXCLAMATION) == wxNO)
+          if (!albaAskYesNo(albaString::Format(
+            "The %s curve does not contain vertex with index %d.\n"
+            "Do you want to ignore this problem?",
+            ((i % 2) == 0 ? "original" : "deformed"), ids[i]),
+            "Warning"))
           {
             pCC->Delete();
             pCC2->Delete();
@@ -1172,16 +1169,16 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
       double* pcoords = pPoly->GetPoint(ptID);
 
       if (pcoords == NULL)
-        m_EditModeInfo->SetLabel(wxEmptyString);
+        m_EditModeInfo->SetLabel("");
       else
       {
         vtkDataArray* pDA = pPoly->GetPointData()->GetScalars();
         if (pDA == NULL)        
-          m_EditModeInfo->SetLabel(albaString::Format(_("Selected vertex: #%d [%g, %g, %g]"),
+          m_EditModeInfo->SetLabel(albaString::Format("Selected vertex: #%d [%g, %g, %g]",
           ptID, pcoords[0], pcoords[1], pcoords[2]));
         else
         {          
-          m_EditModeInfo->SetLabel(albaString::Format(_("Selected vertex: #%d [%g, %g, %g] PD: %g"),
+          m_EditModeInfo->SetLabel(albaString::Format("Selected vertex: #%d [%g, %g, %g] PD: %g",
           ptID, pcoords[0], pcoords[1], pcoords[2], pDA->GetTuple1(ptID)));
         }
       }
@@ -1416,11 +1413,11 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
   double dblNewVolume = props->GetVolume();
   props->Delete();
 
-  wxString szMsg = albaString::Format("Deformation done. Volume shrinkage: %.4f (Orig = %.2f, New = %.2f)\n", dblNewVolume / dblOrigVolume, dblOrigVolume, dblNewVolume);
+  albaString szMsg = albaString::Format("Deformation done. Volume shrinkage: %.4f (Orig = %.2f, New = %.2f)\n", dblNewVolume / dblOrigVolume, dblOrigVolume, dblNewVolume);
 
-  albaLogMessage(szMsg.ToAscii());
+  albaLogMessage(szMsg.GetCStr());
 #ifdef _RPT0
-  _RPT0(_CRT_WARN, szMsg.ToAscii());
+  _RPT0(_CRT_WARN, szMsg.GetCStr());
 #endif
 #endif
 
@@ -1451,7 +1448,7 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
     int nCount = (int)m_Curves.size();
     SetNumberOfControlCurves(nCount);
 
-    wxChar chLabels[2] = { wxT('O'), wxT('D') };
+    char chLabels[2] = { 'O', 'D' };
     albaVME** pCVMEs[2] = { m_OriginalCurves, m_DeformedCurves };
     for (int i = 0; i < 2; i++)
     {
@@ -1463,24 +1460,24 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
         albaVMEPolylineGraph* vme;
         albaNEW(vme);
 
-        wxString szOldName;
+        albaString szOldName;
         if (pCVMEs[i][j] == NULL) //if the curve was not generated, it must have name
-          szOldName = wxT("generated");
+          szOldName = "generated";
         else
         {
           //we have some curve
           szOldName = pCVMEs[i][j]->GetName();
           if (
-            szOldName.Matches(wxT("*_OC#?*")) || 
-            szOldName.Matches(wxT("*_DC#?*"))
+            szOldName.FindFirst("_OC#") >= 0 || 
+            szOldName.FindFirst("_DC#") >= 0
             )
           {
             //if the name contains special suffix, remove it
-            szOldName = szOldName.BeforeLast(wxT('_'));
+            szOldName = szOldName.BeforeLast('_');
           }
         }
 
-        vme->SetName(albaString::Format(wxT("%s_%cC#%d"), szOldName.ToAscii(), chLabels[i], j));
+        vme->SetName(albaString::Format("%s_%cC#%d", szOldName.GetCStr(), chLabels[i], j));
         vme->SetData(m_Curves[j]->pPolys[i], 0, albaVMEGeneric::ALBA_VME_REFERENCE_DATA);
 
         albaDEL(pCVMEs[i][j]);    //remove the previous VME
@@ -2676,10 +2673,10 @@ void albaOpMeshDeformation::UpdateSelectionVisibility()
   }
 
   if (coords == NULL)
-    m_EditModeInfo->SetLabel(wxEmptyString);
+    m_EditModeInfo->SetLabel("");
   else
   {
-    m_EditModeInfo->SetLabel(albaString::Format(_("Selected point: #%d [%g, %g, %g]"),
+    m_EditModeInfo->SetLabel(albaString::Format("Selected point: #%d [%g, %g, %g]",
       m_SelectedObjId, coords[0], coords[1], coords[2]));
     m_SelPointGlyph->SetCenter(coords);
     m_Rwi->m_RenFront->AddActor(m_SelPointActor);

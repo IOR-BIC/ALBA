@@ -36,7 +36,7 @@ class vtkImageData;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
-EXPORT_STL_VECTOR(ALBA_EXPORT,wxString);
+EXPORT_STL_VECTOR(ALBA_EXPORT,albaString);
 EXPORT_STL_VECTOR(ALBA_EXPORT,bool);
 #endif
 
@@ -62,7 +62,7 @@ public:
   bool RetrieveTag();
 
   /** Fill the vector of label. */
-  void FillLabelVector(wxString name, bool checked = true);
+  void FillLabelVector(albaString name, bool checked = true);
 
   // Set the label value
   void SetLabel(double labelValue);
@@ -84,7 +84,7 @@ protected:
   /** Generate the volume depending on the labels selected. */
   void GenerateLabeledVolume();
 
-  std::vector<wxString> m_LabelNameVector;
+  std::vector<albaString> m_LabelNameVector;
   std::vector<bool>     m_CheckedVector;
 
 	double   m_ValLabel;
@@ -94,7 +94,7 @@ protected:
   float    m_RadiusFactorAfter;
   float    m_StdDevAfter[3];
   int      m_SamplingRate[3];
-	wxString m_SurfaceName;
+	albaString m_SurfaceName;
 
   vtkImageData *m_OutputData;
   vtkDataSet          *m_Ds;

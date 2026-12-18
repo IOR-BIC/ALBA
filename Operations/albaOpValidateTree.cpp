@@ -75,15 +75,15 @@ void albaOpValidateTree::OpRun()
   {
     if (result == albaOpValidateTree::VALIDATE_SUCCESS)
     {
-      wxMessageBox(_("Tree validation terminated succesfully!!."), _("Info"));
+      albaMessage("Tree validation terminated succesfully!!.");
     }
     else if (result == albaOpValidateTree::VALIDATE_WARNING)
     {
-      wxMessageBox(_("Tree Patched!! In log area you can find details."), _("Warning"));
+      albaWarningMessage("Tree Patched!! In log area you can find details.");
     }
     else
     {
-      wxMessageBox(_("Tree invalid!! In log area you can find details."), _("Warning"));
+      albaWarningMessage("Tree invalid!! In log area you can find details.");
     }
   }
   NotifyOpEnd(OP_RUN_OK);
@@ -150,7 +150,7 @@ int albaOpValidateTree::ValidateTree()
       // have the DataVector => inherit from albaVMEGenericAbstract
       albaString urlString = "";
       albaString archiveFilename = "";
-      wxString absFilename = "";
+      albaString absFilename = "";
       albaVMEItem *item = NULL;
       bool singleFileMode = false;
       albaVMEGenericAbstract *vme = albaVMEGenericAbstract::SafeDownCast(node);
@@ -171,16 +171,16 @@ int albaOpValidateTree::ValidateTree()
           }
         }
 
-        wxString absFilename = m_MSFPath;
+        albaString absFilename = m_MSFPath;
         absFilename << "\\";
         absFilename << fileName;
         absFilename << ".";
         absFilename << extension;
         absFilename.Replace("/","\\");
 
-        if (!wxFileExists(absFilename.ToAscii()))
+        if (!albaFileExists(absFilename.GetCStr()))
         {
-          ErrorLog(albaOpValidateTree::BINARY_FILE_NOT_PRESENT, absFilename.ToAscii());
+          ErrorLog(albaOpValidateTree::BINARY_FILE_NOT_PRESENT, absFilename.GetCStr());
           result = albaOpValidateTree::VALIDATE_ERROR;
         }
         else
@@ -252,14 +252,14 @@ int albaOpValidateTree::ValidateTree()
                 absFilename << urlString;
               }
 
-              if (!wxFileExists(absFilename.ToAscii()))
+              if (!albaFileExists(absFilename.GetCStr()))
               {
-                ErrorLog(albaOpValidateTree::BINARY_FILE_NOT_PRESENT, absFilename.ToAscii());
+                ErrorLog(albaOpValidateTree::BINARY_FILE_NOT_PRESENT, absFilename.GetCStr());
                 result = albaOpValidateTree::VALIDATE_ERROR;
               }
               else
               {
-                m_MSFTreeAbsFileNamesSet.insert(absFilename.ToAscii());
+                m_MSFTreeAbsFileNamesSet.insert(absFilename.GetCStr());
               }
             } // item != NULL
           } // for() on items
@@ -282,36 +282,36 @@ void albaOpValidateTree::ErrorLog(int error_num, const char *node_name, const ch
   switch(error_num)
   {
     case albaOpValidateTree::INVALID_NODE:
-      (m_TestMode==false)?albaLogMessage(_("Patched Node '%s' with an invalid ID!!"), node_name):printf(_("Patched Node '%s' with an invalid ID!!"), node_name);
+      (m_TestMode==false)?albaLogMessage("Patched Node '%s' with an invalid ID!!", node_name):printf("Patched Node '%s' with an invalid ID!!", node_name);
     break;
     case albaOpValidateTree::LINK_NOT_PRESENT:
-      albaLogMessage(_("Link node '%s' is not present into the tree"), node_name);
+      albaLogMessage("Link node '%s' is not present into the tree", node_name);
     break;
     case albaOpValidateTree::LINK_NULL:
-      albaLogMessage(_("Link '%s' of node '%s' is null"), description, node_name);
+      albaLogMessage("Link '%s' of node '%s' is null", description, node_name);
     break;
     case albaOpValidateTree::EXCEPTION_ON_ITERATOR:
-      albaLogMessage(_("Exception occurred during iteration on node '%s'"), node_name);
+      albaLogMessage("Exception occurred during iteration on node '%s'", node_name);
     break;
     case albaOpValidateTree::ITEM_NOT_PRESENT:
-      albaLogMessage(_("Item not present in node '%s'"), node_name);
+      albaLogMessage("Item not present in node '%s'", node_name);
     break;
     case albaOpValidateTree::MAX_ITEM_ID_PATCHED:
-      albaLogMessage(_("Item of Node '%s' has caused Max item Id to be patched!!"), node_name);
+      albaLogMessage("Item of Node '%s' has caused Max item Id to be patched!!", node_name);
     break;
     case albaOpValidateTree::URL_EMPTY:
-      albaLogMessage(_("URL referring to binary data not present in node '%s'"), node_name);
+      albaLogMessage("URL referring to binary data not present in node '%s'", node_name);
     break;
     case albaOpValidateTree::BINARY_FILE_NOT_PRESENT:
-      albaLogMessage(_("Binary data file '%s' not present"), node_name);
+      albaLogMessage("Binary data file '%s' not present", node_name);
     break;
     case albaOpValidateTree::ARCHIVE_FILE_NOT_PRESENT:
-      albaLogMessage(_("Archive data file not present for node '%s'"), node_name);
+      albaLogMessage("Archive data file not present for node '%s'", node_name);
     break;
   }
 }
 
-int albaOpValidateTree::GetMSFTreeABSFileNamesSet( set<wxString> &fileNamesSet )
+int albaOpValidateTree::GetMSFTreeABSFileNamesSet( set<albaString> &fileNamesSet )
 {
   int result = this->ValidateTree(); // needed to fill m_MSFTreeBinaryFilesSet ivar
   

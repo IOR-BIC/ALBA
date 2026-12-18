@@ -150,13 +150,13 @@ bool albaDirExists(const char *dir)
 }
 
 //----------------------------------------------------------------------------
-bool albaMkdir(const char *dir)
+bool albaCreateDir(const char *dir)
 {
 	return !albaString::IsEmpty(dir) && CreateDirectoryA(dir, NULL) != 0;
 }
 
 //----------------------------------------------------------------------------
-bool albaRmdir(const char *dir)
+bool albaRemoveDir(const char *dir)
 {
 	return !albaString::IsEmpty(dir) && RemoveDirectoryA(dir) != 0;
 }
@@ -165,6 +165,13 @@ bool albaRmdir(const char *dir)
 bool albaSetWorkingDirectory(const char *dir)
 {
 	return !albaString::IsEmpty(dir) && SetCurrentDirectoryA(dir) != 0;
+}
+
+//----------------------------------------------------------------------------
+albaString albaGetWorkingDirectory()
+{
+	char dir[MAX_PATH];
+	return GetCurrentDirectoryA(MAX_PATH, dir) > 0 ? dir : "";
 }
 
 //----------------------------------------------------------------------------
@@ -187,6 +194,20 @@ bool albaCopyFile(const char *source, const char *destination)
 	if (albaString::IsEmpty(source) || albaString::IsEmpty(destination))
 		return false;
 	return CopyFileA(source, destination, FALSE) != 0;
+}
+
+//----------------------------------------------------------------------------
+void albaSplitFileName(const char *fileName, albaString &path, albaString &name, albaString &ext)
+{
+	albaString file = fileName;
+	int slash = file.FindLastChr('/');
+	if (file.FindLastChr('\\') > slash)
+		slash = file.FindLastChr('\\');
+	albaString fullName = file.SubString(slash + 1, file.Length() - 1);
+	int dot = fullName.FindLastChr('.');
+	path = file.SubString(0, slash - 1);
+	name = dot < 0 ? fullName : fullName.SubString(0, dot - 1);
+	ext = dot < 0 ? albaString() : fullName.SubString(dot + 1, fullName.Length() - 1);
 }
 
 //----------------------------------------------------------------------------

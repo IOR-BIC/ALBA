@@ -275,7 +275,7 @@ void albaOpCrop::Crop()
 		v_esp->Modified();
 
 		// I'm using probe filter instead of ExtractVOI (see why before...)
-		albaGUIBusyInfo wait(_("Please wait, cropping..."),m_TestMode);
+		albaGUIBusyInfo wait("Please wait, cropping...",m_TestMode);
     
 		vtkALBASmartPointer<vtkProbeFilter> probeFilter;
 		albaProgressBarHelper progressHelper;
@@ -371,14 +371,14 @@ void albaOpCrop::CreateGui()
 	m_Gui = new albaGUI(this);
 
   m_Gui->Label("");
-  m_Gui->Bool(ID_SHOW_HANDLES, _("handles"), &m_ShowHandles, 0, _("toggle gizmo handles visibility"));
-  m_Gui->Bool(ID_SHOW_ROI, "ROI", &m_ShowROI, 0, _("toggle region of interest visibility"));
+  m_Gui->Bool(ID_SHOW_HANDLES, "handles", &m_ShowHandles, 0, "toggle gizmo handles visibility");
+  m_Gui->Bool(ID_SHOW_ROI, "ROI", &m_ShowROI, 0, "toggle region of interest visibility");
 	m_Gui->Label("");
-	m_Gui->VectorN(ID_CROP_DIR_X, _("range x"), m_XminXmax, 2, bounds[0], bounds[1]);
-	m_Gui->VectorN(ID_CROP_DIR_Y, _("range y"), m_YminYmax, 2, bounds[2], bounds[3]);
-	m_Gui->VectorN(ID_CROP_DIR_Z, _("range z"), m_ZminZmax, 2, bounds[4], bounds[5]);
+	m_Gui->VectorN(ID_CROP_DIR_X, "range x", m_XminXmax, 2, bounds[0], bounds[1]);
+	m_Gui->VectorN(ID_CROP_DIR_Y, "range y", m_YminYmax, 2, bounds[2], bounds[3]);
+	m_Gui->VectorN(ID_CROP_DIR_Z, "range z", m_ZminZmax, 2, bounds[4], bounds[5]);
 
-  m_Gui->Button(ID_RESET_CROPPING_AREA, _("reset"), "", _("reset the cropping area"));
+  m_Gui->Button(ID_RESET_CROPPING_AREA, "reset", "", "reset the cropping area");
 	m_Gui->Label("");
 	m_Gui->OkCancel();
 
@@ -437,11 +437,11 @@ void albaOpCrop::OnEvent(albaEventBase *alba_event)
 				UpdateGui();
 				GetViewManager()->CameraUpdate();
 			break;    
-			case wxOK:
+			case ID_GUI_OK:
 				Crop();
 				OpStop(OP_RUN_OK);
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 			break;
 			case ID_TRANSFORM:

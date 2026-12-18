@@ -78,7 +78,7 @@ void albaOpImporterPLY::OpRun()
 
   if (!m_TestMode && m_Files.size() == 0)
   {
-    std::vector<wxString> files;
+    std::vector<albaString> files;
     albaString f;
 
     m_Files.clear();
@@ -147,8 +147,8 @@ int albaOpImporterPLY::ImportFile()
     reader->SetFileName(fn);
 	  reader->Update();
 
-    wxString path, name, ext;
-    wxFileName::SplitPath(fn.GetCStr(),&path,&name,&ext);
+    albaString path, name, ext;
+    albaSplitFileName(fn.GetCStr(), path, name, ext);
 
     albaVMESurface *importedPLY;
     albaNEW(importedPLY);
