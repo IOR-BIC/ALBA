@@ -454,7 +454,7 @@ void albaOpAddLandmark::UpdateGui(bool rebuildDict /*= false*/)
 		// Check Enable Ok Condition
 		if (m_SelectedGroup == 0)
 		{
-			m_Gui->Enable(wxOK, true);
+			m_Gui->Enable(ID_GUI_OK, true);
 		}
 		else
 		{
@@ -470,7 +470,7 @@ void albaOpAddLandmark::UpdateGui(bool rebuildDict /*= false*/)
 					}
 				}
 
-			m_Gui->Enable(wxOK, res);
+			m_Gui->Enable(ID_GUI_OK, res);
 		}
 
 		m_Gui->Update();
@@ -502,8 +502,8 @@ void albaOpAddLandmark::OnEvent(albaEventBase *alba_event)
 
 	  break;
 
-	  case wxOK: OpStop(OP_RUN_OK); break;
-	  case wxCANCEL: OpStop(OP_RUN_CANCEL); break;
+	  case ID_GUI_OK: OpStop(OP_RUN_OK); break;
+	  case ID_GUI_CANCEL: OpStop(OP_RUN_CANCEL); break;
 
 	  default:
 		  Superclass::OnEvent(alba_event);

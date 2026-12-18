@@ -157,7 +157,7 @@ void albaOpFilterVolume::CreateGui()
 	m_Gui->Label("");
 
 	m_Gui->Enable(ID_RESET, false);
-	m_Gui->Enable(wxOK, false);
+	m_Gui->Enable(ID_GUI_OK, false);
 }
 
 //----------------------------------------------------------------------------
@@ -220,10 +220,10 @@ void albaOpFilterVolume::OnEvent(albaEventBase *alba_event)
       case ID_RESET:
         OnReset(); 
       break;
-      case wxOK:
+      case ID_GUI_OK:
         OpStop(OP_RUN_OK);        
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
          OpStop(OP_RUN_CANCEL);        
       break;
       default:
@@ -270,7 +270,7 @@ void albaOpFilterVolume::OnSmooth()
 	  m_Gui->Enable(ID_REPLACE,true);
 	
 		m_Gui->Enable(ID_RESET,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 
 		
@@ -311,7 +311,7 @@ void albaOpFilterVolume::OnMedian()
 		m_Gui->Enable(ID_REPLACE, true);
 
 	  m_Gui->Enable(ID_RESET,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 
 		cppDEL(wait_cursor);
@@ -386,7 +386,7 @@ void albaOpFilterVolume::OnReplace()
 		m_Gui->Enable(ID_REPLACE, true);
 
 		m_Gui->Enable(ID_RESET, true);
-		m_Gui->Enable(wxOK, true);
+		m_Gui->Enable(ID_GUI_OK, true);
 		m_Gui->Update();
 
 		cppDEL(wait_cursor);
@@ -407,7 +407,7 @@ void albaOpFilterVolume::OnReset()
 		m_Gui->Enable(ID_REPLACE, true);
 
 		m_Gui->Enable(ID_RESET, false);
-		m_Gui->Enable(wxOK, false);
+		m_Gui->Enable(ID_GUI_OK, false);
 		m_Gui->Update();
 	}
 

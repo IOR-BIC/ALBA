@@ -244,7 +244,7 @@ void albaOpImporterRAWVolume::EnableWidgets(bool enable)
 	m_Gui->Enable(ID_SPC,		      enable); 
 	m_Gui->Enable(ID_GUESS,		    enable);
 	m_Gui->Enable(ID_HEADER,	    enable);
-	m_Gui->Enable(wxOK,		        enable);
+	m_Gui->Enable(ID_GUI_OK,		        enable);
 
 	m_GuiSlider->Enable(ID_SLICE,enable);
 }
@@ -343,10 +343,10 @@ void albaOpImporterRAWVolume::	OnEvent(albaEventBase *alba_event)
 				}
 			}
 			break;
-      case wxOK:
+      case ID_GUI_OK:
         m_Dialog->EndModal(wxID_OK);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         m_Dialog->EndModal(wxID_CANCEL);
       break;
       default:

@@ -136,7 +136,7 @@ void albaOpImporterPointCloud::EnableDisableGui()
 	if (m_ScalarsNum > 2 && (m_ScalarCol[0] == m_ScalarCol[2] || m_ScalarCol[1] == m_ScalarCol[2]))
 		enableok = false;
 
-	m_Gui->Enable(wxOK, enableok);
+	m_Gui->Enable(ID_GUI_OK, enableok);
 
 	m_Gui->Update();
 }
@@ -149,7 +149,7 @@ void albaOpImporterPointCloud::OnEvent(albaEventBase *alba_event)
 	{
 		switch (e->GetId())
 		{
-			case wxOK:
+			case ID_GUI_OK:
 			{
 				if (Import() == ALBA_OK)
 					OpStop(OP_RUN_OK);
@@ -157,7 +157,7 @@ void albaOpImporterPointCloud::OnEvent(albaEventBase *alba_event)
 					OpStop(OP_RUN_CANCEL);
 			}
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 				break;
 			case ID_INPUT:

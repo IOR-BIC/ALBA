@@ -99,7 +99,7 @@ void albaOpExporterImages::OpRun()
     m_Gui->OkCancel(); 
      
     m_Gui->Divider();
-    m_Gui->Enable(wxOK, false);
+    m_Gui->Enable(ID_GUI_OK, false);
 
     ShowGui(); 
 	}
@@ -290,14 +290,14 @@ void albaOpExporterImages::OnEvent(albaEventBase *alba_event)
     switch (e->GetId())
     {
     case ID_DIROPEN:
-      m_Gui->Enable(wxOK, !m_DirName.IsEmpty());
+      m_Gui->Enable(ID_GUI_OK, !m_DirName.IsEmpty());
       break;
-    case wxOK:
+    case ID_GUI_OK:
     {
       OpStop(OP_RUN_OK);
     }
     break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
     {
       OpStop(OP_RUN_CANCEL);
     }

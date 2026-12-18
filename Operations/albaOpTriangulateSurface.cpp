@@ -115,7 +115,7 @@ void albaOpTriangulateSurface::CreateGui()
   m_Gui->Button(ID_PREVIEW,_("preview"));
   m_Gui->Button(ID_CLEAR,_("clear"));
   m_Gui->OkCancel();
-  m_Gui->Enable(wxOK,false);
+  m_Gui->Enable(ID_GUI_OK,false);
 
   m_Gui->Enable(ID_PREVIEW,false);
   m_Gui->Enable(ID_CLEAR,false);
@@ -155,12 +155,12 @@ void albaOpTriangulateSurface::OnEvent(albaEventBase *alba_event)
 		case ID_CLEAR:
 			OnClear(); 
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			if(m_PreviewResultFlag)
 				OnPreview();
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			if(m_ClearInterfaceFlag)
 				OnClear();
 			OpStop(OP_RUN_CANCEL);        
@@ -196,7 +196,7 @@ void albaOpTriangulateSurface::OnTriangle()
 
 	  m_Gui->Enable(ID_PREVIEW,true);
 	  m_Gui->Enable(ID_CLEAR,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
   }
 
 	m_PreviewResultFlag = true;
@@ -211,7 +211,7 @@ void albaOpTriangulateSurface::OnPreview()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 
 	m_PreviewResultFlag   = false;
 	m_ClearInterfaceFlag	= true;
@@ -234,7 +234,7 @@ void albaOpTriangulateSurface::OnClear()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	m_Gui->Update();
 
 	m_PreviewResultFlag = false;

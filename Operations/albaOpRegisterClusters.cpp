@@ -578,7 +578,7 @@ void albaOpRegisterClusters::OpRun()
 		m_Gui->OkCancel();
 		m_Gui->Label("");
 
-		m_Gui->Enable(wxOK, false);
+		m_Gui->Enable(ID_GUI_OK, false);
 
 		ShowGui();
 	}
@@ -875,7 +875,7 @@ void albaOpRegisterClusters::OnEvent(albaEventBase *alba_event)
 				OnChangeWeights();
 				break;
 
-			case wxOK:
+			case ID_GUI_OK:
 				if (m_SettingsGuiFlag == false)
 					OpStop(OP_RUN_OK);
 				else
@@ -886,7 +886,7 @@ void albaOpRegisterClusters::OnEvent(albaEventBase *alba_event)
 				}
 				break;
 
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				if (m_SettingsGuiFlag == false)
 					OpStop(OP_RUN_CANCEL);
 				else
@@ -954,7 +954,7 @@ void albaOpRegisterClusters::OnChooseVme(albaVME *vme)
 				if(m_Target->IsAnimated())
 					m_Gui->Enable(ID_MULTIPLE_TIME_REGISTRATION,true);
 
-				m_Gui->Enable(wxOK,true);
+				m_Gui->Enable(ID_GUI_OK,true);
 			}
 		}
 		else

@@ -305,7 +305,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 				m_ClipperVME = albaVMESurface::SafeDownCast(GetLogicManager()->ChooseVME("Choose m_Clipper Surface", &albaOpInteractiveClipSurface::SurfaceAccept));
 				if(m_ClipperVME == NULL)
 					return;
-				m_Gui->Enable(wxOK,true);
+				m_Gui->Enable(ID_GUI_OK,true);
 			}
 			break;
 		case ID_CLIP_INSIDE:
@@ -320,7 +320,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 			m_Gui->Enable(ID_CHOOSE_GIZMO, m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION  && m_UseGizmo);
 			m_Gui->Enable(ID_GENERATE_CLIPPED_OUTPUT, m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
 			m_Gui->Enable(ID_USE_GIZMO,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
-			m_Gui->Enable(wxOK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
+			m_Gui->Enable(ID_GUI_OK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
 			m_ClipInside = m_ClipModality;
 			m_Gui->Update();
 			ShowClipPlane(m_ClipModality != albaOpInteractiveClipSurface::MODE_SURFACE);
@@ -367,12 +367,12 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			{
 				OpStop(OP_RUN_OK);
 			}
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);
 			break;
     
@@ -444,7 +444,7 @@ void albaOpInteractiveClipSurface::ClipBoundingBox()
 	if (!m_TestMode)
   {
     m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	  m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);
+	  m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);
   }
 }
 //----------------------------------------------------------------------------
@@ -775,7 +775,7 @@ int albaOpInteractiveClipSurface::Clip()
 	if (!m_TestMode)
   {
     m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	  m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);
+	  m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);
   }
   return ALBA_OK;
 }
@@ -790,7 +790,7 @@ void albaOpInteractiveClipSurface::Undo()
 		((albaVMESurface*)m_Input)->SetData((vtkPolyData*)m_ResultPolyData[m_ResultPolyData.size()-1],m_Input->GetTimeStamp());
 	}
 	m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);
+	m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);
 }
 //----------------------------------------------------------------------------
 void albaOpInteractiveClipSurface::PostMultiplyEventMatrix(albaEventBase *alba_event)
@@ -988,5 +988,5 @@ void albaOpInteractiveClipSurface::GuiEnable()
   m_Gui->Enable(ID_CHOOSE_GIZMO, m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
   m_Gui->Enable(ID_CHOOSE_SURFACE, m_ClipModality == albaOpInteractiveClipSurface::MODE_SURFACE);
   m_Gui->Enable(ID_CHOOSE_CONSTRAINT_VME, m_UseGizmo?false:true);
-  m_Gui->Enable(wxOK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
+  m_Gui->Enable(ID_GUI_OK,m_ClipModality == albaOpInteractiveClipSurface::MODE_IMPLICIT_FUNCTION);
 }

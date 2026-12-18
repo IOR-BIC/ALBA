@@ -167,7 +167,7 @@ void albaOpConnectivitySurface::CreateGui()
 	m_Gui->OkCancel();
 	m_Gui->Label("");
 
-	m_Gui->Enable(wxOK, false);
+	m_Gui->Enable(ID_GUI_OK, false);
 	ShowGui();
 }
 //----------------------------------------------------------------------------
@@ -238,10 +238,10 @@ void albaOpConnectivitySurface::OnEvent(albaEventBase *alba_event)
       case ID_VTK_CONNECT:
         OnVtkConnect();
       break;
-      case wxOK:
+      case ID_GUI_OK:
         OpStop(OP_RUN_OK);        
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);        
       break;
 		default:
@@ -298,7 +298,7 @@ void albaOpConnectivitySurface::OnVtkConnect()
 //     m_NumberOfExtractedSurfaces = _("0");
 //     m_Alert= _("Over max bound you've no extraction");
 //     m_Gui->Enable(ID_VTK_CONNECT,true);
-//     m_Gui->Enable(wxOK,true);
+//     m_Gui->Enable(ID_GUI_OK,true);
 //     m_Gui->Update();
 //     return;
 //   }
@@ -358,7 +358,7 @@ void albaOpConnectivitySurface::OnVtkConnect()
   if(!m_TestMode)
   {
 	  m_Gui->Enable(ID_VTK_CONNECT,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
 	  m_Gui->Update();
   }
 }

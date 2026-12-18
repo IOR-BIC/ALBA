@@ -127,7 +127,7 @@ void albaOpSmoothSurface::CreateGui()
   m_Gui->Button(ID_PREVIEW,"preview");
   m_Gui->Button(ID_CLEAR,"clear");
   m_Gui->OkCancel();
-  m_Gui->Enable(wxOK,false);
+  m_Gui->Enable(ID_GUI_OK,false);
 
   m_Gui->Enable(ID_PREVIEW,false);
   m_Gui->Enable(ID_CLEAR,false);
@@ -167,12 +167,12 @@ void albaOpSmoothSurface::OnEvent(albaEventBase *alba_event)
 		case ID_CLEAR:
 			OnClear(); 
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			if(m_PreviewResultFlag)
 				OnPreview();
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			if(m_ClearInterfaceFlag)
 				OnClear();
 			OpStop(OP_RUN_CANCEL);        
@@ -213,7 +213,7 @@ void albaOpSmoothSurface::OnSmooth()
 
 	  m_Gui->Enable(ID_PREVIEW,true);
 	  m_Gui->Enable(ID_CLEAR,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
   }
 
 	m_PreviewResultFlag = true;
@@ -228,7 +228,7 @@ void albaOpSmoothSurface::OnPreview()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 
 	m_PreviewResultFlag   = false;
 	m_ClearInterfaceFlag	= true;
@@ -254,7 +254,7 @@ void albaOpSmoothSurface::OnClear()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	m_Gui->Update();
 
 	m_PreviewResultFlag = false;

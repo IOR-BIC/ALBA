@@ -179,11 +179,11 @@ void albaOpImporterImage::OnEvent(albaEventBase *alba_event)
 				m_Gui->Enable(ID_SPACING, !m_UniformSpacing);
 				m_Gui->Enable(ID_SINGLE_SPACING, m_UniformSpacing);
 			break;
-      case wxOK:
+      case ID_GUI_OK:
         Import();
         OpStop(OP_RUN_OK);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
 			default:

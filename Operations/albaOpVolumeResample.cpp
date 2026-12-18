@@ -860,7 +860,7 @@ void albaOpVolumeResample::OnEventThis(albaEventBase *alba_event)
         AutoSpacing();
         UpdateGui();
       break;
-      case wxOK:
+      case ID_GUI_OK:
         if (!CheckSpacing())
         {
           int answer = wxMessageBox( "Spacing values are too little and could generate memory problems - Continue?", "Warning", wxYES_NO, NULL);
@@ -873,7 +873,7 @@ void albaOpVolumeResample::OnEventThis(albaEventBase *alba_event)
         GizmoDelete();
 				OpStop(OP_RUN_OK);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         GizmoDelete();
         OpStop(OP_RUN_CANCEL);		
       break;

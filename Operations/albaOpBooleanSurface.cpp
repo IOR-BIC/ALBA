@@ -180,7 +180,7 @@ void albaOpBooleanSurface::OpRun()
 
 	m_Gui->OkCancel();
 
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 
 	ShowClipPlane(m_Modality == MODE_IMPLICIT_FUNCTION);
 
@@ -297,10 +297,10 @@ void albaOpBooleanSurface::OnEvent(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);        
 			break;
 		default:
@@ -351,7 +351,7 @@ void albaOpBooleanSurface::Clip()
 	else
 	{
 		m_Gui->Enable(ID_UNDO,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 		m_VTKResult.push_back(resultPolydata);
 	}
 
@@ -373,7 +373,7 @@ void albaOpBooleanSurface::Undo()
 		m_FirstOperatorVME->SetData((vtkPolyData*)m_VTKResult[m_VTKResult.size()-1],m_Input->GetTimeStamp());
 	}
 	m_Gui->Enable(ID_UNDO,m_VTKResult.size()>1);
-	m_Gui->Enable(wxOK,m_VTKResult.size()>1);
+	m_Gui->Enable(ID_GUI_OK,m_VTKResult.size()>1);
 }
 //----------------------------------------------------------------------------
 void albaOpBooleanSurface::Union()
@@ -421,7 +421,7 @@ void albaOpBooleanSurface::Union()
 		if(!m_TestMode)
 		{
 			m_Gui->Enable(ID_UNDO,true);
-			m_Gui->Enable(wxOK,true);
+			m_Gui->Enable(ID_GUI_OK,true);
 		}
 	}
 }
@@ -502,7 +502,7 @@ void albaOpBooleanSurface::Intersection()
 				if(!m_TestMode)
 				{
 					m_Gui->Enable(ID_UNDO,true);
-					m_Gui->Enable(wxOK,true);
+					m_Gui->Enable(ID_GUI_OK,true);
 				}
 				m_VTKResult.push_back(resultPolydata);
 			}
@@ -703,7 +703,7 @@ void albaOpBooleanSurface::Difference()
 				if(!m_TestMode)
 				{
 					m_Gui->Enable(ID_UNDO,true);
-					m_Gui->Enable(wxOK,true);
+					m_Gui->Enable(ID_GUI_OK,true);
 				}
 				m_VTKResult.push_back(resultPolydata);
 			}

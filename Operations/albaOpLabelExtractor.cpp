@@ -232,7 +232,7 @@ void albaOpLabelExtractor::OnEvent(albaEventBase *alba_event)
   {
     switch(e->GetId())
     {
-		  case wxOK:
+		  case ID_GUI_OK:
 			  ExtractLabel();
 			  if(m_Input->GetOutput()->GetVTKData() != NULL)
 				  OpStop(OP_RUN_OK);
@@ -243,7 +243,7 @@ void albaOpLabelExtractor::OnEvent(albaEventBase *alba_event)
 				  OpStop(OP_RUN_CANCEL);
 			  }
 		  break;
-		  case wxCANCEL:
+		  case ID_GUI_CANCEL:
 			  OpStop(OP_RUN_CANCEL);
 		  break;
       case ID_SMOOTH:

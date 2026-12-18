@@ -498,12 +498,12 @@ void albaOpExporterRAW::OnEvent(albaEventBase *alba_event)
 				SetSingleFile(m_SingleFile);
 			}
 			break;
-			case wxOK:          
+			case ID_GUI_OK:          
 			{ 
 				OpStop(OP_RUN_OK);
 			}
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 			{    
 				OpStop(OP_RUN_CANCEL);
 			}

@@ -83,7 +83,7 @@ protected:
 	/** Return true for the acceptable vme type. */
 	bool InternalAccept(albaVME*node);
 
-	/** This method is called at the end of the operation and result contain the wxOK or wxCANCEL. */
+	/** This method is called at the end of the operation and result is OP_RUN_OK or OP_RUN_CANCEL. */
   void OpStop(int result);
 
 	/** Makes the Preview for the mirror. */

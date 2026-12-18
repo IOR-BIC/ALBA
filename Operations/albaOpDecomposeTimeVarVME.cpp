@@ -161,7 +161,7 @@ void albaOpDecomposeTimeVarVME::OnEvent(albaEventBase *alba_event)
   {
     switch(e->GetId())
     {
-      case wxOK:          
+      case ID_GUI_OK:          
       { 
         if (UpdateFrames() == ALBA_OK)
         {
@@ -173,7 +173,7 @@ void albaOpDecomposeTimeVarVME::OnEvent(albaEventBase *alba_event)
         }
         break;
       }
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
       {
         OpStop(OP_RUN_CANCEL);
         break;
@@ -533,5 +533,5 @@ void albaOpDecomposeTimeVarVME::CreateStaticVME(albaTimeStamp timeSt)
 void albaOpDecomposeTimeVarVME::EnableWidget(bool enable)
 //----------------------------------------------------------------------------
 {
-  m_Gui->Enable(wxOK, enable);
+  m_Gui->Enable(ID_GUI_OK, enable);
 }

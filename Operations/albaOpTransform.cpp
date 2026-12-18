@@ -517,7 +517,7 @@ void albaOpTransform::OnEvent(albaEventBase *alba_event)
 	}
 	break;
 
-	case wxOK: // Apply transform
+	case ID_GUI_OK: // Apply transform
 	{
 		OnEventPoseTextEntries(alba_event);
 		this->OpStop(OP_RUN_OK);
@@ -525,7 +525,7 @@ void albaOpTransform::OnEvent(albaEventBase *alba_event)
 	}
 	break;
 
-	case wxCANCEL: // Abort operation
+	case ID_GUI_CANCEL: // Abort operation
 	{
 		Reset();
 		this->OpStop(OP_RUN_CANCEL);

@@ -197,7 +197,7 @@ void albaOpApplyTrajectory::OnEvent(albaEventBase *alba_event)
     switch(e->GetId())
     {
     
-	case wxOK:
+	case ID_GUI_OK:
       {
         if (!m_VME && m_File.Compare("")==0)
         {
@@ -210,7 +210,7 @@ void albaOpApplyTrajectory::OnEvent(albaEventBase *alba_event)
         }
       }
       break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       OpStop(OP_RUN_CANCEL);
       break;
     case ID_OPEN_FILE:

@@ -204,11 +204,11 @@ void albaOpFilterImage::OnEvent(albaEventBase *alba_event)
 			else
 				switch (e->GetId())
 				{
-				case wxOK:
+				case ID_GUI_OK:
 					OpStop(OP_RUN_OK);
 					break;
 
-				case wxCANCEL:
+				case ID_GUI_CANCEL:
 					OpStop(OP_RUN_CANCEL);
 					break;
 

@@ -222,7 +222,7 @@ void albaOpVOIDensity::EnableDisableGUI(int surfaceEvalued)
 	m_Gui->Enable(ID_STANDARD_DEVIATION, surfaceEvalued);
 	m_Gui->Enable(ID_EXPORT_REPORT, surfaceEvalued);
 	m_Gui->Enable(ID_EXPORT_SCALARS, surfaceEvalued);
-	m_Gui->Enable(wxOK, surfaceEvalued);
+	m_Gui->Enable(ID_GUI_OK, surfaceEvalued);
 
 	m_Gui->Update();
 }
@@ -559,10 +559,10 @@ void albaOpVOIDensity::OnEvent(albaEventBase *alba_event)
 			case ID_EXPORT_SCALARS:
 				WriteScalars();
 				break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 			break;
 			default:

@@ -163,7 +163,7 @@ void albaOpExporterDicom::OpRun()
 		m_Gui->Bool(ID_ANONYMIZE, "Anonymize", &m_Anonymize, true);
 
 		m_Gui->OkCancel();
-		m_Gui->Enable(wxOK, !m_Folder.IsEmpty());
+		m_Gui->Enable(ID_GUI_OK, !m_Folder.IsEmpty());
 
 		m_Gui->Divider();
 
@@ -185,11 +185,11 @@ void albaOpExporterDicom::OnEvent(albaEventBase *alba_event)
 			case ID_ANONYMIZE:
 				m_Gui->Enable(ID_TEXT_ENTRIES, !m_Anonymize);
 				break;
-      case wxOK:
+      case ID_GUI_OK:
         ExportDicom();
         OpStop(OP_RUN_OK);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
       default:

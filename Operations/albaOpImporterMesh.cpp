@@ -184,7 +184,7 @@ void albaOpImporterMesh::CreateGui()
 	m_Gui->OkCancel();
 
 	m_Gui->Enable(ID_MaterialsFileName, m_ImportMaterials);
-	m_Gui->Enable(wxOK, false);
+	m_Gui->Enable(ID_GUI_OK, false);
 
   
   m_Gui->FitGui();
@@ -203,15 +203,15 @@ void albaOpImporterMesh::OnEvent(albaEventBase *alba_event)
 			case ID_MaterialsFileName:
 			case ID_ImportMaterials:
 				m_Gui->Enable(ID_MaterialsFileName, m_ImportMaterials);
-				m_Gui->Enable(wxOK, !m_NodesFileName.IsEmpty() && !m_ElementsFileName.IsEmpty() && (!m_ImportMaterials || !m_MaterialsFileName.IsEmpty()));
+				m_Gui->Enable(ID_GUI_OK, !m_NodesFileName.IsEmpty() && !m_ElementsFileName.IsEmpty() && (!m_ImportMaterials || !m_MaterialsFileName.IsEmpty()));
 			break;
-      case wxOK:
+      case ID_GUI_OK:
       {
         if(this->Read() == ALBA_OK)
 					this->OpStop(OP_RUN_OK);
       }
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
       {
         this->OpStop(OP_RUN_CANCEL);
       }

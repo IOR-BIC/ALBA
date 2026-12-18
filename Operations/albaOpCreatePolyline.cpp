@@ -190,8 +190,8 @@ void albaOpCreatePolyline::OnEvent(albaEventBase *alba_event)
 		{
 			switch (e->GetId())
 			{
-			case wxOK: OpStop(OP_RUN_OK); break;
-			case wxCANCEL: OpStop(OP_RUN_CANCEL); break;
+			case ID_GUI_OK: OpStop(OP_RUN_OK); break;
+			case ID_GUI_CANCEL: OpStop(OP_RUN_CANCEL); break;
 
 			default:
 				Superclass::OnEvent(alba_event);

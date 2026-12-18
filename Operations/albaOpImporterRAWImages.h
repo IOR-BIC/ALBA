@@ -70,7 +70,7 @@ public:
   /** Build the interface of the operation and the preview pipeline. */
   void OpRun();
 
-  /** This method is called at the end of the operation and result contain the wxOK or wxCANCEL. */
+  /** This method is called at the end of the operation and result is OP_RUN_OK or OP_RUN_CANCEL. */
   void OpStop	(int result);
 
   /** Execute the operation. */

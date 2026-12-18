@@ -162,7 +162,7 @@ void albaOpFilterSurface::CreateGui()
   m_Gui->Button(ID_RESET_ALL,"Reset");
 
   m_Gui->OkCancel();
-  m_Gui->Enable(wxOK,false);
+  m_Gui->Enable(ID_GUI_OK,false);
 
   m_Gui->Enable(ID_RESET_ALL,false);
 
@@ -217,12 +217,12 @@ void albaOpFilterSurface::OnEvent(albaEventBase *alba_event)
       case ID_RESET_ALL:
         OnClear(); 
       break;
-      case wxOK:
+      case ID_GUI_OK:
         if(m_PreviewResultFlag)
           OnPreview();
         OpStop(OP_RUN_OK);        
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         if(m_ClearInterfaceFlag)
           OnClear();
         OpStop(OP_RUN_CANCEL);        
@@ -253,7 +253,7 @@ void albaOpFilterSurface::OnClean()
 	{
 		OnPreview();
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 	}
 
   m_CleanFlag = true;
@@ -278,7 +278,7 @@ void albaOpFilterSurface::OnVtkConnect()
 	{
 		OnPreview();
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 	}
 
   m_ConnectivityFlag = true;
@@ -311,7 +311,7 @@ void albaOpFilterSurface::OnSmooth()
 	
 		OnPreview();
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 	}
 
 	m_PreviewResultFlag = true;
@@ -345,7 +345,7 @@ void albaOpFilterSurface::OnDecimate()
 	
 		OnPreview();
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 	}
 
@@ -370,7 +370,7 @@ void albaOpFilterSurface::OnStripper()
 	{
 		OnPreview();
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 	}
 
   m_StripFlag = true;
@@ -395,7 +395,7 @@ void albaOpFilterSurface::OnTriangulate()
 	{
 		OnPreview();
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 	}
 
   m_TriangulateFlag = true;
@@ -441,7 +441,7 @@ void albaOpFilterSurface::OnGenerateNormals()
 	
 		OnPreview();
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 	}
 
 	m_PreviewResultFlag = true;
@@ -455,7 +455,7 @@ void albaOpFilterSurface::OnPreview()
   ((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 	
 	m_Gui->Enable(ID_RESET_ALL,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 
 	m_PreviewResultFlag   = false;
 	m_ClearInterfaceFlag	= true;
@@ -497,7 +497,7 @@ void albaOpFilterSurface::OnClear()
 	m_Gui->Enable(ID_FLIP_NORMALS,true);
 
 	m_Gui->Enable(ID_RESET_ALL,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	m_Gui->Update();
 
   m_StripFlag          = false;

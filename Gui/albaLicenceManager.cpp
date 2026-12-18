@@ -677,7 +677,7 @@ void albaLicenceManager::ShowGenerateLicenceDialog()
 		mainSizer->Add(labelSizer4, 0, wxALL | wxEXPAND, 5);
 
 		// CLOSE BUTTON
-		albaGUIButton *closeButton = new albaGUIButton(m_GenerateLicenceDialog, wxOK, "Close", wxPoint(-1, -1));
+		albaGUIButton *closeButton = new albaGUIButton(m_GenerateLicenceDialog, ID_GUI_OK, "Close", wxPoint(-1, -1));
 		closeButton->SetListener(this);
 		mainSizer->Add(closeButton, 0, wxALIGN_RIGHT, 5);
 

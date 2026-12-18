@@ -128,7 +128,7 @@ void albaOpClassicICPRegistration::CreateGui()
 	m_Gui->OkCancel();
 	m_Gui->Label("");
 
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 }
 //----------------------------------------------------------------------------
 void albaOpClassicICPRegistration::OpRun()   
@@ -148,10 +148,10 @@ void albaOpClassicICPRegistration::OnEvent(albaEventBase *alba_event)
 			case ID_CHOOSE:
 				OnChooseTarget();
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);           
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);        
 			break;
 			
@@ -311,13 +311,13 @@ void albaOpClassicICPRegistration::OnChooseTarget()
 		wxMessageBox(msg,_("incorrect vme type"),wxOK|wxICON_ERROR);
     m_Target				= NULL;
   	m_TargetName		= _("none");
-		m_Gui->Enable(wxOK,false);
+		m_Gui->Enable(ID_GUI_OK,false);
 		m_Gui->Update();
 		return;
 	}
   SetTarget(vme);
 
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 	m_Gui->Update();
 }
 //----------------------------------------------------------------------------

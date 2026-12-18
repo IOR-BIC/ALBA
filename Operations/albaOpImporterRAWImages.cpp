@@ -434,7 +434,7 @@ void albaOpImporterRAWImages::EnableWidgets(bool enable)
   m_Gui->Enable(ID_STRING_EXT,	   enable);
   m_Gui->Enable(ID_STRING_PREFIX,  enable);
   m_Gui->Enable(ID_STRING_PATTERN, enable);
-  m_Gui->Enable(wxOK,		    enable);
+  m_Gui->Enable(ID_GUI_OK,		    enable);
 
   m_SliceLab->Enable(enable);
   m_SliceText->Enable(enable);
@@ -570,7 +570,7 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
         m_Dialog->GetRWI()->CameraUpdate();
       }
       break;
-    case wxOK:
+    case ID_GUI_OK:
         if(!ControlFilenameList())
         {
           wxMessageBox("Control numerical order of raw files");
@@ -578,7 +578,7 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
         }
         m_Dialog->EndModal(wxID_OK);
       break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       m_Dialog->EndModal(wxID_CANCEL);
       break;
     default:

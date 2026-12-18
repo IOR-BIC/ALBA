@@ -437,11 +437,11 @@ void albaOpCrop::OnEvent(albaEventBase *alba_event)
 				UpdateGui();
 				GetViewManager()->CameraUpdate();
 			break;    
-			case wxOK:
+			case ID_GUI_OK:
 				Crop();
 				OpStop(OP_RUN_OK);
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 			break;
 			case ID_TRANSFORM:

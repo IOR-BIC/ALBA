@@ -239,7 +239,7 @@ void albaOpClipSurface::CreateGui()
 	m_Gui->Enable(ID_CLIP_PLANE_BBOX, m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
 	m_Gui->Enable(ID_CHOOSE_SURFACE, m_ClipModality == albaOpClipSurface::MODE_SURFACE);
 	m_Gui->Enable(ID_GEOMETRY_MOD, m_ClipModality == albaOpClipSurface::MODE_SURFACE);
-	m_Gui->Enable(wxOK,m_ResultPolyData != NULL);
+	m_Gui->Enable(ID_GUI_OK,m_ResultPolyData != NULL);
 
 	m_Gui->Divider();
 }
@@ -270,7 +270,7 @@ void albaOpClipSurface::OnEventThis(albaEventBase *alba_event)
 			m_Gui->Enable(ID_CLIP_PLANE_BBOX, m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
 			m_Gui->Enable(ID_CHOOSE_GIZMO, m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION  && m_UseGizmo);
 			m_Gui->Enable(ID_USE_GIZMO,m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
-			m_Gui->Enable(wxOK,m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
+			m_Gui->Enable(ID_GUI_OK,m_ClipModality == albaOpClipSurface::MODE_IMPLICIT_FUNCTION);
 			if (m_ClipModality == albaOpClipSurface::MODE_SURFACE && m_ClipperVME == NULL)
 				ChooseSurface();
 			m_ClipInside = m_ClipModality;
@@ -309,7 +309,7 @@ void albaOpClipSurface::OnEventThis(albaEventBase *alba_event)
 				ChangeGizmo();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			{
 				int clip_result = Clip();
 				if (clip_result == ALBA_ERROR)
@@ -322,7 +322,7 @@ void albaOpClipSurface::OnEventThis(albaEventBase *alba_event)
 				GetViewManager()->CameraUpdate();
 			}
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);
 			break;
 		default:
@@ -340,7 +340,7 @@ void albaOpClipSurface::ChooseSurface()
 	currentVME = NULL;
 	if (m_ClipperVME == NULL)
 		return;
-	m_Gui->Enable(wxOK, true);
+	m_Gui->Enable(ID_GUI_OK, true);
 }
 
 //----------------------------------------------------------------------------
@@ -374,7 +374,7 @@ void albaOpClipSurface::ClipBoundingBox()
 	}
 
 	if(!m_TestMode)
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 }
 //----------------------------------------------------------------------------
 void albaOpClipSurface::OnEventGizmoTranslate(albaEventBase *alba_event)
@@ -724,7 +724,7 @@ int albaOpClipSurface::Clip()
 	}
 
 	if(!m_TestMode) 
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 
 	cppDEL(wait_cursor);
   return ALBA_OK;

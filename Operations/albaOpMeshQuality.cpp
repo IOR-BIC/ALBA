@@ -135,7 +135,7 @@ void albaOpMeshQuality::OnEvent(albaEventBase *alba_event)
 		case ID_OK:
 			m_Dialog->EndModal(wxID_OK);
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			OpStop(OP_RUN_OK);        
 			break;
     default:

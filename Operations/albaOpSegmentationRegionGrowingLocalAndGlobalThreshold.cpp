@@ -331,7 +331,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateGui()
 	m_Gui->OkCancel();
 	m_Gui->Label("");
 
-	m_Gui->Enable(wxOK, false);
+	m_Gui->Enable(ID_GUI_OK, false);
 
   m_Gui->FitGui();
   ShowGui();
@@ -599,7 +599,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
         if (result == ALBA_ERROR)
         {
           wxMessageBox("There was an error during extracting the surface!");
-          m_Gui->Enable(wxOK,false);
+          m_Gui->Enable(ID_GUI_OK,false);
         }
         else
         {
@@ -608,7 +608,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
         	m_SurfaceOutput->Update();
   
         	GetLogicManager()->VmeShow(m_VolumeOutputMorpho, true);
-          m_Gui->Enable(wxOK,true);
+          m_Gui->Enable(ID_GUI_OK,true);
         }
 
 
@@ -623,13 +623,13 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
         }
       }
       break;
-    case wxOK:
+    case ID_GUI_OK:
       {
         this->OpStop(OP_RUN_OK);
         return;
       }
       break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       {
         this->OpStop(OP_RUN_CANCEL);
         return;

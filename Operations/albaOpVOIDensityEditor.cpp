@@ -109,7 +109,7 @@ void albaOpVOIDensityEditor::OpRun()
 		m_Gui->OkCancel();
 		m_Gui->Divider();
 
-    m_Gui->Enable(wxOK, m_Surface != NULL);
+    m_Gui->Enable(ID_GUI_OK, m_Surface != NULL);
 
 		ShowGui();
 	}
@@ -146,13 +146,13 @@ void albaOpVOIDensityEditor::OnEvent(albaEventBase *alba_event)
 					return;
 				}
 				
-        m_Gui->Enable(wxOK, m_Surface != NULL);
+        m_Gui->Enable(ID_GUI_OK, m_Surface != NULL);
 			}
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 			break;
       case ID_SCALAR_VALUE:

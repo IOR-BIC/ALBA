@@ -122,13 +122,13 @@ void albaOpExporterVTKXML::OnEvent(albaEventBase *alba_event)
 	{
     switch(e->GetId())
     {
-      case wxOK:
+      case ID_GUI_OK:
         if (ExportVTK() == ALBA_OK)
           OpStop(OP_RUN_OK);
         else
           OpStop(OP_RUN_CANCEL);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
       default:

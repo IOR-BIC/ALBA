@@ -251,10 +251,10 @@ void albaOpEditMetadata::OnEvent(albaEventBase *alba_event)
         RemoveTag();
       }
       break;
-      case wxOK:
+      case ID_GUI_OK:
         OpStop(OP_RUN_OK);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpUndo();
         OpStop(OP_RUN_CANCEL);
       break;

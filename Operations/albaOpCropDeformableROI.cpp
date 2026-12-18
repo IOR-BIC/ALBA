@@ -136,12 +136,12 @@ void albaOpCropDeformableROI::OnEvent(albaEventBase *alba_event)
 			case ID_MODALITY:
 				EnableDisableGui();
 				break;
-			case wxOK:
+			case ID_GUI_OK:
 				//Run algorithm and stop operation
 				Algorithm(m_PNode);
 				OpStop(OP_RUN_OK);
 				break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 				break;
 			default:

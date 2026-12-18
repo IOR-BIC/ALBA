@@ -166,11 +166,11 @@ void albaOpImageCalibration::UpdateGui()
 			iterDist = m_DistanceTool->GetDistance(0);
 			guiDist = m_Distance;
 		}
-		m_Gui->Enable(wxOK, iterDist != 0 && guiDist !=0);
+		m_Gui->Enable(ID_GUI_OK, iterDist != 0 && guiDist !=0);
 	}
 	else
 	{
-		m_Gui->Enable(wxOK, false);
+		m_Gui->Enable(ID_GUI_OK, false);
 	}
 
 	m_Gui->Update();
@@ -229,11 +229,11 @@ void albaOpImageCalibration::OnEvent(albaEventBase *alba_event)
 			m_Radius = m_Diameter / 2.0;
 			UpdateGui();
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			OpStop(OP_RUN_OK);
 			break;
 
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);
 			break;
 		}

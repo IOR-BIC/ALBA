@@ -577,7 +577,7 @@ void albaOpESPCalibration::OnEvent(albaEventBase *alba_event)
 				SaveCalibration();
 				break;
 
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 				break;
 			}
@@ -1318,7 +1318,7 @@ void albaOpESPCalibration::CreateGui()
 
 	m_Gui->Divider(1);
 	
-	m_Gui->Button(wxOK, "Close");
+	m_Gui->Button(ID_GUI_OK, "Close");
 
 
 	ShowGui();

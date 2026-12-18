@@ -321,7 +321,7 @@ void albaOpExtractGeometry::OnEvent(albaEventBase *alba_event)
         m_ExtractSurfaceGui->Enable(ID_DECIMATE_SURFACE_TOPOLOGY, m_DecimateSurface>0);
         break;
       }
-    //case wxOK:
+    //case ID_GUI_OK:
     case ID_OK:
       {
         int result = GenerateIsosurface();
@@ -329,7 +329,7 @@ void albaOpExtractGeometry::OnEvent(albaEventBase *alba_event)
         //OpStop(OP_RUN_OK);
       }
       break;
-    //case wxCANCEL:
+    //case ID_GUI_CANCEL:
     case ID_CANCEL:
       OpStop(OP_RUN_CANCEL);        
       break;

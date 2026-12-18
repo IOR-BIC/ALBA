@@ -55,7 +55,7 @@ protected:
 	/** Return true for the acceptable vme type. */
 	/*virtual*/ bool InternalAccept(albaVME* vme);
 
-  /** This method is called at the end of the operation and result contain the wxOK or wxCANCEL. */
+  /** This method is called at the end of the operation and result is OP_RUN_OK or OP_RUN_CANCEL. */
   /*virtual*/ void OpStop(int result);
 };
 //----------------------------------------------------------------------------

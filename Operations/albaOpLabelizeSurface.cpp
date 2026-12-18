@@ -428,12 +428,12 @@ void albaOpLabelizeSurface::OnEventThis(albaEventBase *alba_event)
 				ChangeGizmo();
 			}
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			{
 				OpStop(OP_RUN_OK);
 			}
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			{
 				OpStop(OP_RUN_CANCEL);
 			}
@@ -690,7 +690,7 @@ void albaOpLabelizeSurface::Labelize()
 	((albaVMESurface*)m_VmeEditor)->InvokeEvent(this, VME_OUTPUT_DATA_UPDATE);
 
 	/*m_Gui->Enable(ID_UNDO,m_ResultPolyData.size()>1);
-	m_Gui->Enable(wxOK,m_ResultPolyData.size()>1);*/
+	m_Gui->Enable(ID_GUI_OK,m_ResultPolyData.size()>1);*/
 }
 //----------------------------------------------------------------------------
 void albaOpLabelizeSurface::ChangeGizmo()

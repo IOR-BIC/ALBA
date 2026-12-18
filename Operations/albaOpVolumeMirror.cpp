@@ -160,10 +160,10 @@ void albaOpVolumeMirror::OnEvent(albaEventBase *alba_event)
 			case ID_FLIPNORMALS:
 	         Preview();
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);        
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);        
 			break;
 				default:
