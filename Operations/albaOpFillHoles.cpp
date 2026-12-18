@@ -230,10 +230,10 @@ void albaOpFillHoles::OnEvent(albaEventBase *alba_event)
 			}
 			break;
 		case ID_OK:
-			m_Dialog->EndModal(wxID_OK);
+			m_Dialog->EndModal(albaDIALOG_OK);
 			break;
 		case ID_CANCEL:
-			m_Dialog->EndModal(wxID_CANCEL);
+			m_Dialog->EndModal(albaDIALOG_CANCEL);
 			break;
     default:
       Superclass::OnEvent(alba_event);

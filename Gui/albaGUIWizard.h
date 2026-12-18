@@ -50,6 +50,9 @@ public:
   /** Set the first page of the wizard. */
 	void SetFirstPage(wxWizardPageSimple *firstPage);
 
+  /** Set the label of the button that goes to the next page. */
+  void SetNextButtonLabel(const char *label);
+
   /** Return the first page of the wizard. */
   wxWizardPageSimple* GetFirstPage(){return m_FirstPage;};
 

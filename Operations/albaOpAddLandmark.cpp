@@ -348,7 +348,7 @@ void albaOpAddLandmark::CreateGui()
 	m_LandmarkGuiDict->SetCloud(m_Cloud);
 	m_LandmarkGuiDict->InitDictionary(NULL);
 	m_LandmarkGuiDict->SetTitle("Landmarks List");
-	m_Gui->Add(m_LandmarkGuiDict->GetWidget(), wxEXPAND);
+	m_Gui->Add(m_LandmarkGuiDict->GetWidget());
 
 	m_Gui->Divider();
 	m_Gui->Divider(2);

@@ -30,6 +30,7 @@ class albaVME;
 class vtkImageReader;
 class vtkActor;
 class albaGUIDialogPreview;
+class albaGUISlider;
 class albaVMEVolumeGray;
 class albaVMEVolumeRGB;
 class vtkWindowLevelLookupTable;
@@ -123,7 +124,7 @@ protected:
   
 	//slice selector
 	int					  m_CurrentSlice;
-	wxSlider		 *m_SliceSlider;
+	albaGUISlider *m_SliceSlider;
   
 	albaGUIDialogPreview *m_Dialog;
 };

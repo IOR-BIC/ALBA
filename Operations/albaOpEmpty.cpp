@@ -114,8 +114,6 @@ void albaOpEmpty::CreateGui()
 
 //	((albaGUI*)m_Gui)->HyperLink(NULL, "Link", "https://github.com/IOR-BIC");
 
-// 	((albaGUI*)m_Gui)->Separator(0, wxSize(1, 100));
-//	((albaGUI*)m_Gui)->Separator(2, wxSize(250, 1));
 	
 	// ToDO: add your custom widgets...
 

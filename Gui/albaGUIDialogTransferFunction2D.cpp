@@ -241,14 +241,14 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
   wxBoxSizer *upPane     = new wxBoxSizer(wxHORIZONTAL);
   wxBoxSizer *bottomPane = new wxBoxSizer(wxHORIZONTAL);
   mainSizer->Add(upPane,     1, wxEXPAND | wxALIGN_TOP, 0);
-  mainSizer->Add(bottomPane, 0, wxEXPAND | wxALIGN_BOTTOM, 0);
+  mainSizer->Add(bottomPane, 0, wxEXPAND, 0);
 
   wxBoxSizer *leftPane   = new wxBoxSizer(wxVERTICAL);
   wxBoxSizer *rightPane  = new wxBoxSizer(wxVERTICAL);
   wxBoxSizer *rightPaneU = new wxBoxSizer(wxVERTICAL);
   wxBoxSizer *rightPaneL = new wxBoxSizer(wxVERTICAL);
   upPane->Add(leftPane,  3, wxEXPAND | wxALIGN_LEFT, 0);
-  upPane->Add(rightPane, 2, wxEXPAND | wxALIGN_RIGHT, 0);
+  upPane->Add(rightPane, 2, wxEXPAND, 0);
   rightPane->Add(rightPaneU, 1, wxEXPAND | wxALIGN_TOP, 0);
   rightPane->Add(rightPaneL, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_BOTTOM, 0);
 
@@ -296,7 +296,7 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
   // slice slider
   this->m_SliceNumber = 0;
   wxSlider *sliceSlider = new wxSlider(previewPage, ID_SLICE_NUMBER, 0, 0, 1000, wxDefaultPosition, wxDefaultSize, wxSL_VERTICAL);
-  gridSizer->Add(sliceSlider, 0, wxALIGN_CENTER | wxEXPAND, 0);
+  gridSizer->Add(sliceSlider, 0, wxEXPAND, 0);
 
   // windowing slider
   this->m_WindowingSlider = new albaGUIRangeSlider(previewPage, ID_WINDOWING_SLIDER, wxDefaultPosition, wxSize(-1, 30), wxNO_BORDER);
@@ -370,7 +370,7 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
 	text->SetValidator(albaGUIValidator(this, ID_TF_NAME, text, &this->m_WidgetName));
   wxBoxSizer *nameSizer = new wxBoxSizer(wxHORIZONTAL);
   nameSizer->Add(new wxStaticText(this, -1, "Name: ", wxDefaultPosition, controlTextSize), 0, wxALIGN_LEFT | wxRIGHT, 5);
-  nameSizer->Add(text, wxEXPAND | wxALIGN_RIGHT, 0);
+  nameSizer->Add(text, 1);
   rightPaneU->Add(nameSizer, 0, wxEXPAND | wxALIGN_LEFT | wxALL, 5);
 
   // colour
@@ -446,7 +446,7 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
   wxString interpolationTypeStrings[2] = { wxString("constant"), wxString("linear") };
   wxChoice *interpolationBox = new wxChoice(this, ID_TF_GRADIENT_INTERPOLATION, wxDefaultPosition, wxSize(-1, 20), 2, interpolationTypeStrings);
   interpolationBox->SetSelection(0);
-  sizer->Add(interpolationBox, 1, wxEXPAND | wxALIGN_RIGHT | wxLEFT | wxRIGHT, 5);
+  sizer->Add(interpolationBox, 1, wxEXPAND | wxLEFT | wxRIGHT, 5);
   gradientSizer->Add(sizer, 0, wxEXPAND | wxALIGN_LEFT | wxBOTTOM, 5);
 
   rightPaneU->Add(gradientSizer, 0, wxEXPAND | wxALIGN_LEFT | wxALL, 5);
@@ -479,7 +479,7 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
   this->m_StatusBar->SetMinHeight(18);
   int widths[2] = { 70, -1 };
   this->m_StatusBar->SetStatusWidths(2, widths);
-  bottomPane->Add(this->m_StatusBar, 1, wxEXPAND | wxALIGN_RIGHT, 0);
+  bottomPane->Add(this->m_StatusBar, 1, wxEXPAND, 0);
 
   // switch auto-layout
   this->SetAutoLayout( true );
@@ -816,10 +816,10 @@ void albaGUIDialogTransferFunction2D::OnEvent(albaEventBase *alba_event)
       this->m_Material->m_VolumeProperty2->DeepCopy(this->m_VolumeProperty);
 // 			this->m_Material->StoreToVme();
 			SaveTransferFunction();
-      this->EndModal(wxOK); 
+      this->EndModal(albaDIALOG_OK); 
     break;
     case ID_GUI_CANCEL:
-      this->EndModal(wxCANCEL); 
+      this->EndModal(albaDIALOG_CANCEL); 
     break;
     case ID_TF_SAVE:
 /*      if (this->m_TransferFunction->GetNumberOfWidgets() > 0) 

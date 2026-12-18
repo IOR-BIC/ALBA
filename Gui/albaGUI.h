@@ -37,6 +37,7 @@ class albaGUIFloatSlider;
 class albaGUICheckListBox;
 class albaGUIListBox;
 class albaGUIComboBox;
+class albaGUISlider;
 class albaGUIImage;
 class albaGUICrossIncremental;
 class albaGUILutSwatch;
@@ -166,6 +167,9 @@ public:
   /** Double label widget. */
   void Label(albaString label1,albaString *var, bool bold_label = false, bool bold_var = false, bool multiline = false, double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
+  /** Double label widget with an id, so that Enable(id) greys it out. */
+  void Label(int id, const char *label1, albaString *var, bool bold_label = false, bool bold_var = false, bool multiline = false, double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+
 	/** Hint Box widget. */
 	void HintBox(int id, wxString label, wxString title = "Hint", int mode = 0 /*0=Hint (default), 1=Info, 2=Warning*/, bool showIcon = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
@@ -182,7 +186,7 @@ public:
   void Float(int id,albaString label,float *var, float min = MINFLOAT, float max = MAXFLOAT, int flag=0, int decimal_digit = -1, albaString tooltip = "", double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Double entry widget. */
-  void Double(int id,albaString label,double *var, double	min = MINDOUBLE, double max = MAXDOUBLE, int decimal_digit = -1, albaString tooltip = "", bool labelAlwaysEnable = false, double customSizer = 1.0,wxColour fontColor=wxColour(0,0,0), GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Double(int id,albaString label,double *var, double	min = MINDOUBLE, double max = MAXDOUBLE, int decimal_digit = -1, albaString tooltip = "", bool labelAlwaysEnable = false, double customSizer = 1.0, albaColor *fontColor = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Integer vector3 entry widget. */
   void Vector(int id,wxString label, int var[3], int min = MININT, int max = MAXINT, wxString tooltip = "", wxColour *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -271,7 +275,7 @@ public:
   void OkCancel();
 
   /** Integer slider widget. With stepButtons a "<" and a ">" button move the slider by one step. */
-	wxSlider *Slider(int id, wxString label, int *var,int min = MININT, int max = MAXINT, wxString tooltip = "",bool showText=true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH, bool stepButtons = false);
+	albaGUISlider *Slider(int id, wxString label, int *var,int min = MININT, int max = MAXINT, wxString tooltip = "",bool showText=true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH, bool stepButtons = false);
 
   /** Float slider widget. With stepButtons a "<" and a ">" button move the slider by one step. */
   albaGUIFloatSlider *FloatSlider(int id, wxString label, double *var,double min, double max, wxString tooltip = "", bool textBoxEnable = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH, bool stepButtons = false);
@@ -283,7 +287,7 @@ public:
   albaGUICheckListBox *CheckList(int id, wxString label = "", int height = 60, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Listbox widget. */
-	albaGUIListBox *ListBox(int id, albaString label = "", int height = 60, albaString tooltip = "", long lbox_style = 0, int width = -1, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+	albaGUIListBox *ListBox(int id, albaString label = "", int height = 60, albaString tooltip = "", bool horizontalScroll = false, int width = -1, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** ListCtrl widget. */
 	wxListCtrl *ListCtrl(int id, wxString label = "", int height = 60, wxString tooltip = "", long lbox_style = 0, int width = -1, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -372,6 +376,7 @@ protected:
 
   std::vector<albaGUIListBox *> m_ListBoxes; ///< lists created by ListBox(), deleted with the GUI
   std::vector<albaGUIComboBox *> m_ComboBoxes; ///< combos created by Combo(), deleted with the GUI
+  std::vector<albaGUISlider *> m_Sliders; ///< sliders created by Slider(), deleted with the GUI
   std::vector<albaGUIImage *> m_Images; ///< images created by Image(), deleted with the GUI
   std::vector<wxSizer *> m_GroupSizers; ///< open groups, the innermost last
   std::vector<wxBoxSizer *> m_GroupRowSizers; ///< row open when each group began

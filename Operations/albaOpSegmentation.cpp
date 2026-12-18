@@ -1257,10 +1257,10 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 				SetSlicingIndexes(m_SlicePlane, m_SliceIndex);
 				OnUpdateSlice();
 			}
-			m_Dialog->EndModal(wxID_OK);
+			m_Dialog->EndModal(albaDIALOG_OK);
 			break;
 		case ID_CANCEL:
-			m_Dialog->EndModal(wxID_CANCEL);
+			m_Dialog->EndModal(albaDIALOG_CANCEL);
 			break;
 		case ID_RANGE_MODIFIED:
 		{

@@ -298,7 +298,7 @@ void albaOpImporterRAWImages::CreateGui()
     wxBoxSizer *slice_sizer = new wxBoxSizer(wxHORIZONTAL);
     slice_sizer->Add(m_SliceLab,    0, wxALIGN_CENTER|wxRIGHT, 5);
     slice_sizer->Add(m_SliceText,	 0, wxALIGN_CENTER|wxRIGHT, 5);
-    slice_sizer->Add(m_SliceSlider, 1, wxALIGN_CENTER|wxEXPAND);
+    slice_sizer->Add(m_SliceSlider, 1, wxEXPAND);
 
 #pragma warning(suppress: 6211) // warning C6211: Leaking memory 'slice_sizer' due to an exception. Consider using a local catch block to clean up memory:
     m_GuiSlider = new albaGUI(this);      
@@ -571,10 +571,10 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
           albaMessage("Control numerical order of raw files");
           return;
         }
-        m_Dialog->EndModal(wxID_OK);
+        m_Dialog->EndModal(albaDIALOG_OK);
       break;
     case ID_GUI_CANCEL:
-      m_Dialog->EndModal(wxID_CANCEL);
+      m_Dialog->EndModal(albaDIALOG_CANCEL);
       break;
     default:
       Superclass::OnEvent(alba_event);

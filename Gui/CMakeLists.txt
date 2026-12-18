@@ -76,6 +76,7 @@ SET(PROJECT_SRCS
   albaGUIViewWin.cpp  				albaGUIViewWin.h
   albaGUICrossIncremental.cpp  		albaGUICrossIncremental.h
   albaGUIComboBox.cpp  				albaGUIComboBox.h
+  albaGUISlider.cpp  				albaGUISlider.h
   albaGUIContextualMenu.cpp  	albaGUIContextualMenu.h
   albaGUIWizard.cpp  				albaGUIWizard.h
   albaGUIWizardPage.cpp  			albaGUIWizardPage.h

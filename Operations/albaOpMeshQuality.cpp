@@ -133,7 +133,7 @@ void albaOpMeshQuality::OnEvent(albaEventBase *alba_event)
       this->m_Rwi->CameraUpdate();
       break;
 		case ID_OK:
-			m_Dialog->EndModal(wxID_OK);
+			m_Dialog->EndModal(albaDIALOG_OK);
 			break;
 		case ID_GUI_OK:
 			OpStop(OP_RUN_OK);        

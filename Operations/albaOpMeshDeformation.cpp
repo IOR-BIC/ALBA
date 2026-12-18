@@ -399,9 +399,9 @@ void albaOpMeshDeformation::CreateOpDialog()
   bSizer12->Add( m_BttnAddCurve, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
   m_BttnAddCurve->Enable(false);
 
-  sbSizer1->Add( bSizer12, 0, wxEXPAND|wxALIGN_RIGHT, 5 );
+  sbSizer1->Add( bSizer12, 0, wxEXPAND, 5 );
   sbSizer2->Add( sbSizer1, 0, wxEXPAND, 5 );
-  bSizer3->Add( sbSizer2, 0, wxEXPAND|wxALIGN_RIGHT, 5 );
+  bSizer3->Add( sbSizer2, 0, wxEXPAND, 5 );
 
   //Right panel - Edit Control Curves
   wxStaticBoxSizer* sbSizer3;
@@ -429,7 +429,7 @@ void albaOpMeshDeformation::CreateOpDialog()
 #endif
   editMode->SetToolTip( "Selects edit mode. " );
 
-  bSizer13->Add( editMode, 1, wxALL|wxEXPAND|wxALIGN_CENTER_VERTICAL, 5 );
+  bSizer13->Add( editMode, 1, wxALL|wxEXPAND, 5 );
   sbSizer3->Add( bSizer13, 0, wxEXPAND, 5 );
 
   m_EditModeHelp = new wxTextCtrl( m_Dialog, ID_EDITMODE_HELP, "", 
@@ -576,7 +576,7 @@ void albaOpMeshDeformation::CreateOpDialog()
   bSizer16->Add( bttnCancel, 0, wxALL|wxALIGN_CENTER_VERTICAL, 5 );
   bSizer142->Add( bSizer16, 1, wxEXPAND, 5 );
   bSizer211->Add( bSizer142, 1, wxEXPAND, 5 );
-  bSizer19->Add( bSizer211, 0, wxEXPAND|wxALIGN_RIGHT, 5 );
+  bSizer19->Add( bSizer211, 0, wxEXPAND, 5 );
   bSizer1->Add( bSizer19, 0, wxEXPAND, 5 );
 #pragma endregion //wxFormBuilder
 
@@ -724,11 +724,11 @@ void albaOpMeshDeformation::OnEvent(albaEventBase *alba_event)
       
     case ID_OK:
       OnOk();
-      m_Dialog->EndModal(wxID_OK);
+      m_Dialog->EndModal(albaDIALOG_OK);
       break;
 
     case ID_CANCEL:
-      m_Dialog->EndModal(wxID_CANCEL);
+      m_Dialog->EndModal(albaDIALOG_CANCEL);
       break;
     default:
       Superclass::OnEvent(alba_event);

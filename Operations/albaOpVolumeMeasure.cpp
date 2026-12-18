@@ -167,7 +167,7 @@ void albaOpVolumeMeasure::OnEvent(albaEventBase *alba_event)
     break;
     case ID_STORE_MEASURE:
     {
-      m_MeasureText = wxGetTextFromUser("","Insert measure description", m_MeasureText.GetCStr());
+      m_MeasureText = albaGetTextFromUser("", "Insert measure description", m_MeasureText.GetCStr());
       if(m_MeasureText == "") break;
       albaString t;
         t = m_VolumeMeasure + " " + m_SurfaceArea + " " + m_NormalizedShapeIndex + " " + m_MeasureText;

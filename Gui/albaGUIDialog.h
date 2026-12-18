@@ -108,6 +108,9 @@ public:
   /** Show the dialog and wait until it is closed; return albaDIALOG_OK or albaDIALOG_CANCEL */
   int ShowModal();
 
+  /** Close the dialog shown with ShowModal, which then returns result */
+  void EndModal(DIALOG_RESULTS result);
+
   /** Enable/Disable the default buttons -- doesn't apply to user created buttons */
   void EnableOk(bool enable)     {if(m_OkButton)     m_OkButton->Enable(enable);};
   void EnableCancel(bool enable) {if(m_CancelButton) m_CancelButton->Enable(enable);};

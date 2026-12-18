@@ -132,6 +132,11 @@ int albaGUIDialog::ShowModal()
   return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
 }
 //--------------------------------------------------------------------------------
+void albaGUIDialog::EndModal(DIALOG_RESULTS result)
+{
+	wxDialog::EndModal(result == albaDIALOG_OK ? wxID_OK : wxID_CANCEL);
+}
+//--------------------------------------------------------------------------------
 void albaGUIDialog::OnEvent(albaEventBase *alba_event)
 {
   // POURPOSE:

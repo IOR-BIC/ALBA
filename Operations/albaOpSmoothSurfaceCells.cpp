@@ -426,11 +426,11 @@ void albaOpSmoothSurfaceCells::OnEvent(albaEventBase *alba_event)
 		switch(e->GetId())
 		{	
 		case ID_OK:
-			m_Dialog->EndModal(wxID_OK);
+			m_Dialog->EndModal(albaDIALOG_OK);
 			break;
 
 		case ID_CANCEL:
-			m_Dialog->EndModal(wxID_CANCEL);
+			m_Dialog->EndModal(albaDIALOG_CANCEL);
 			break;
 
 		case ID_UNSELECT:
