@@ -83,20 +83,6 @@ IF (ALBA_USE_VTK)
 
 	albaOpMatrixVectorMath.cpp		albaOpMatrixVectorMath.h
 
-	albaOpMML.cpp  albaOpMML.h
-	albaOpMMLContourWidget.cpp	albaOpMMLContourWidget.h
-	albaOpMMLModelView.cpp		albaOpMMLModelView.h
-	albaOpMMLParameterView.cpp	albaOpMMLParameterView.h
-
-	albaOpMML3.cpp  albaOpMML3.h
-	albaOpMML3ContourWidget.cpp	albaOpMML3ContourWidget.h
-	albaOpMML3GlobalRegistration.cpp	albaOpMML3GlobalRegistration.h
-	albaOpMML3ModelView.cpp	albaOpMML3ModelView.h
-	albaOpMML3ModelView2DPipe.cpp	albaOpMML3ModelView2DPipe.h
-	albaOpMML3ModelView3DPipe.cpp	albaOpMML3ModelView3DPipe.h
-	albaOpMML3NonUniformSlicePipe.cpp	albaOpMML3NonUniformSlicePipe.h
-	albaOpMML3ParameterView.cpp	albaOpMML3ParameterView.h
-
 	albaOpRegisterClusters.cpp	albaOpRegisterClusters.h
 	albaOpVolumeMeasure.cpp		albaOpVolumeMeasure.h
 	albaOpImporterRAWImages.cpp	albaOpImporterRAWImages.h
