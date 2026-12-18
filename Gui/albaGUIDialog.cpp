@@ -28,6 +28,7 @@
 #include "albaGUIBusyInfo.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaView.h"
 
 //----------------------------------------------------------------------------
 // Event Table:
@@ -130,6 +131,16 @@ int albaGUIDialog::ShowModal()
   int retValue = wxDialog::ShowModal();
   albaGUIBusyInfo::ShowAll();
   return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
+}
+//--------------------------------------------------------------------------------
+void albaGUIDialog::AddView(albaView *view)
+{
+	// the view creates its window as a child of the frame: the dialog is the frame meanwhile
+	wxWindow *oldFrame = albaGetFrame();
+	albaSetFrame(this);
+	view->Create();
+	albaSetFrame(oldFrame);
+	m_GuiSizer->Add(view->GetWindow(), 1, wxEXPAND);
 }
 //--------------------------------------------------------------------------------
 void albaGUIDialog::EndModal(DIALOG_RESULTS result)
