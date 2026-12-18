@@ -67,7 +67,6 @@
 #include "albaWizardManager.h"
 #include "albaGUIProgressBar.h"
 #include "albaRWIBase.h"
-#include "wx/splash.h"
 #include "albaVTKLog.h"
 #include "vtkTimerLog.h"
 #include "albaVMERoot.h"
@@ -1737,14 +1736,12 @@ void albaLogicWithManagers::HandleException()
 }
 
 //----------------------------------------------------------------------------
-int albaLogicWithManagers::AppEventFilter(wxEvent& event)
+bool albaLogicWithManagers::OnKey(int keyCode, bool down)
 {
 	// the keys go to the interaction tools: a key used by a tool is not processed further
 #ifdef ALBA_USE_VTK
-	if (m_InteractionManager && (event.GetEventType() == wxEVT_KEY_DOWN || event.GetEventType() == wxEVT_KEY_UP))
-		if (m_InteractionManager->OnKey(((wxKeyEvent &)event).GetKeyCode(), event.GetEventType() == wxEVT_KEY_DOWN))
-			return 1;
+	if (m_InteractionManager)
+		return m_InteractionManager->OnKey(keyCode, down);
 #endif
-
-	return -1;
+	return false;
 }

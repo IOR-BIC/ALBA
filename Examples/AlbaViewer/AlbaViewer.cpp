@@ -69,7 +69,7 @@ PURPOSE. See the above copyright notice for more information.
 // Create the Application
 //--------------------------------------------------------------------------------
 
-IMPLEMENT_APP(AlbaViewer)
+ALBA_IMPLEMENT_APP(AlbaViewer)
 
 //--------------------------------------------------------------------------------
 bool AlbaViewer::OnInit()
@@ -97,7 +97,6 @@ bool AlbaViewer::OnInit()
 
 	m_Logic->Configure();
 
-	SetTopWindow(albaGetFrame());
 
 	//////////////////////////////////////////////////////////////////////////
 	//Views
@@ -138,10 +137,9 @@ bool AlbaViewer::OnInit()
 	// m_Logic->ShowSplashScreen(splashFileName); // Uncomment to show SplashScreen
 
 	//////////////////////////////////////////////////////////////////////////
-	wxHandleFatalExceptions();
 
 	m_Logic->Show();
-	m_Logic->Init(argc, argv); // Calls FileNew - which create the root
+	m_Logic->Init(GetArgc(), GetArgv()); // Calls FileNew - which create the root
 
 	return true;
 }
@@ -186,32 +184,3 @@ void AlbaViewer::OnFatalException()
 	m_Logic->HandleException();
 }
 
-//--------------------------------------------------------------------------------
-int AlbaViewer::FilterEvent(wxEvent& event) 
-{
-	int keyCode = ((wxKeyEvent&)event).GetKeyCode();
-	bool controlDown = ((wxKeyEvent&)event).ControlDown();
-
-	// Press Button
-	if (event.GetEventType() == wxEVT_KEY_DOWN)
-	{
-// 		if (keyCode == 'A' && controlDown) //Check CTRL+A Key  
-// 		{
-// 			//
-// 			return true;
-// 		}
-// 		else if (keyCode == 'O' && !m_Logic->IsOperationRunning()) //Check O Key  
-// 		{
-// 			//
-// 			return true;
-// 		}
- 	}
-
-	// Release Button
-	if (event.GetEventType() == wxEVT_KEY_UP && (keyCode == 'O') && !m_Logic->IsOperationRunning())
-	{
-		//	
-	}
-
-	return -1;
-}

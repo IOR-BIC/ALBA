@@ -20,17 +20,18 @@ PURPOSE. See the above copyright notice for more information.
 // Include:
 //----------------------------------------------------------------------------
 #include "albaLogicWithManagers.h" 
+#include "albaApp.h"
 
 // ============================================================================
-class AlbaMaster : public wxApp
+class AlbaMaster : public albaApp
 // ============================================================================
 {
 public:
   bool OnInit();
   int  OnExit();
 
-	/** This function filters wxEvents and is used to control global hot keys*/
-	int FilterEvent(wxEvent& event);
+	/** Send the keys to the logic, for the global hot keys */
+	bool OnKey(int keyCode, bool down);
 
 protected:
   albaLogicWithManagers *m_Logic;
@@ -38,5 +39,4 @@ protected:
 
 	void OnFatalException();
 };
-DECLARE_APP(AlbaMaster)
 #endif //__AlbaApp_H__

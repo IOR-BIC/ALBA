@@ -20,20 +20,18 @@ PURPOSE. See the above copyright notice for more information.
 // Include:
 //----------------------------------------------------------------------------
 #include "appLogic.h" 
+#include "albaApp.h"
 
 //----------------------------------------------------------------------------
 // Class Name: AlbaViewer
 //----------------------------------------------------------------------------
-class AlbaViewer : public wxApp
+class AlbaViewer : public albaApp
 {
 public:
 	
 	bool OnInit();	
 
 	int  OnExit();
-
-	/** This function filters wxEvents and is used to control global hotKeys */
-	int FilterEvent(wxEvent& event);
 
 protected:
 
@@ -45,5 +43,4 @@ protected:
 
 	appLogic *m_Logic;
 };
-DECLARE_APP(AlbaViewer)
 #endif 

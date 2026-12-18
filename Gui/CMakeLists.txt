@@ -25,6 +25,7 @@ SET(PROJECT_SRCS
   albaGUIDecl.cpp  					albaGUIDecl.h
   albaZipArchive.cpp  					albaZipArchive.h
   albaImageFile.cpp  					albaImageFile.h
+  albaApp.cpp  				albaApp.h
   albaGUIProgressBar.cpp  				albaGUIProgressBar.h
   albaProgressBarHelper.cpp  			albaProgressBarHelper.h
   albaGUIListCtrlBitmap.cpp  			albaGUIListCtrlBitmap.h

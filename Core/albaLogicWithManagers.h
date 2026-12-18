@@ -175,8 +175,8 @@ public:
 	/** Manage application exception and allow to save at least the tree. */
 	virtual void HandleException();
 
-	/** Manage application Events */
-	int AppEventFilter(wxEvent& event);
+	/** Send the key pressed (down true) or released to the interaction tools: return true if a tool used it */
+	bool OnKey(int keyCode, bool down);
 
 
 	/** Set ALBA Expert Mode*/

@@ -192,6 +192,7 @@ SET(GUI_SRCS
   ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
+  ../Gui/albaApp.cpp  				../Gui/albaApp.h
   ../Gui/albaGUIProgressBar.cpp  				../Gui/albaGUIProgressBar.h
   ../Gui/albaProgressBarHelper.cpp  			../Gui/albaProgressBarHelper.h
   ../Gui/albaGUIListCtrlBitmap.cpp  			../Gui/albaGUIListCtrlBitmap.h
