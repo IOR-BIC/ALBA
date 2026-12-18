@@ -78,9 +78,10 @@ protected:
 	vtkActor								*m_Actor;
 	vtkScalarBarActor				*m_BarActor;
 
-	wxStaticText						*m_LabelAverageAspectRatio;
-	wxStaticText						*m_LabelMaxAspectRatio;
-	wxStaticText						*m_LabelMinAspectRatio;
+	albaGUI *m_DialogGui; ///< controls of the dialog, below the view
+	albaString m_AverageRatioText; ///< aspect ratios shown in the dialog
+	albaString m_MaxRatioText;
+	albaString m_MinRatioText;
 
 	vtkTriangleQualityRatio	*m_CheckMeshQuality;
 

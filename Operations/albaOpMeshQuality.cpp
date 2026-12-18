@@ -29,8 +29,6 @@
 #include "albaRWIBase.h"
 #include "albaRWI.h"
 #include "albaViewVTK.h"
-#include "albaGUIButton.h"
-#include "albaGUIValidator.h"
 #include "albaVMESurface.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -66,9 +64,8 @@ albaOp(label)
 	m_Canundo	= false;
 
 	m_CheckMeshQuality = NULL;
-	m_LabelAverageAspectRatio = NULL;
-	m_LabelMaxAspectRatio = NULL;
-	m_LabelMinAspectRatio = NULL;
+	m_Dialog = NULL;
+	m_DialogGui = NULL;
 
 	m_Actor = NULL;
 	m_BarActor = NULL;
@@ -169,6 +166,7 @@ void albaOpMeshQuality::DeleteOpDialog()
 	albaDEL(m_View);
 	m_Rwi = NULL;
 	cppDEL(m_Dialog);
+	m_DialogGui = NULL; // deleted with the dialog
 }
 //----------------------------------------------------------------------------
 void albaOpMeshQuality::CreateOpDialog()
@@ -179,11 +177,8 @@ void albaOpMeshQuality::CreateOpDialog()
 	m_Dialog = new albaGUIDialog("Check Mesh Quality", albaCLOSEWINDOW | albaRESIZABLE);
 
 	// the dialog has a real view: the mouse, the picking of the PER and the tools work on it
-	wxWindow *oldFrame = albaGetFrame();
-	albaSetFrame(m_Dialog);
 	m_View = new albaViewVTK("Mesh Quality", CAMERA_PERSPECTIVE, false);
-	m_View->Create();
-	albaSetFrame(oldFrame);
+	m_Dialog->AddView(m_View);
 
 	// the view GUI, built by the side bar when the view is selected, needs the selected VME
 	m_View->VmeSelect(m_Input, true);
@@ -197,43 +192,19 @@ void albaOpMeshQuality::CreateOpDialog()
 	m_OldSelectedView = GetViewManager()->GetSelectedView();
 	GetLogicManager()->SelectView(m_View);
 
-	wxPoint p = wxDefaultPosition;
-
-	wxStaticText *labelAspectRatio = new wxStaticText(m_Dialog,   -1, "Aspect ratio: ");
-	m_LabelAverageAspectRatio  = new wxStaticText(m_Dialog,   -1, " average : ");
-	m_LabelMaxAspectRatio  = new wxStaticText(m_Dialog,   -1, " max : ");
-	m_LabelMinAspectRatio  = new wxStaticText(m_Dialog,   -1, " min : ");
-
-  wxStaticText *labelAngle = new wxStaticText(m_Dialog, -1, "Angle",p, wxSize(80, 16 ));
-  wxTextCtrl *angleText		= new wxTextCtrl(m_Dialog,ID_RADIUS, "Angle",p,wxSize(50, 16 ), wxNO_BORDER );
-
-  angleText->SetValidator(albaGUIValidator(this,ID_RADIUS,angleText,&m_Angle,0.0,999.0));
-
-	albaGUIButton  *b_ok =     new albaGUIButton(m_Dialog, ID_OK,     "ok", p, wxSize(80,20));
-
-	b_ok->SetValidator(albaGUIValidator(this,ID_OK,b_ok));
-
-	wxBoxSizer *h_sizer2= new wxBoxSizer(wxHORIZONTAL);
-	h_sizer2->Add(m_LabelAverageAspectRatio,     0, wxLEFT);
-	h_sizer2->Add(m_LabelMaxAspectRatio,     0, wxLEFT);
-	h_sizer2->Add(m_LabelMinAspectRatio,     0, wxLEFT);
-  h_sizer2->Add(labelAngle,     0, wxLEFT);
-  h_sizer2->Add(angleText,     0, wxLEFT);
-
-	wxBoxSizer *h_sizer3 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer3->Add(b_ok,      0,wxRIGHT);
-
-	wxBoxSizer *v_sizer =  new wxBoxSizer( wxVERTICAL );
-	v_sizer->Add(m_Rwi->m_RwiBase, 1,wxEXPAND);
-	v_sizer->Add(h_sizer2,     0,wxEXPAND | wxALL,5);
-	v_sizer->Add(h_sizer3,     0,wxEXPAND | wxALL,5);
-
-	m_Dialog->Add(v_sizer, 1, wxEXPAND);
-
-	int x_pos,y_pos,w,h;
-	albaGetFrame()->GetPosition(&x_pos,&y_pos);
-	m_Dialog->GetSize(&w,&h);
-	m_Dialog->SetSize(x_pos+5,y_pos+5,w,h);
+	m_DialogGui = new albaGUI(this);
+	m_DialogGui->BeginRow();
+	m_DialogGui->Label("Aspect ratio:");
+	m_DialogGui->Label(-1, "Average:", &m_AverageRatioText);
+	m_DialogGui->Label(-1, "Max:", &m_MaxRatioText);
+	m_DialogGui->Label(-1, "Min:", &m_MinRatioText);
+	m_DialogGui->FlexibleSpace();
+	m_DialogGui->Double(ID_RADIUS, "Angle", &m_Angle, 0.0, 999.0);
+	m_DialogGui->EndRow();
+	m_DialogGui->BeginRow();
+	m_DialogGui->Button(ID_OK, "Ok", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->EndRow();
+	m_Dialog->Add(m_DialogGui);
 
 	CreatePolydataPipeline();
 	this->m_Rwi->CameraUpdate();
@@ -263,9 +234,10 @@ void albaOpMeshQuality::CreatePolydataPipeline()
 
   if(!m_TestMode)
   {
-	  m_LabelAverageAspectRatio->SetLabel(albaString::Format(" average : %.3lf",averageRatio));
-	  m_LabelMaxAspectRatio->SetLabel(albaString::Format(" max : %.3lf",maxRatio));
-	  m_LabelMinAspectRatio->SetLabel(albaString::Format(" min : %.3lf",minRatio));
+	  m_AverageRatioText.Printf("%.3lf", averageRatio);
+	  m_MaxRatioText.Printf("%.3lf", maxRatio);
+	  m_MinRatioText.Printf("%.3lf", minRatio);
+	  m_DialogGui->Update();
   
 
 	  double BoundingBox[6];
