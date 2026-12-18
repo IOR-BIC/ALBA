@@ -757,20 +757,6 @@ IF (ALBA_USE_VTK)
 
 	../Operations/albaOpMatrixVectorMath.cpp		../Operations/albaOpMatrixVectorMath.h
 
-	../Operations/albaOpMML.cpp  ../Operations/albaOpMML.h
-	../Operations/albaOpMMLContourWidget.cpp	../Operations/albaOpMMLContourWidget.h
-	../Operations/albaOpMMLModelView.cpp		../Operations/albaOpMMLModelView.h
-	../Operations/albaOpMMLParameterView.cpp	../Operations/albaOpMMLParameterView.h
-
-	../Operations/albaOpMML3.cpp  ../Operations/albaOpMML3.h
-	../Operations/albaOpMML3ContourWidget.cpp	../Operations/albaOpMML3ContourWidget.h
-	../Operations/albaOpMML3GlobalRegistration.cpp	../Operations/albaOpMML3GlobalRegistration.h
-	../Operations/albaOpMML3ModelView.cpp	../Operations/albaOpMML3ModelView.h
-	../Operations/albaOpMML3ModelView2DPipe.cpp	../Operations/albaOpMML3ModelView2DPipe.h
-	../Operations/albaOpMML3ModelView3DPipe.cpp	../Operations/albaOpMML3ModelView3DPipe.h
-	../Operations/albaOpMML3NonUniformSlicePipe.cpp	../Operations/albaOpMML3NonUniformSlicePipe.h
-	../Operations/albaOpMML3ParameterView.cpp	../Operations/albaOpMML3ParameterView.h
-
 	../Operations/albaOpRegisterClusters.cpp	../Operations/albaOpRegisterClusters.h
 	../Operations/albaOpVolumeMeasure.cpp		../Operations/albaOpVolumeMeasure.h
 	../Operations/albaOpImporterRAWImages.cpp	../Operations/albaOpImporterRAWImages.h

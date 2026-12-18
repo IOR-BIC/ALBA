@@ -114,8 +114,6 @@
 #include "albaOpInteractiveClipSurface.h"
 #include "albaOpIterativeRegistration.h"
 #include "albaOpLabelizeSurface.h"
-#include "albaOpMML.h"
-#include "albaOpMML3.h"
 #include "albaOpMakeVMETimevarying.h"
 #include "albaOpMeshDeformation.h"
 #include "albaOpMeshQuality.h"
@@ -270,8 +268,6 @@ void albaLogicStandardPlugs::PlugStandardOperations(albaLogicWithManagers *logic
 	logic->Plug(new albaOpVolumeResample("Resample Volume"), "Modify");
 	logic->Plug(new albaOpCrop("Crop Volume"), "Modify");
 	logic->Plug(new albaOpBooleanSurface("Boolean Surface"), "Modify");
-	logic->Plug(new albaOpMML("MML"), "Modify");
-	logic->Plug(new albaOpMML3("MML 3"), "Modify");
 	logic->Plug(new albaOpCropDeformableROI("Crop ROI"), "Modify");
 	logic->Plug(new albaOpFlipNormals("Flip Normals"), "Modify");
 	logic->Plug(new albaOpRemoveCells("Remove Cells"), "Modify");
