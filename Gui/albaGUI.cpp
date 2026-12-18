@@ -119,8 +119,13 @@ static void albaGUISliderMoved(wxControl *slider)
 }
 
 //----------------------------------------------------------------------------
+// Step of a slider: 1 for the int sliders, the current step for the float ones (it changes with SetNumberOfSteps)
+static double albaGUISliderStep(wxSlider *slider) { return 1; }
+static double albaGUISliderStep(albaGUIFloatSlider *slider) { return slider->GetStep(); }
+
+//----------------------------------------------------------------------------
 // Add a slider to the line of its widget, between a "<" and a ">" button that move it by one step if stepButtons is true
-template <class SLIDER> static void albaGUIAddSlider(albaGUI *gui, int id, wxSizer *sizer, SLIDER *slider, int proportion, bool stepButtons, double step)
+template <class SLIDER> static void albaGUIAddSlider(albaGUI *gui, int id, wxSizer *sizer, SLIDER *slider, int proportion, bool stepButtons)
 {
 	if (!stepButtons)
 	{
@@ -135,10 +140,10 @@ template <class SLIDER> static void albaGUIAddSlider(albaGUI *gui, int id, wxSiz
 	{
 		buttons[i] = new wxButton(gui, gui->GetWidgetId(id), labels[i], dp, wxDefaultSize, wxBU_EXACTFIT);
 		buttons[i]->SetFont(gui->GetGuiFont());
-		double delta = directions[i] * step;
-		buttons[i]->Bind(wxEVT_BUTTON, [slider, delta](wxCommandEvent &)
+		double direction = directions[i];
+		buttons[i]->Bind(wxEVT_BUTTON, [slider, direction](wxCommandEvent &)
 		{
-			double value = slider->GetValue() + delta;
+			double value = slider->GetValue() + direction * albaGUISliderStep(slider);
 			if (value < slider->GetMin())
 				value = slider->GetMin();
 			if (value > slider->GetMax())
@@ -1351,7 +1356,7 @@ albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int ma
 
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 		sizer->Add(text, 0);
-		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons, 1);
+		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons);
 		AddLine(sizer, widthMode);
 	}
 	else if (showText)
@@ -1375,7 +1380,7 @@ albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int ma
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 		sizer->Add(lab, 0, wxRIGHT, LM);
 		sizer->Add(text, 0);
-		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons, 1);
+		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons);
 		AddLine(sizer, widthMode);
 	}
 	else if (!showText)
@@ -1393,7 +1398,7 @@ albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int ma
 
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 		sizer->Add(text, 0);
-		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons, 1);
+		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons);
 		AddLine(sizer, widthMode);
 		text->Show(showText);
 	}
@@ -1433,7 +1438,7 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, wxString label, double *var, do
 		text->SetValidator(albaGUIValidator(this, w_id_text, text, var, sli, min, max));
 		sli->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
 		sizer->Add(text, 0);
-		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons, sli->GetStep());
+		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons);
 	}
 	else
 	{
@@ -1457,7 +1462,7 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, wxString label, double *var, do
 		sli->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
 		sizer->Add(lab, 0, wxRIGHT, LM);
 		sizer->Add(text, 0);
-		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons, sli->GetStep());
+		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons);
 	}
 
 	AddLine(sizer, widthMode);
