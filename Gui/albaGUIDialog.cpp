@@ -144,6 +144,11 @@ int albaGUIDialog::ShowModal()
   return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
 }
 //--------------------------------------------------------------------------------
+void albaGUIDialog::SetIcon(const char *const *xpm)
+{
+  wxDialog::SetIcon(wxIcon(xpm));
+}
+//--------------------------------------------------------------------------------
 void albaGUIDialog::OnSize(wxSizeEvent &event)
 {
   DoLayout();

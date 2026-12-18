@@ -38,6 +38,7 @@ class albaGUICheckListBox;
 class albaGUIListBox;
 class albaGUIComboBox;
 class albaGUISlider;
+class albaGUITable;
 class albaGUIImage;
 class albaGUICrossIncremental;
 class albaGUILutSwatch;
@@ -293,8 +294,9 @@ public:
   /** Listbox widget. */
 	albaGUIListBox *ListBox(int id, albaString label = "", int height = 60, albaString tooltip = "", bool horizontalScroll = false, int width = -1, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
-  /** ListCtrl widget. */
-	wxListCtrl *ListCtrl(int id, wxString label = "", int height = 60, wxString tooltip = "", long lbox_style = 0, int width = -1, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  /** Table widget: read-only rows of text in numColumns columns, with the given headers, as wide as the gui.
+    With fillHeight the table takes the free height of the gui (add the gui to its parent with a proportion). */
+	albaGUITable *Table(int id, int numColumns, const albaString columns[], int height = 200, bool fillHeight = false);
 
   /** Grid widget. */
 	wxGrid *Grid(int id, wxString label = "", int height = 60, int row = 2,int cols = 2, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -380,6 +382,7 @@ protected:
 
   std::vector<albaGUIListBox *> m_ListBoxes; ///< lists created by ListBox(), deleted with the GUI
   std::vector<albaGUIComboBox *> m_ComboBoxes; ///< combos created by Combo(), deleted with the GUI
+  std::vector<albaGUITable *> m_Tables; ///< tables created by Table(), deleted with the GUI
   std::vector<albaGUISlider *> m_Sliders; ///< sliders created by Slider(), deleted with the GUI
   std::vector<albaGUIImage *> m_Images; ///< images created by Image(), deleted with the GUI
   std::vector<wxSizer *> m_GroupSizers; ///< open groups, the innermost last

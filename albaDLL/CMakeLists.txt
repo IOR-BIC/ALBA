@@ -244,6 +244,7 @@ SET(GUI_SRCS
   ../Gui/albaGUICrossIncremental.cpp  		../Gui/albaGUICrossIncremental.h
   ../Gui/albaGUIComboBox.cpp  				../Gui/albaGUIComboBox.h
   ../Gui/albaGUISlider.cpp  				../Gui/albaGUISlider.h
+  ../Gui/albaGUITable.cpp  				../Gui/albaGUITable.h
   ../Gui/albaGUIContextualMenu.cpp  	../Gui/albaGUIContextualMenu.h
   ../Gui/albaGUIWizard.cpp  				../Gui/albaGUIWizard.h
   ../Gui/albaGUIWizardPage.cpp  			../Gui/albaGUIWizardPage.h

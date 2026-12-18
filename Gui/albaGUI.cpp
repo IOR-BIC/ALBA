@@ -35,6 +35,7 @@
 #include "albaGUIImage.h"
 #include "wx/statbmp.h"
 #include "albaGUIListBox.h"
+#include "albaGUITable.h"
 #include "albaGUIComboBox.h"
 #include "albaGUISlider.h"
 #include "albaGUIButton.h"
@@ -206,6 +207,8 @@ albaGUI::~albaGUI()
 		delete m_ComboBoxes[i];
 	for (int i = 0; i < m_Sliders.size(); i++)
 		delete m_Sliders[i];
+	for (int i = 0; i < m_Tables.size(); i++)
+		delete m_Tables[i];
 	for (int i = 0; i < m_Images.size(); i++)
 		delete m_Images[i];
 }
@@ -2029,38 +2032,18 @@ albaGUIListBox *albaGUI::ListBox(int id, albaString label, int height, albaStrin
 	return listBox;
 }
 //----------------------------------------------------------------------------
-wxListCtrl *albaGUI::ListCtrl(int id, wxString label, int height, wxString tooltip, long lbox_style, int width, GUI_WIDTH_MODE widthMode) //<*> togliere direction
-//----------------------------------------------------------------------------
+albaGUITable *albaGUI::Table(int id, int numColumns, const albaString columns[], int height, bool fillHeight)
 {
-	if (width < 0)
-		width = (label == "") ? FW : DW;
-
 	int w_id = GetWidgetId(id);
-	wxListCtrl *lb = new wxListCtrl(this, w_id, dp, wxSize(width, height), lbox_style | m_EntryStyle);
-	lb->SetValidator(albaGUIValidator(this, w_id, lb));
-	lb->SetFont(m_Font);
-	if (tooltip != "") lb->SetToolTip(tooltip);
-
-	if (label == "")
-	{
-		AddLine(lb, widthMode);
-	}
+	albaGUITable *table = new albaGUITable(this, w_id, numColumns, columns, height);
+	wxWindow *widget = FindWindowById(w_id, this);
+	widget->SetFont(m_Font);
+	if (m_RowSizer)
+		m_RowSizer->Add(widget, 1, wxALL | wxEXPAND, M);
 	else
-	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
-		if (tooltip != "")
-			lab->SetToolTip(tooltip);
-
-		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
-		sizer->Add(lab, 0, wxRIGHT, LM);
-		sizer->Add(lb, 0, wxRIGHT, HM);
-		AddLine(sizer, widthMode);
-	}
-
-	return lb;
+		LineSizer()->Add(widget, fillHeight ? 1 : 0, wxALL | wxEXPAND, M);
+	m_Tables.push_back(table);
+	return table;
 }
 //----------------------------------------------------------------------------
 wxGrid *albaGUI::Grid(int id, wxString label, int height, int row, int cols, wxString tooltip, GUI_WIDTH_MODE widthMode)

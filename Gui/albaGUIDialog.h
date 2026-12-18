@@ -108,6 +108,10 @@ public:
   /** Sets the minimum size of the dialog and resizes it to that size. */
   void SetDialogSize(int width, int height) { SetMinSize(wxSize(width, height)); SetSize(wxSize(width, height)); }
 
+  /** Icon of the dialog title bar, from an xpm image */
+  using wxDialog::SetIcon;
+  void SetIcon(const char *const *xpm);
+
   /** Show the dialog and wait until it is closed; return albaDIALOG_OK or albaDIALOG_CANCEL */
   int ShowModal();
 
