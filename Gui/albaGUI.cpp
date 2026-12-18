@@ -403,6 +403,15 @@ void albaGUI::FixedSpace(int size)
 	CurrentSizer()->AddSpacer(size);
 }
 //----------------------------------------------------------------------------
+void albaGUI::ReserveLastLineEnd(int width)
+{
+	if (m_Sizer->GetItemCount() == 0)
+		return;
+	wxBoxSizer *lastLine = dynamic_cast<wxBoxSizer *>(m_Sizer->GetItem(m_Sizer->GetItemCount() - 1)->GetSizer());
+	if (lastLine && lastLine->GetOrientation() == wxHORIZONTAL)
+		lastLine->AddSpacer(width);
+}
+//----------------------------------------------------------------------------
 // When no control of a line says that it grows, its controls share the width: labels keep theirs, and buttons too unless the line has only buttons
 static void albaGUIShareWidth(wxSizer *line)
 {

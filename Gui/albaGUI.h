@@ -141,6 +141,10 @@ public:
   /** Empty space of the given size: horizontal inside a row, vertical otherwise */
   void FixedSpace(int size);
 
+  /** Leave an empty space of the given width at the end of the last line, when that line is a row
+    (e.g. for the size grip in the corner of a dialog) */
+  void ReserveLastLineEnd(int width);
+
   /** The widgets created between BeginGroup and EndGroup are placed, one under the other, in a box with a title.
     Groups can be nested and placed in a row. The id is needed only to change the title with SetGroupTitle. */
   void BeginGroup(albaString title, int id = -1);

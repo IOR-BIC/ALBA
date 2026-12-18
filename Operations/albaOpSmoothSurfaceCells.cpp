@@ -33,8 +33,7 @@
 #include "albaViewVTK.h"
 
 #include "albaGUIDialog.h"
-#include "albaGUIButton.h"
-#include "albaGUIValidator.h"
+#include "albaGUI.h"
 
 #include "albaVME.h"
 #include "albaVMESurface.h"
@@ -75,6 +74,7 @@ albaOp(label)
 	m_Canundo = true;
 	m_InputPreserving = false;
 	m_Dialog = NULL;
+	m_DialogGui = NULL;
 	m_Rwi = NULL;
 
 	m_SelectCellTool  = NULL;
@@ -223,11 +223,8 @@ void albaOpSmoothSurfaceCells::CreateOpDialog()
 	m_Dialog = new albaGUIDialog("Smooth Cells", albaCLOSEWINDOW | albaRESIZABLE);
 
 	// the dialog has a real view: the mouse, the picking of the PER and the tools work on it
-	wxWindow *oldFrame = albaGetFrame();
-	albaSetFrame(m_Dialog);
 	m_View = new albaViewVTK("Smooth Surface Cells", CAMERA_PERSPECTIVE, false);
-	m_View->Create();
-	albaSetFrame(oldFrame);
+	m_Dialog->AddView(m_View);
 
 	// the view GUI, built by the side bar when the view is selected, needs the selected VME
 	m_View->VmeSelect(m_Input, true);
@@ -258,89 +255,23 @@ void albaOpSmoothSurfaceCells::CreateOpDialog()
 	m_SelectCellTool->OperateOnlyOn(m_View->GetRWI());
 	GetPositionalEventRouter()->PushTool(m_SelectCellTool);
 
-	wxPoint p = wxDefaultPosition;
-
-	wxStaticText *brushSize  = new wxStaticText(m_Dialog,-1, "brush size: ");
-	wxStaticText *foo  = new wxStaticText(m_Dialog,-1, " ");
-	wxTextCtrl   *diameter = new wxTextCtrl  (m_Dialog,ID_DIAMETER, "",								 		p,wxSize(50, 16 ), wxNO_BORDER );
-	wxCheckBox *unselect =   new wxCheckBox(m_Dialog, ID_DELETE,         "unselect", p, wxSize(80,20));
-  wxStaticText *foo1  = new wxStaticText(m_Dialog,-1, " ");
-
-  //wxStaticText *smoothNumberIterations  = new wxStaticText(m_Dialog,-1, "number of iterations: ");
-  //wxTextCtrl   *smoothIterations = new wxTextCtrl  (m_Dialog,ID_ITERATIONS, "",								 		p,wxSize(50, 16 ), wxNO_BORDER );
-	
-  //wxStaticText *foo2  = new wxStaticText(m_Dialog,-1, " ");
-  //wxCheckBox *boundaryEnable =   new wxCheckBox(m_Dialog, ID_BOUNDARY,         "boundary", p, wxSize(80,20));
-
-  //wxStaticText *featureAngleTitle  = new wxStaticText(m_Dialog,-1, " feature angle:");
-  //wxTextCtrl   *featureAngle = new wxTextCtrl  (m_Dialog,ID_FEATURE_ANGLE, "",								 		p,wxSize(50, 16 ), wxNO_BORDER );
-
-
-  wxStaticText *help  = new wxStaticText(m_Dialog,-1, "Use CTRL to select cells");
-
-	albaGUIButton  *unselectAllButton =    new albaGUIButton(m_Dialog, ID_UNSELECT,    "unselect all", p,wxSize(80,20));
-	albaGUIButton  *b_fit =    new albaGUIButton(m_Dialog, ID_FIT,    "reset camera", p,wxSize(80,20));
-	albaGUIButton  *smoothButton =    new albaGUIButton(m_Dialog, ID_SMOOTH, "smooth", p,wxSize(80,20));
-
-	albaGUIButton  *resetButton =    new albaGUIButton(m_Dialog, ID_RESET, "reset", p,wxSize(80,20));
-	
-	albaGUIButton  *ok =     new albaGUIButton(m_Dialog, ID_OK,     "ok", p, wxSize(80,20));
-	albaGUIButton  *cancel = new albaGUIButton(m_Dialog, ID_CANCEL, "cancel", p, wxSize(80,20));
-
-     // AACC: 10-03-2009 please add more decimal digits...
-    diameter->SetValidator(albaGUIValidator(this,ID_DIAMETER,diameter,&m_Diameter,m_MinBrushSize,m_MaxBrushMSize, 4));
-	unselect->SetValidator(albaGUIValidator(this, ID_DELETE, unselect, &m_UnselectCells));
-
-  //smoothIterations->SetValidator(albaGUIValidator(this,ID_ITERATIONS,smoothIterations,&m_SmoothParameterNumberOfInteractions,0));
-  //boundaryEnable->SetValidator(albaGUIValidator(this, ID_BOUNDARY, boundaryEnable, &m_SmoothParameterBoundary));
-  //featureAngle->SetValidator(albaGUIValidator(this, ID_FEATURE_ANGLE, featureAngle, &m_SmoothParameterFeatureAngle));
-
-	unselectAllButton->SetValidator(albaGUIValidator(this,ID_UNSELECT,unselectAllButton));
-	b_fit->SetValidator(albaGUIValidator(this,ID_FIT,b_fit));
-	smoothButton->SetValidator(albaGUIValidator(this,ID_SMOOTH,smoothButton));
-	resetButton->SetValidator(albaGUIValidator(this,ID_RESET,resetButton));
-	
-	ok->SetValidator(albaGUIValidator(this,ID_OK,ok));
-	cancel->SetValidator(albaGUIValidator(this,ID_CANCEL,cancel));
-
-	wxBoxSizer *h_sizer0 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer0->Add(help,     0,wxRIGHT);	
-
-	wxBoxSizer *h_sizer1 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer1->Add(brushSize,     0,wxRIGHT);	
-	h_sizer1->Add(diameter,     0,wxRIGHT);	
-	h_sizer1->Add(foo,     0,wxRIGHT);	
-	h_sizer1->Add(unselect,     0,wxRIGHT);
-  
-  h_sizer1->Add(foo1,     0,wxRIGHT);
-  //h_sizer1->Add(smoothNumberIterations,     0,wxRIGHT);
-  //h_sizer1->Add(smoothIterations, 0, wxRIGHT);
-  //h_sizer1->Add(foo2, 0, wxRIGHT);
-  //h_sizer1->Add(boundaryEnable, 0, wxRIGHT);
-  //h_sizer1->Add(featureAngleTitle, 0, wxRIGHT);
-  //h_sizer1->Add(featureAngle, 0, wxRIGHT);
-  
-
-	wxBoxSizer *h_sizer2 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer2->Add(unselectAllButton,     0,wxRIGHT);	
-	h_sizer2->Add(b_fit,			0,wxRIGHT);	
-	h_sizer2->Add(smoothButton,	0,wxRIGHT);	
-	h_sizer2->Add(resetButton,0,wxRIGHT);
-	h_sizer2->Add(ok,					0,wxRIGHT);
-	h_sizer2->Add(cancel,			0,wxRIGHT);
-
-	wxBoxSizer *v_sizer =  new wxBoxSizer( wxVERTICAL );
-	v_sizer->Add(m_Rwi->m_RwiBase, 1,wxEXPAND);
-	v_sizer->Add(h_sizer0,     0,wxEXPAND | wxALL,5);
-	v_sizer->Add(h_sizer1,     0,wxEXPAND | wxALL,5);
-	v_sizer->Add(h_sizer2,     0,wxEXPAND | wxALL,5);
-
-	m_Dialog->Add(v_sizer, 1, wxEXPAND);
-
-	int x_pos,y_pos,w,h;
-	albaGetFrame()->GetPosition(&x_pos,&y_pos);
-	m_Dialog->GetSize(&w,&h);
-	m_Dialog->SetSize(x_pos+5,y_pos+5,w,h);
+	m_DialogGui = new albaGUI(this);
+	m_DialogGui->Label("Use CTRL to select cells");
+	m_DialogGui->BeginRow();
+	// AACC: 10-03-2009 please add more decimal digits...
+	m_DialogGui->Double(ID_DIAMETER, "Brush size", &m_Diameter, m_MinBrushSize, m_MaxBrushMSize, 4);
+	m_DialogGui->Bool(ID_DELETE, "Unselect", &m_UnselectCells, 1);
+	m_DialogGui->EndRow();
+	m_DialogGui->BeginRow();
+	m_DialogGui->Button(ID_UNSELECT, "Unselect all", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_FIT, "Reset camera", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_SMOOTH, "Smooth", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_RESET, "Reset", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_OK, "Ok", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_CANCEL, "Cancel", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->EndRow();
+	m_DialogGui->Update();
+	m_Dialog->Add(m_DialogGui);
 
 	m_Rwi->CameraUpdate();
 }
@@ -414,6 +345,7 @@ void albaOpSmoothSurfaceCells::DeleteOpDialog()
 	albaDEL(m_View);
 	m_Rwi = NULL;
 	cppDEL(m_Dialog);
+	m_DialogGui = NULL; // deleted with the dialog
 }
 
 

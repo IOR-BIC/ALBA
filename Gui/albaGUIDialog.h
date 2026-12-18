@@ -138,7 +138,7 @@ public:
   virtual void OnCloseWindow(wxCloseEvent &event);
 
   /** Handle on size event */
-  virtual void OnSize(wxSizeEvent &event){DoLayout();};
+  virtual void OnSize(wxSizeEvent &event);
 
   wxBoxSizer *m_GuiSizer;          ///< Sizer for user widgets -- Calling Add() insert a widget in this sizer
   wxBoxSizer *m_ButtonsSizer;  ///< Sizer holding the ok,cancel,close button (if any)
@@ -157,6 +157,7 @@ private:
   void nvOnClose(wxCommandEvent &event)     {wxDialog::Close();}; //calls nvOnCloseWindow
 
   bool m_DialogInitialized;
+  bool m_GripSpaceReserved; ///< the space for the size grip has been left at the end of the last gui line
   DECLARE_EVENT_TABLE()
 };
 #endif
