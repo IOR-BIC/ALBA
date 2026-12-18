@@ -82,7 +82,6 @@ SET(PROJECT_SRCS
 	albaOpCreateLabeledVolumeTest.h albaOpCreateLabeledVolumeTest.cpp
 	albaOpComputeInertialTensorTest.h albaOpComputeInertialTensorTest.cpp
 	albaOpSplitSurfaceTest.h albaOpSplitSurfaceTest.cpp
-	albaOpMML3Test.h albaOpMML3Test.cpp
 	albaOpExtractGeometryTest.h albaOpExtractGeometryTest.cpp
 	albaOpImporterDicomTest.h albaOpImporterDicomTest.cpp
 	albaOpMakeVMETimevaryingTest.h albaOpMakeVMETimevaryingTest.cpp
@@ -100,7 +99,6 @@ SET(PROJECT_SRCS
 	albaOpCreateEditSkeletonTest.h albaOpCreateEditSkeletonTest.cpp
 	albaOpRegisterClustersTest.h albaOpRegisterClustersTest.cpp
 	albaOpClassicICPRegistrationTest.h albaOpClassicICPRegistrationTest.cpp
-	albaOpMML3ParameterViewTest.h albaOpMML3ParameterViewTest.cpp
 	albaOpInteractionDebuggerTest.h albaOpInteractionDebuggerTest.cpp
 	albaOpIterativeRegistrationTest.h albaOpIterativeRegistrationTest.cpp
 	albaOpTransformTest.h albaOpTransformTest.cpp

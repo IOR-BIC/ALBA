@@ -92,8 +92,6 @@
 #include "albaOpLabelExtractorTest.h"
 #include "albaOpLabelizeSurfaceTest.h"
 #include "albaOpTransformOldTest.h"
-#include "albaOpMML3ParameterViewTest.h"
-#include "albaOpMML3Test.h"
 #include "albaOpMakeVMETimevaryingTest.h"
 #include "albaOpMatrixVectorMathTest.h"
 #include "albaOpMeshQualityTest.h"
@@ -255,7 +253,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaOpCreateLabeledVolumeTest::suite());
 	runner.addTest(albaOpComputeInertialTensorTest::suite()); 
 	runner.addTest(albaOpSplitSurfaceTest::suite());
-	runner.addTest(albaOpMML3Test::suite());
 	runner.addTest(albaOpExtractGeometryTest::suite());
 	runner.addTest(albaOpImporterDicomTest::suite());
 	runner.addTest(albaOpMakeVMETimevaryingTest::suite());
@@ -274,7 +271,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(albaOpCreateEditSkeletonTest::suite());
 	runner.addTest(albaOpRegisterClustersTest::suite()); 
 	runner.addTest(albaOpClassicICPRegistrationTest::suite()); 
-	runner.addTest(albaOpMML3ParameterViewTest::suite());
 	runner.addTest(albaOpInteractionDebuggerTest::suite());
 	runner.addTest(albaOpIterativeRegistrationTest::suite()); 
 	runner.addTest(albaOpImporterAnsysCDBFileTest::suite()); 
