@@ -87,9 +87,6 @@
 
 #include "albaGUIBusyInfo.h"
 #include "albaProgressBarHelper.h"
-#include "wx/bitmap.h"
-#include "wx/sizer.h"
-#include "wx/window.h"
 
 #define SPACING_PERCENTAGE_BOUNDS 0.1
 #define MAX_UNDOLIST_SIZE 25
