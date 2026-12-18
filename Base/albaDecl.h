@@ -292,13 +292,16 @@ ALBA_EXPORT bool albaFileExists(const char *filename);
 ALBA_EXPORT bool albaDirExists(const char *dir);
 
 /** Create a directory (not its parents); return true on success */
-ALBA_EXPORT bool albaMkdir(const char *dir);
+ALBA_EXPORT bool albaCreateDir(const char *dir);
 
 /** Remove an empty directory; return true on success */
-ALBA_EXPORT bool albaRmdir(const char *dir);
+ALBA_EXPORT bool albaRemoveDir(const char *dir);
 
 /** Set the current working directory */
 ALBA_EXPORT bool albaSetWorkingDirectory(const char *dir);
+
+/** Return the current working directory */
+ALBA_EXPORT albaString albaGetWorkingDirectory();
 
 /** Remove a file; return true on success */
 ALBA_EXPORT bool albaRemoveFile(const char *filename);
@@ -311,6 +314,9 @@ ALBA_EXPORT bool albaCopyFile(const char *source, const char *destination);
 
 /** Return the path of a file name without the last separator ("" if there is none) */
 ALBA_EXPORT albaString albaPathOnly(const char *filename);
+
+/** Split a file name in folder (without the last separator), name without extension and extension (without the dot) */
+ALBA_EXPORT void albaSplitFileName(const char *fileName, albaString &path, albaString &name, albaString &ext);
 
 ALBA_EXPORT float RoundValue(float f_in, int decimal_digits = 2);
 ALBA_EXPORT double RoundValue(double d_in, int decimal_digits = 2);

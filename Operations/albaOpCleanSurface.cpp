@@ -108,13 +108,13 @@ void albaOpCleanSurface::CreateGui()
   m_Gui = new albaGUI(this);
 
   m_Gui->Label("");
-  m_Gui->Label(_("Clean Surface"),true);
-  m_Gui->Button(ID_SMOOTH,_("Apply Clean"));
+  m_Gui->Label("Clean Surface",true);
+  m_Gui->Button(ID_SMOOTH,"Apply Clean");
 
   m_Gui->Divider(2);
   m_Gui->Label("");
-  m_Gui->Button(ID_PREVIEW,_("preview"));
-  m_Gui->Button(ID_CLEAR,_("clear"));
+  m_Gui->Button(ID_PREVIEW,"preview");
+  m_Gui->Button(ID_CLEAR,"clear");
   m_Gui->OkCancel();
   m_Gui->Enable(ID_GUI_OK,false);
 

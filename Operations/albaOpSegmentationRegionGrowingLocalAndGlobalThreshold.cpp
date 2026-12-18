@@ -79,10 +79,10 @@ albaOp(label)
 
   m_ComputedMedianFilter = false;
 
-  m_Point1 = _("Bone Peak ");
-  m_Point2 = _("Soft Peak ");
-  m_Point3 = _("Bone Base ");
-  m_Point4 = _("Soft Base ");
+  m_Point1 = "Bone Peak ";
+  m_Point2 = "Soft Peak ";
+  m_Point3 = "Bone Base ";
+  m_Point4 = "Soft Base ";
 
   m_CurrentPoint = 0;
 
@@ -128,8 +128,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OpRun()
   vtkImageData *im = vtkImageData::SafeDownCast(m_VolumeInput->GetOutput()->GetVTKData());
   if (sp == NULL && im == NULL)
   {
-    int answer = wxMessageBox(_("The data will be resampled! Proceed?"),_("Confirm"), wxYES_NO|wxICON_EXCLAMATION , NULL);
-    if(answer == wxNO)
+    if (!albaAskYesNo("The data will be resampled! Proceed?", "Confirm"))
     {
       OpStop(OP_RUN_CANCEL);
       return;
@@ -152,8 +151,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OpRun()
 
   m_VolumeInput->Update();
 
-  int answer = wxMessageBox(_("Would you like to apply median filter to the data?"),_("Confirm"), wxYES_NO|wxICON_EXCLAMATION , NULL);
-  if(answer == wxYES)
+  if (albaAskYesNo("Would you like to apply median filter to the data?", "Confirm"))
   {
     m_ComputedMedianFilter = true;
 
@@ -271,7 +269,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateGui()
 {
   m_Gui = new albaGUI(this);
 
-  m_Gui->Button(ID_DIALOG_HISTOGRAM,_("Select points"));
+  m_Gui->Button(ID_DIALOG_HISTOGRAM,"Select points");
   m_Gui->Label(&m_Point1,false,true);
   m_Gui->Label(&m_Point2,false,true);
   m_Gui->Label(&m_Point3,false,true);
@@ -288,15 +286,15 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateGui()
   m_Gui->Label(&m_SoftParam1,false,true);
   m_Gui->Label(&m_SoftParam2,false,true);
   m_Gui->Label(&m_SoftParam3,false,true);
-  m_Gui->Bool(ID_ELIMINATE_HISTOGRAM_VALUES,_("Eliminate Values"),&m_EliminateHistogramValues,1);
-  m_Gui->Double(ID_VALUES_TO_ELIMINATE,_(""),&m_ValuesToEliminate);
+  m_Gui->Bool(ID_ELIMINATE_HISTOGRAM_VALUES,"Eliminate Values",&m_EliminateHistogramValues,1);
+  m_Gui->Double(ID_VALUES_TO_ELIMINATE,"",&m_ValuesToEliminate);
   m_Gui->Enable(ID_VALUES_TO_ELIMINATE,m_EliminateHistogramValues == true);
   m_Gui->Divider(1);
 
-  m_Gui->Double(ID_THRESHOLD,_("Threshold"),&m_Threshold);
+  m_Gui->Double(ID_THRESHOLD,"Threshold",&m_Threshold);
 
   m_GuiLabels = new albaGUI(this);
-  m_Gui->RollOut(ID_ROLLOUT_LABELS, _("Labels"), m_GuiLabels, false);
+  m_Gui->RollOut(ID_ROLLOUT_LABELS, "Labels", m_GuiLabels, false);
 
   m_LowerLabel = VTK_UNSIGNED_CHAR_MIN;
   m_UpperLabel = VTK_UNSIGNED_CHAR_MAX;
@@ -315,14 +313,14 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateGui()
   m_GuiLabels->FitGui();
 
   m_Gui->Divider(1);
-  m_Gui->Integer(ID_SPHERE_RADIUS,_("Radius"),&m_SphereRadius);
+  m_Gui->Integer(ID_SPHERE_RADIUS,"Radius",&m_SphereRadius);
   m_Gui->Enable(ID_SPHERE_RADIUS,false);
   m_Gui->Divider(1);
-  m_Gui->Bool(ID_APPLY_CONNECTIVITY_FILTER,_("Extract biggest region"),&m_ApplyConnectivityFilter,1);
+  m_Gui->Bool(ID_APPLY_CONNECTIVITY_FILTER,"Extract biggest region",&m_ApplyConnectivityFilter,1);
   m_Gui->Enable(ID_APPLY_CONNECTIVITY_FILTER,false);
   m_Gui->Divider(1);
-  m_Gui->Button(ID_REGION_GROWING,_("Region growing"));
-  m_Gui->Button(ID_MORPHOLOGICAL,_("Morphological closing"));
+  m_Gui->Button(ID_REGION_GROWING,"Region growing");
+  m_Gui->Button(ID_MORPHOLOGICAL,"Morphological closing");
   m_Gui->Enable(ID_MORPHOLOGICAL,false);
 
 	//////////////////////////////////////////////////////////////////////////
@@ -350,7 +348,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateHistogramDial
   albaGUI *gui = new albaGUI(this);
   gui->Add(m_Histogram,1);
   gui->AddGui(m_Histogram->GetGui());
-  gui->Button(ID_DIALOG_OK,_("OK"));
+  gui->Button(ID_DIALOG_OK,"OK");
   gui->FitGui();
   gui->Update();
 
@@ -406,9 +404,9 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::WriteHistogramFiles
   accumulate->SetComponentSpacing(1,0,0); // bins maps all the Scalars Range
   accumulate->Update();
 
-  wxString newDir = (albaGetApplicationDirectory()).GetCStr();
-  wxString oldDir = wxGetCwd();
-  wxSetWorkingDirectory(newDir);
+  albaString newDir = (albaGetApplicationDirectory()).GetCStr();
+  albaString oldDir = albaGetWorkingDirectory();
+  albaSetWorkingDirectory(newDir);
 
   double val = accumulate->GetOutput()->GetPointData()->GetScalars()->GetTuple1(178);
   int numOfValues = 0;
@@ -471,7 +469,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::WriteHistogramFiles
   yFile<<"]";
   yFile.close();
 
-  wxSetWorkingDirectory(oldDir);
+  albaSetWorkingDirectory(oldDir);
 }
 //----------------------------------------------------------------------------
 void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnHistogramBinPicked(int histogramValue, double scalar)
@@ -544,7 +542,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
 
         //Generate the vme output of the region growing
         m_VolumeOutputRegionGrowing->SetData((vtkImageData *)filter->GetOutput(),m_VolumeInput->GetTimeStamp());
-        m_VolumeOutputRegionGrowing->SetName(_("Segmentation Output - first step"));
+        m_VolumeOutputRegionGrowing->SetName("Segmentation Output - first step");
         m_VolumeOutputRegionGrowing->ReparentTo(m_VolumeInput);
         m_VolumeOutputRegionGrowing->Update();
 
@@ -571,7 +569,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
 
         //Generate the vme output of the morphological closing
         m_VolumeOutputMorpho->SetData((vtkImageData *)filter->GetOutput(),m_VolumeInput->GetTimeStamp());
-        m_VolumeOutputMorpho->SetName(_("Segmentation Output - second step"));
+        m_VolumeOutputMorpho->SetName("Segmentation Output - second step");
         m_VolumeOutputMorpho->ReparentTo(m_VolumeInput);
         m_VolumeOutputMorpho->Update();
 
@@ -598,12 +596,12 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
 
         if (result == ALBA_ERROR)
         {
-          wxMessageBox("There was an error during extracting the surface!");
+          albaMessage("There was an error during extracting the surface!");
           m_Gui->Enable(ID_GUI_OK,false);
         }
         else
         {
-        	m_SurfaceOutput->SetName(_("Segmentation Output - extract isosurface"));
+        	m_SurfaceOutput->SetName("Segmentation Output - extract isosurface");
         	m_SurfaceOutput->ReparentTo(m_VolumeInput);
         	m_SurfaceOutput->Update();
   

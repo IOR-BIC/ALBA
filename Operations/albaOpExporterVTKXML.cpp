@@ -163,7 +163,7 @@ int albaOpExporterVTKXML::ExportVTK()
 		m_File = m_FileDir + "\\" + m_Input->GetName();
 		m_File << "." << ext;
 
-		m_File = albaGetSaveFile(m_File, wildc, _("Choose VTK file"));
+		m_File = albaGetSaveFile(m_File, wildc, "Choose VTK file");
 
 		if (m_File.IsEmpty())
 			return ALBA_ERROR;
@@ -176,7 +176,7 @@ int albaOpExporterVTKXML::ExportVTK()
       SaveVTKData();
 		else
 		{
-			albaMessage( _("Data not present!"), _("Warning"), wxOK|wxICON_WARNING);
+			albaWarningMessage("Data not present!");
 			return ALBA_ERROR;
 		}
 	}

@@ -38,7 +38,6 @@
 #include "vtkMetaImageReader.h"
 #include "vtkImageData.h"
 #include "albaGUIBusyInfo.h"
-#include "wx/filename.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpImporterMetaImage);
@@ -79,7 +78,7 @@ void albaOpImporterMetaImage::OpRun()
 
 	if (m_FileName.IsEmpty())
 	{
-		fileName = albaGetOpenFile(m_FileDir, m_Wildc, _("Choose MetaImage file"));
+		fileName = albaGetOpenFile(m_FileDir, m_Wildc, "Choose MetaImage file");
 		m_FileName = fileName;
 	}
 
@@ -93,7 +92,7 @@ void albaOpImporterMetaImage::OpRun()
 		}
     else
 		{
-			albaMessage(_("Unsupported file format"), _("I/O Error"), wxICON_ERROR);
+			albaErrorMessage("Unsupported file format");
 		}
 	}
 
@@ -104,7 +103,7 @@ void albaOpImporterMetaImage::OpRun()
 int albaOpImporterMetaImage::ImportFile()
 {
 	bool success = false;
-	albaGUIBusyInfo wait(_("Loading file..."), m_TestMode);
+	albaGUIBusyInfo wait("Loading file...", m_TestMode);
 
 	vtkALBASmartPointer<vtkMetaImageReader> reader;
 	reader->SetFileName(m_FileName.GetCStr());
@@ -114,10 +113,10 @@ int albaOpImporterMetaImage::ImportFile()
 
 	if (data != NULL)
 	{
-		wxString path;
-		wxString name;
-		wxString extension;
-		wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &extension);
+		albaString path;
+		albaString name;
+		albaString extension;
+		albaSplitFileName(m_FileName.GetCStr(), path, name, extension);
 
 		albaNEW(m_VmeImage);
 		albaNEW(m_VmeGrayVol);
@@ -150,7 +149,7 @@ int albaOpImporterMetaImage::ImportFile()
 			natureTag.SetValue("NATURAL");
 
 			m_Output->GetTagArray()->SetTag(natureTag);
-			m_Output->SetName(name.ToAscii());
+			m_Output->SetName(name.GetCStr());
 			m_Output->SetAbsMatrix(absMatrix);
 
 			m_Output->ReparentTo(m_Input);
@@ -162,7 +161,7 @@ int albaOpImporterMetaImage::ImportFile()
 	{
 		if (!m_TestMode)
 		{
-			albaMessage(_("Error reading mha/mhd file."), _("I/O Error"), wxICON_ERROR);
+			albaErrorMessage("Error reading mha/mhd file.");
 		}
 
 		return ALBA_ERROR;

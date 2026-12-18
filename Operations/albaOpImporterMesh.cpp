@@ -86,7 +86,7 @@ void albaOpImporterMesh::OpRun()
 //----------------------------------------------------------------------------
 int albaOpImporterMesh::Read()
 {
-  albaGUIBusyInfo wait(_("Loading file..."),m_TestMode);
+  albaGUIBusyInfo wait("Loading file...",m_TestMode);
   	
   albaVMEMeshAnsysTextImporter *reader = new albaVMEMeshAnsysTextImporter;
 	reader->SetNodesFileName(m_NodesFileName.GetCStr());
@@ -108,7 +108,7 @@ int albaOpImporterMesh::Read()
   {
     if (!m_TestMode)
     {
-      albaMessage(_("Error parsing input files! See log window for details..."),_("Error"));
+      albaErrorMessage("Error parsing input files! See log window for details...");
     }
   } 
   else if (returnValue == ALBA_OK)
@@ -117,7 +117,8 @@ int albaOpImporterMesh::Read()
 		albaString tmp, name;
 		name = m_NodesFileName.BaseName();
 		
-		tmp = wxString(name.GetCStr()).MakeUpper().ToAscii();
+		tmp = name;
+		tmp.ToUpper();
 		
 		int first;
 		first = tmp.FindFirst(".");
@@ -165,17 +166,17 @@ void albaOpImporterMesh::CreateGui()
   m_Gui->SetListener(this);
 
 	m_Gui->Label("");
-	m_Gui->Label(_("Nodes file:"),true);
+	m_Gui->Label("Nodes file:",true);
   m_Gui->FileOpen (ID_NodesFileName,	"",	&m_NodesFileName, wildcard);
   m_Gui->Divider();
  
-  m_Gui->Label(_("Elements file:"),true);
+  m_Gui->Label("Elements file:",true);
   m_Gui->FileOpen (ID_ElementsFileName,	"",	&m_ElementsFileName, wildcard);
   m_Gui->Divider();
 
 	m_Gui->Bool(ID_ImportMaterials, "Import Materials", &m_ImportMaterials, true);
   
-	m_Gui->Label(_("Materials file:"),true);
+	m_Gui->Label("Materials file:",true);
   m_Gui->FileOpen (ID_MaterialsFileName,	"",	&m_MaterialsFileName, wildcard);
   m_Gui->Divider(2);
   //////////////////////////////////////////////////////////////////////////

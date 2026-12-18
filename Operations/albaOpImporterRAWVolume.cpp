@@ -130,7 +130,7 @@ void albaOpImporterRAWVolume::OpRun()
 	m_Gui = new albaGUI(this);
 
 	//dialog +++++++++++++++++++++++++++++++++++++++
-	m_Dialog = new albaGUIDialogPreview(_("Raw importer"), albaCLOSEWINDOW | albaRESIZABLE | albaUSEGUI | albaUSERWI);
+	m_Dialog = new albaGUIDialogPreview("Raw importer", albaCLOSEWINDOW | albaRESIZABLE | albaUSEGUI | albaUSERWI);
 
 	//Preview Pipeline ++++++++++++++++++++++++++++++
 	vtkNEW(m_Reader);
@@ -154,30 +154,30 @@ void albaOpImporterRAWVolume::OpRun()
 	//GUI +++++++++++++++++++++++++++++++++++++++++++
 	m_Gui->Show(true);
 	m_Gui->Divider(0);
-  albaString wildc = _("Raw data (*.raw)|*.raw|All files (*.*)|*.*");
-	m_Gui->FileOpen(ID_FILE,_("File"),&m_RawFile,wildc);
+  albaString wildc = "Raw data (*.raw)|*.raw|All files (*.*)|*.*";
+	m_Gui->FileOpen(ID_FILE,"File",&m_RawFile,wildc);
 
-  albaString endian_choices[2] = {_("Big Endian"),_("Little Endian")};
-  albaString scalar_choices[5] = {_("char"),_("short"),_("int"),_("float"),_("double")};
+  albaString endian_choices[2] = {"Big Endian","Little Endian"};
+  albaString scalar_choices[5] = {"char","short","int","float","double"};
 	m_Gui->Divider(0);
-	m_Gui->Combo(ID_BITS,_("Endian"),&m_Endian,2,endian_choices);
+	m_Gui->Combo(ID_BITS,"Endian",&m_Endian,2,endian_choices);
 	m_Gui->Combo(ID_SCALAR_TYPE,"Scalar type",&m_ScalarType,5,scalar_choices);
 	m_Gui->Bool(ID_SIGNED,"Signed",&m_Signed);
 
 	m_Gui->Divider(0);
-	m_Gui->Label(_("Dimensions (x,y,z)"));
+	m_Gui->Label("Dimensions (x,y,z)");
 	m_Gui->Vector(ID_DIM, "",m_DataDimemsion,1,10000); 
-  m_Gui->VectorN(ID_VOI_SLICES,_("Slices VOI"),m_SliceVOI,2,0,MAXINT,_("Define the range of slice to import."));
+  m_Gui->VectorN(ID_VOI_SLICES,"Slices VOI",m_SliceVOI,2,0,MAXINT,"Define the range of slice to import.");
 	
 	m_Gui->Divider(0);
-	m_Gui->Label(_("Spacing in mm/pixel (x,y,z)"));
+	m_Gui->Label("Spacing in mm/pixel (x,y,z)");
 	m_Gui->Vector(ID_SPC, "",m_DataSpacing,0.0000001, 100000,-1);
 
-	m_Gui->Button(ID_COORD,_("Load"),_("Z coord file"),_("Load the file for non regulary spaced raw volume"));
+	m_Gui->Button(ID_COORD,"Load","Z coord file","Load the file for non regulary spaced raw volume");
 
 	m_Gui->Divider(0);
-	m_Gui->Button(ID_GUESS,_("Guess"),_("Header size"));
-	m_Gui->Integer(ID_HEADER,_(" "),&m_FileHeader,0);
+	m_Gui->Button(ID_GUESS,"Guess","Header size");
+	m_Gui->Integer(ID_HEADER," ",&m_FileHeader,0);
 
 	//////////////////////////////////////////////////////////////////////////
 	m_Gui->Label("");
@@ -187,7 +187,7 @@ void albaOpImporterRAWVolume::OpRun()
 
 	//slice slider +++++++++++++++++++++++++++++++++++++++++++
   m_GuiSlider = new albaGUI(this);
-  m_SliceSlider = m_GuiSlider->Slider(ID_SLICE,_("Slice num"),&m_CurrentSlice,0);
+  m_SliceSlider = m_GuiSlider->Slider(ID_SLICE,"Slice num",&m_CurrentSlice,0);
 
   m_GuiSlider->Show(true);
   m_GuiSlider->Reparent(m_Dialog);
@@ -299,9 +299,9 @@ void albaOpImporterRAWVolume::	OnEvent(albaEventBase *alba_event)
       break;
 	    case ID_COORD:
 			{
-				wxString dir = albaGetLastUserFolder();
-				wxString wildc =_("Z_coordinates (*.txt)|*.txt");
-				wxString file = albaGetOpenFile(dir,wildc,_("Open Z coordinates file")).ToAscii();
+				albaString dir = albaGetLastUserFolder();
+				albaString wildc ="Z_coordinates (*.txt)|*.txt";
+				albaString file = albaGetOpenFile(dir,wildc,"Open Z coordinates file").GetCStr();
 				if(!file.IsEmpty())
 				{
 					m_CoordFile = file;
@@ -314,10 +314,9 @@ void albaOpImporterRAWVolume::	OnEvent(albaEventBase *alba_event)
 					char title[256];
 					f_in.getline(title,256);
 
-          if(strcmp(title,_("Z coordinates:"))!=0)
+          if(strcmp(title,"Z coordinates:")!=0)
 					{
-						wxMessageDialog dialog(NULL,_("This is not a Z coordinates file!"),"",wxOK|wxICON_ERROR);
-						dialog.ShowModal();
+						albaErrorMessage("This is not a Z coordinates file!");
 						f_in.close();
 						return;
 					}
@@ -334,8 +333,7 @@ void albaOpImporterRAWVolume::	OnEvent(albaEventBase *alba_event)
 
 					if(j!=m_DataDimemsion[2])
 					{
-						wxMessageDialog dialog(NULL,_("z dimension is not correct!"),"",wxOK|wxICON_ERROR);
-						dialog.ShowModal();
+						albaErrorMessage("z dimension is not correct!");
 						m_DataDimemsion[2]=j;
 						m_Gui->Update();
 					}
@@ -423,7 +421,7 @@ void albaOpImporterRAWVolume::UpdateReader()
 bool albaOpImporterRAWVolume::Import()
 //----------------------------------------------------------------------------
 {
-	albaGUIBusyInfo wait(_("Importing RAW data, please wait..."),m_TestMode);
+	albaGUIBusyInfo wait("Importing RAW data, please wait...",m_TestMode);
 
  	vtkALBASmartPointer<vtkImageReader> reader;
 	reader->SetFileName(m_RawFile);  
@@ -551,7 +549,7 @@ bool albaOpImporterRAWVolume::Import()
 		}
 		else
 		{
-			wxMessageBox(_("Some importing error occurred!!"), _("Warning!"));
+			albaWarningMessage("Some importing error occurred!!");
 			return false;
 		}
 		
@@ -570,7 +568,7 @@ bool albaOpImporterRAWVolume::Import()
 		}
 		else
 		{
-			wxMessageBox(_("Some importing error occurred!!"), _("Warning!"));
+			albaWarningMessage("Some importing error occurred!!");
 			return false;
 		}
 	}
@@ -579,9 +577,9 @@ bool albaOpImporterRAWVolume::Import()
 	tag_Nature.SetName("VME_NATURE");
 	tag_Nature.SetValue("NATURAL");
 
-	wxString name, ext, path;
-  wxFileName::SplitPath(m_RawFile.GetCStr(),&path,&name,&ext);
-  m_Output->SetName(name.ToAscii());
+	albaString name, ext, path;
+  albaSplitFileName(m_RawFile.GetCStr(), path, name, ext);
+  m_Output->SetName(name.GetCStr());
   m_Output->GetTagArray()->SetTag(tag_Nature);
   m_Output->ReparentTo(m_Input);
 	return true;

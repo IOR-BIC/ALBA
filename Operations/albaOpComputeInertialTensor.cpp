@@ -22,11 +22,11 @@
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
 
-wxString DENSITY_TAG_NAME = "DENSITY";
-
 using namespace std;
 
 #include "albaOpComputeInertialTensor.h"
+
+albaString DENSITY_TAG_NAME = "DENSITY";
 
 #include "albaGUIBusyInfo.h"
 
@@ -322,10 +322,10 @@ void albaOpComputeInertialTensor::CreateGui()
   m_Gui->Label("is not found in VME's tagArray.");
   m_Gui->Label("");
   m_Gui->Label("Default Density");
-  m_Gui->Double(-1,_(""),&m_DefaultDensity);
+  m_Gui->Double(-1,"",&m_DefaultDensity);
   m_Gui->Divider(0);
   m_Gui->Divider(0);  
-  m_Gui->Integer(ID_ACCURACY,_("Accuracy"),&m_Accuracy,0,100000);
+  m_Gui->Integer(ID_ACCURACY,"Accuracy",&m_Accuracy,0,100000);
   m_Gui->Divider(0);
 	m_Gui->Bool(ID_GEN_COM_LM, "Create Center of Mass Landmark", &m_GenerateCenterOfMassLM, 1);
 	m_Gui->Label("");
@@ -386,7 +386,7 @@ int albaOpComputeInertialTensor::ComputeLocalInertialTensor(albaVME* node, int c
   }
 
   // wx stuff
-  wxString str("Computing inertial tensor: surface ");
+  albaString str("Computing inertial tensor: surface ");
   str << current_node << "/" << n_of_nodes;
 
 	albaProgressBarHelper progressHelper;
@@ -644,9 +644,9 @@ int albaOpComputeInertialTensor::ComputeInertialTensorFromGroup()
 
   if (n_of_surfaces>0) 
   {
-    wxString s;
+    albaString s;
     s << "Found " << n_of_surfaces << " surfaces: applying operation on all of them ..";
-    albaLogMessage(s.ToAscii());
+    albaLogMessage(s.GetCStr());
   }
   else
   {
@@ -662,9 +662,9 @@ int albaOpComputeInertialTensor::ComputeInertialTensorFromGroup()
     if (childSurface != NULL)
     {
 	  
-	  wxString s;
+	  albaString s;
 	  s << "Computing Inertial tensor for: " << childSurface->GetName();
-	  albaLogMessage(s.ToAscii());      
+	  albaLogMessage(s.GetCStr());      
 	  ComputeLocalInertialTensor(childSurface,i+1,n_of_surfaces);
     }
   }
@@ -684,7 +684,7 @@ double albaOpComputeInertialTensor::GetDensity( albaVME* node)
 	double density = DENSITY_NOT_FOUND;
 
 	albaTagItem *densityTagItem = NULL;
-	densityTagItem = node->GetTagArray()->GetTag(DENSITY_TAG_NAME.ToAscii());
+	densityTagItem = node->GetTagArray()->GetTag(DENSITY_TAG_NAME.GetCStr());
 
 	if (densityTagItem != NULL)
 	{
@@ -703,10 +703,10 @@ double albaOpComputeInertialTensor::GetMass( albaVME* node)
 {
 	double mass = SURFACE_MASS_NOT_FOUND;
 
-	wxString massTagName = "SURFACE_MASS";
+	albaString massTagName = "SURFACE_MASS";
 
 	albaTagItem *massTagItem = NULL;
-	massTagItem = node->GetTagArray()->GetTag(massTagName.ToAscii());
+	massTagItem = node->GetTagArray()->GetTag(massTagName.GetCStr());
 
 	if (massTagItem != NULL)
 	{

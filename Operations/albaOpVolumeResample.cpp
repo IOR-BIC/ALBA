@@ -646,8 +646,8 @@ void albaOpVolumeResample::CreateGui()
   //m_Gui->Button(ID_VOLUME_4DBOUNDS,"VME 4D Bounds","","set the crop bounding box to the current VME 4D bounds");
   //m_Gui->Label("");
 
-	m_Gui->Bool(ID_SHOW_HANDLE,_("Show Handle"),&m_ShowHandle,1);
-	m_Gui->Bool(ID_SHOW_GIZMO_TRANSFORM,_("Show Gizmo Transform"),&m_ShowGizmoTransform,1);
+	m_Gui->Bool(ID_SHOW_HANDLE,"Show Handle",&m_ShowHandle,1);
+	m_Gui->Bool(ID_SHOW_GIZMO_TRANSFORM,"Show Gizmo Transform",&m_ShowGizmoTransform,1);
 
 	m_Gui->Label("ROI Selection",true);
 	m_Gui->Label("Resample Bounding Box Extent");
@@ -686,7 +686,7 @@ void albaOpVolumeResample::CreateGui()
   m_Gui->Label("");
   
   /*double range[2];
-  wxString str_range;
+  albaString str_range;
   m_Input->GetOutput()->GetVTKData()->GetScalarRange(range);
   str_range.Printf("[ %.3f , %.3f ]",range[0],range[1]);
   
@@ -863,8 +863,7 @@ void albaOpVolumeResample::OnEventThis(albaEventBase *alba_event)
       case ID_GUI_OK:
         if (!CheckSpacing())
         {
-          int answer = wxMessageBox( "Spacing values are too little and could generate memory problems - Continue?", "Warning", wxYES_NO, NULL);
-          if (answer == wxNO)
+          if (!albaAskYesNo("Spacing values are too little and could generate memory problems - Continue?", "Warning"))
           {
             break;
           }

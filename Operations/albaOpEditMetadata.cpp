@@ -53,7 +53,7 @@ albaOp(label)
   m_OldTagArray   = NULL;
   m_SelectedTag   = NULL;
 
-  m_TagName = _("Name");
+  m_TagName = "Name";
   m_TagType = albaOpEditMetadata::NUMERIC_TAG;
   m_TagMulteplicity   = 1;
   m_TagComponent      = 0;
@@ -117,17 +117,17 @@ void albaOpEditMetadata::OpRun()
 			SelectTag(m_MetadataList->GetString(0));
 		}
 
-		albaString tag_type[2] = { _("Numeric"),_("String") };
+		albaString tag_type[2] = { "Numeric","String" };
 
 		m_Gui->TwoButtons(ID_ADD_METADATA, ID_REMOVE_METADATA, "Add", "Remove");
 		m_Gui->Divider(2);
 		m_Gui->Label("Property", true);
-		m_Gui->String(ID_TAG_NAME, _("Name"), &m_TagName, "", false, false, false, 0.35);
-		m_Gui->Combo(ID_TAG_TYPE, _("Type"), &m_TagType, 2, tag_type, "", 0.35);
-		m_Gui->Integer(ID_TAG_MULTEPLICITY, _("Multep."), &m_TagMulteplicity, 1, MAXINT, "", false, 0.35);
-		m_Gui->Integer(ID_TAG_COMPONENT, _("Comp"), &m_TagComponent, 0, MAXINT, "", false, 0.35);
-		m_Gui->Double(ID_TAG_DOUBLE_VALUE, _("Num. value"), &m_TagValueAsDouble, MINDOUBLE, MAXDOUBLE, -1, "", false, 0.35);
-		m_Gui->String(ID_TAG_STRING_VALUE, _("String value"), &m_TagValueAsString, "", true, false, false, 0.35);
+		m_Gui->String(ID_TAG_NAME, "Name", &m_TagName, "", false, false, false, 0.35);
+		m_Gui->Combo(ID_TAG_TYPE, "Type", &m_TagType, 2, tag_type, "", 0.35);
+		m_Gui->Integer(ID_TAG_MULTEPLICITY, "Multep.", &m_TagMulteplicity, 1, MAXINT, "", false, 0.35);
+		m_Gui->Integer(ID_TAG_COMPONENT, "Comp", &m_TagComponent, 0, MAXINT, "", false, 0.35);
+		m_Gui->Double(ID_TAG_DOUBLE_VALUE, "Num. value", &m_TagValueAsDouble, MINDOUBLE, MAXDOUBLE, -1, "", false, 0.35);
+		m_Gui->String(ID_TAG_STRING_VALUE, "String value", &m_TagValueAsString, "", true, false, false, 0.35);
 
 		EnableWidgets();
 
@@ -147,7 +147,7 @@ void albaOpEditMetadata::SelectTag(const char *tag_name)
   m_SelectedTag = m_TagArray->GetTag(tag_name);
   if (m_SelectedTag == NULL)
   {
-    wxMessageBox(_("Try to select a not existing Tag!"), _("Warning"));
+    albaWarningMessage("Try to select a not existing Tag!");
     return;
   }
   m_TagName = m_SelectedTag->GetName();
@@ -186,8 +186,8 @@ void albaOpEditMetadata::OnEvent(albaEventBase *alba_event)
         int sel = m_MetadataList->GetSelection();
         if (sel >= 0)
         {
-          wxString tag_name = m_MetadataList->GetString(sel);
-          SelectTag(tag_name.ToAscii());
+          albaString tag_name = m_MetadataList->GetString(sel);
+          SelectTag(tag_name.GetCStr());
           m_Gui->Update();
         }
       }
@@ -210,13 +210,13 @@ void albaOpEditMetadata::OnEvent(albaEventBase *alba_event)
       break;
       case ID_TAG_MULTEPLICITY:
       {
-        int answere = wxYES;
+        bool answere = true;
         int num_comp = m_SelectedTag->GetNumberOfComponents();
         if (m_TagMulteplicity < num_comp)
         {
-          answere = wxMessageBox(_("You are reducing the number of components: you may lost previous data. \nAre you sure?"),_("Warning"), wxYES_NO);
+          answere = albaAskYesNo("You are reducing the number of components: you may lost previous data. \nAre you sure?", "Warning");
         }
-        if (answere == wxNO)
+        if (!answere)
         {
           m_TagMulteplicity = num_comp;
           m_Gui->Update();
@@ -316,7 +316,7 @@ void albaOpEditMetadata::AddNewTag(albaString &name)
 {
   int n = -1;
   m_TagName = name;
-  wxString new_name;
+  albaString new_name;
   new_name = m_TagName;
   m_TagType = albaOpEditMetadata::NUMERIC_TAG;
   m_TagMulteplicity   = 1;
@@ -325,12 +325,12 @@ void albaOpEditMetadata::AddNewTag(albaString &name)
   m_TagValueAsDouble  = 0.0;
 
   m_SelectedTag = new albaTagItem();
-  m_SelectedTag->SetName(new_name.ToAscii());
+  m_SelectedTag->SetName(new_name.GetCStr());
   m_SelectedTag->SetType(m_TagType+1);
   m_SelectedTag->SetNumberOfComponents(m_TagMulteplicity);
   m_SelectedTag->SetComponent(m_TagValueAsDouble,m_TagComponent);
   bool tag_present = false;
-  while (m_TagArray->IsTagPresent(new_name.ToAscii()))
+  while (m_TagArray->IsTagPresent(new_name.GetCStr()))
   {
     tag_present = true;
     new_name = m_TagName;
@@ -338,12 +338,12 @@ void albaOpEditMetadata::AddNewTag(albaString &name)
   }
   if (tag_present)
   {
-    wxString msg = _("Tag named ");
+    albaString msg = "Tag named ";
     msg << m_TagName.GetCStr();
     msg << " renamed in ";
     msg << new_name;
     msg <<" because already exists!";
-    wxMessageBox(msg, _("Warning"));
+    albaWarningMessage("%s", msg.GetCStr());
   }
   if(!m_TestMode)
     m_MetadataList->Insert(new_name, m_MetadataList->GetCount());

@@ -23,7 +23,6 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpExporterRaw.h"
-#include "wx/wxprec.h"
 #include "albaGUIBusyInfo.h"
 
 #include "albaDecl.h"
@@ -96,8 +95,8 @@ void albaOpExporterRAW::OpRun()
 	m_ProposedDirectory += ".raw";
 	if(!m_TestMode)
 	{
-		wxString wildc = "raw file (*.raw)|*.raw";
-		wxString file = albaGetSaveFile(m_ProposedDirectory,wildc).ToAscii(); 
+		albaString wildc = "raw file (*.raw)|*.raw";
+		albaString file = albaGetSaveFile(m_ProposedDirectory,wildc).GetCStr(); 
 		m_FileName = file;
 
 		//Crete GUI
@@ -133,9 +132,9 @@ void albaOpExporterRAW::OpDo()
 void albaOpExporterRAW::SaveVolume()
 //----------------------------------------------------------------------------
 {
-	wxString path,name,ext;
-	wxFileName::SplitPath(m_FileName.GetCStr(),&path,&name,&ext);
-	path+= _("\\");
+	albaString path,name,ext;
+	albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
+	path+= "\\";
 	
 	albaGUIBusyInfo wait("Please wait, working...",m_TestMode);
 	
@@ -155,12 +154,12 @@ void albaOpExporterRAW::SaveVolume()
 		vtkImageWriter *exporter = vtkImageWriter::New();
 		exporter->SetInputData(ImageData);
 
-		wxString prefix;
+		albaString prefix;
 
 		//if the data RAW are saved in a single file
 		if (m_SingleFile)
 		{
-			prefix = albaString::Format("%s%s_%dx%dx%d",path.ToAscii(),name.ToAscii(),xdim,ydim,zdim);
+			prefix = albaString::Format("%s%s_%dx%dx%d",path.GetCStr(),name.GetCStr(),xdim,ydim,zdim);
 			
 			exporter->SetFileDimensionality(3); 
 			exporter->SetFilePattern("%s.raw");					
@@ -170,13 +169,13 @@ void albaOpExporterRAW::SaveVolume()
 		//if the data RAW are saved in a different file for each slice
 		else 
 		{
-			prefix = albaString::Format("%s%s_%dx%d",path.ToAscii(),name.ToAscii(),xdim,ydim);
+			prefix = albaString::Format("%s%s_%dx%d",path.GetCStr(),name.GetCStr(),xdim,ydim);
 
 			exporter->SetFileDimensionality(2); // the writer will create a number of 2D images
 			exporter->SetFilePattern("%s_%04d.raw");
 		}
 		
-		char *c_prefix = (char*)( prefix.ToAscii()); 
+		char *c_prefix = (char*)( prefix.GetCStr()); 
 		exporter->SetFilePrefix(c_prefix);
 		exporter->Write();
 
@@ -187,7 +186,7 @@ void albaOpExporterRAW::SaveVolume()
 			vtkDirectory* directory;
 			vtkNEW(directory);
 
-			wxString name_file, old_name, new_name;
+			albaString name_file, old_name, new_name;
 
 			directory->Open(path);
 			int number_files = directory->GetNumberOfFiles();
@@ -197,18 +196,18 @@ void albaOpExporterRAW::SaveVolume()
 				name_file = directory->GetFile(i);
 				old_name = path + name_file;
 
-				if ((name_file.Find(name)) >= 0)
+				if ((name_file.FindFirst(name)) >= 0)
 				{
-					wxString numeration = name_file.AfterLast('_');
+					albaString numeration = name_file.AfterLast('_');
 		
 					numeration = numeration.BeforeFirst('.');
 					double val;
 
-					if (numeration.ToDouble(&val))
+					if (numeration.ToDouble(val))
 					{
 						val = val + m_Offset;
 						int value = (int)val;
-						wxString new_numeration;
+						albaString new_numeration;
 						new_numeration = albaString::Format("%04d",value);
 						name_file.Replace(numeration, new_numeration);	
 						new_name = path + name_file;
@@ -278,12 +277,12 @@ void albaOpExporterRAW::SaveVolume()
 			if(!m_TestMode)
 			{
 				//saving the z coordinates in a file
-        wxString proposed = albaGetLastUserFolder();
-				proposed += _("Z_coordinates_");
+        albaString proposed = albaGetLastUserFolder();
+				proposed += "Z_coordinates_";
 				proposed += m_Input->GetName();
-				proposed += _(".txt");
-				wxString wildc = _("txt file (*.txt)|*.txt");
-				wxString file = albaGetSaveFile(proposed,wildc).ToAscii();   
+				proposed += ".txt";
+				albaString wildc = "txt file (*.txt)|*.txt";
+				albaString file = albaGetSaveFile(proposed,wildc).GetCStr();   
 				nome = (file);
 				f_out.open(nome);
 			}
@@ -323,7 +322,7 @@ void albaOpExporterRAW::SaveVolume()
 			int a[3];
 			outputImage->GetDimensions(a);
 
-			wxString filename = albaString::Format("%s%s_%dx%dx%d.raw",path.ToAscii(),name.ToAscii(),xdim,ydim,zdim);							
+			albaString filename = albaString::Format("%s%s_%dx%dx%d.raw",path.GetCStr(),name.GetCStr(),xdim,ydim,zdim);							
 			exporter->SetFileName(filename);
 			exporter->SetFileDimensionality(3);
 
@@ -364,12 +363,12 @@ void albaOpExporterRAW::SaveVolume()
 			if(!m_TestMode)
 			{
 				//saving the z coordinates in a file
-        wxString proposed = albaGetLastUserFolder();
-				proposed += _("Z_coordinates_");
+        albaString proposed = albaGetLastUserFolder();
+				proposed += "Z_coordinates_";
 				proposed += m_Input->GetName();
-				proposed += _(".txt");
-				wxString wildc = _("txt file (*.txt)|*.txt");
-				wxString file = albaGetSaveFile(proposed,wildc).ToAscii();   
+				proposed += ".txt";
+				albaString wildc = "txt file (*.txt)|*.txt";
+				albaString file = albaGetSaveFile(proposed,wildc).GetCStr();   
 				nome = (file);
 				std::ofstream f_out;
 				f_out.open(nome);
@@ -420,7 +419,7 @@ void albaOpExporterRAW::SaveVolume()
 								
 				exporter->Modified();								
 								
-				wxString filename = albaString::Format("%s%s_%dx%d_%04d.raw",path.ToAscii(),name.ToAscii(),xdim,ydim,i);							
+				albaString filename = albaString::Format("%s%s_%dx%d_%04d.raw",path.GetCStr(),name.GetCStr(),xdim,ydim,i);							
 				exporter->SetFileName(filename);
 
 				exporter->Write();
@@ -434,7 +433,7 @@ void albaOpExporterRAW::SaveVolume()
 			if (m_Offset != 0)
 			{
 				vtkSmartPointer<vtkDirectory> directory;
-				wxString name_file, old_name, new_name;
+				albaString name_file, old_name, new_name;
 
 				directory->Open(path);
 				int number_files = directory->GetNumberOfFiles();
@@ -444,18 +443,18 @@ void albaOpExporterRAW::SaveVolume()
 					name_file = directory->GetFile(i);
 					old_name = path + name_file;
 
-					if ((name_file.Find(name)) >= 0)
+					if ((name_file.FindFirst(name)) >= 0)
 					{
-						wxString numeration = name_file.AfterLast('_');
+						albaString numeration = name_file.AfterLast('_');
 
 						numeration = numeration.BeforeFirst('.');
 						double val;
 
-						if (numeration.ToDouble(&val))
+						if (numeration.ToDouble(val))
 						{
 							val = val + m_Offset;
 							int value = (int)val;
-							wxString new_numeration;
+							albaString new_numeration;
 							new_numeration = albaString::Format("%04d",value);
 							name_file.Replace(numeration, new_numeration);	
 							new_name = path + name_file;

@@ -110,7 +110,7 @@ void albaOpVolumeUnion::OpRun()
 
 	if ( !(m_FirstVMEVolume->GetOutput()->GetVTKData()->IsA("vtkRectilinearGrid")) && !(m_FirstVMEVolume->GetOutput()->GetVTKData()->IsA("vtkImageData")) )
 	{
-		wxMessageBox("The input VME has not a VTK RectilinearGrid or ImageData data!");
+		albaMessage("The input VME has not a VTK RectilinearGrid or ImageData data!");
 		OpStop(OP_RUN_CANCEL);
 	}
 
@@ -187,7 +187,7 @@ void albaOpVolumeUnion::BuildVolumeUnion()
 
 	if( !(xaxixcomp || yaxixcomp || zaxixcomp) )
 	{
-		wxMessageBox("The two solids interpenetrate each other!");
+		albaMessage("The two solids interpenetrate each other!");
 	}
 
 	//Input data for the probe filter operation
@@ -450,7 +450,7 @@ void albaOpVolumeUnion::CreateGui()
 
 	m_Gui->Label("");
 	m_Gui->Label("Choose the volume for the union operation");
-	m_Gui->Button(ID_VOL_SELECT, _("Choose"), "", _("Choose the volume for the union operation"));
+	m_Gui->Button(ID_VOL_SELECT, "Choose", "", "Choose the volume for the union operation");
 
 	m_Gui->Label("");
 
@@ -467,7 +467,7 @@ void albaOpVolumeUnion::CreateGui()
 	m_resolutionXYZ[0] = dimXYZ[0];
 	m_resolutionXYZ[1] = dimXYZ[1];
 	m_resolutionXYZ[2] = dimXYZ[2];
-	m_Gui->VectorN(ID_RESOLUTION, _("Resolution"), m_resolutionXYZ, 3, 30, 1000);
+	m_Gui->VectorN(ID_RESOLUTION, "Resolution", m_resolutionXYZ, 3, 30, 1000);
 
 	m_Gui->Label("");
 
@@ -476,7 +476,7 @@ void albaOpVolumeUnion::CreateGui()
 	m_spacingXYZ[0] = (fabs(m_bounds[1] - m_bounds[0]))/(m_resolutionXYZ[0]-1.);
 	m_spacingXYZ[1] = (fabs(m_bounds[3] - m_bounds[2]))/(m_resolutionXYZ[1]-1.);
 	m_spacingXYZ[2] = (fabs(m_bounds[5] - m_bounds[4]))/(m_resolutionXYZ[2]-1.);
-    m_Gui->VectorN(ID_SPACING, _("Spacing"), m_spacingXYZ, 3, 1.e-08, 10000,4,"The spacing is computed as the ratio between the length side and the resolution");
+    m_Gui->VectorN(ID_SPACING, "Spacing", m_spacingXYZ, 3, 1.e-08, 10000,4,"The spacing is computed as the ratio between the length side and the resolution");
 	m_Gui->Enable(ID_SPACING,false);
 
 	m_Gui->Label("");
@@ -506,12 +506,12 @@ void albaOpVolumeUnion::OnEvent(albaEventBase *alba_event)
 					if(selOK) {
 						if ( !(m_SecondVMEVolume->GetOutput()->GetVTKData()->IsA("vtkRectilinearGrid")) && !(m_SecondVMEVolume->GetOutput()->GetVTKData()->IsA("vtkImageData")) )
 						{
-							wxMessageBox("The second input VME has not a VTK RectilinearGrid or ImageData data!");
+							albaMessage("The second input VME has not a VTK RectilinearGrid or ImageData data!");
 							OpStop(OP_RUN_CANCEL);
 						}
 					    if(m_Input == m_SecondVMEVolume)
 					    {
-					 	     albaMessage(_("Can't operate over the same VME"));
+					 	     albaMessage("Can't operate over the same VME");
 						     return;
 					    }
 					    m_vme_is_selected = true;
@@ -573,7 +573,7 @@ void albaOpVolumeUnion::OnEvent(albaEventBase *alba_event)
 				break;
 			case ID_OK:
 				    if(!m_vme_is_selected) {
-						wxMessageBox("Please select the second volume for the volume union operation!");
+						albaMessage("Please select the second volume for the volume union operation!");
 						break;
 					}
 					BuildVolumeUnion();

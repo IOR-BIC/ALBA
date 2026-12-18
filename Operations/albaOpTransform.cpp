@@ -846,16 +846,16 @@ void albaOpTransform::LoadFrom()
 //----------------------------------------------------------------------------
 void albaOpTransform::LoadFromFile()
 {
-	wxString proposed = albaGetLastUserFolder();
-	wxString wildc = "ASCII CSV file (*.csv)|*.csv";
-	wxString f = albaGetOpenFile(proposed, wildc).ToAscii();
+	albaString proposed = albaGetLastUserFolder();
+	albaString wildc = "ASCII CSV file (*.csv)|*.csv";
+	albaString f = albaGetOpenFile(proposed, wildc).GetCStr();
 
 	albaMatrix loadmatrix;
 
 	if (!f.IsEmpty())
 	{
 		FILE *inFile;
-		inFile = albaTryOpenFile(f.ToAscii(), "r");
+		inFile = albaTryOpenFile(f.GetCStr(), "r");
 		if (inFile == NULL)
 		{
 			albaMessage("Error: cloud not open file!");
@@ -890,16 +890,16 @@ void albaOpTransform::LoadFromFile()
 //----------------------------------------------------------------------------
 void albaOpTransform::SaveToFile()
 {
-	wxString proposed = albaGetLastUserFolder();
+	albaString proposed = albaGetLastUserFolder();
 	proposed += m_Input->GetName();
 	proposed += "_matrix.csv";
-	wxString wildc = "ASCII CSV file (*.csv)|*.csv";
-	wxString f = albaGetSaveFile(proposed, wildc).ToAscii();
+	albaString wildc = "ASCII CSV file (*.csv)|*.csv";
+	albaString f = albaGetSaveFile(proposed, wildc).GetCStr();
 
 	if (!f.IsEmpty())
 	{
 		FILE *outFile;
-		outFile = albaTryOpenFile(f.ToAscii(), "w");
+		outFile = albaTryOpenFile(f.GetCStr(), "w");
 		if (outFile==NULL)
 		{
 			albaMessage("Error: cloud not open file!");

@@ -49,18 +49,6 @@
 #include "vtkDataWriter.h"
 
 //----------------------------------------------------------------------------
-// Split a file name in folder, name without extension and extension
-static void SplitFileName(const char *fileName, albaString &path, albaString &name, albaString &ext)
-{
-	std::string file = fileName;
-	size_t slash = file.find_last_of("/\\");
-	path = slash == std::string::npos ? "" : file.substr(0, slash).c_str();
-	std::string fullName = slash == std::string::npos ? file : file.substr(slash + 1);
-	size_t dot = fullName.find_last_of('.');
-	name = fullName.substr(0, dot).c_str();
-	ext = dot == std::string::npos ? "" : fullName.substr(dot + 1).c_str();
-}
-//----------------------------------------------------------------------------
 // Return the current date and time as dd/mm/yyyy hh:mm:ss
 static albaString GetDateAndTime()
 {
@@ -163,7 +151,7 @@ void albaVMEManager::RemoveTempDirectory()
       dir.Load(m_TmpDir);
       for (int i = 0; i < dir.GetNumberOfFiles(); i++)
         albaRemoveFile(m_TmpDir + "/" + dir.GetFile(i));
-      albaRmdir(m_TmpDir);
+      albaRemoveDir(m_TmpDir);
     }
     m_TmpDir = "";
   }
@@ -273,7 +261,7 @@ int albaVMEManager::MSFOpen(albaString filename)
   albaString unixname = filename;
   
   albaString path, name, ext;
-  SplitFileName(filename, path, name, ext);
+  albaSplitFileName(filename, path, name, ext);
   ext.ToLower();
 
 	if(ext == "z" + m_MsfFileExtension) 
@@ -389,7 +377,7 @@ const char *albaVMEManager::ZIPOpen(albaString filename)
   albaString base = zip_cache + "/albaZip";
   for (int i = 0; albaDirExists(zip_cache = albaString::Format("%s%d", base.GetCStr(), i)); i++);
   zip_cache.ParsePathName();
-  albaMkdir(zip_cache);
+  albaCreateDir(zip_cache);
   m_TmpDir = zip_cache;
 
   std::vector<albaString> files = albaZipArchive::ExtractAll(m_ZipFile, m_TmpDir);
@@ -403,7 +391,7 @@ const char *albaVMEManager::ZIPOpen(albaString filename)
   for (int i = 0; i < files.size(); i++)
   {
     albaString path, name, ext;
-    SplitFileName(files[i], path, name, ext);
+    albaSplitFileName(files[i], path, name, ext);
     ext.ToLower();
     if (ext == m_MsfFileExtension)
       m_MSFFile = files[i]; // the extracted msf
@@ -459,7 +447,7 @@ bool albaVMEManager::MakeZip(const albaString &zipname, std::vector<albaString> 
     std::vector<char> data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 
     albaString path, name, ext;
-    SplitFileName(files[i], path, name, ext);
+    albaSplitFileName(files[i], path, name, ext);
     albaString entryName = name + "." + ext;
     if (!zip.AddEntry(entryName, data.data(), (unsigned long)data.size())) // put the file inside the archive
       return false;
@@ -491,13 +479,13 @@ int albaVMEManager::MSFSave(int legacy_mode)
       return ALBA_ERROR;
    
     albaString path, name, ext, file_dir;
-    SplitFileName(file, path, name, ext);
+    albaSplitFileName(file, path, name, ext);
 
 		if (!albaFileExists(file))
 		{
 			file_dir = path + "/" + name;  //Put the file in a folder with the same name
 			if (!albaDirExists(file_dir))
-				albaMkdir(file_dir);
+				albaCreateDir(file_dir);
 
 			albaString lowerExt = ext;
 			lowerExt.ToLower();

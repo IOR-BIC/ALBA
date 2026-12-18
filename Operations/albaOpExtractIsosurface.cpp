@@ -315,9 +315,9 @@ void albaOpExtractIsosurface::CreateOpDialog()
 
   wxCheckBox *chk_slice = new wxCheckBox(m_Dialog, ID_VIEW_SLICE,       "Slice", p, wxSize(80,20));
   wxCheckBox *chk_opt =   new wxCheckBox(m_Dialog, ID_OPTIMIZE_CONTOUR, "Optimize", p, wxSize(80,20));
-	wxCheckBox *chk_clean =   new wxCheckBox(m_Dialog, ID_CLEAN,_("Clean"), p, wxSize(80,20));
-	wxCheckBox *chk_triangulate =   new wxCheckBox(m_Dialog, ID_TRIANGULATE, _("Triangulate"), p, wxSize(80,20));
-	wxCheckBox *chk_connect = new wxCheckBox(m_Dialog, ID_CONNECTIVITY, _("Connectivity"), p, wxSize(80, 20));
+	wxCheckBox *chk_clean =   new wxCheckBox(m_Dialog, ID_CLEAN,"Clean", p, wxSize(80,20));
+	wxCheckBox *chk_triangulate =   new wxCheckBox(m_Dialog, ID_TRIANGULATE, "Triangulate", p, wxSize(80,20));
+	wxCheckBox *chk_connect = new wxCheckBox(m_Dialog, ID_CONNECTIVITY, "Connectivity", p, wxSize(80, 20));
 	//  wxCheckBox *b_grid  = new wxCheckBox(m_Dialog, ID_GRID,         "show/hide grid", p, wxSize(80,20));
 
   albaGUIButton  *b_fit =    new albaGUIButton(m_Dialog, ID_FIT,    "Reset camera", p,wxSize(80,20));
@@ -703,7 +703,7 @@ void albaOpExtractIsosurface::OnEvent(albaEventBase *alba_event)
         }
         else
         {
-          wxMessageBox("Invalid picked point!!", "Warning");
+          albaWarningMessage("Invalid picked point!!");
         }
       }
       break;
@@ -807,7 +807,7 @@ void albaOpExtractIsosurface::UpdateSlice()
 void albaOpExtractIsosurface::ExtractSurface()
 {
 
-  albaGUIBusyInfo wait(_("Extracting Isosurface: please wait ..."), m_TestMode);
+  albaGUIBusyInfo wait("Extracting Isosurface: please wait ...", m_TestMode);
 
 
 	if (m_NumberOfContours > 1)
@@ -874,15 +874,15 @@ void albaOpExtractIsosurface::ExtractSurface()
 
   if (surface == NULL)
   {
-    wxMessageBox(_("Operation out of memory"));
+    albaMessage("Operation out of memory");
     return;
   }
 
-  wxString name = albaString::Format("%s Isosurface %g", m_Input->GetName(), m_IsoValue);
+  albaString name = albaString::Format("%s Isosurface %g", m_Input->GetName(), m_IsoValue);
 
   albaVMESurface* vme_surf;
   albaNEW(vme_surf);
-  vme_surf->SetName(name.ToAscii());
+  vme_surf->SetName(name.GetCStr());
   //vme_surf->SetDataByDetaching(surface,0);
   vme_surf->SetData(surface, 0);
   vme_surf->GetOutput()->Update();

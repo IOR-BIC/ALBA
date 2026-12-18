@@ -129,22 +129,22 @@ void albaOpDecomposeTimeVarVME::ModeGui()
     m_GuiInterval = new albaGUI(this);
     m_GuiPeriodicity = new albaGUI(this);
     
-    m_GuiFrames->Button(ID_INSERT_FRAME, _("Add timestamp"), "", _("Add a timestamp"));
-    m_GuiFrames->Button(ID_REMOVE_FRAME, _("Remove timestamp"), "", _("Remove a timestamp"));
+    m_GuiFrames->Button(ID_INSERT_FRAME, "Add timestamp", "", "Add a timestamp");
+    m_GuiFrames->Button(ID_REMOVE_FRAME, "Remove timestamp", "", "Remove a timestamp");
 
     double min = 0;
-    m_GuiFrames->Double(ID_FRAME, _("Timestamp"), &m_Frame, min);
+    m_GuiFrames->Double(ID_FRAME, "Timestamp", &m_Frame, min);
 
-    m_FramesListBox =  m_GuiFrames->ListBox(ID_LIST_FRAMES,_("List"),60,_("Chose label to visualize"));
+    m_FramesListBox =  m_GuiFrames->ListBox(ID_LIST_FRAMES,"List",60,"Chose label to visualize");
   
-    m_GuiInterval->Double(CHANGE_VALUE_INTERVAL, _("From"), &m_IntervalFrom, min );
-    m_GuiInterval->Double(CHANGE_VALUE_INTERVAL, _("To"), &m_IntervalTo, min, m_NumberFrames);
+    m_GuiInterval->Double(CHANGE_VALUE_INTERVAL, "From", &m_IntervalFrom, min );
+    m_GuiInterval->Double(CHANGE_VALUE_INTERVAL, "To", &m_IntervalTo, min, m_NumberFrames);
 
-    m_GuiPeriodicity->Integer(CHANGE_VALUE_PERIODICITY, _("Period"), &m_Periodicity, min, m_NumberFrames);
+    m_GuiPeriodicity->Integer(CHANGE_VALUE_PERIODICITY, "Period", &m_Periodicity, min, m_NumberFrames);
 
-    m_RollOutFrames = m_Gui->RollOut(ID_ROLLOUT_FRAMES,_("Timestamps mode"), m_GuiFrames, false);
-    m_RollOutInterval = m_Gui->RollOut(ID_ROLLOUT_INTERVAL,_("Interval mode"), m_GuiInterval, false);
-    m_RollOutPeriodicity = m_Gui->RollOut(ID_ROLLOUT_PERIODICITY,_("Periodicity mode"), m_GuiPeriodicity, false);
+    m_RollOutFrames = m_Gui->RollOut(ID_ROLLOUT_FRAMES,"Timestamps mode", m_GuiFrames, false);
+    m_RollOutInterval = m_Gui->RollOut(ID_ROLLOUT_INTERVAL,"Interval mode", m_GuiInterval, false);
+    m_RollOutPeriodicity = m_Gui->RollOut(ID_ROLLOUT_PERIODICITY,"Periodicity mode", m_GuiPeriodicity, false);
 
     m_Gui->OkCancel();
     m_Gui->Divider();
@@ -192,7 +192,7 @@ void albaOpDecomposeTimeVarVME::OnEvent(albaEventBase *alba_event)
         }
         else
         {
-          wxMessageBox( _("Frame already inserted"), _("Error"), wxOK | wxICON_ERROR  ); 
+          albaErrorMessage("Frame already inserted"); 
           return;
         }
       }
@@ -348,7 +348,7 @@ int albaOpDecomposeTimeVarVME::UpdateFrames()
           {
             char errorMessage[50];
             sprintf(errorMessage, "Frame %s is outside timestamps bounds!", frame.GetCStr());
-            wxMessageBox( errorMessage, _("Warning"), wxOK | wxICON_ERROR  ); 
+            albaErrorMessage("%s", errorMessage); 
           }
           CreateStaticVME(timeSt);
         }
@@ -363,7 +363,7 @@ int albaOpDecomposeTimeVarVME::UpdateFrames()
     {
       if (m_IntervalTo < m_IntervalFrom)
       {
-        wxMessageBox( _("Not valid interval"), _("Error"), wxOK | wxICON_ERROR  ); 
+        albaErrorMessage("Not valid interval"); 
         return ALBA_ERROR;
       }
 
@@ -408,7 +408,7 @@ int albaOpDecomposeTimeVarVME::UpdateFrames()
       //Check if period is valid
       if(m_Periodicity == 0 || m_Periodicity == kframes.size())
       {
-        wxMessageBox( _("Not valid period"), _("Error"), wxOK | wxICON_ERROR  ); 
+        albaErrorMessage("Not valid period"); 
         return ALBA_ERROR;
       }
 

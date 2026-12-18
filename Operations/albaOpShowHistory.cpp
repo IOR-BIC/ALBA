@@ -28,7 +28,6 @@
 #include "albaGUIDialog.h"
 #include "albaPics.h"
 #include "wx/msw/listctrl.h"
-#include "wx/tokenzr.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpShowHistory);
@@ -41,7 +40,7 @@ enum HISTORY_ID
 class albaHistoryGUIDialog : public albaGUIDialog
 {
 public:
-	albaHistoryGUIDialog(const wxString& title, long style = albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE, albaObserver *listener = NULL) :albaGUIDialog(title, style, listener)
+	albaHistoryGUIDialog(const albaString& title, long style = albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE, albaObserver *listener = NULL) :albaGUIDialog(title.GetCStr(), style, listener)
 	{
 		m_Listcrtl = NULL;
 	};
@@ -102,16 +101,16 @@ bool albaOpShowHistory::InternalAccept(albaVME*node)
 }
 
 //----------------------------------------------------------------------------
-void albaOpShowHistory::InsertItem(const wxString& date, const wxString& vme, const wxString& type, const wxString& op, const wxString& app)
+void albaOpShowHistory::InsertItem(const albaString& date, const albaString& vme, const albaString& type, const albaString& op, const albaString& app)
 {
 	
 	 
 	
-	long index = m_ListCtrl->InsertItem(m_ListCtrl->GetItemCount() , date);
-	m_ListCtrl->SetItem(index, 1, vme);
-	m_ListCtrl->SetItem(index, 2, type);
-	m_ListCtrl->SetItem(index, 3, op);
-	m_ListCtrl->SetItem(index, 4, app);
+	long index = m_ListCtrl->InsertItem(m_ListCtrl->GetItemCount(), date.GetCStr());
+	m_ListCtrl->SetItem(index, 1, vme.GetCStr());
+	m_ListCtrl->SetItem(index, 2, type.GetCStr());
+	m_ListCtrl->SetItem(index, 3, op.GetCStr());
+	m_ListCtrl->SetItem(index, 4, app.GetCStr());
 
 	m_ListCtrl->SetItemData(index, index);
 }
@@ -125,11 +124,11 @@ int wxCALLBACK albaOpShowHistory::SortCallback(wxIntPtr item1, wxIntPtr item2, w
 	long id1 = lc->FindItem(-1, item1);
 	long id2 = lc->FindItem(-1, item2);
 
-	wxString text1 = lc->GetItemText(id1, frame->m_SortColumn);
-	wxString text2 = lc->GetItemText(id2, frame->m_SortColumn);
-	int cmp = text1.Cmp(text2); // Lexical comparison
+	albaString text1 = lc->GetItemText(id1, frame->m_SortColumn);
+	albaString text2 = lc->GetItemText(id2, frame->m_SortColumn);
+	int cmp = text1.Compare(text2); // Lexical comparison
 
-	//albaLogMessage("colA:%d, colB:%d, textA:%s, textB:%s, cmp=%d", item1, item2, text1.ToAscii(), text2.ToAscii(), cmp);
+	//albaLogMessage("colA:%d, colB:%d, textA:%s, textB:%s, cmp=%d", item1, item2, text1.GetCStr(), text2.GetCStr(), cmp);
 
 	return frame->m_SortAscending ? cmp : -cmp;
 }
@@ -171,27 +170,27 @@ void albaOpShowHistory::OnResize(wxSizeEvent& event)
 }
 
 //----------------------------------------------------------------------------
-wxString albaOpShowHistory::ReformatDateTime(const wxString& input)
+albaString albaOpShowHistory::ReformatDateTime(const albaString& input)
 {
 	// Split into date and time
-	wxArrayString parts = wxStringTokenize(input, " ");
+	std::vector<albaString> parts = input.Tokenize(" ");
 	if (parts.size() != 2)
 		return input;
 
-	wxString date = parts[0];
-	wxString time = parts[1];
+	albaString date = parts[0];
+	albaString time = parts[1];
 
 	// Split date into day/month/year
-	wxArrayString dateParts = wxStringTokenize(date, "/");
+	std::vector<albaString> dateParts = date.Tokenize("/");
 	if (dateParts.size() != 3)
 		return input;
 
-	wxString day = dateParts[0];
-	wxString month = dateParts[1];
-	wxString year = dateParts[2];
+	albaString day = dateParts[0];
+	albaString month = dateParts[1];
+	albaString year = dateParts[2];
 
 	// Return reformatted string
-	return wxString::Format("%s/%s/%s %s", year, month, day, time);
+	return albaString::Format("%s/%s/%s %s", year.GetCStr(), month.GetCStr(), day.GetCStr(), time.GetCStr());
 }
 
 //----------------------------------------------------------------------------
@@ -200,7 +199,7 @@ void albaOpShowHistory::OpRun()
 	// Create Dialog
 	if (m_Dialog == NULL)
 	{
-		wxString title = wxString::Format("%s History", m_Input->GetName());
+		albaString title = albaString::Format("%s History", m_Input->GetName());
 
 		m_Dialog = new albaHistoryGUIDialog(title, albaRESIZABLE | albaCLOSEWINDOW);
 		
@@ -277,15 +276,15 @@ void albaOpShowHistory::AddToList(albaVME * vme, bool recursive)
 
 				for (int i = 0; i < at->m_TraceabilityVector.size(); i++)
 				{
-					wxString date = at->m_TraceabilityVector[i].m_Date;
-					wxString type = at->m_TraceabilityVector[i].m_TrialEvent;
-					wxString vmeName = vmeList[vmeNum]->GetName();
-					wxString operation = at->m_TraceabilityVector[i].m_OperationName;
-					wxString textParam = at->m_TraceabilityVector[i].m_Parameters;
+					albaString date = at->m_TraceabilityVector[i].m_Date;
+					albaString type = at->m_TraceabilityVector[i].m_TrialEvent;
+					albaString vmeName = vmeList[vmeNum]->GetName();
+					albaString operation = at->m_TraceabilityVector[i].m_OperationName;
+					albaString textParam = at->m_TraceabilityVector[i].m_Parameters;
 					if (!textParam.IsEmpty())
 						operation += "(" + textParam + ")";
 
-					wxString app = at->m_TraceabilityVector[i].m_AppStamp;
+					albaString app = at->m_TraceabilityVector[i].m_AppStamp;
 					app += " " + at->m_TraceabilityVector[i].m_BuildNum;
 
 					InsertItem(ReformatDateTime(date), vmeName, type, operation, app);

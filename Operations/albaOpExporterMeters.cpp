@@ -119,7 +119,7 @@ void albaOpExporterMeters::CreateGui()
   albaString choises[4]={"Selected Meter","Classic Meters","Wrapped Meters", "All Meters"};
 
   m_Gui = new albaGUI(this);
-  m_Gui->Label(_("Export:"),true);
+  m_Gui->Label("Export:",true);
   m_Gui->Bool(ID_SUBTREE_EXPORT_METERS, "only subtree", &m_SubTreeExportMeter,1);
   m_Gui->Radio(ID_CHOOSE_EXPORT_VME,"",&m_ExportRadio,4,choises);
   //m_Gui->FileSave(ID_CHOOSE_FILENAME,"stl file", &m_File, wildc,"Save As...");
@@ -185,7 +185,7 @@ void albaOpExporterMeters::Export()
   m_OutputFile.open(m_File, std::ios::out);
 
   if (m_OutputFile.fail()) {
-    wxMessageBox("Error opening configuration file");
+    albaMessage("Error opening configuration file");
     return ;
   }
 
@@ -456,7 +456,7 @@ bool albaOpExporterMeters::ControlExportChoose()
       control = (albaVMEMeter::SafeDownCast(m_Input) || albaVMEWrappedMeter::SafeDownCast(m_Input));
       if(control == false)
       {
-        wxMessageBox("Current Vme is not a meter");
+        albaMessage("Current Vme is not a meter");
         m_ExportRadio = VME_ALL_METERS;
       }
     }

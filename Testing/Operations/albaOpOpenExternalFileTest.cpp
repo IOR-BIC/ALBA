@@ -26,6 +26,7 @@
 
 #include "albaOpOpenExternalFileTest.h"
 #include "albaOpOpenExternalFile.h"
+#include "albaGUIDecl.h"
 #include "albaOpImporterExternalFile.h"
 #include "albaVMEFactory.h"
 #include "albaString.h"
@@ -75,7 +76,7 @@ void albaOpOpenExternalFileTest::TestImporter()
 
   //wait for application to open the file and then kill the application
   Sleep(500);
-  wxKill(pid);
+  albaKillProcess(pid);
   
   albaDEL(externalFile);
   albaDEL(importer);

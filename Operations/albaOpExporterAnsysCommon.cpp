@@ -53,7 +53,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "vtkTransformFilter.h"
 
 
-#include "wx/stdpaths.h"
 
 //----------------------------------------------------------------------------
 albaCxxAbstractTypeMacro(albaOpExporterAnsysCommon); 
@@ -77,8 +76,8 @@ void albaOpExporterAnsysCommon::OnOK()
 
   m_AnsysOutputFileNameFullPath = "";
 
-  wxString f;
-  f = albaGetSaveFile("",wildcard).ToAscii(); 
+  albaString f;
+  f = albaGetSaveFile("",wildcard).GetCStr(); 
   if(!f.IsEmpty())
   {
     m_AnsysOutputFileNameFullPath = f;

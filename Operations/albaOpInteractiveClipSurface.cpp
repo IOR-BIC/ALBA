@@ -239,12 +239,12 @@ void albaOpInteractiveClipSurface::CreateGui()
 	m_Gui->Divider();
 	albaString clip_by_choices[2] = {"surface","implicit function"};
 
-	m_Gui->Combo(ID_CLIP_BY,_("clip by"),&m_ClipModality,2,clip_by_choices);
+	m_Gui->Combo(ID_CLIP_BY,"clip by",&m_ClipModality,2,clip_by_choices);
   m_Gui->Divider(2);
 
-  m_Gui->Bool(ID_USE_GIZMO,_("use gizmo"),&m_UseGizmo,1);
+  m_Gui->Bool(ID_USE_GIZMO,"use gizmo",&m_UseGizmo,1);
 	albaString gizmo_name[3] = {"translate","rotate","scale"};
-	m_Gui->Combo(ID_CHOOSE_GIZMO,_("gizmo"),&m_GizmoType,3,gizmo_name);
+	m_Gui->Combo(ID_CHOOSE_GIZMO,"gizmo",&m_GizmoType,3,gizmo_name);
   
   m_Gui->AddGui(m_GizmoTranslate->GetGui());
   m_Gui->AddGui(m_GizmoRotate->GetGui());
@@ -260,11 +260,11 @@ void albaOpInteractiveClipSurface::CreateGui()
   m_Gui->AddGui(m_CASH->GetGui());
   m_CASH->EnableWidgets(false);
   m_Gui->Divider();
-	m_Gui->Button(ID_CHOOSE_SURFACE,_("clipper surface"));
-	m_Gui->Bool(ID_CLIP_INSIDE,_("reverse clipping"),&m_ClipInside,1);
+	m_Gui->Button(ID_CHOOSE_SURFACE,"clipper surface");
+	m_Gui->Bool(ID_CLIP_INSIDE,"reverse clipping",&m_ClipInside,1);
 	
-  m_Gui->Button(ID_CLIP,_("clip"));
-	m_Gui->Button(ID_UNDO,_("undo"));
+  m_Gui->Button(ID_CLIP,"clip");
+	m_Gui->Button(ID_UNDO,"undo");
   m_Gui->OkCancel();
 
   GuiEnable();
@@ -283,8 +283,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 		{
     case ID_CHOOSE_CONSTRAINT_VME:
       {
-        int result = wxMessageBox("the current position will be reset: continue?","Warning", wxOK|wxCANCEL);
-        if (result == wxOK)
+        if (albaAskYesNo("the current position will be reset: continue?", "Warning"))
         {
           // continue and change constraint...
         } 
@@ -292,7 +291,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
         {
           return;
         }
-        albaVME *vme = GetLogicManager()->ChooseVME(_("Choose Constrain"), &albaOpInteractiveClipSurface::ConstrainAccept);
+        albaVME *vme = GetLogicManager()->ChooseVME("Choose Constrain", &albaOpInteractiveClipSurface::ConstrainAccept);
         if(vme != NULL)
         {
           OnChooseConstrainVme(vme);
@@ -357,7 +356,7 @@ void albaOpInteractiveClipSurface::OnEventThis(albaEventBase *alba_event)
 				int clip_result = Clip();
 				if (clip_result == ALBA_ERROR)
 				{
-					wxMessageBox("Error while clipping surface!!", "Clipping Error");
+					albaErrorMessage("Error while clipping surface!!");
 				}
 				GetViewManager()->CameraUpdate();
 			}

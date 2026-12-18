@@ -258,8 +258,8 @@ int appLogic::FileOpen(const char *file_to_open)
 		}
 		else
 		{
-			wxString lastFolder = albaGetLastUserFolder().ToAscii();
-			file = albaGetOpenFile(lastFolder, wildc).ToAscii();
+			wxString lastFolder = albaGetLastUserFolder().GetCStr();
+			file = albaGetOpenFile(lastFolder, wildc).GetCStr();
 		}
 
 		if (file.IsEmpty())

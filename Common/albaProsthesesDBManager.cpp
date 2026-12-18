@@ -74,7 +74,7 @@ albaProsthesesDBManager::albaProsthesesDBManager()
 	m_DBDir += "\\ProsthesesDB\\";
 
 	if(!albaDirExists(m_DBDir.GetCStr()))
-		albaMkdir(m_DBDir.GetCStr());
+		albaCreateDir(m_DBDir.GetCStr());
 
 	m_DBFilename = m_DBDir + "ProsthesesDB.xml";
 

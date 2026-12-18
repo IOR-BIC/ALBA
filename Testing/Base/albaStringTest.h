@@ -26,6 +26,11 @@ class albaStringTest : public albaTest
   CPPUNIT_TEST( Test );
   CPPUNIT_TEST( TestToLower );
   CPPUNIT_TEST( TestTokenize );
+  CPPUNIT_TEST( TestFindChr );
+  CPPUNIT_TEST( TestToUpper );
+  CPPUNIT_TEST( TestToDouble );
+  CPPUNIT_TEST( TestAfterAndBefore );
+  CPPUNIT_TEST( TestReplaceSubstring );
   CPPUNIT_TEST_SUITE_END();
 
   protected:
@@ -34,6 +39,11 @@ class albaStringTest : public albaTest
 
     void TestToLower();
     void TestTokenize();
+    void TestFindChr();
+    void TestToUpper();
+    void TestToDouble();
+    void TestAfterAndBefore();
+    void TestReplaceSubstring();
 };
 
 #endif

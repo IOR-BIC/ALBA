@@ -128,14 +128,14 @@ void albaOpImageCalibration::CreateGui()
 
 	albaString unitChoices[2] =	{ "Cm", "Inches" };
 
-	m_Gui->Radio(ID_ITERATOR, _("Iterator"), &m_SelectedIterator, 4, iteratorChoices);
+	m_Gui->Radio(ID_ITERATOR, "Iterator", &m_SelectedIterator, 4, iteratorChoices);
 	m_Gui->Label("");
 
-	m_Gui->Radio(ID_UNITS, _("Units"), &m_Units, 2, unitChoices);
+	m_Gui->Radio(ID_UNITS, "Units", &m_Units, 2, unitChoices);
 
-	m_Gui->Double(ID_DISTANCE, _("Distance"), &m_Distance, 0.0, 1000000.0);
-	m_Gui->Double(ID_DIAMETER, _("Diameter"), &m_Diameter, 0.0, 1000000.0);
-	m_Gui->Double(ID_RADIUS, _("Radius"), &m_Radius, 0.0, 1000000.0);
+	m_Gui->Double(ID_DISTANCE, "Distance", &m_Distance, 0.0, 1000000.0);
+	m_Gui->Double(ID_DIAMETER, "Diameter", &m_Diameter, 0.0, 1000000.0);
+	m_Gui->Double(ID_RADIUS, "Radius", &m_Radius, 0.0, 1000000.0);
 
 	m_Gui->OkCancel();
 

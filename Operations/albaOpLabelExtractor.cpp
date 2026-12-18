@@ -25,7 +25,6 @@
 
 #include "albaOpLabelExtractor.h"
 
-#include <wx/tokenzr.h>
 
 #include "albaDecl.h"
 #include "albaGUICheckListBox.h"
@@ -143,23 +142,23 @@ void albaOpLabelExtractor::OpRun()
 	m_Gui = new albaGUI(this);
 	m_Gui->SetListener(this);
 
-  m_Gui->Bool(ID_SMOOTH,_("smooth"),&m_SmoothVolume,0,_("gaussian smooth for extracting big surface"));
+  m_Gui->Bool(ID_SMOOTH,"smooth",&m_SmoothVolume,0,"gaussian smooth for extracting big surface");
   m_Gui->Divider(2);
-  m_Gui->Float(ID_RADIUS_FACTOR,_("rad. factor"),&m_RadiusFactor,0.1,MAXFLOAT,0,2,_("max distance to consider for the smooth."));
-  m_Gui->Vector(ID_STD_DEVIATION,_("std dev."),m_StdDev, 0.1, MAXFLOAT,2,_("standard deviation for the smooth."));
+  m_Gui->Float(ID_RADIUS_FACTOR,"rad. factor",&m_RadiusFactor,0.1,MAXFLOAT,0,2,"max distance to consider for the smooth.");
+  m_Gui->Vector(ID_STD_DEVIATION,"std dev.",m_StdDev, 0.1, MAXFLOAT,2,"standard deviation for the smooth.");
   m_Gui->Divider();
-  m_Gui->Vector(ID_SAMPLING_RATE,_("sample rate"),m_SamplingRate, 1, MAXINT,_("sampling rate for volume sub-sampling."));
+  m_Gui->Vector(ID_SAMPLING_RATE,"sample rate",m_SamplingRate, 1, MAXINT,"sampling rate for volume sub-sampling.");
   m_Gui->Divider();
-  m_Gui->Float(ID_RADIUS_FACTOR_AFTER,_("rad. factor"),&m_RadiusFactorAfter,0.1,MAXFLOAT,0,2,_("max distance to consider for the smooth."));
-  m_Gui->Vector(ID_STD_DEVIATION_AFTER,_("std dev."),m_StdDevAfter, 0.1, MAXFLOAT,2,_("standard deviation for the smooth."));
+  m_Gui->Float(ID_RADIUS_FACTOR_AFTER,"rad. factor",&m_RadiusFactorAfter,0.1,MAXFLOAT,0,2,"max distance to consider for the smooth.");
+  m_Gui->Vector(ID_STD_DEVIATION_AFTER,"std dev.",m_StdDevAfter, 0.1, MAXFLOAT,2,"standard deviation for the smooth.");
   m_Gui->Divider(2);
   m_Gui->Divider();
 
   if (m_Input->IsA("albaVMELabeledVolume"))
   {
-    m_LabelCheckBox = m_Gui->CheckList(ID_LABELS,_("Labels"),360,_("Chose label to extract"));
+    m_LabelCheckBox = m_Gui->CheckList(ID_LABELS,"Labels",360,"Chose label to extract");
 
-    typedef std::list< wxString > LIST;
+    typedef std::list< albaString > LIST;
     LIST myList;     
     LIST::iterator myListIter;   
 
@@ -171,7 +170,7 @@ void albaOpLabelExtractor::OpRun()
       {
         for ( unsigned int i = 0; i < noc; i++ )
         {
-          wxString label = m_TagLabel->GetValue( i );
+          albaString label = m_TagLabel->GetValue( i );
           if ( label != "" )
           {
             myList.push_back( label );
@@ -183,10 +182,10 @@ void albaOpLabelExtractor::OpRun()
         {
           for ( unsigned int j = 0; j < noc; j++ )
           {
-            wxString component = m_TagLabel->GetValue( j );
+            albaString component = m_TagLabel->GetValue( j );
             if ( component != "" )
             {
-              wxString labelName = *myListIter;
+              albaString labelName = *myListIter;
               if ( component == labelName )
               {
                 m_LabelCheckBox->AddItem(checkListId, component, false);
@@ -201,8 +200,8 @@ void albaOpLabelExtractor::OpRun()
   }
   else
   {
-    m_Gui->Double(ID_LABEL,_("label"), &m_ValLabel);
-    m_Gui->String(ID_NAME,_("name"),&m_SurfaceName);
+    m_Gui->Double(ID_LABEL,"label", &m_ValLabel);
+    m_Gui->String(ID_NAME,"name",&m_SurfaceName);
   }
 
   m_Gui->Divider();
@@ -217,7 +216,7 @@ void albaOpLabelExtractor::OpRun()
 }
 
 //----------------------------------------------------------------------------
-void albaOpLabelExtractor::FillLabelVector(wxString name, bool checked)
+void albaOpLabelExtractor::FillLabelVector(albaString name, bool checked)
 //----------------------------------------------------------------------------
 {
   m_LabelNameVector.push_back(name);
@@ -238,8 +237,8 @@ void albaOpLabelExtractor::OnEvent(albaEventBase *alba_event)
 				  OpStop(OP_RUN_OK);
 			  else
 			  {
-				  wxString msg = albaString::Format("Label %d not found!", m_ValLabel);
-				  wxMessageBox(msg,"Warning");
+				  albaString msg = albaString::Format("Label %d not found!", m_ValLabel);
+				  albaWarningMessage("%s", msg.GetCStr());
 				  OpStop(OP_RUN_CANCEL);
 			  }
 		  break;
@@ -304,18 +303,18 @@ void albaOpLabelExtractor::GenerateLabeledVolume()
   {
     if (m_CheckedVector.at(c))
     {
-      wxString label = m_LabelNameVector.at(c);
-      wxStringTokenizer tkz(label,wxT(' '),wxTOKEN_RET_EMPTY_ALL);
-      albaString labelName = tkz.GetNextToken();
-      albaString labelIntStr = tkz.GetNextToken();
+      albaString label = m_LabelNameVector.at(c);
+      std::vector<albaString> tokens = label.Tokenize(" ");
+      tokens.resize(4);
+      albaString labelIntStr = tokens[1];
       int labelIntValue = atoi(labelIntStr);
       labelIntVector.push_back(labelIntValue);
       //Set the label value for vtkImageThreshold
       m_ValLabel = labelIntValue;
-      albaString minStr = tkz.GetNextToken();
+      albaString minStr = tokens[2];
       int minValue = atof(minStr);
       minVector.push_back(minValue);
-      albaString maxStr = tkz.GetNextToken();
+      albaString maxStr = tokens[3];
       int mxValue = atof(maxStr);
       maxVector.push_back(mxValue);
       counter++;
@@ -553,7 +552,7 @@ void albaOpLabelExtractor::ExtractLabel()
 
   albaNEW(m_Vme);
 	m_Vme->SetData(surface, 0.0);
-  m_Vme->SetName(m_SurfaceName.ToAscii());
+  m_Vme->SetName(m_SurfaceName.GetCStr());
   m_Vme->Update();
   m_Output = m_Vme;
 }

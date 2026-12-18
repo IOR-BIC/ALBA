@@ -108,13 +108,13 @@ void albaOpTriangulateSurface::CreateGui()
   m_Gui = new albaGUI(this);
 
   m_Gui->Label("");
-  m_Gui->Label(_("Triangulate Surface"),true);
-  m_Gui->Button(ID_SMOOTH,_("Triangulate"));
+  m_Gui->Label("Triangulate Surface",true);
+  m_Gui->Button(ID_SMOOTH,"Triangulate");
 
   m_Gui->Divider(2);
   m_Gui->Label("");
-  m_Gui->Button(ID_PREVIEW,_("preview"));
-  m_Gui->Button(ID_CLEAR,_("clear"));
+  m_Gui->Button(ID_PREVIEW,"preview");
+  m_Gui->Button(ID_CLEAR,"clear");
   m_Gui->OkCancel();
   m_Gui->Enable(ID_GUI_OK,false);
 

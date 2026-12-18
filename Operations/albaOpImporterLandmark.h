@@ -68,7 +68,7 @@ public:
   void Read();
 
 	/** Converts the line */
-	void ConvertLine(char *line, int count, char separator, wxString &name, double &x, double &y, double &z);
+	void ConvertLine(char *line, int count, char separator, albaString &name, double &x, double &y, double &z);
 
 	/** Set the filename for the file to import */
   void SetFileName(const char *file_name){m_File = file_name;};
@@ -99,7 +99,7 @@ protected:
 
   int m_TypeSeparation;
   albaVMELandmarkCloud  *m_VmeCloud;
-	wxString m_File;
+	albaString m_File;
   int m_OnlyCoordinates;
 
 };

@@ -285,24 +285,24 @@ void albaGeometryEditorPolylineGraph::CreateGui()
 //----------------------------------------------------------------------------
 {
 	m_Gui =new albaGUI(this);
-	albaString choices_action[2]={_("Point"),_("Branch")};
-	m_Gui->Radio(ID_ACTION,_("Action"),&m_Action,2,choices_action);
+	albaString choices_action[2]={"Point","Branch"};
+	m_Gui->Radio(ID_ACTION,"Action",&m_Action,2,choices_action);
 
-	albaString choices_point_tool[4]={_("Add Point"),_("Insert Point"),_("Move Point"),_("Select Point")};
-	m_Gui->Radio(ID_POINT_TOOL,_("Point Tool"),&m_PointTool,4,choices_point_tool);
+	albaString choices_point_tool[4]={"Add Point","Insert Point","Move Point","Select Point"};
+	m_Gui->Radio(ID_POINT_TOOL,"Point Tool",&m_PointTool,4,choices_point_tool);
 	m_Gui->Enable(ID_POINT_TOOL,m_Action==ID_POINT_ACTION);
 
 	m_Gui->Double(ID_SPHERE_RADIUS, "Point Radius", &m_SphereRadius, MINDOUBLE, MAXDOUBLE, -1, "", false, 0.35);
   m_Gui->Enable(ID_SPHERE_RADIUS,m_Action==ID_POINT_ACTION);
 
-	m_Gui->Button(ID_BUTTON_POINT_DELETE,_("Delete"));
+	m_Gui->Button(ID_BUTTON_POINT_DELETE,"Delete");
 	m_Gui->Enable(ID_BUTTON_POINT_DELETE,m_Action==ID_POINT_ACTION && m_SelectedPoint!=UNDEFINED_POINT_ID);
 
-	albaString choices_branch_tool[2]={_("Add Branch"),_("Select Branch")};
-	m_Gui->Radio(ID_BRANCH_TOOL,_("Branch Tool"),&m_BranchTool,2,choices_branch_tool);
+	albaString choices_branch_tool[2]={"Add Branch","Select Branch"};
+	m_Gui->Radio(ID_BRANCH_TOOL,"Branch Tool",&m_BranchTool,2,choices_branch_tool);
 	m_Gui->Enable(ID_BRANCH_TOOL,m_Action==ID_BRANCH_ACTION);
 
-	m_Gui->Button(ID_BUTTON_BRANCH_DELETE,_("Delete"));
+	m_Gui->Button(ID_BUTTON_BRANCH_DELETE,"Delete");
 	m_Gui->Enable(ID_BUTTON_BRANCH_DELETE,m_Action==ID_BRANCH_ACTION && m_SelectedBranch!=UNDEFINED_BRANCH_ID);
 }
 //----------------------------------------------------------------------------

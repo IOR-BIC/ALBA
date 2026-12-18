@@ -25,9 +25,8 @@
 
 #include "albaOpImporterMSF.h"
 
-#include <wx/zipstrm.h>
-#include <wx/zstream.h>
-#include <wx/fs_zip.h>
+#include "albaZipArchive.h"
+#include "albaDirectory.h"
 
 #include "albaEvent.h"
 #include "albaVMEStorage.h"
@@ -85,7 +84,7 @@ void albaOpImporterMSF::OpRun()
 		wildc += albaString::Format("|MAF Project File (*.msf)|*.msf");
 		wildc += albaString::Format("|MAF Compressed File (*.zmsf)|*.zmsf", ext, ext);
 
-    m_File = albaGetOpenFile(fileDir, wildc, _("Choose Project file"));
+    m_File = albaGetOpenFile(fileDir, wildc, "Choose Project file");
   }
 
   int result = OP_RUN_CANCEL;
@@ -103,8 +102,8 @@ int albaOpImporterMSF::ImportMSF()
 //----------------------------------------------------------------------------
 {
   albaString unixname = m_File;
-  wxString path, name, ext;
-  wxFileName::SplitPath(m_File.GetCStr(),&path,&name,&ext);
+  albaString path, name, ext;
+  albaSplitFileName(m_File.GetCStr(), path, name, ext);
 
 	albaString zippedExt;
 	const char *archExt = GetLogicManager()->GetMsfFileExtension();
@@ -116,10 +115,10 @@ int albaOpImporterMSF::ImportMSF()
     if(unixname.IsEmpty())
     {
       if (!m_TestMode)
-        albaMessage(_("Bad or corrupted file!"));
+        albaMessage("Bad or corrupted file!");
       return ALBA_ERROR;
     }
-    wxSetWorkingDirectory(m_TmpDir.GetCStr());
+    albaSetWorkingDirectory(m_TmpDir.GetCStr());
   }
 
   albaString sub_unixname;
@@ -148,11 +147,11 @@ int albaOpImporterMSF::ImportMSF()
   {
     // if some problems occurred during import give feedback to the user
     if (!m_TestMode)
-      albaErrorMessage(_("Errors during file parsing! Look the log area for error messages."));
+      albaErrorMessage("Errors during file parsing! Look the log area for error messages.");
     //return ALBA_ERROR;
   }
       
-  wxString group_name = albaString::Format("imported from %s.%s",name.ToAscii(),ext.ToAscii());
+  albaString group_name = albaString::Format("imported from %s.%s",name.GetCStr(),ext.GetCStr());
  
   albaNEW(m_Group);
   m_Group->SetName(group_name);
@@ -186,117 +185,35 @@ const char *albaOpImporterMSF::ZIPOpen(albaString m_File)
 {
   albaString ZipFile;
   ZipFile = m_File;
-  albaString zip_cache = wxPathOnly(m_File.GetCStr());
+  albaString zip_cache = albaPathOnly(m_File.GetCStr());
   if (zip_cache.IsEmpty())
   {
     zip_cache = albaGetAppDataDirectory();
   }
   zip_cache = zip_cache + "\\~TmpData";
-  if (!wxDirExists(zip_cache.GetCStr()))
-    wxMkdir(zip_cache.GetCStr());
+  if (!albaDirExists(zip_cache.GetCStr()))
+    albaCreateDir(zip_cache.GetCStr());
   m_TmpDir = zip_cache;
 
-  wxString path, name, ext, complete_name, zfile, out_file;
-  wxFileName::SplitPath(ZipFile.GetCStr(),&path,&name,&ext);
-  complete_name = name + "." + ext;
-
-  wxFSFile *zfileStream;
-  wxZlibInputStream *zip_is;
-  wxString pkg = "#zip:";
-  wxString header_name = complete_name + pkg;
-  int length_header_name = header_name.Length();
-  bool enable_mid = false;
-  wxFileSystem *zip_fs = new wxFileSystem();
-  zip_fs->AddHandler(new wxZipFSHandler);
-  zip_fs->ChangePathTo(ZipFile.GetCStr());
-  // extract m_File from the zip archive
-  zfile = zip_fs->FindFirst(complete_name+pkg+name+"\\*.*");
-  if (zfile == "")
+  std::vector<albaString> files = albaZipArchive::ExtractAll(ZipFile, m_TmpDir);
+  if (files.empty())
   {
-    enable_mid = true;
-    zfile = zip_fs->FindFirst(complete_name+pkg+"\\*.*");
-  }
-  if (zfile == "")
-  {
-    cppDEL(zip_fs);
     RemoveTempDirectory();
     return "";
   }
-  wxFileName::SplitPath(zfile,&path,&name,&ext);
-  complete_name = name + "." + ext;
-  if (enable_mid)
-    complete_name = complete_name.Mid(length_header_name);
-  zfileStream = zip_fs->OpenFile(zfile);
-  if (zfileStream == NULL)
-  {
-    cppDEL(zip_fs);
-    RemoveTempDirectory();
-    return "";
-  }
-  zip_is = (wxZlibInputStream *)zfileStream->GetStream();
-  out_file = m_TmpDir + "\\" + complete_name;
-  char *buf;
-  int s_size;
-  std::ofstream out_file_stream;
 
-  if(ext == "msf")
+  for (int i = 0; i < files.size(); i++)
   {
-    m_MSFFile = out_file;
-    out_file_stream.open(out_file.ToAscii(), std::ios_base::out);
+    albaString path, name, ext;
+    albaSplitFileName(files[i], path, name, ext);
+    if (ext == "msf")
+      m_MSFFile = files[i]; // the extracted msf
   }
-  else
-  {
-    out_file_stream.open(out_file.ToAscii(), std::ios_base::binary);
-  }
-  s_size = zip_is->GetSize();
-  buf = new char[s_size];
-  zip_is->Read(buf,s_size);
-  out_file_stream.write(buf, s_size);
-  out_file_stream.close();
-  delete[] buf;
-
-  zfileStream->UnRef();
-  delete zfileStream;
-
-  while ((zfile = zip_fs->FindNext()) != "")
-  {
-    zfileStream = zip_fs->OpenFile(zfile);
-    if (zfileStream == NULL)
-    {
-      cppDEL(zip_fs);
-      RemoveTempDirectory();
-      return "";
-    }
-    zip_is = (wxZlibInputStream *)zfileStream->GetStream();
-    wxFileName::SplitPath(zfile,&path,&name,&ext);
-    complete_name = name + "." + ext;
-    if (enable_mid)
-      complete_name = complete_name.Mid(length_header_name);
-    out_file = m_TmpDir + "\\" + complete_name;
-    if(ext == "msf")
-    {
-      m_MSFFile = out_file;
-      out_file_stream.open(out_file.ToAscii(), std::ios_base::out);
-    }
-    else
-      out_file_stream.open(out_file.ToAscii(), std::ios_base::binary);
-    s_size = zip_is->GetSize();
-    buf = new char[s_size];
-    zip_is->Read(buf,s_size);
-    out_file_stream.write(buf, s_size);
-    out_file_stream.close();
-    delete[] buf;
-    zfileStream->UnRef();
-    delete zfileStream;
-  }
-
-  zip_fs->ChangePathTo(m_TmpDir.GetCStr(), true);
-  cppDEL(zip_fs);
 
   if (m_MSFFile == "")
   {
     if (!m_TestMode)
-      albaMessage(_("compressed archive is not a valid msf file!"), _("Error"));
+      albaErrorMessage("compressed archive is not a valid msf file!");
     return "";
   }
 
@@ -308,20 +225,15 @@ void albaOpImporterMSF::RemoveTempDirectory()
 {
   if (m_TmpDir != "")
   {
-    wxString working_dir;
-    working_dir = albaGetAppDataDirectory().GetCStr();
-    wxSetWorkingDirectory(working_dir);
+    albaSetWorkingDirectory(albaGetAppDataDirectory());
     //remove tmp directory due to zip extraction or compression
-    if(::wxDirExists(m_TmpDir.GetCStr()))
+    if (albaDirExists(m_TmpDir))
     {
-      wxString file_match = m_TmpDir + "/*.*";
-      wxString f = wxFindFirstFile(file_match);
-      while ( !f.IsEmpty() )
-      {
-        ::wxRemoveFile(f);
-        f = wxFindNextFile();
-      }
-      ::wxRmdir(m_TmpDir.GetCStr());
+      albaDirectory dir;
+      dir.Load(m_TmpDir);
+      for (int i = 0; i < dir.GetNumberOfFiles(); i++)
+        albaRemoveFile(m_TmpDir + "/" + dir.GetFile(i));
+      albaRemoveDir(m_TmpDir);
     }
     m_TmpDir = "";
   }

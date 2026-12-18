@@ -119,9 +119,9 @@ void albaOpSmoothSurface::CreateGui()
 
   m_Gui->Label("");
   m_Gui->Label("smooth",true);
-  m_Gui->Slider(ID_ITERACTION,_("n.iteraction: "),&m_Iterations,0,500);
-  m_Gui->Button(ID_SMOOTH,_("apply smooth"));
-  m_Gui->Bool(ID_BOUNDARY,_("Boundary"),&m_BoundarySmoothing,0,_("Boundary Smoothing On/Off"));
+  m_Gui->Slider(ID_ITERACTION,"n.iteraction: ",&m_Iterations,0,500);
+  m_Gui->Button(ID_SMOOTH,"apply smooth");
+  m_Gui->Bool(ID_BOUNDARY,"Boundary",&m_BoundarySmoothing,0,"Boundary Smoothing On/Off");
 
   m_Gui->Divider(2);
   m_Gui->Label("");

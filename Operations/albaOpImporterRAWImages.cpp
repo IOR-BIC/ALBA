@@ -24,7 +24,6 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIBusyInfo.h"
-#include "wx/dir.h"
 
 #include "albaOpImporterRAWImages.h"
 #include "albaEvent.h"
@@ -59,7 +58,6 @@
 #include "vtkPolyData.h"
 #include "vtkRectilinearGrid.h"
 #include "vtkDoubleArray.h"
-#include "wx/filename.h"
 
 
 #include "albaMemDbg.h"
@@ -231,49 +229,49 @@ void albaOpImporterRAWImages::CreateGui()
   int res=OP_RUN_OK;
   if(!this->m_TestMode)
   {
-    m_Dialog = new albaGUIDialogPreview(_("Raw importer"), albaCLOSEWINDOW | albaRESIZABLE | albaUSEGUI | albaUSERWI);
+    m_Dialog = new albaGUIDialogPreview("Raw importer", albaCLOSEWINDOW | albaRESIZABLE | albaUSEGUI | albaUSERWI);
 
-    albaString bit_choices[4] = {_("8 bits"),_("16 bits Big Endian"),_("16 bits Little Endian"),_("24 bits (RGB)")};
-    albaString type_choices[2] = {_("interleaved"),_("not interleaved")};
+    albaString bit_choices[4] = {"8 bits","16 bits Big Endian","16 bits Little Endian","24 bits (RGB)"};
+    albaString type_choices[2] = {"interleaved","not interleaved"};
 
     m_Gui = new albaGUI(this);
     m_Gui->SetListener(this);
 
     m_Gui->Divider(0);
-    m_Gui->DirOpen(ID_OPEN_DIR, _("Raw folder"),&m_RawDirectory);
-    m_Gui->String(ID_STRING_PREFIX,_("File pref."), &m_Prefix);
-    m_Gui->String(ID_STRING_PATTERN,_("File patt."), &m_Pattern);
-    m_Gui->String(ID_STRING_EXT,_("File ext."), &m_Extension);
+    m_Gui->DirOpen(ID_OPEN_DIR, "Raw folder",&m_RawDirectory);
+    m_Gui->String(ID_STRING_PREFIX,"File pref.", &m_Prefix);
+    m_Gui->String(ID_STRING_PATTERN,"File patt.", &m_Pattern);
+    m_Gui->String(ID_STRING_EXT,"File ext.", &m_Extension);
     m_Gui->Divider(0);
-    m_Gui->Combo(ID_BITS,_("Bits/Pixel"),&m_Bit,4,bit_choices);
+    m_Gui->Combo(ID_BITS,"Bits/Pixel",&m_Bit,4,bit_choices);
 #ifdef VME_VOLUME_LARGE //LargeReader supports non-interleaved mode
     m_Gui->Combo(ID_RGB_TYPE,"",&m_RgbType,2,type_choices);
 #endif
     m_Gui->Enable(ID_RGB_TYPE,false);
-    m_Gui->Bool(ID_SIGNED,_("Signed"),&m_Signed);
+    m_Gui->Bool(ID_SIGNED,"Signed",&m_Signed);
     m_Gui->Divider(0);
-    m_Gui->Label(_("Dimensions (x,y,z):"));
-    m_Gui->Label(_("Z is the number of slices"));
+    m_Gui->Label("Dimensions (x,y,z):");
+    m_Gui->Label("Z is the number of slices");
     m_Gui->Vector(ID_DIMENSIONS,"",m_Dimension,1,10000,1,10000,1,10000);
-    m_Gui->Bool(ID_ROI,_("Define ROI"),&m_CropMode);
-    m_Gui->Label(_("Spacing in mm/pixel (x,y,z)"));
+    m_Gui->Bool(ID_ROI,"Define ROI",&m_CropMode);
+    m_Gui->Label("Spacing in mm/pixel (x,y,z)");
     //m_Gui->Vector(ID_SPC, "",m_Spacing,0.0000001, 100000,6); 	
-    m_Gui->Double(ID_SPC_X,_("x: "),&m_Spacing[0],0.0000001, 100000,3,6);
-    m_Gui->Double(ID_SPC_Y,_("y: "),&m_Spacing[1],0.0000001, 100000,3,6);
-    m_Gui->Double(ID_SPC_Z,_("z: "),&m_Spacing[2],0.0000001, 100000,3,6);
+    m_Gui->Double(ID_SPC_X,"x: ",&m_Spacing[0],0.0000001, 100000,3,6);
+    m_Gui->Double(ID_SPC_Y,"y: ",&m_Spacing[1],0.0000001, 100000,3,6);
+    m_Gui->Double(ID_SPC_Z,"z: ",&m_Spacing[2],0.0000001, 100000,3,6);
     m_Gui->Divider(0);
-    m_Gui->Label(_("X coordinates file:"));
-    m_Gui->Button(ID_COORD,_("Load"),"", _("Load the file for non regularly spaced raw volume"));
+    m_Gui->Label("X coordinates file:");
+    m_Gui->Button(ID_COORD,"Load","", "Load the file for non regularly spaced raw volume");
     m_Gui->Divider(0);
-    m_Gui->Button(ID_GUESS,_("Guess"),_("Header size"));
+    m_Gui->Button(ID_GUESS,"Guess","Header size");
     m_Gui->Integer(ID_HEADER," ",&m_Header,0);
-    m_Gui->Integer(ID_OFFSET,_("File offset:"),&m_Offset,0, MAXINT,_("Set the first slice number in the files name"));
-    m_Gui->Integer(ID_SPACING,_("File spc.:"),&m_FileSpacing,1, MAXINT, _("Set the spacing between the slices in the files name"));
+    m_Gui->Integer(ID_OFFSET,"File offset:",&m_Offset,0, MAXINT,"Set the first slice number in the files name");
+    m_Gui->Integer(ID_SPACING,"File spc.:",&m_FileSpacing,1, MAXINT, "Set the spacing between the slices in the files name");
     m_Gui->Divider(0);
 
-    m_Gui->Label(_("Crop Dim."),true);
-    m_Gui->Label(_("DimX:"), &m_DimXCrop);
-    m_Gui->Label(_("DimY:"), &m_DimYCrop);
+    m_Gui->Label("Crop Dim.",true);
+    m_Gui->Label("DimX:", &m_DimXCrop);
+    m_Gui->Label("DimY:", &m_DimYCrop);
 
     m_DimXCrop = albaString::Format("%d", 0);
     m_DimYCrop = albaString::Format("%d", 0);
@@ -289,7 +287,7 @@ void albaOpImporterRAWImages::CreateGui()
 		
     //slice slider +++++++++++++++++++++++++++++++++++++++++++
     wxPoint dp = wxDefaultPosition;
-    m_SliceLab     = new wxStaticText(m_Dialog, -1, _(" Slice num. "),dp, wxSize(-1,16));
+    m_SliceLab     = new wxStaticText(m_Dialog, -1, " Slice num. ",dp, wxSize(-1,16));
     m_SliceText    = new wxTextCtrl  (m_Dialog, -1, "",					   dp, wxSize(30,16), wxNO_BORDER);
     m_SliceSlider  = new wxSlider     (m_Dialog, -1,0,0,100,		   dp, wxSize(200,22));
 
@@ -304,8 +302,8 @@ void albaOpImporterRAWImages::CreateGui()
 
 #pragma warning(suppress: 6211) // warning C6211: Leaking memory 'slice_sizer' due to an exception. Consider using a local catch block to clean up memory:
     m_GuiSlider = new albaGUI(this);      
-    m_GuiSlider->Bool(ID_LOOKUPTABLE, _("Use lookup table"), &m_UseLookupTable, 1, 
-      _("Determines whether the default lookup table should be used for the preview"));
+    m_GuiSlider->Bool(ID_LOOKUPTABLE, "Use lookup table", &m_UseLookupTable, 1, 
+      "Determines whether the default lookup table should be used for the preview");
     m_GuiSlider->Reparent(m_Dialog);
     m_GuiSlider->Show(true);
     slice_sizer->Add(m_GuiSlider, 0, wxALIGN_CENTER|wxLEFT);
@@ -344,7 +342,7 @@ void albaOpImporterRAWImages::CreateGui()
     res = (m_Dialog->GetReturnCode() == wxID_OK) ? OP_RUN_OK : OP_RUN_CANCEL;
     if(res == OP_RUN_OK)
     { 
-      albaGUIBusyInfo wait(_("Importing RAW data, please wait..."),m_TestMode);
+      albaGUIBusyInfo wait("Importing RAW data, please wait...",m_TestMode);
 
       if( !Import() ) res = OP_RUN_CANCEL; // se l'import fallisce devi ritornare OP_RUN_CANCEL, cosi non verra chiamato DO
     }
@@ -466,9 +464,9 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
     case ID_COORD:
       {	
         m_Gui->Enable(ID_SPC_Z, true);
-        wxString rect_dir = albaGetLastUserFolder();
-        wxString rect_wildc = _("Z_coordinates (*.txt)|*.txt");
-        wxString file = albaGetOpenFile(rect_dir,rect_wildc,_("Open Z coordinates file")).ToAscii();
+        albaString rect_dir = albaGetLastUserFolder();
+        albaString rect_wildc = "Z_coordinates (*.txt)|*.txt";
+        albaString file = albaGetOpenFile(rect_dir,rect_wildc,"Open Z coordinates file").GetCStr();
         if (file != "")
         {
           m_CoordFile = file;
@@ -486,8 +484,7 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
 
           if (strcmp (title,"Z coordinates:") != 0)
           {
-            wxMessageDialog dialog( NULL,"This is not a Z coordinates file!","",wxOK|wxICON_ERROR);	
-            dialog.ShowModal();
+            albaErrorMessage("This is not a Z coordinates file!");
             f_in.close();						
             m_Gui->Enable(ID_SPC_Z, true);
             return;
@@ -504,8 +501,7 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
 
           if (j != m_Dimension[2])
           {
-            wxMessageDialog dialog( NULL,"z dimension is not correct!","",wxOK|wxICON_ERROR);
-            dialog.ShowModal();
+            albaErrorMessage("z dimension is not correct!");
             m_Dimension[2] = j;
             m_Gui->Update();      
           }
@@ -572,7 +568,7 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
     case ID_GUI_OK:
         if(!ControlFilenameList())
         {
-          wxMessageBox("Control numerical order of raw files");
+          albaMessage("Control numerical order of raw files");
           return;
         }
         m_Dialog->EndModal(wxID_OK);
@@ -592,11 +588,11 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
 void albaOpImporterRAWImages::	UpdateReader() 
 //----------------------------------------------------------------------------
 {
-  wxString prefix = m_RawDirectory + "\\" + m_Prefix;
+  albaString prefix = m_RawDirectory + "\\" + m_Prefix;
   m_Reader->SetFilePrefix(prefix);
 
-  wxString pattern = m_Pattern + m_Extension;
-  m_Reader->SetFilePattern(pattern.ToAscii());
+  albaString pattern = m_Pattern + m_Extension;
+  m_Reader->SetFilePattern(pattern.GetCStr());
 
   m_Reader->SetDataScalarType(GetVTKDataType());
   m_Reader->SetNumberOfScalarComponents(1);
@@ -699,11 +695,11 @@ void albaOpImporterRAWImages::	UpdateReader()
 bool albaOpImporterRAWImages::Import()
 //----------------------------------------------------------------------------
 {
-  wxString prefix = m_RawDirectory + "\\" + m_Prefix;
-  wxString pattern = m_Pattern + m_Extension;
+  albaString prefix = m_RawDirectory + "\\" + m_Prefix;
+  albaString pattern = m_Pattern + m_Extension;
   vtkALBASmartPointer< vtkImageReader > r;
   r->SetFilePrefix(prefix);
-  r->SetFilePattern(pattern.ToAscii());
+  r->SetFilePattern(pattern.GetCStr());
 
   r->SetDataScalarType(GetVTKDataType());
   r->SetNumberOfScalarComponents(1);
@@ -742,9 +738,9 @@ bool albaOpImporterRAWImages::Import()
   r->SetDataOrigin(0, 0, m_Offset);
   r->Update();
 
-  wxString slice_name = m_RawDirectory;
-  wxString path, name, ext;
-	wxFileName::SplitPath(slice_name, &path, &name, &ext);
+  albaString slice_name = m_RawDirectory;
+  albaString path, name, ext;
+	albaSplitFileName(slice_name, path, name, ext);
 
   // move the extent of the cropped images to zero, keeping their position
   vtkALBASmartPointer<vtkImageTranslateExtent> convert;
@@ -855,7 +851,7 @@ bool albaOpImporterRAWImages::Import()
     }
     else
     {
-      wxMessageBox(_("Some importing error occurred!!"), _("Warning!"));
+      albaWarningMessage("Some importing error occurred!!");
       vtkDEL(rectilinear_data);        
       return false;
     }
@@ -878,17 +874,17 @@ bool albaOpImporterRAWImages::Import()
     }
     else
     {
-      wxMessageBox(_("Some importing error occurred!!"), _("Warning!"));
+      albaWarningMessage("Some importing error occurred!!");
       return false;
     }
   }
    if(!m_Output) return false;	
 
    albaTagItem tag_Nature;
-   tag_Nature.SetName(_("VME_NATURE"));
-   tag_Nature.SetValue(_("NATURAL"));
+   tag_Nature.SetName("VME_NATURE");
+   tag_Nature.SetValue("NATURAL");
 
-   m_Output->SetName(name.ToAscii());
+   m_Output->SetName(name.GetCStr());
    m_Output->ReparentTo(m_Input);
 
    m_Output->GetTagArray()->SetTag(tag_Nature);
@@ -914,7 +910,7 @@ void albaOpImporterRAWImages::OnStringPrefix()
 //----------------------------------------------------------------------------
 {
   const char* nome_file = (m_Prefix);
-  int length = m_Prefix.Len();
+  int length = m_Prefix.Length();
   m_NumberSlices = 0;
   for( int i = 0; i < m_NumberFile; i++)
   {
@@ -943,7 +939,7 @@ void albaOpImporterRAWImages::OnOpenDir()
 
   vtkNEW(m_VtkRawDirectory);
   if (m_VtkRawDirectory->Open(m_RawDirectory) == 0)
-    albaLogMessage("Directory <%s> can not be opened", m_RawDirectory);
+    albaLogMessage("Directory <%s> can not be opened", m_RawDirectory.GetCStr());
 
 	albaGUIBusyInfo wait_info("Reading raw directory: please wait",m_TestMode);
 
@@ -958,56 +954,45 @@ bool albaOpImporterRAWImages::ControlFilenameList()
 //----------------------------------------------------------------------------
 {
   //control how many files are present in directory
-  wxString prefix = m_RawDirectory + "\\" + m_Prefix;
-  wxString pattern = m_Pattern + m_Extension;
+  albaString prefix = m_RawDirectory + "\\" + m_Prefix;
+  albaString pattern = m_Pattern + m_Extension;
 
-  wxDir dir(m_RawDirectory.GetCStr());
-  bool result = true;
-  if ( !dir.IsOpened() )
-  {
-    // deal with the error here - wxDir would already log an error message
-    // explaining the exact reason of the failure
-    result = false;
-  }
+  bool result = albaDirExists(m_RawDirectory);
 
-  wxArrayString SkinFiles;
-  const wxString FileSpec = "*" + m_Extension;
-  const int flags = wxDIR_FILES;
+  std::vector<albaString> SkinFiles;
+  albaString FileSpec = "*" + m_Extension;
 
-  if (m_RawDirectory != wxEmptyString && wxDirExists(m_RawDirectory.GetCStr()))
-  {
-    // Get all .zip files
-    wxDir::GetAllFiles(m_RawDirectory.GetCStr(), &SkinFiles, FileSpec, flags);
-  }
+  if (m_RawDirectory != "" && result)
+    albaGetAllFiles(m_RawDirectory, SkinFiles, FileSpec, false);
 
   
-  wxString numbers = m_Pattern.AfterLast('%');
-  numbers = numbers.Mid(0,numbers.Length()-1);
+  albaString numbers = m_Pattern.AfterLast('%');
+  numbers = numbers.SubString(0, numbers.Length() - 2);
 
-  int n = atoi(numbers.ToAscii());
+  int n = atoi(numbers.GetCStr());
 
-  for(long number = m_Offset,  j =0; number<m_Offset+SkinFiles.GetCount()*m_FileSpacing;number = number + m_FileSpacing, j++)
+  for(long number = m_Offset,  j =0; number<m_Offset+SkinFiles.size()*m_FileSpacing;number = number + m_FileSpacing, j++)
   {
-    wxString fileName = SkinFiles[j];
+    albaString fileName = SkinFiles[j];
     fileName = fileName.AfterLast('\\');
     fileName = fileName.BeforeLast('.');
 
-    wxString search;
+    albaString search;
     search = albaString::Format("%ld",number);
 
-    wxString final;
+    albaString final;
     for(int i=0; i< n; i++)
     {
       final.Append("0");
     }
     final.Append(search);
-    final = final.Mid(final.Length()-numbers.Length()-2,final.Length());
+    final = final.SubString(final.Length() - numbers.Length() - 2, final.Length() - 1);
 
-    wxString control;
+    albaString control;
     control = m_Prefix;
     control.Append(final);
 
-    if(fileName.CompareTo(control) != 0)
+    if(fileName.Compare(control) != 0)
     {
       result = false;
       break;

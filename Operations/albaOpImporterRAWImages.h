@@ -86,8 +86,8 @@ public:
   void SetRawDirectory(albaString Dir){m_RawDirectory=Dir;};
   void SetSigned(int Signed){m_Signed=Signed;};
   void SetDataType(int Bit){m_Bit=Bit;};
-  void SetCoordFile(wxString File){m_CoordFile=File;m_Rect = true;m_Spacing[2] = 1.0;};
-  void SetStringPrefix(wxString Prefix){m_Prefix=Prefix;};
+  void SetCoordFile(albaString File){m_CoordFile=File;m_Rect = true;m_Spacing[2] = 1.0;};
+  void SetStringPrefix(albaString Prefix){m_Prefix=Prefix;};
 
 #ifdef VME_VOLUME_LARGE
   //Sets the output file (with bricks)
@@ -159,16 +159,16 @@ protected:
   int			 m_Offset;
   int			 m_FileSpacing;
   int      m_CropMode;
-  wxString m_Extension;
-  wxString m_Prefix;
-  wxString m_Pattern;
+  albaString m_Extension;
+  albaString m_Prefix;
+  albaString m_Pattern;
 #ifdef VME_VOLUME_LARGE
   int     m_MemLimit;   //<memory limit in MB
 #endif // VME_VOLUME_LARGE
   int     m_UseLookupTable; //<zero, if the preview should use the values in the data directly
 
   bool		 m_Rect;
-  wxString m_CoordFile;	
+  albaString m_CoordFile;	
 
   //preview pipeline
 #ifdef VME_VOLUME_LARGE

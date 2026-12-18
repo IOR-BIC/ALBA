@@ -1376,7 +1376,7 @@ bool albaOpESPCalibration::SaveCalibration()
 	albaString wildc = "Calibration xml file (*.xml)|*.xml";
 	albaString calbrationFilename = albaGetSaveFile(initialFileName.GetCStr(), wildc);
 	
-	if (wxFileExists(calbrationFilename.GetCStr()))
+	if (albaFileExists(calbrationFilename.GetCStr()))
 	{
 		XMLParser = new  XERCES_CPP_NAMESPACE_QUALIFIER XercesDOMParser;
 

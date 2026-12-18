@@ -543,34 +543,34 @@ void albaOpRegisterClusters::OpRun()
 	if (!m_TestMode)
 	{
 		int num_choices = 3;
-		const albaString choices_string[] = { _("Rigid"), _("Similarity"), _("Affine") };
+		const albaString choices_string[] = { "Rigid", "Similarity", "Affine" };
 		albaString wildcard = "Dictionary (*.txt)|*.txt|All Files (*.*)|*.*";
 
 		m_Gui = new albaGUI(this);
 		m_Gui->SetListener(this);
 
-		m_Gui->Label(_("Source:"), true);
+		m_Gui->Label("Source:", true);
 		m_Gui->Label(&m_SourceName);
 
-		m_Gui->Label(_("Target:"), true);
+		m_Gui->Label("Target:", true);
 		m_Gui->Label(&m_TargetName);
-		m_Gui->Button(ID_CHOOSE, _("Target "));
+		m_Gui->Button(ID_CHOOSE, "Target ");
 
-		m_Gui->Label(_("Follower surface:"), true);
+		m_Gui->Label("Follower surface:", true);
 		m_Gui->Label(&m_FollowerName);
-		m_Gui->Button(ID_CHOOSE_SURFACE, _("Follower surface"));
+		m_Gui->Button(ID_CHOOSE_SURFACE, "Follower surface");
 
 
 		m_Gui->Divider(1);
-		m_Gui->Combo(ID_REGTYPE, _("Reg. type"), &m_RegistrationMode, num_choices, choices_string);
-		m_Gui->Button(ID_WEIGHT, _("Weighted registration"));
+		m_Gui->Combo(ID_REGTYPE, "Reg. type", &m_RegistrationMode, num_choices, choices_string);
+		m_Gui->Button(ID_WEIGHT, "Weighted registration");
 		m_Gui->Divider(1);
 		m_Gui->Enable(ID_WEIGHT, false);
 
 
-		m_Gui->Bool(ID_MULTIPLE_TIME_REGISTRATION, _("Multi-Time"), &m_MultiTime, 1);
+		m_Gui->Bool(ID_MULTIPLE_TIME_REGISTRATION, "Multi-Time", &m_MultiTime, 1);
 		m_Gui->Enable(ID_MULTIPLE_TIME_REGISTRATION, false);
-		m_Gui->Bool(ID_APPLY_REGISTRATION, _("Apply to landmarks"), &m_Apply, 1, _("Apply registration matrix to landmarks"));
+		m_Gui->Bool(ID_APPLY_REGISTRATION, "Apply to landmarks", &m_Apply, 1, "Apply registration matrix to landmarks");
 
 		//////////////////////////////////////////////////////////////////////////
 		m_Gui->Label("");
@@ -600,7 +600,7 @@ void albaOpRegisterClusters::OpRun()
 	GetLogicManager()->VmeAdd(m_Info);
 	m_Info->ReparentTo(m_Result);
 
-	wxString name = albaString::Format("%s registered on %s",source->GetName(), target->GetName());
+	albaString name = albaString::Format("%s registered on %s",source->GetName(), target->GetName());
 	albaNEW(m_Registered);
 	m_Registered->DeepCopy(source);
 	m_Registered->CopyLandmarks(source);
@@ -613,7 +613,7 @@ void albaOpRegisterClusters::OpRun()
 		albaNEW(m_RegisteredFollower);
 		m_RegisteredFollower->DeepCopy(m_Follower);		
 		m_RegisteredFollower->SetName(name);
-		wxString name = albaString::Format("%s registered on %s",m_Follower->GetName(), target->GetName());
+		albaString name = albaString::Format("%s registered on %s",m_Follower->GetName(), target->GetName());
 		GetLogicManager()->VmeAdd(m_RegisteredFollower);
 		m_RegisteredFollower->ReparentTo(m_Result);
 	}
@@ -646,7 +646,7 @@ void albaOpRegisterClusters::OpRun()
 //----------------------------------------------------------------------------
 void albaOpRegisterClusters::OpDo()
 {	
-	albaGUIBusyInfo wait(_("Please wait, working..."),m_TestMode);
+	albaGUIBusyInfo wait("Please wait, working...",m_TestMode);
 		
 	//create result VMEs
 	CreateResultVMEs();
@@ -912,7 +912,7 @@ void albaOpRegisterClusters::OnEvent(albaEventBase *alba_event)
 //Called when ID_CHOOSE event is raised.
 void albaOpRegisterClusters::OnChooseLandmarkCloud()
 {
-	albaVME *vme = GetLogicManager()->ChooseVME(_("Choose cloud"), &albaOpRegisterClusters::LMCloudAccept);
+	albaVME *vme = GetLogicManager()->ChooseVME("Choose cloud", &albaOpRegisterClusters::LMCloudAccept);
 	OnChooseVme(vme);
 
 	m_Gui->Enable(ID_WEIGHT, m_Target != NULL && m_RegistrationMode != AFFINE);
@@ -922,7 +922,7 @@ void albaOpRegisterClusters::OnChooseLandmarkCloud()
 //Called when ID_CHOOSE_SURFACE event is raised.
 void albaOpRegisterClusters::OnChooseSurface()
 {
-	albaVME *vme = GetLogicManager()->ChooseVME(_("Choose surface"), &albaOpRegisterClusters::SurfaceAccept);
+	albaVME *vme = GetLogicManager()->ChooseVME("Choose surface", &albaOpRegisterClusters::SurfaceAccept);
 	OnChooseVme(vme);
 }
 
@@ -937,7 +937,7 @@ void albaOpRegisterClusters::OnChooseVme(albaVME *vme)
 	{
 		SetFollower(surface);
 		if(m_Follower == NULL) {
-			wxMessageBox(_("Bad follower!"), _("Alert"), wxOK, NULL);
+			albaWarningMessage("Bad follower!");
 		}
 	}
 	else
@@ -947,7 +947,7 @@ void albaOpRegisterClusters::OnChooseVme(albaVME *vme)
 		{
 			SetTarget(target);
 			if (m_Target == NULL) {
-				wxMessageBox(_("Bad target!"), _("Alert"), wxOK, NULL);
+				albaWarningMessage("Bad target!");
 			}
 			else
 			{
@@ -959,7 +959,7 @@ void albaOpRegisterClusters::OnChooseVme(albaVME *vme)
 		}
 		else
 		{
-			wxMessageBox(_("Bad vme type!"), _("Alert"), wxOK, NULL);
+			albaWarningMessage("Bad vme type!");
 		}
 	}
 
@@ -975,7 +975,7 @@ void albaOpRegisterClusters::OnChooseVme(albaVME *vme)
 	x_init = albaGetFrame()->GetPosition().x;
 	y_init = albaGetFrame()->GetPosition().y;
 
-	m_Dialog = new albaGUIDialog(_("setting weights"), albaCLOSEWINDOW);
+	m_Dialog = new albaGUIDialog("setting weights", albaCLOSEWINDOW);
 	m_Dialog->SetSize(x_init+40,y_init+40,220,220);
 
 	m_GuiSetWeights = new albaGUI(this);

@@ -47,7 +47,6 @@
 #include "vtkXMLUnstructuredGridReader.h"
 #include "vtkCallbackCommand.h"
 #include "vtkALBASmartPointer.h"
-#include "wx/filename.h"
 
 
 //----------------------------------------------------------------------------
@@ -111,7 +110,7 @@ void albaOpImporterVTKXML::OpRun()
   albaString f;
   if (m_FileName.IsEmpty())
   {
-    f = albaGetOpenFile(m_FileDir, m_Wildc, _("Choose VTK XML file"));
+    f = albaGetOpenFile(m_FileDir, m_Wildc, "Choose VTK XML file");
     m_FileName = f;
   }
 
@@ -121,7 +120,7 @@ void albaOpImporterVTKXML::OpRun()
     if (ImportFile() == ALBA_OK)
       result = OP_RUN_OK;
     else if(!this->m_TestMode)
-        albaMessage(_("Unsupported file format"), _("I/O Error"), wxICON_ERROR );
+        albaErrorMessage("Unsupported file format");
   }
   NotifyOpEnd(result);
 }
@@ -147,8 +146,8 @@ int albaOpImporterVTKXML::ImportFile()
   albaNEW(m_VmeRGBVol);
   albaNEW(m_VmeMesh);
 
-	wxString path, name, ext;
-	wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
+	albaString path, name, ext;
+	albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
 
 	if (ext == "vti")
 	{
@@ -245,7 +244,7 @@ int albaOpImporterVTKXML::ImportFile()
 		tag_Nature.SetValue("NATURAL");
 		m_Output->GetTagArray()->SetTag(tag_Nature);
 		m_Output->ReparentTo(m_Input);
-		m_Output->SetName(name.ToAscii());
+		m_Output->SetName(name.GetCStr());
 
 		return ALBA_OK;
 	}

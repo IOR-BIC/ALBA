@@ -115,7 +115,7 @@ int albaOpExporterSTL::ExportSurface()
 		m_FileDir = albaGetLastUserFolder();
 		m_File = m_FileDir + "\\" + m_Input->GetName() + ".stl";
 
-		m_File = albaGetSaveFile(m_File, "Stereo Litography (*.stl)|*.stl", _("Choose STL file"));
+		m_File = albaGetSaveFile(m_File, "Stereo Litography (*.stl)|*.stl", "Choose STL file");
 
 		if (m_File.IsEmpty())
 			return ALBA_ERROR;

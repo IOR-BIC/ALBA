@@ -124,7 +124,7 @@ int albaOpExporterPLY::ExportSurface()
 		m_FileDir = albaGetLastUserFolder();
 		m_File = m_FileDir + "\\" + m_Input->GetName() + ".ply";
 
-		m_File = albaGetSaveFile(m_File, "Polygon File Format (*.ply)|*.ply", _("Choose PLY file"));
+		m_File = albaGetSaveFile(m_File, "Polygon File Format (*.ply)|*.ply", "Choose PLY file");
 
 		if (m_File.IsEmpty())
 			return ALBA_ERROR;

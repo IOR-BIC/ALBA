@@ -46,7 +46,7 @@ class ALBA_EXPORT albaOpCrop : public albaOp
 {
 public:
 
-	albaOpCrop(const albaString &label = _("Crop"), bool showShadingPlane = false);
+	albaOpCrop(const albaString &label = "Crop", bool showShadingPlane = false);
 	virtual     ~albaOpCrop();
 	/*virtual*/ void OnEvent(albaEventBase *alba_event);
 

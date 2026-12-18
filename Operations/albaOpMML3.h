@@ -163,7 +163,7 @@ protected:
 
   /// Create new render window for parameter view, including
   /// visual pipe for labelling.
-  albaRWI* CreateParameterViewalbaRWI(vtkTextSource *ts, wxString lab, float r, float g, float b);
+  albaRWI* CreateParameterViewalbaRWI(vtkTextSource *ts, albaString lab, float r, float g, float b);
 
   /// Calculate fractional slice positions, alpha[0..n-1] along axis, \n
   /// where the values 0.0 and 1.0 correspond to the min and max of the slicing range. \n
@@ -209,10 +209,10 @@ protected:
   void ApplyAxisRangeFactor() ;
 
   /// Set up a specific set of landmarks (not currently used)
-  void SetUpLandmarks1(wxString AtlasSectionVMEName, wxString PatientSectionVMEName);
+  void SetUpLandmarks1(albaString AtlasSectionVMEName, albaString PatientSectionVMEName);
 
   /// Set up a specific set of landmarks
-  void SetUpLandmarks2(wxString AtlasSectionVMEName, wxString PatientSectionVMEName);
+  void SetUpLandmarks2(albaString AtlasSectionVMEName, albaString PatientSectionVMEName);
 
 
 
@@ -346,12 +346,12 @@ protected:
   //----------------------------------------------------------------------------
 
   // msf file sections
-  wxString m_AtlasMSFSectionName;
-  wxString m_PatientMSFSectionName;
+  albaString m_AtlasMSFSectionName;
+  albaString m_PatientMSFSectionName;
 
   // volume and surface names
-  wxString m_VolName;
-  wxString m_SurfaceName;
+  albaString m_VolName;
+  albaString m_SurfaceName;
 
   // input and output timestamps
   bool m_UserTimeStampSet ;         // has user set a time stamp
@@ -386,10 +386,10 @@ protected:
   bool m_L4Defined ;
 
   // atlas landmark names
-  wxString m_L1Name;
-  wxString m_L2Name;
-  wxString m_L3Name;
-  wxString m_L4Name;
+  albaString m_L1Name;
+  albaString m_L2Name;
+  albaString m_L3Name;
+  albaString m_L4Name;
 
   // atlas landmark points
   double m_L1Point[3];
@@ -398,10 +398,10 @@ protected:
   double m_L4Point[3];
 
   // patient landmark names
-  wxString m_P1Name;
-  wxString m_P2Name;
-  wxString m_P3Name;
-  wxString m_P4Name;
+  albaString m_P1Name;
+  albaString m_P2Name;
+  albaString m_P3Name;
+  albaString m_P4Name;
 
   // patient landmark points
   double m_P1Point[3];
@@ -415,9 +415,9 @@ protected:
   bool m_Axis3Defined ;
 
   // axis landmark names
-  wxString m_Axis1Name;
-  wxString m_Axis2Name;
-  wxString m_Axis3Name;
+  albaString m_Axis1Name;
+  albaString m_Axis2Name;
+  albaString m_Axis3Name;
 
   // axis landmark points
   double m_Axis1Point[3];

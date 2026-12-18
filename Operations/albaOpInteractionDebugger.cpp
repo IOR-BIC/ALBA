@@ -142,7 +142,7 @@ void albaOpInteractionDebugger::OnEvent(albaEventBase *alba_event)
       break;
       case ID_CHOOSE:
       {
-        albaVME *vme = GetLogicManager()->ChooseVME(_("Choose Constrain"), &albaOpInteractionDebugger::ConstrainAccept);
+        albaVME *vme = GetLogicManager()->ChooseVME("Choose Constrain", &albaOpInteractionDebugger::ConstrainAccept);
         if(vme != NULL)
         {
           OnChooseConstrainVme(vme);

@@ -164,8 +164,8 @@ void albaOpVOIDensity::CreateGui()
 	m_Gui->SetListener(this);
 
 	m_Gui->Divider();
-	m_Gui->Button(ID_CHOOSE_SURFACE, _("VOI surface"));
-	m_Gui->Button(ID_EVALUATE_DENSITY, _("Evaluate"), "", _("Evaluate density inside the choosed surface"));
+	m_Gui->Button(ID_CHOOSE_SURFACE, "VOI surface");
+	m_Gui->Button(ID_EVALUATE_DENSITY, "Evaluate", "", "Evaluate density inside the choosed surface");
 	m_Gui->Divider();
 	m_Gui->Bool(ID_ENABLE_RANGE, "Evaluate only in subrange", &m_EvaluateInSubRange, true);
 	m_Gui->VectorN(ID_RANGE_UPDATED, "Range:", m_SubRange, 2, m_SubRange[0], m_SubRange[1]);
@@ -173,9 +173,9 @@ void albaOpVOIDensity::CreateGui()
 	m_Gui->Bool(ID_ENABLE_FILL_HOLES, "Fill Holes", &m_FillHoles, true);
 	m_Gui->Bool(ID_ADD_HOLES_AREA, "Add Holes in Surface Area", &m_AddlHolesArea, true);
 	m_Gui->Divider(2);
-	m_Gui->Label(_("Number of voxel inside the VOI"));
+	m_Gui->Label("Number of voxel inside the VOI");
 	m_Gui->String(ID_NUM_SCALARS, "Num=", &m_NumberOfScalarsString, "");
-	m_Gui->Label(_("Voxels's scalar mean inside the VOI"));
+	m_Gui->Label("Voxels's scalar mean inside the VOI");
 	m_Gui->String(ID_MEAN_SCALAR, "Mean=", &m_MeanScalarString, "");
 	m_Gui->String(ID_MEDIAN, "Median=", &m_MedianString, "");
 	m_Gui->String(ID_SURFACE_AREA, "Area=", &m_SurfaceAreaString, "");
@@ -260,7 +260,7 @@ void albaOpVOIDensity::OpStop(int result)
 }
 
 //----------------------------------------------------------------------------
-void albaOpVOIDensity::SetDoubleTag(wxString tagName, double value)
+void albaOpVOIDensity::SetDoubleTag(albaString tagName, double value)
 {
 	albaTagItem tagItem;
 	tagItem.SetName("VOI_" + tagName);
@@ -494,9 +494,7 @@ int albaOpVOIDensity::CheckSurface()
 			//open polydata
 			albaString openStr;
 			openStr.Printf("%s is an Open Surface\nEnable Fill Holes?", m_Surface->GetName());
-			int res = wxMessageBox(openStr.GetCStr(), "Enable Fill Holes?", wxYES_NO | wxYES_DEFAULT | wxICON_QUESTION | wxCENTRE | wxSTAY_ON_TOP);
-
-			if (res != wxYES)
+			if (!albaAskYesNo(openStr.GetCStr(), "Enable Fill Holes?"))
 			{
 				m_Surface = NULL;
 				return ALBA_ERROR;
@@ -518,7 +516,7 @@ void albaOpVOIDensity::OnEvent(albaEventBase *alba_event)
 		{
 			case ID_CHOOSE_SURFACE:
 			{
-        if (SetSurface(GetLogicManager()->ChooseVME(_("VOI surface"), &albaOpVOIDensity::OutputSurfaceAccept)) != ALBA_ERROR)
+        if (SetSurface(GetLogicManager()->ChooseVME("VOI surface", &albaOpVOIDensity::OutputSurfaceAccept)) != ALBA_ERROR)
 				{
 					EvaluateSurface();
 					EnableDisableGUI(true);
@@ -770,7 +768,7 @@ void albaOpVOIDensity::WriteReport()
 //----------------------------------------------------------------------------
 void albaOpVOIDensity::CreateCSVFile(albaString file)
 {
-	bool firstAcces = !wxFileExists(file.GetCStr());
+	bool firstAcces = !albaFileExists(file.GetCStr());
 
 	FILE * pFile;
 	pFile = albaTryOpenFile(file, "a+");
@@ -823,7 +821,7 @@ void albaOpVOIDensity::GetTags()
 	{
 		albaString tmp;
 		tag->GetValueAsSingleString(tmp);
-		wxString tmp2 = tmp.GetCStr();
+		albaString tmp2 = tmp.GetCStr();
 
 		tmp2.Replace("(\"", "");
 		tmp2.Replace("\")", "");
@@ -841,7 +839,7 @@ void albaOpVOIDensity::GetTags()
 	{
 		albaString tmp;
 		tag->GetValueAsSingleString(tmp);
-		wxString tmp2 = tmp.GetCStr();
+		albaString tmp2 = tmp.GetCStr();
 
 		tmp2.Replace("(\"", "");
 		tmp2.Replace("\")", "");
@@ -859,7 +857,7 @@ void albaOpVOIDensity::GetTags()
 	{
 		albaString tmp;
 		tag->GetValueAsSingleString(tmp);
-		wxString tmp2 = tmp.GetCStr();
+		albaString tmp2 = tmp.GetCStr();
 
 		tmp2.Replace("(\"", "");
 		tmp2.Replace("\")", "");
@@ -877,7 +875,7 @@ void albaOpVOIDensity::GetTags()
 	{
 		albaString tmp;
 		tag->GetValueAsSingleString(tmp);
-		wxString tmp2 = tmp.GetCStr();
+		albaString tmp2 = tmp.GetCStr();
 
 		tmp2.Replace("(\"", "");
 		tmp2.Replace("\")", "");
@@ -895,7 +893,7 @@ void albaOpVOIDensity::GetTags()
 	{
 		albaString tmp;
 		tag->GetValueAsSingleString(tmp);
-		wxString tmp2 = tmp.GetCStr();
+		albaString tmp2 = tmp.GetCStr();
 
 		tmp2.Replace("(\"", "");
 		tmp2.Replace("\")", "");

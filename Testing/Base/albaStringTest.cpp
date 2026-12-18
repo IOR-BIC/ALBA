@@ -183,3 +183,103 @@ void albaStringTest::TestTokenize()
   CPPUNIT_ASSERT(albaString("").Tokenize("/").empty());
   CPPUNIT_ASSERT(albaString("abc").Tokenize("/").size() == 1);
 }
+//----------------------------------------------------------------------------
+void albaStringTest::TestToUpper()
+{
+  albaString str = "Mixed case 12";
+  str.ToUpper();
+  CPPUNIT_ASSERT(str == "MIXED CASE 12");
+
+  // a string referencing a constant is copied before the change
+  const char *constStr = "const";
+  albaCString cstr(constStr);
+  cstr.ToUpper();
+  CPPUNIT_ASSERT(cstr == "CONST");
+  CPPUNIT_ASSERT(strcmp(constStr, "const") == 0);
+}
+//----------------------------------------------------------------------------
+void albaStringTest::TestToDouble()
+{
+  double value = 7;
+  CPPUNIT_ASSERT(albaString("-1.5e2").ToDouble(value) && value == -150);
+  CPPUNIT_ASSERT(albaString("0003").ToDouble(value) && value == 3);
+
+  // not a number: the value is not changed
+  CPPUNIT_ASSERT(!albaString("1.5x").ToDouble(value) && value == 3);
+  CPPUNIT_ASSERT(!albaString("").ToDouble(value) && value == 3);
+}
+//----------------------------------------------------------------------------
+void albaStringTest::TestAfterAndBefore()
+{
+  albaString str = "slice_0012.raw";
+  CPPUNIT_ASSERT(str.AfterFirst('_') == "0012.raw");
+  CPPUNIT_ASSERT(str.AfterLast('.') == "raw");
+  CPPUNIT_ASSERT(str.BeforeFirst('.') == "slice_0012");
+  CPPUNIT_ASSERT(str.BeforeLast('_') == "slice");
+
+  albaString path = "a.b.c";
+  CPPUNIT_ASSERT(path.AfterFirst('.') == "b.c");
+  CPPUNIT_ASSERT(path.AfterLast('.') == "c");
+  CPPUNIT_ASSERT(path.BeforeFirst('.') == "a");
+  CPPUNIT_ASSERT(path.BeforeLast('.') == "a.b");
+
+  // character not found: the whole string after the last and before the first, an empty string otherwise
+  CPPUNIT_ASSERT(path.AfterFirst('/') == "");
+  CPPUNIT_ASSERT(path.AfterLast('/') == "a.b.c");
+  CPPUNIT_ASSERT(path.BeforeFirst('/') == "a.b.c");
+  CPPUNIT_ASSERT(path.BeforeLast('/') == "");
+
+  // character at the ends
+  CPPUNIT_ASSERT(albaString(".ab.").AfterLast('.') == "");
+  CPPUNIT_ASSERT(albaString(".ab.").BeforeFirst('.') == "");
+}
+//----------------------------------------------------------------------------
+void albaStringTest::TestReplaceSubstring()
+{
+  albaString str = "a b  c";
+  str.Replace(" ", "\t");
+  CPPUNIT_ASSERT(str == "a\tb\t\tc");
+
+  str = "slice_0012.raw";
+  str.Replace("0012", "100");
+  CPPUNIT_ASSERT(str == "slice_100.raw");
+
+  // longer replacement, more occurrences
+  str = "xyx";
+  str.Replace("x", "abc");
+  CPPUNIT_ASSERT(str == "abcyabc");
+
+  // not found, or empty strings: nothing changes
+  str.Replace("z", "w");
+  CPPUNIT_ASSERT(str == "abcyabc");
+  str.Replace("", "w");
+  CPPUNIT_ASSERT(str == "abcyabc");
+  albaString empty;
+  empty.Replace("a", "b");
+  CPPUNIT_ASSERT(empty.IsEmpty());
+
+  // removal
+  str.Replace("abc", "");
+  CPPUNIT_ASSERT(str == "y");
+}
+//----------------------------------------------------------------------------
+void albaStringTest::TestFindChr()
+{
+  albaString str = "a/b/c";
+  CPPUNIT_ASSERT(str.FindChr('/') == 1);
+  CPPUNIT_ASSERT(str.FindLastChr('/') == 3);
+  CPPUNIT_ASSERT(str.FindChr('a') == 0);
+  CPPUNIT_ASSERT(str.FindLastChr('c') == 4);
+
+  // not found, also in long strings at any address
+  CPPUNIT_ASSERT(str.FindChr('\\') == -1);
+  CPPUNIT_ASSERT(str.FindLastChr('\\') == -1);
+  for (int i = 0; i < 100; i++)
+  {
+    albaString longStr = albaString::Format("C:/folder%d/subfolder/file%d.txt", i, i);
+    CPPUNIT_ASSERT(longStr.FindChr('\\') == -1 && longStr.FindLastChr('\\') == -1);
+  }
+
+  CPPUNIT_ASSERT(albaString().FindChr('a') == -1);
+  CPPUNIT_ASSERT(albaString().FindLastChr('a') == -1);
+}

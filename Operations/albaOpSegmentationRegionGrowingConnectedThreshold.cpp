@@ -166,12 +166,12 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::CreateGui()
 {
   m_Gui = new albaGUI(this);
 
-  m_Gui->Label(_("Parameters"), true);
-  m_Gui->Integer(ID_LOWER,_("Lower"),&m_Lower,MINLONG,MAXLONG,_("Minimum intensity value to be included in segmentation"));
-  m_Gui->Integer(ID_UPPER,_("Upper"),&m_Upper,MINLONG,MAXLONG,_("Maximum intensity value to be included in segmentation"));
-  m_Gui->Integer(ID_REPLACE,_("Replace"),&m_Replace,0,MAXINT,_("Segmented region value"));
-  m_Gui->Label(_("Voxel value:"),&m_SeedScalarValue, true, false, false, 0.45);
-  m_Gui->VectorN(ID_SEED,_("Seed"),m_Seed,m_ImageDim,MININT,MAXINT,"Seed point to start growing, in image coordinates");
+  m_Gui->Label("Parameters", true);
+  m_Gui->Integer(ID_LOWER,"Lower",&m_Lower,MINLONG,MAXLONG,"Minimum intensity value to be included in segmentation");
+  m_Gui->Integer(ID_UPPER,"Upper",&m_Upper,MINLONG,MAXLONG,"Maximum intensity value to be included in segmentation");
+  m_Gui->Integer(ID_REPLACE,"Replace",&m_Replace,0,MAXINT,"Segmented region value");
+  m_Gui->Label("Voxel value:",&m_SeedScalarValue, true, false, false, 0.45);
+  m_Gui->VectorN(ID_SEED,"Seed",m_Seed,m_ImageDim,MININT,MAXINT,"Seed point to start growing, in image coordinates");
 
 	m_Gui->Label("");
 	m_Gui->Divider(1);
@@ -473,8 +473,7 @@ int albaOpSegmentationRegionGrowingConnectedThreshold::CreateResample()
           
     if (!CheckSpacing())
     {
-      int answer = wxMessageBox( "Spacing values are too little and could generate memory problems - Continue?", "Warning", wxYES_NO, NULL);
-      if (answer == wxNO)
+      if (!albaAskYesNo("Spacing values are too little and could generate memory problems - Continue?", "Warning"))
       {
         return false;
       }

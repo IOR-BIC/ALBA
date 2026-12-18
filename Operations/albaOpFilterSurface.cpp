@@ -511,7 +511,7 @@ void albaOpFilterSurface::OnClear()
 albaString albaOpFilterSurface::GetParameters()
 //----------------------------------------------------------------------------
 {
-  wxString parameter;
+  albaString parameter;
 
   parameter.Append("n.iteraction = ");
   parameter.Append(albaString::Format("%i", m_Iterations));

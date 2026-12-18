@@ -170,11 +170,11 @@ void albaOpExtractGeometry::CreateExtractSurfaceGui()
 
   m_ExtractSurfaceGui->Label(albaString("Pre-processing volume"), true);
   m_ExtractSurfaceGui->Bool(ID_VOLUME_SMOOTHING, "Volume Smoothing", &m_VolumeSmoothing, 1);
-	m_ExtractSurfaceGui->Double(ID_VOLUME_SMOOTHING_STANDARDDEVIATION, _("Standard deviation"), &m_VolumeSmoothingStandardDeviation, 0.1, 10.0);
-	m_ExtractSurfaceGui->Double(ID_VOLUME_SMOOTHING_RADIUSFACTOR, _("Radius factor"), &m_VolumeSmoothingRadiusFactor, 0.1, 10.0);
+	m_ExtractSurfaceGui->Double(ID_VOLUME_SMOOTHING_STANDARDDEVIATION, "Standard deviation", &m_VolumeSmoothingStandardDeviation, 0.1, 10.0);
+	m_ExtractSurfaceGui->Double(ID_VOLUME_SMOOTHING_RADIUSFACTOR, "Radius factor", &m_VolumeSmoothingRadiusFactor, 0.1, 10.0);
   m_ExtractSurfaceGui->Divider();
 
-  m_SurfaceContourValueSlider = m_ExtractSurfaceGui->FloatSlider(ID_CONTOUR_VALUE, _("Contour value"), &m_SurfaceContourValue, m_ScalarRange[0], m_ScalarRange[1]);
+  m_SurfaceContourValueSlider = m_ExtractSurfaceGui->FloatSlider(ID_CONTOUR_VALUE, "Contour value", &m_SurfaceContourValue, m_ScalarRange[0], m_ScalarRange[1]);
 
   //////////////////////////////////////////////////////////////////////////
   // Surface Processing
@@ -192,12 +192,12 @@ void albaOpExtractGeometry::CreateExtractSurfaceGui()
   m_ExtractSurfaceGui->Label(albaString("Surface Optimization"), true);
   m_ExtractSurfaceGui->Divider();
 
-  m_ExtractSurfaceGui->Bool(ID_CONNECTIVITY, _("Connectivity"), &m_Connectivity, 1);
+  m_ExtractSurfaceGui->Bool(ID_CONNECTIVITY, "Connectivity", &m_Connectivity, 1);
 
-  m_ExtractSurfaceGui->Bool(ID_CLEAN_SURFACE, _("Clean surface"), &m_CleanSurface, 1);
+  m_ExtractSurfaceGui->Bool(ID_CLEAN_SURFACE, "Clean surface", &m_CleanSurface, 1);
 
-  m_ExtractSurfaceGui->Bool(ID_SMOOTH_SURFACE, _("Smooth Surface"), &m_SmoothSurface, 1);
-  m_ExtractSurfaceGui->Slider(ID_SMOOTH_SURFACE_ITERATIONS, _("Iterations"), &m_SmoothSurfaceIterationsNumber, 25, 75);
+  m_ExtractSurfaceGui->Bool(ID_SMOOTH_SURFACE, "Smooth Surface", &m_SmoothSurface, 1);
+  m_ExtractSurfaceGui->Slider(ID_SMOOTH_SURFACE_ITERATIONS, "Iterations", &m_SmoothSurfaceIterationsNumber, 25, 75);
 
   CreateSurfaceDecimationGui();
   //////////////////////////////////////////////////////////////////////////
@@ -217,7 +217,7 @@ void albaOpExtractGeometry::CreateSurfaceDecimationGui()
   //////////////////////////////////////////////////////////////////////////
   //BOOL
 
-  wxCheckBox *check = new wxCheckBox(m_ExtractSurfaceGui, w_id, _("On/Off"), wxDefaultPosition,
+  wxCheckBox *check = new wxCheckBox(m_ExtractSurfaceGui, w_id, "On/Off", wxDefaultPosition,
     wxSize(-1,20), 0 );
   check->SetValidator( albaGUIValidator(m_ExtractSurfaceGui,w_id,check,&m_DecimateSurface) );
   boxsizer->Add(check,0,wxALL, 1);
@@ -238,7 +238,7 @@ void albaOpExtractGeometry::CreateSurfaceDecimationGui()
 
 
   w_id = m_ExtractSurfaceGui->GetWidgetId(ID_DECIMATE_SURFACE_TOPOLOGY);
-  wxCheckBox *checkTopology = new wxCheckBox(m_ExtractSurfaceGui, w_id, _("Preserve Topology"), wxDefaultPosition,
+  wxCheckBox *checkTopology = new wxCheckBox(m_ExtractSurfaceGui, w_id, "Preserve Topology", wxDefaultPosition,
     wxSize(-1,20), 0 );
   checkTopology->SetValidator( albaGUIValidator(m_ExtractSurfaceGui,w_id,checkTopology,&m_DecimatePreserveTopology) );
   boxsizer->Add(checkTopology,0,wxALL, 1);
@@ -257,8 +257,8 @@ void albaOpExtractGeometry::CreateResampleGui()
 {
   m_ResampleGui = new albaGUI(this);
 
-  m_ResampleGui->Label( _("Resample volume"), true );
-  m_ResampleGui->Label( _("Volume Spacing") ,false );
+  m_ResampleGui->Label( "Resample volume", true );
+  m_ResampleGui->Label( "Volume Spacing" ,false );
 
   albaOpVolumeResample *op = new albaOpVolumeResample();
   op->SetInput(m_VolumeInput);
@@ -269,7 +269,7 @@ void albaOpExtractGeometry::CreateResampleGui()
 
   m_ResampleGui->Vector(ID_RESAMPLE_VOLUME_SPACING, "", this->m_VolumeSpacing,MINFLOAT,MAXFLOAT,4,"output volume spacing");
 
-  m_ResampleGui->Button(ID_RESAMPLE_OK, _("Resample"), "" );
+  m_ResampleGui->Button(ID_RESAMPLE_OK, "Resample", "" );
 
   m_ResampleGui->Divider(1);
 
@@ -510,7 +510,7 @@ int albaOpExtractGeometry::GenerateIsosurface()
   if(m_Connectivity)
     SurfaceConnectivity();
 
-  albaGUIBusyInfo wait(_("Extracting Isosurface: please wait ..."));
+  albaGUIBusyInfo wait("Extracting Isosurface: please wait ...");
 
   if (m_ProcessingType==0)
   {
@@ -568,9 +568,7 @@ int albaOpExtractGeometry::GenerateIsosurface()
 //----------------------------------------------------------------------------
 int albaOpExtractGeometry::Resample()
 {
-  int answer = wxMessageBox(_("The data will be resampled! Proceed?"),_("Confirm"), wxYES_NO|wxICON_EXCLAMATION , NULL);
-  
-  if(answer == wxNO)
+  if (!albaAskYesNo("The data will be resampled! Proceed?", "Confirm"))
   {
     OpStop(OP_RUN_CANCEL);
     return ALBA_ERROR;
@@ -638,8 +636,7 @@ int albaOpExtractGeometry::Resample()
 
   if (!checkSpacing)
   {
-    answer = wxMessageBox( "Spacing values are too little and could generate memory problems - Continue?", "Warning", wxYES_NO, NULL);
-    if (answer == wxNO)
+    if (!albaAskYesNo("Spacing values are too little and could generate memory problems - Continue?", "Warning"))
     {
       return ALBA_ERROR;
     }

@@ -74,7 +74,7 @@ bool albaOpCreateAveragePlane::InternalAccept(albaVME *node)
 void albaOpCreateAveragePlane::OpRun()
 {
 	glo_CurrentVME = m_Input;
-	m_SelVME = GetLogicManager()->ChooseVME(_("Choose Plane"), &PlaneAccept);
+	m_SelVME = GetLogicManager()->ChooseVME("Choose Plane", &PlaneAccept);
 	glo_CurrentVME = NULL;
 
 	if (m_SelVME)

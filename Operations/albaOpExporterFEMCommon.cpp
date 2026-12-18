@@ -37,7 +37,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "vtkDataSet.h"
 #include "vtkCellData.h"
 
-#include "wx/stdpaths.h"
 #include "albaVME.h"
 #include "albaTagArray.h"
 #include "albaGUIRollOut.h"
@@ -90,7 +89,7 @@ void albaOpExporterFEMCommon::CreateGui()
 
 	if (hasMaterials)
 	{
-		m_Gui->Label(_("FEM Exporter Properties"), true);
+		m_Gui->Label("FEM Exporter Properties", true);
 		m_Gui->Label("");
 
 		m_Gui->Label("Elasticity Gap value");
@@ -128,7 +127,7 @@ void albaOpExporterFEMCommon::CreateGui()
 		m_GuiASDensityOneInterval->Double(ID_EXPONENTIAL_COEFFICIENTS_VECTOR_V3_SINGLE_DENSITY_INTERVAL_1, "b", &m_Configuration.b_OneInterval);
 		m_GuiASDensityOneInterval->Double(ID_EXPONENTIAL_COEFFICIENTS_VECTOR_V3_SINGLE_DENSITY_INTERVAL_2, "c", &m_Configuration.c_OneInterval);
 
-		m_GuiRollOutDensityOneInterval = m_BackPropGui->RollOut(ID_DENSITY_ONE_INTERVAL_ROLLOUT, _("Single interval"), m_GuiASDensityOneInterval);
+		m_GuiRollOutDensityOneInterval = m_BackPropGui->RollOut(ID_DENSITY_ONE_INTERVAL_ROLLOUT, "Single interval", m_GuiASDensityOneInterval);
 
 		m_BackPropGui->Divider();
 
@@ -159,9 +158,9 @@ void albaOpExporterFEMCommon::CreateGui()
 
 		m_GuiASDensityThreeIntervals->Enable(ID_RHO_DENSITY_INTERVALS_NUMBER, true);
 
-		m_GuiRollOutDensityThreeIntervals = m_BackPropGui->RollOut(ID_DENSITY_THREE_INTERVALS_ROLLOUT, _("Three intervals"), m_GuiASDensityThreeIntervals);
+		m_GuiRollOutDensityThreeIntervals = m_BackPropGui->RollOut(ID_DENSITY_THREE_INTERVALS_ROLLOUT, "Three intervals", m_GuiASDensityThreeIntervals);
 
-		m_BackPropRollOut = m_Gui->RollOut(ID_BACK_PROPAGATION_ROLLOUT, _("Back Calculation Settings"), m_BackPropGui);
+		m_BackPropRollOut = m_Gui->RollOut(ID_BACK_PROPAGATION_ROLLOUT, "Back Calculation Settings", m_BackPropGui);
 
 		if (m_HasConfiguration)
 			m_BackPropRollOut->RollOut(false);

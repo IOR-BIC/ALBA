@@ -509,7 +509,7 @@ void albaOpFlipNormals::ModifyAllNormal()
 
   if(m_CellFilter->GetNumberOfMarkedCells() == 0)
   {
-    wxMessageBox("Must select at least one cell");
+    albaMessage("Must select at least one cell");
     return;
   }
 

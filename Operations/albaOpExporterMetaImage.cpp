@@ -130,7 +130,7 @@ int albaOpExporterMetaImage::ExportMetaImage()
 		m_FileDir = albaGetLastUserFolder();
 		m_File = m_FileDir + "\\" + m_Input->GetName() + ".mha";
 
-		m_File = albaGetSaveFile(m_File, "Meta Data Image (*.mha)|*.mha", _("Choose MHA file"));
+		m_File = albaGetSaveFile(m_File, "Meta Data Image (*.mha)|*.mha", "Choose MHA file");
 
 		if (m_File.IsEmpty())
 			return ALBA_ERROR;

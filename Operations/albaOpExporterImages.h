@@ -83,7 +83,7 @@ protected:
 	/** Return true for the acceptable vme type. */
 	bool InternalAccept(albaVME*node);
 
-  wxString		m_ProposedDirectory;///<Default directory where to save file .bmp
+  albaString		m_ProposedDirectory;///<Default directory where to save file .bmp
   albaString		m_FileName;///<Name of the file/files where the exporter will save bmp dat
   albaString m_DirName;
   double m_ScalarRange[2];

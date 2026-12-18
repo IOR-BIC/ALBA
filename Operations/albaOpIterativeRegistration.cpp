@@ -124,8 +124,8 @@ void albaOpIterativeRegistration::OpRun()
 //----------------------------------------------------------------------------
 {
   // progress bar stuff
-  wxString progress_string("creating gui...");
-  albaGUIBusyInfo wait(progress_string.ToAscii(),m_TestMode);
+  albaString progress_string("creating gui...");
+  albaGUIBusyInfo wait(progress_string.GetCStr(),m_TestMode);
 
   m_UndoSourceAbsPose = vtkMatrix4x4::New();
   m_RegistrationMatrix = vtkMatrix4x4::New();
@@ -197,8 +197,8 @@ void albaOpIterativeRegistration::OpStop(int result)
 //----------------------------------------------------------------------------
 {   
   // progress bar stuff
-  wxString progress_string("destroying gui...");
-  albaGUIBusyInfo wait(progress_string.ToAscii(),m_TestMode);
+  albaString progress_string("destroying gui...");
+  albaGUIBusyInfo wait(progress_string.GetCStr(),m_TestMode);
 
   Clear();
    
@@ -259,7 +259,7 @@ void albaOpIterativeRegistration::OnEventThis(albaEventBase *alba_event)
   {
     case ID_CHOOSE_TARGET:
     {
-      m_TargetVME = GetLogicManager()->ChooseVME(_("Choose target vme"), &albaOpIterativeRegistration::VmeAccept);
+      m_TargetVME = GetLogicManager()->ChooseVME("Choose target vme", &albaOpIterativeRegistration::VmeAccept);
       if (m_TargetVME)
       {
         m_Picker->AddTargetVME(m_TargetVME);
@@ -332,10 +332,10 @@ void albaOpIterativeRegistration::OnVmePicked(int side, albaEvent *e)
 
   if (m_Landmark[side] == NULL)
   {
-    wxString name("lm_");
+    albaString name("lm_");
     name << m_Cloud[side]->GetNumberOfLandmarks();
     albaNEW(m_Landmark[side]);
-    m_Landmark[side]->SetName(name.ToAscii());
+    m_Landmark[side]->SetName(name.GetCStr());
     m_Landmark[side]->ReparentTo(m_Cloud[side]);
     m_Landmark[side]->Update();
     m_Landmark[side]->SetAbsPose(absPosition[0], absPosition[1], absPosition[2], 0, 0, 0);
