@@ -467,3 +467,32 @@ bool albaIsAltKeyDown()
 {
 	return wxGetKeyState(WXK_ALT);
 }
+//----------------------------------------------------------------------------
+void albaShowWebSite(const char *url)
+{
+	albaLogMessage("Opening %s", url);
+	albaString target = url;
+
+	// the system handler does not manage the urls that contain an anchor:
+	// open a temporary page that redirects to the url
+	if (strchr(url, '#'))
+	{
+		target = albaGetAppDataDirectory();
+		target << "/loadPage.html";
+
+		FILE *tmpHtmlFile = fopen(target.GetCStr(), "w");
+		fprintf(tmpHtmlFile, "<html>\n");
+		fprintf(tmpHtmlFile, "<head>\n");
+		fprintf(tmpHtmlFile, "	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=ISO-8859-1\" />\n");
+		fprintf(tmpHtmlFile, "	<meta http-equiv=\"refresh\" content=\"1;url=%s\" />\n", url);
+		fprintf(tmpHtmlFile, "<title></title>\n");
+		fprintf(tmpHtmlFile, "</head>\n");
+		fprintf(tmpHtmlFile, "<body/>\n");
+		fprintf(tmpHtmlFile, "</html>\n");
+		fclose(tmpHtmlFile);
+	}
+
+	albaString command = "rundll32.exe url.dll,FileProtocolHandler \"";
+	command << target << "\"";
+	wxExecute(command.GetCStr());
+}

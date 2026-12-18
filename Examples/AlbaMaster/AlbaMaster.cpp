@@ -125,16 +125,9 @@ bool AlbaMaster::OnInit()
 
 	//////////////////////////////////////////////////////////////////////////
 	// Splash Screen
-	albaString splashImageName = "AlbaMasterSplash.bmp";
-
-	wxString splashDir = albaGetConfigDirectory().GetCStr();
-	wxBitmap splashBitmap;
-	wxString splashFileName = splashDir + "\\" + splashImageName;
-	if (wxFileExists(splashFileName))
-	{
-		splashBitmap.LoadFile(splashFileName, wxBITMAP_TYPE_BMP);
-		m_Logic->ShowSplashScreen(splashBitmap);
-	}
+	albaString splashFileName = albaGetConfigDirectory();
+	splashFileName << "\\AlbaMasterSplash.bmp";
+	m_Logic->ShowSplashScreen(splashFileName);
 	//////////////////////////////////////////////////////////////////////////
 	wxHandleFatalExceptions();
 

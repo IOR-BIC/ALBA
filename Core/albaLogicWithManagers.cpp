@@ -88,7 +88,6 @@
 #include "albaOpSelect.h"
 #include "albaGUIVMEChooserTree.h"
 #include "albaGUI.h"
-#include "albaGUISplashScreen.h"
 #include "albaProsthesesDBManager.h"
 #include "albaCursor.h"
 
@@ -1618,52 +1617,15 @@ void albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME
 
 // Splash Screen
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::ShowSplashScreen(wxBitmap &splashImage, wxString message, int pos, wxColour color)
+void albaLogicWithManagers::ShowSplashScreen(const char *imageFile, albaString message, int pos, albaColor color)
 {
-	m_SplashScreen = new albaGUISplashScreen(splashImage, wxSPLASH_CENTRE_ON_SCREEN | wxSPLASH_TIMEOUT, 2000, NULL);
+	if (message.IsEmpty())
+		message << m_Win->GetFrameTitle() << " is not a medical device\nand it is not approved for medical usage.";
 
-	if (message.IsEmpty()) 
-		message = GetTopWin()->GetTitle()  + " is not a medical device\nand it is not approved for medical usage.";
-
-	m_SplashScreen->SetText(message,(albaGUISplashScreen::SPLASH_SCREEN_POSITION)pos, color);
-	wxMilliSleep(1500);
-
-	albaYield();
+	albaShowSplashScreen(imageFile, message, pos, color);
 }
 
 // WebSite
-//----------------------------------------------------------------------------
-void albaLogicWithManagers::ShowWebSite(wxString url)
-{
-	albaLogMessage("Opening %s", url.ToAscii());
-
-	//WXwidget does not manage urls that contains anchor
-	//in this case we need to create a temp file which redirect to the correct url 
-	//and open this file
-	if (url.Contains("#"))
-	{
-		wxString tmpHtmlFileName = albaGetAppDataDirectory().GetCStr();
-		tmpHtmlFileName += "/loadPage.html";
-
-		FILE *tmpHtmlFile = fopen(tmpHtmlFileName.ToAscii(), "w");
-
-		fprintf(tmpHtmlFile, "<html>\n");
-		fprintf(tmpHtmlFile, "<head>\n");
-		fprintf(tmpHtmlFile, "	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=ISO-8859-1\" />\n");
-		fprintf(tmpHtmlFile, "	<meta http-equiv=\"refresh\" content=\"1;url=%s\" />\n", url.ToAscii());
-		fprintf(tmpHtmlFile, "<title></title>\n");
-		fprintf(tmpHtmlFile, "</head>\n");
-		fprintf(tmpHtmlFile, "<body/>\n");
-		fprintf(tmpHtmlFile, "</html>\n");
-		fclose(tmpHtmlFile);
-
-		url = tmpHtmlFileName;
-	}
-
-	wxString command = "rundll32.exe url.dll,FileProtocolHandler ";
-	command = command + "\"" + url + "\"";
-	wxExecute(command);
-}
 
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::PrintImage(albaVMEImage *img)

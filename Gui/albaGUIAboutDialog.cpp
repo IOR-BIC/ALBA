@@ -43,7 +43,6 @@
 #include "albaGUIPicButton.h"
 #include "albaGUIButton.h"
 #include "albaGUIValidator.h"
-#include "albaLogicWithManagers.h"
 #include "wx/datetime.h"
 #include "wx/clipbrd.h"
 
@@ -98,17 +97,17 @@ void albaGUIAboutDialog::OnEvent(albaEventBase *alba_event)
     {
       case ID_SHOW_WEBSITE:
       {
-				albaLogicWithManagers::ShowWebSite(m_WebSiteURL);
+				albaShowWebSite(m_WebSiteURL.ToAscii());
 			}
       break; 
 			case ID_SHOW_LICENSE:
 			{
-				albaLogicWithManagers::ShowWebSite(m_LicenseURL);
+				albaShowWebSite(m_LicenseURL.ToAscii());
 			}
 			break;
       case ID_SHOW_CITATION:
       {
-        albaLogicWithManagers::ShowWebSite(m_CitationPaper);
+        albaShowWebSite(m_CitationPaper.ToAscii());
       }
       break;
       case ID_COPY_CITATION:

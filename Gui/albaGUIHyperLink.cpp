@@ -23,7 +23,7 @@ PURPOSE. See the above copyright notice for more information.
 
 #include "math.h"
 #include "wx/event.h"
-#include "albaLogicWithManagers.h"
+#include "albaGUIDecl.h"
 
 BEGIN_EVENT_TABLE(albaGUIHyperLink, wxControl)
   EVT_LEFT_DOWN(albaGUIHyperLink::OnMouse)	
@@ -80,6 +80,6 @@ void albaGUIHyperLink::OnMouse(wxMouseEvent &event)
 		SetLabel(m_ValueString);
 
 		if (m_URL != "")
-			albaLogicWithManagers::ShowWebSite(m_URL);
+			albaShowWebSite(m_URL.ToAscii());
 	}
 }

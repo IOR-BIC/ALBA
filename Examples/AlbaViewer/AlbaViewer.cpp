@@ -133,12 +133,9 @@ bool AlbaViewer::OnInit()
 	//////////////////////////////////////////////////////////////////////////
 
 	// Splash Screen
-	albaString splashImageName = "AlbaViewerSplash.bmp";
-
-	wxString splashDir = appUtils::GetConfigDirectory().ToAscii();
-	wxBitmap splashBitmap;
-	splashBitmap.LoadFile(splashDir + "\\" + splashImageName, wxBITMAP_TYPE_BMP);
-	// m_Logic->ShowSplashScreen(splashBitmap); // Uncomment to show SplashScreen
+	albaString splashFileName = appUtils::GetConfigDirectory().ToAscii();
+	splashFileName << "\\AlbaViewerSplash.bmp";
+	// m_Logic->ShowSplashScreen(splashFileName); // Uncomment to show SplashScreen
 
 	//////////////////////////////////////////////////////////////////////////
 	wxHandleFatalExceptions();

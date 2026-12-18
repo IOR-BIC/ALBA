@@ -25,6 +25,8 @@
 
 #include "albaGUISplashScreen.h"
 #include <wx/tokenzr.h>
+#include "albaGUIDecl.h"
+#include "albaColor.h"
 
 //--------------------------------------------------------------------------------
 albaGUISplashScreen::albaGUISplashScreen(const wxBitmap& bitmap, long splashStyle, int milliseconds, wxWindow* parent) 
@@ -121,4 +123,18 @@ void albaGUISplashScreen::SetText(const wxString &text, SPLASH_SCREEN_POSITION p
 		m_window->Refresh();
 		m_window->Update();
 	}
+}
+//----------------------------------------------------------------------------
+bool albaShowSplashScreen(const char *imageFile, const char *message, int pos, const albaColor &color)
+{
+	wxBitmap image;
+	if (!wxFileExists(imageFile) || !image.LoadFile(imageFile, wxBITMAP_TYPE_BMP))
+		return false;
+
+	// the splash screen deletes itself at the timeout
+	albaGUISplashScreen *splash = new albaGUISplashScreen(image, wxSPLASH_CENTRE_ON_SCREEN | wxSPLASH_TIMEOUT, 2000, NULL);
+	splash->SetText(message, (albaGUISplashScreen::SPLASH_SCREEN_POSITION)pos, wxColour(color.GetRed(), color.GetGreen(), color.GetBlue()));
+	wxMilliSleep(1500);
+	albaYield();
+	return true;
 }
