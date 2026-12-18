@@ -49,6 +49,9 @@ public:
   /** Return the dialog's gui.*/
   albaGUI *GetGui() {return m_Gui;};
 
+  /** Add a gui below the render window */
+  void AddUnderRWI(albaGUI *gui);
+
   wxBoxSizer *m_RwiSizer; ///< Sizer used for the vtk render window and if you want to plug any gui on bottom of the RWI
 
 protected:

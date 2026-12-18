@@ -139,6 +139,9 @@ public:
   /** Resize the view window; when x and y are given, also move it inside its parent */
   void SetSize(int width, int height, int x = -1, int y = -1);
 
+  /** Set the minimum size of the window of the view, kept by the layout of its container */
+  void SetMinSize(int width, int height);
+
   /** Return the size of the view window */
   void GetSize(int &width, int &height);
 

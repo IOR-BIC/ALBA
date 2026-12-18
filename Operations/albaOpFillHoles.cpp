@@ -32,8 +32,6 @@
 #include "albaRWI.h"
 #include "albaViewVTK.h"
 #include "albaToolSelectPoint.h"
-#include "albaGUIButton.h"
-#include "albaGUIValidator.h"
 #include "albaVMESurface.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -82,6 +80,8 @@ albaOp(label)
   m_Glyph                   = NULL;
 
 	m_Picker = NULL;
+	m_Dialog = NULL;
+	m_DialogGui = NULL;
 
 	m_SelectedPoint = false;
 
@@ -191,7 +191,7 @@ void albaOpFillHoles::OnEvent(albaEventBase *alba_event)
         vtkDEL(m_VTKResult[m_VTKResult.size()-1]);
         m_VTKResult.pop_back();
         
-        m_ButtonUndo->Enable(m_VTKResult.size()>1);
+        m_DialogGui->Enable(ID_UNDO, m_VTKResult.size()>1);
 
         this->m_Rwi->CameraUpdate();
       }
@@ -212,14 +212,14 @@ void albaOpFillHoles::OnEvent(albaEventBase *alba_event)
 			break;
 		case ID_ALL:
 			{
-				m_ButtonFill->Enable((m_AllHoles && m_ExctractFreeEdges->GetOutput()->GetNumberOfPoints()!=0) || m_SelectedPoint);
+				m_DialogGui->Enable(ID_FILL, (m_AllHoles && m_ExctractFreeEdges->GetOutput()->GetNumberOfPoints()!=0) || m_SelectedPoint);
 			}
 		break;
 
     case ID_SMOOTH:
-      m_SmoothTypeCtrl->Enable(m_Smooth != 0);    //throw down
+      m_DialogGui->Enable(ID_SMOOTH_TYPE, m_Smooth != 0);    //throw down
     case ID_SMOOTH_TYPE:
-      m_SmoothingStepsCtrl->Enable(m_Smooth != 0 && m_SmoothType == 1);
+      m_DialogGui->Enable(ID_SMOOTH_STEPS, m_Smooth != 0 && m_SmoothType == 1);
       break;
 
 		case ID_DIAMETER:
@@ -230,10 +230,10 @@ void albaOpFillHoles::OnEvent(albaEventBase *alba_event)
 			}
 			break;
 		case ID_OK:
-			m_Dialog->EndModal(wxID_OK);
+			m_Dialog->EndModal(albaDIALOG_OK);
 			break;
 		case ID_CANCEL:
-			m_Dialog->EndModal(wxID_CANCEL);
+			m_Dialog->EndModal(albaDIALOG_CANCEL);
 			break;
     default:
       Superclass::OnEvent(alba_event);
@@ -273,6 +273,7 @@ void albaOpFillHoles::DeleteOpDialog()
 	albaDEL(m_View);
 	m_Rwi = NULL;
 	cppDEL(m_Dialog);
+	m_DialogGui = NULL; // deleted with the dialog
 
 }
 //----------------------------------------------------------------------------
@@ -284,11 +285,8 @@ void albaOpFillHoles::CreateOpDialog()
 	m_Dialog = new albaGUIDialog("Fill Holes", albaCLOSEWINDOW | albaRESIZABLE);
 
 	// the dialog has a real view: the mouse, the picking of the PER and the tools work on it
-	wxWindow *oldFrame = albaGetFrame();
-	albaSetFrame(m_Dialog);
 	m_View = new albaViewVTK("Fill Holes", CAMERA_PERSPECTIVE, false);
-	m_View->Create();
-	albaSetFrame(oldFrame);
+	m_Dialog->AddView(m_View);
 
 	// the view GUI, built by the side bar when the view is selected, needs the selected VME
 	m_View->VmeSelect(m_Input, true);
@@ -306,84 +304,35 @@ void albaOpFillHoles::CreateOpDialog()
 	m_Picker->OperateOnlyOn(m_View->GetRWI());
 	GetPositionalEventRouter()->PushTool(m_Picker);
 
-	wxPoint p = wxDefaultPosition;
-
-  //BES: 23.6.2008 - added to avoid confusion of DIAMETER text box with smoothing parameters
-  wxStaticText* diam_label = new wxStaticText(m_Dialog, ID_DIAMETER_LABEL, "  sphere size: ");
-	wxTextCtrl *diameter = new wxTextCtrl(m_Dialog,ID_DIAMETER, "sphere dim.",p,wxSize(50, 16 ), wxNO_BORDER );
-
-	m_ButtonOk			= new albaGUIButton(m_Dialog, ID_OK,"ok", p, wxSize(80,20));
-	albaGUIButton  *b_cancel	= new albaGUIButton(m_Dialog, ID_CANCEL,"cancel", p, wxSize(80,20));
-	m_ButtonFill		= new albaGUIButton(m_Dialog, ID_FILL,"fill", p, wxSize(80,20));
-  m_ButtonUndo    = new albaGUIButton(m_Dialog,ID_UNDO,"undo",p,wxSize(80,20));
-
-	wxCheckBox *c_all		= new wxCheckBox(m_Dialog, ID_ALL,"all holes", p, wxSize(80,20));
-	wxCheckBox *c_smooth	= new wxCheckBox(m_Dialog, ID_SMOOTH,"smooth", p, wxSize(70,20));
-
-  m_SmoothTypeCtrl = new wxComboBox( m_Dialog, ID_SMOOTH_TYPE, "", 
-    p, wxSize(90, 20 ), 0, NULL, wxCB_READONLY );
-  m_SmoothTypeCtrl->Append( "membrane" );
-  m_SmoothTypeCtrl->Append( "thin plate" );
-  m_SmoothTypeCtrl->SetToolTip( 
-    "Membrane smoothing does not quarantee C1 connectivity of the patch and the "
-    "surrounding mesh and, therefore, it is suitable for filling holes at the ends of "
-    "blood vessels.\n\nThin plate smoothing guarantees C1 connectivity and, therefore, "
-    "it is suitable for filling holes in curved parts." );
-  
-
-  wxStaticText* stepsLabel = new wxStaticText( m_Dialog, wxID_ANY, "  steps:");     
-  m_SmoothingStepsCtrl = new wxTextCtrl( m_Dialog, ID_SMOOTH_STEPS, "", 
-    p, wxSize(50, 20 ), 0 );
-  m_SmoothingStepsCtrl->SetToolTip( 
-    "Number of steps for thin plate smoothing. Larger value means smoother patch." );
-
-
-	m_ButtonOk->SetValidator(albaGUIValidator(this,ID_OK,m_ButtonOk));
-	m_ButtonOk->Enable(false);
-	b_cancel->SetValidator(albaGUIValidator(this,ID_CANCEL,b_cancel));
-	m_ButtonFill->SetValidator(albaGUIValidator(this,ID_FILL,m_ButtonFill));
-	m_ButtonFill->Enable(false);
-  m_ButtonUndo->SetValidator(albaGUIValidator(this,ID_UNDO,m_ButtonUndo));
-  m_ButtonUndo->Enable(false);
-
-	diameter->SetValidator(albaGUIValidator(this,ID_DIAMETER,diameter,&m_Diameter,0.0,9999.0));
-
-	c_all->SetValidator(albaGUIValidator(this,ID_ALL,c_all,&m_AllHoles));
-	c_smooth->SetValidator(albaGUIValidator(this,ID_SMOOTH,c_smooth,&m_Smooth));
-  m_SmoothTypeCtrl->SetValidator(albaGUIValidator(this, ID_SMOOTH_TYPE, m_SmoothTypeCtrl, &m_SmoothType));
-  m_SmoothTypeCtrl->Enable(m_Smooth != 0);
-  m_SmoothingStepsCtrl->SetValidator(albaGUIValidator(this, ID_SMOOTH_STEPS, 
-    m_SmoothingStepsCtrl, &m_ThinPlateSmoothingSteps, 1, 1000000));
-  m_SmoothingStepsCtrl->Enable(m_Smooth != 0 && m_SmoothType == 1);
-
-	wxBoxSizer *h_sizer2 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer2->Add(c_all,0,wxRIGHT);
-	h_sizer2->Add(c_smooth,0,wxRIGHT);
-  h_sizer2->Add(m_SmoothTypeCtrl,0,wxRIGHT);
-  h_sizer2->Add(stepsLabel,0,wxRIGHT);
-  h_sizer2->Add(m_SmoothingStepsCtrl,0,wxRIGHT);
-  h_sizer2->Add(diam_label,0, wxRIGHT);
-	h_sizer2->Add(diameter,0,wxRIGHT);
-
-	wxBoxSizer *h_sizer3 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer3->Add(m_ButtonFill,0,wxRIGHT);
-  h_sizer3->Add(m_ButtonUndo,0,wxRIGHT);
-	h_sizer3->Add(m_ButtonOk,0,wxRIGHT);
-	h_sizer3->Add(b_cancel,0,wxRIGHT);
-
-	wxBoxSizer *v_sizer =  new wxBoxSizer( wxVERTICAL );
-	v_sizer->Add(m_Rwi->m_RwiBase, 1,wxEXPAND);
-	v_sizer->Add(h_sizer2,     0,wxEXPAND | wxALL,5);
-	v_sizer->Add(h_sizer3,     0,wxEXPAND | wxALL,5);
-
-	m_Dialog->Add(v_sizer, 1, wxEXPAND);
-
-	int x_pos,y_pos,w,h;
-	albaGetFrame()->GetPosition(&x_pos,&y_pos);
-	m_Dialog->GetSize(&w,&h);
-	m_Dialog->SetSize(x_pos+5,y_pos+5,w,h);
+	const albaString smoothTypes[] = { "membrane", "thin plate" };
+	m_DialogGui = new albaGUI(this);
+	m_DialogGui->BeginRow();
+	m_DialogGui->Bool(ID_ALL, "All holes", &m_AllHoles, 1);
+	m_DialogGui->Bool(ID_SMOOTH, "Smooth", &m_Smooth, 1);
+	m_DialogGui->Combo(ID_SMOOTH_TYPE, "", &m_SmoothType, 2, smoothTypes,
+		"Membrane smoothing does not quarantee C1 connectivity of the patch and the "
+		"surrounding mesh and, therefore, it is suitable for filling holes at the ends of "
+		"blood vessels.\n\nThin plate smoothing guarantees C1 connectivity and, therefore, "
+		"it is suitable for filling holes in curved parts.");
+	m_DialogGui->Integer(ID_SMOOTH_STEPS, "Steps", &m_ThinPlateSmoothingSteps, 1, 1000000, "Number of steps for thin plate smoothing. Larger value means smoother patch.");
+	//BES: 23.6.2008 - added to avoid confusion of DIAMETER text box with smoothing parameters
+	m_DialogGui->Double(ID_DIAMETER, "Sphere size", &m_Diameter, 0.0, 9999.0);
+	m_DialogGui->EndRow();
+	m_DialogGui->BeginRow();
+	m_DialogGui->Button(ID_FILL, "Fill", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_UNDO, "Undo", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_OK, "Ok", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_CANCEL, "Cancel", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->EndRow();
+	m_DialogGui->Enable(ID_OK, false);
+	m_DialogGui->Enable(ID_FILL, false);
+	m_DialogGui->Enable(ID_UNDO, false);
+	m_DialogGui->Enable(ID_SMOOTH_TYPE, m_Smooth != 0);
+	m_DialogGui->Enable(ID_SMOOTH_STEPS, m_Smooth != 0 && m_SmoothType == 1);
+	m_Dialog->Add(m_DialogGui);
 
 	CreatePolydataPipeline();
+	m_DialogGui->Update(); // the pipeline sets the sphere size
 	this->m_Rwi->CameraUpdate();
 }
 
@@ -450,7 +399,7 @@ void albaOpFillHoles::Fill()
 
   if (!m_TestMode)
   {
-    m_ButtonUndo->Enable(m_VTKResult.size()>1);
+    m_DialogGui->Enable(ID_UNDO, m_VTKResult.size()>1);
 
     m_MapperSurface->SetInputData(m_VTKResult[m_VTKResult.size()-1]);
     m_MapperSurface->Update();
@@ -462,8 +411,8 @@ void albaOpFillHoles::Fill()
 
 	  this->m_Rwi->CameraUpdate();
 
-	  m_ButtonOk->Enable(true);
-	  m_ButtonFill->Enable(m_SelectedPoint);
+	  m_DialogGui->Enable(ID_OK, true);
+	  m_DialogGui->Enable(ID_FILL, m_SelectedPoint);
   }
   m_SelectedPoint = false;
   m_PointID = -1;
@@ -504,7 +453,7 @@ void albaOpFillHoles::SelectHole(int pointID)
 	vtkDEL(glyph);
 
 	m_SelectedPoint = m_ExctractHole->GetOutput()->GetNumberOfPoints()!=0;
-	m_ButtonFill->Enable(m_SelectedPoint);  
+	m_DialogGui->Enable(ID_FILL, m_SelectedPoint);  
 }
 //----------------------------------------------------------------------------
 void albaOpFillHoles::CreatePolydataPipeline()

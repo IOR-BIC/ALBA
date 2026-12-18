@@ -23,11 +23,13 @@
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
 #include <wx/statline.h>
+#include <wx/msw/wrapwin.h>
 
 #include "albaGUIDialog.h"
 #include "albaGUIBusyInfo.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaView.h"
 
 //----------------------------------------------------------------------------
 // Event Table:
@@ -58,6 +60,7 @@ albaGUIDialog::albaGUIDialog(const wxString& title,long style, albaObserver *lis
 {
   m_Listener = listener;
   m_DialogInitialized = false;
+  m_GripSpaceReserved = false;
   
   long s = wxCAPTION;
   if(style & albaRESIZABLE) 
@@ -118,6 +121,15 @@ albaGUIDialog::~albaGUIDialog()
 int albaGUIDialog::ShowModal()
 {
   albaGUIBusyInfo::HideAll(); 
+  // the size grip of a resizable dialog lies under the other windows: without the centered
+  // buttons row, the last line of a gui at the bottom leaves it an empty space at its end
+  if (HasFlag(wxRESIZE_BORDER) && m_ButtonsSizer == NULL && !m_GripSpaceReserved && m_GuiSizer->GetItemCount() > 0)
+  {
+    albaGUI *gui = dynamic_cast<albaGUI *>(m_GuiSizer->GetItem(m_GuiSizer->GetItemCount() - 1)->GetWindow());
+    if (gui)
+      gui->ReserveLastLineEnd(wxSystemSettings::GetMetric(wxSYS_VSCROLL_X));
+    m_GripSpaceReserved = true;
+  }
   if(! m_DialogInitialized )
   {
     // these operations are delayed from the Ctor,
@@ -130,6 +142,61 @@ int albaGUIDialog::ShowModal()
   int retValue = wxDialog::ShowModal();
   albaGUIBusyInfo::ShowAll();
   return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
+}
+//--------------------------------------------------------------------------------
+void albaGUIDialog::SetIcon(const char *const *xpm)
+{
+  wxDialog::SetIcon(wxIcon(xpm));
+}
+//--------------------------------------------------------------------------------
+void albaGUIDialog::OnSize(wxSizeEvent &event)
+{
+  DoLayout();
+  // wx puts the size grip under the other windows at every resize: the widgets of the dialog would
+  // cover it, so it is brought on top (the last gui line leaves it an empty space, see ShowModal)
+  if (HasFlag(wxRESIZE_BORDER))
+  {
+    HWND grip = NULL;
+    while ((grip = ::FindWindowEx((HWND)GetHWND(), grip, wxT("SCROLLBAR"), NULL)) != NULL)
+      if (::GetWindowLong(grip, GWL_STYLE) & SBS_SIZEGRIP)
+        ::SetWindowPos(grip, HWND_TOP, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+  }
+}
+//--------------------------------------------------------------------------------
+void albaGUIDialog::AddView(albaView *view, albaGUI *underView, albaGUI *sidePanel)
+{
+	// the view creates its window as a child of the frame: the dialog is the frame meanwhile
+	wxWindow *oldFrame = albaGetFrame();
+	albaSetFrame(this);
+	view->Create();
+	albaSetFrame(oldFrame);
+	view->GetWindow()->Show(true); // the render window is created hidden
+
+	wxBoxSizer *viewSizer = new wxBoxSizer(wxVERTICAL);
+	viewSizer->Add(view->GetWindow(), 1, wxEXPAND);
+	if (underView)
+	{
+		underView->Reparent(this);
+		underView->FitGui();
+		viewSizer->Add(underView, 0, wxEXPAND);
+	}
+
+	if (sidePanel == NULL)
+	{
+		m_GuiSizer->Add(viewSizer, 1, wxEXPAND);
+		return;
+	}
+	sidePanel->Reparent(this);
+	sidePanel->FitGui();
+	wxBoxSizer *panelSizer = new wxBoxSizer(wxHORIZONTAL);
+	panelSizer->Add(viewSizer, 1, wxEXPAND);
+	panelSizer->Add(sidePanel, 0, wxEXPAND);
+	m_GuiSizer->Add(panelSizer, 1, wxEXPAND);
+}
+//--------------------------------------------------------------------------------
+void albaGUIDialog::EndModal(DIALOG_RESULTS result)
+{
+	wxDialog::EndModal(result == albaDIALOG_OK ? wxID_OK : wxID_CANCEL);
 }
 //--------------------------------------------------------------------------------
 void albaGUIDialog::OnEvent(albaEventBase *alba_event)

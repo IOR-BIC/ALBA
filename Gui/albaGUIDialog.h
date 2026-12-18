@@ -93,6 +93,10 @@ public:
   /** Add a albaGUI to the dialog. TECH: this is to force the calling of the correct reparent, is not virtual in wxWindow */
   void Add(albaGUI* window,int option = 0, int flag = wxEXPAND, int border = 0)  {window->Reparent(this); window->FitGui(); m_GuiSizer->Add(window,option,flag,border);};
 
+  /** Create the window of a view inside the dialog and add it, taking the free space.
+    The gui underView, if given, goes under the view; the gui sidePanel, if given, at its right */
+  void AddView(albaView *view, albaGUI *underView = NULL, albaGUI *sidePanel = NULL);
+
   /** Add a sizer to the dialog. */
   void Add(wxSizer*  sizer, int option = 0, int flag = wxEXPAND, int border = 0)  {m_GuiSizer->Add(sizer, option,flag,border);};
 
@@ -105,8 +109,15 @@ public:
   /** Sets the minimum size of the dialog and resizes it to that size. */
   void SetDialogSize(int width, int height) { SetMinSize(wxSize(width, height)); SetSize(wxSize(width, height)); }
 
+  /** Icon of the dialog title bar, from an xpm image */
+  using wxDialog::SetIcon;
+  void SetIcon(const char *const *xpm);
+
   /** Show the dialog and wait until it is closed; return albaDIALOG_OK or albaDIALOG_CANCEL */
   int ShowModal();
+
+  /** Close the dialog shown with ShowModal, which then returns result */
+  void EndModal(DIALOG_RESULTS result);
 
   /** Enable/Disable the default buttons -- doesn't apply to user created buttons */
   void EnableOk(bool enable)     {if(m_OkButton)     m_OkButton->Enable(enable);};
@@ -132,7 +143,7 @@ public:
   virtual void OnCloseWindow(wxCloseEvent &event);
 
   /** Handle on size event */
-  virtual void OnSize(wxSizeEvent &event){DoLayout();};
+  virtual void OnSize(wxSizeEvent &event);
 
   wxBoxSizer *m_GuiSizer;          ///< Sizer for user widgets -- Calling Add() insert a widget in this sizer
   wxBoxSizer *m_ButtonsSizer;  ///< Sizer holding the ok,cancel,close button (if any)
@@ -151,6 +162,7 @@ private:
   void nvOnClose(wxCommandEvent &event)     {wxDialog::Close();}; //calls nvOnCloseWindow
 
   bool m_DialogInitialized;
+  bool m_GripSpaceReserved; ///< the space for the size grip has been left at the end of the last gui line
   DECLARE_EVENT_TABLE()
 };
 #endif

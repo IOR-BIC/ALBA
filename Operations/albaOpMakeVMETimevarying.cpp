@@ -65,7 +65,6 @@ enum MAKE_VME_TIMEVARYING_ID
   //ADD VME PANEL
   ID_TIMESTAMP_TEXTBOX,
   ID_TIMESTAMP_FROM_VME_LABEL,
-  ID_TIMESTAMP_FROM_VME_LABEL_DATA,
   ID_TIMESTAMP_AUTOINCREMENT_TEXTBOX,
   ID_TIMESTAMP_MODALITY_RADIO,
   ID_ADD_VME_OK_BUTTON,
@@ -178,14 +177,9 @@ void albaOpMakeVMETimevarying::CreateGui()
   radioChoice[1] = "From VME";
   m_Gui->Radio(ID_TIMESTAMP_MODALITY_RADIO,"Timestamp Modality",&m_CurrentVMETimestampModality,2,radioChoice);
   m_Gui->Double(ID_TIMESTAMP_TEXTBOX,"User input",&m_CurrentVMETimeStamp);
-  wxBoxSizer * hszVMETimeStampFromVME = new wxBoxSizer(wxHORIZONTAL);
-  m_LblVMETimeStampFromVME = new wxStaticText(m_Gui,ID_TIMESTAMP_FROM_VME_LABEL,"From VME",wxDefaultPosition,wxSize(55,17),wxALIGN_RIGHT);
-  m_LblVMETimeStampFromVMEData = new wxStaticText(m_Gui,ID_TIMESTAMP_FROM_VME_LABEL_DATA,albaString::Format("%f",m_CurrentVMETimeStampFromVME),wxDefaultPosition,wxSize(100,17));
-  m_LblVMETimeStampFromVME->Enable(false);
-  m_LblVMETimeStampFromVMEData->Enable(false);
-	hszVMETimeStampFromVME->Add(m_LblVMETimeStampFromVME,0,wxRIGHT, 5);
-	hszVMETimeStampFromVME->Add(m_LblVMETimeStampFromVMEData,0,wxEXPAND || wxLEFT);
-  m_Gui->Add(hszVMETimeStampFromVME);
+  m_TimeStampFromVMEText = albaString::Format("%f", m_CurrentVMETimeStampFromVME);
+  m_Gui->Label(ID_TIMESTAMP_FROM_VME_LABEL, "From VME", &m_TimeStampFromVMEText);
+  m_Gui->Enable(ID_TIMESTAMP_FROM_VME_LABEL, false);
   m_Gui->Double(ID_TIMESTAMP_AUTOINCREMENT_TEXTBOX,"Increment",&m_VMETimestampIncrement);
   m_Gui->Divider();
   m_Gui->TwoButtons(ID_ADD_VME_OK_BUTTON,ID_ADD_VME_CANCEL_BUTTON,"Ok","Cancel");
@@ -257,20 +251,18 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
             else
               m_CurrentVMETimeStampFromVME = 0;
             //m_Gui->Update();
-            m_LblVMETimeStampFromVMEData->SetLabel(albaString::Format("%f",m_CurrentVMETimeStampFromVME));
+            m_TimeStampFromVMEText = albaString::Format("%f", m_CurrentVMETimeStampFromVME);
             //TransferDataToWindow(); //Manually forces GUI update for custom created control
             //Update GUI
             if(0 == m_CurrentVMETimestampModality)
             {
               m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,true);
-              m_LblVMETimeStampFromVME->Enable(false);
-              m_LblVMETimeStampFromVMEData->Enable(false);
+              m_Gui->Enable(ID_TIMESTAMP_FROM_VME_LABEL, false);
             }
             else if (1 == m_CurrentVMETimestampModality)
             {
               m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,false);
-              m_LblVMETimeStampFromVME->Enable(true);
-              m_LblVMETimeStampFromVMEData->Enable(true);
+              m_Gui->Enable(ID_TIMESTAMP_FROM_VME_LABEL, true);
             }
             m_Gui->Enable(ID_ADD_VME_BUTTON,false);
             m_Gui->Enable(ID_DELETE_VME_BUTTON,false);
@@ -297,14 +289,12 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
         if(0 == m_CurrentVMETimestampModality)
         {
           m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,true);
-          m_LblVMETimeStampFromVME->Enable(false);
-          m_LblVMETimeStampFromVMEData->Enable(false);
+          m_Gui->Enable(ID_TIMESTAMP_FROM_VME_LABEL, false);
         }
         else if (1 == m_CurrentVMETimestampModality)
         {
           m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,false);
-          m_LblVMETimeStampFromVME->Enable(true);
-          m_LblVMETimeStampFromVMEData->Enable(true);
+          m_Gui->Enable(ID_TIMESTAMP_FROM_VME_LABEL, true);
         }
         break;
       }
@@ -336,8 +326,7 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
           m_Gui->Enable(ID_RESET_BUTTON,true);
           m_CurrentVMETimeStamp = m_CurrentVMETimeStamp + m_VMETimestampIncrement; //Autoincrease current timestamp
           m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,false);
-          m_LblVMETimeStampFromVME->Enable(false);
-          m_LblVMETimeStampFromVMEData->Enable(false);
+          m_Gui->Enable(ID_TIMESTAMP_FROM_VME_LABEL, false);
           m_Gui->Enable(ID_TIMESTAMP_AUTOINCREMENT_TEXTBOX,false);
           m_Gui->Enable(ID_TIMESTAMP_MODALITY_RADIO,false);
           m_Gui->Enable(ID_ADD_VME_OK_BUTTON,false);
@@ -357,8 +346,7 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
         m_CurrentVMEName = "";
         //Update GUI
         m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,false);
-        m_LblVMETimeStampFromVME->Enable(false);
-        m_LblVMETimeStampFromVMEData->Enable(false);
+        m_Gui->Enable(ID_TIMESTAMP_FROM_VME_LABEL, false);
         m_Gui->Enable(ID_TIMESTAMP_AUTOINCREMENT_TEXTBOX,false);
         m_Gui->Enable(ID_TIMESTAMP_MODALITY_RADIO,false);
         m_Gui->Enable(ID_ADD_VME_OK_BUTTON,false);

@@ -62,3 +62,10 @@ albaGUIDialogPreview::~albaGUIDialogPreview()
   // destructor that execute after this.  //SIL. 20-4-2005: 
   cppDEL(m_Rwi);
 }
+//----------------------------------------------------------------------------
+void albaGUIDialogPreview::AddUnderRWI(albaGUI *gui)
+{
+	gui->Show(true);
+	gui->Reparent(this);
+	m_RwiSizer->Add(gui, 0, wxEXPAND);
+}

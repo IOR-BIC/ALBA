@@ -27,7 +27,8 @@
 #include "albaVMEIterator.h"
 #include "albaGUIDialog.h"
 #include "albaPics.h"
-#include "wx/msw/listctrl.h"
+#include "albaGUI.h"
+#include "albaGUITable.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpShowHistory);
@@ -35,35 +36,9 @@ albaCxxTypeMacro(albaOpShowHistory);
 enum HISTORY_ID
 {
 	ID_RECURSIVE = MINID,
+	ID_TABLE,
 };
 
-class albaHistoryGUIDialog : public albaGUIDialog
-{
-public:
-	albaHistoryGUIDialog(const albaString& title, long style = albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE, albaObserver *listener = NULL) :albaGUIDialog(title.GetCStr(), style, listener)
-	{
-		m_Listcrtl = NULL;
-	};
-	virtual ~albaHistoryGUIDialog() {};
-	/** Handle on size event */
-	virtual void OnSize(wxSizeEvent &event)
-	{
-		if (m_Listcrtl)
-		{
-			int vSize = event.GetSize().GetY();
-			vSize -= 60;
-			m_Listcrtl->SetMinSize(wxSize(-1, vSize));
-			m_Listcrtl->SetSize(wxSize(-1, vSize));
-		}
-		albaGUIDialog::OnSize(event);
-	};
-
-	/** Sets Listcrtl */
-	void SetListcrtl(wxListCtrl * listcrtl) { m_Listcrtl = listcrtl; }
-
-protected:
-	wxListCtrl *m_Listcrtl;
-};
 
 //----------------------------------------------------------------------------
 albaOpShowHistory::albaOpShowHistory(const albaString &label) :
@@ -74,8 +49,7 @@ albaOp(label)
 
   m_Dialog = NULL;
   m_DialogIsOpened = false;
-	m_SortColumn = 0;
-	m_SortAscending = true;
+	m_Table = NULL;
 	m_Recursive = false;
 }
 //----------------------------------------------------------------------------
@@ -106,67 +80,7 @@ void albaOpShowHistory::InsertItem(const albaString& date, const albaString& vme
 	
 	 
 	
-	long index = m_ListCtrl->InsertItem(m_ListCtrl->GetItemCount(), date.GetCStr());
-	m_ListCtrl->SetItem(index, 1, vme.GetCStr());
-	m_ListCtrl->SetItem(index, 2, type.GetCStr());
-	m_ListCtrl->SetItem(index, 3, op.GetCStr());
-	m_ListCtrl->SetItem(index, 4, app.GetCStr());
-
-	m_ListCtrl->SetItemData(index, index);
-}
-
-//----------------------------------------------------------------------------
-int wxCALLBACK albaOpShowHistory::SortCallback(wxIntPtr item1, wxIntPtr item2, wxIntPtr sortData)
-{
-	auto* frame = reinterpret_cast<albaOpShowHistory*>(sortData);
-	wxListCtrl* lc = frame->m_ListCtrl;
-
-	long id1 = lc->FindItem(-1, item1);
-	long id2 = lc->FindItem(-1, item2);
-
-	albaString text1 = lc->GetItemText(id1, frame->m_SortColumn);
-	albaString text2 = lc->GetItemText(id2, frame->m_SortColumn);
-	int cmp = text1.Compare(text2); // Lexical comparison
-
-	//albaLogMessage("colA:%d, colB:%d, textA:%s, textB:%s, cmp=%d", item1, item2, text1.GetCStr(), text2.GetCStr(), cmp);
-
-	return frame->m_SortAscending ? cmp : -cmp;
-}
-
-
-void  albaOpShowHistory::OnColClick(wxListEvent& event) {
-	int col = event.GetColumn();
-
-	// Toggle sort order if same column, otherwise reset to ascending
-	if (m_SortColumn == col) {
-		m_SortAscending = !m_SortAscending;
-	}
-	else {
-		m_SortColumn = col;
-		m_SortAscending = true;
-	}
-
-	m_ListCtrl->SortItems(SortCallback, (wxIntPtr)this);
-
-	m_Dialog->Update();
-}
-
-
-//----------------------------------------------------------------------------
-void albaOpShowHistory::OnResize(wxSizeEvent& event)
-{
-	int totalWidth = m_ListCtrl->GetClientSize().GetWidth();
-	int height=m_ListCtrl->GetClientSize().GetHeight();
-
-	int typeColW = totalWidth / 10;
-
-	int otherColW = (totalWidth - typeColW) / 4;
-
-	for (int i = 0; i < 5; ++i) {
-		m_ListCtrl->SetColumnWidth(i, (i == 2) ? typeColW : otherColW);
-	}
-
-	event.Skip();
+	m_Table->AddRow({ date, vme, type, op, app });
 }
 
 //----------------------------------------------------------------------------
@@ -201,42 +115,22 @@ void albaOpShowHistory::OpRun()
 	{
 		albaString title = albaString::Format("%s History", m_Input->GetName());
 
-		m_Dialog = new albaHistoryGUIDialog(title, albaRESIZABLE | albaCLOSEWINDOW);
+		m_Dialog = new albaGUIDialog(title.GetCStr(), albaRESIZABLE | albaCLOSEWINDOW);
 		
 		#include "pic/menu/SHOW_HISTORY.xpm"
-		m_Dialog->SetIcon(wxIcon(SHOW_HISTORY_xpm));
+		m_Dialog->SetIcon(SHOW_HISTORY_xpm);
 
-		m_ListCtrl = new wxListCtrl(m_Dialog, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL);
-
-		m_ListCtrl->SetBackgroundColour(*wxLIGHT_GREY); // Base color
-
-		m_ListCtrl->SetMinSize(wxSize(-1, 275));
-		m_ListCtrl->SetSize(wxSize(-1, 800));
-		
-		m_Dialog->Add(m_ListCtrl);
-		
+		albaString columns[] = { "Date:", "VME:", "Type:", "Operation:", "Application:" };
 		albaGUI *gui = new albaGUI(this);
+		m_Table = gui->Table(ID_TABLE, 5, columns, 275, true);
+		m_Table->SetColumnProportions({ 9, 9, 4, 9, 9 }); // the type column is narrower
 		gui->Bool(ID_RECURSIVE, "Show Children history", &m_Recursive, true);
-		m_Dialog->Add(gui);
+		m_Dialog->Add(gui, 1);
 	}
 
-
-	// Create 5 columns
-	m_ListCtrl->InsertColumn(0, "Date:");
-	m_ListCtrl->InsertColumn(1, "VME:");
-	m_ListCtrl->InsertColumn(2, "Type:");
-	m_ListCtrl->InsertColumn(3, "Operation:");
-	m_ListCtrl->InsertColumn(4, "Application:");
-
 	AddToList(m_Input);
-	
-	m_Dialog->SetListcrtl(m_ListCtrl);
-	// Bind column click for sorting
-	m_ListCtrl->Bind(wxEVT_LIST_COL_CLICK, &albaOpShowHistory::OnColClick, this);
 
-	m_ListCtrl->Bind(wxEVT_SIZE, &albaOpShowHistory::OnResize, this);
-
-	m_Dialog->SetSize(700, 300);
+	m_Dialog->SetDialogSize(700, 300);
 	m_Dialog->ShowModal();
 
 	m_DialogIsOpened = true;
@@ -263,7 +157,7 @@ void albaOpShowHistory::AddToList(albaVME * vme, bool recursive)
 		vmeList.push_back(vme);
 	}
 	
-	m_ListCtrl->DeleteAllItems();
+	m_Table->Clear();
 
 	for (int vmeNum = 0; vmeNum < vmeList.size(); vmeNum++)
 		for (att_it = vmeList[vmeNum]->GetAttributes()->begin(); att_it != vmeList[vmeNum]->GetAttributes()->end(); att_it++)
@@ -308,6 +202,8 @@ void albaOpShowHistory::OnEvent(albaEventBase *alba_event)
 		{
 			AddToList(m_Input, m_Recursive);
 		}
+		break;
+		case ID_TABLE: // selecting a row does nothing
 		break;
 		default:
 			Superclass::OnEvent(alba_event);

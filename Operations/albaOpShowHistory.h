@@ -18,14 +18,14 @@
 #include "albaOp.h"
 #include "albaVME.h"
 #include "albaSmartPointer.h"
-#include <wx/listctrl.h>
 //----------------------------------------------------------------------------
 // forward references :
 //----------------------------------------------------------------------------
 class albaVME;
 class albaVMEIterator;
 class albaAttributesMap;
-class albaHistoryGUIDialog;
+class albaGUIDialog;
+class albaGUITable;
 
 //----------------------------------------------------------------------------
 // albaOpShowHistory :
@@ -57,23 +57,14 @@ protected:
 
 	void InsertItem(const albaString& date, const albaString& vme, const albaString& type, const albaString& op, const albaString& app);
 
-	// Sorting logic
-	static int wxCALLBACK SortCallback(wxIntPtr item1, wxIntPtr item2, wxIntPtr sortData);
-
-	void OnColClick(wxListEvent& event);
-
-	void OnResize(wxSizeEvent& event);
-
 	albaString ReformatDateTime(const albaString& input);
 	
-	int m_SortColumn;
-	bool m_SortAscending;
 	int m_Recursive;
 
 	typedef std::map<albaString, albaAutoPointer<albaAttribute> > albaAttributesMap;
 
-	albaHistoryGUIDialog *m_Dialog;
-	wxListCtrl *m_ListCtrl;
+	albaGUIDialog *m_Dialog;
+	albaGUITable *m_Table; ///< history rows: date, vme, type, operation, application
 	bool m_DialogIsOpened;
 };
 #endif

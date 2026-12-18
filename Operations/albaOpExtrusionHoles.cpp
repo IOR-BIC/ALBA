@@ -27,8 +27,7 @@
 #include "albaVME.h"
 
 #include "albaGUIDialog.h"
-#include "albaGUIButton.h"
-#include "albaGUIValidator.h"
+#include "albaGUI.h"
 #include "albaRWI.h"
 #include "albaViewVTK.h"
 #include "albaToolSelectPoint.h"
@@ -88,6 +87,9 @@ albaOp(label)
   m_ReverseExtrusion = false;
 
   m_NumVertices = 50;
+
+	m_Dialog = NULL;
+	m_DialogGui = NULL;
 }
 //----------------------------------------------------------------------------
 albaOpExtrusionHoles::~albaOpExtrusionHoles()
@@ -243,10 +245,10 @@ void albaOpExtrusionHoles::OnEvent(albaEventBase *alba_event)
 			}
 			break;
 		case ID_OK:
-			m_Dialog->EndModal(wxID_OK);
+			m_Dialog->EndModal(albaDIALOG_OK);
 			break;
 		case ID_CANCEL:
-			m_Dialog->EndModal(wxID_CANCEL);
+			m_Dialog->EndModal(albaDIALOG_CANCEL);
 			break;
 		default:
 			Superclass::OnEvent(alba_event);
@@ -426,6 +428,7 @@ void albaOpExtrusionHoles::DeleteOpDialog()
 	albaDEL(m_View);
 	m_Rwi = NULL;
 	cppDEL(m_Dialog);
+	m_DialogGui = NULL; // deleted with the dialog
 }
 //----------------------------------------------------------------------------
 void albaOpExtrusionHoles::CreateOpDialog()
@@ -436,11 +439,8 @@ void albaOpExtrusionHoles::CreateOpDialog()
 	m_Dialog = new albaGUIDialog("Extrusion", albaCLOSEWINDOW | albaRESIZABLE);
 
 	// the dialog has a real view: the mouse, the picking of the PER and the tools work on it
-	wxWindow *oldFrame = albaGetFrame();
-	albaSetFrame(m_Dialog);
 	m_View = new albaViewVTK("Extrusion Holes", CAMERA_PERSPECTIVE, false);
-	m_View->Create();
-	albaSetFrame(oldFrame);
+	m_Dialog->AddView(m_View);
 
 	// the view GUI, built by the side bar when the view is selected, needs the selected VME
 	m_View->VmeSelect(m_Input, true);
@@ -458,65 +458,22 @@ void albaOpExtrusionHoles::CreateOpDialog()
 	m_Picker->OperateOnlyOn(m_View->GetRWI());
 	GetPositionalEventRouter()->PushTool(m_Picker);
 
-	wxPoint p = wxDefaultPosition;
-
-	m_ButtonOk = new albaGUIButton(m_Dialog, ID_OK,"ok", p, wxSize(80,20));
-	albaGUIButton  *b_cancel	= new albaGUIButton(m_Dialog, ID_CANCEL,"cancel", p, wxSize(80,20));
-
-
-	m_ButtonOk->SetValidator(albaGUIValidator(this,ID_OK,m_ButtonOk));
-	//m_ButtonOk->Enable(false);
-	b_cancel->SetValidator(albaGUIValidator(this,ID_CANCEL,b_cancel));
-
-	wxBoxSizer *h_sizer3 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer3->Add(m_ButtonOk,0,wxRIGHT);
-	h_sizer3->Add(b_cancel,0,wxRIGHT);
-
-	wxStaticText *label1 = new wxStaticText(m_Dialog, -1, "sphere radius",p, wxSize(80, 16 ));
-	wxTextCtrl *radius		= new wxTextCtrl(m_Dialog,ID_RADIUS, "sphere radius",p,wxSize(50, 16 ), wxNO_BORDER );
-	
-	wxStaticText *label2 = new wxStaticText(m_Dialog, -1, "extrusion factor (diameters)",p, wxSize(150, 16 ));
-	wxTextCtrl *extrusion = new wxTextCtrl(m_Dialog,ID_EXTRUSION_FACTOR, "extrusion factor",p,wxSize(50, 16 ), wxNO_BORDER );
-	albaGUIButton  *b_extrude	= new albaGUIButton(m_Dialog, ID_EXTRUDE,"apply extrusion", p, wxSize(90,20));
-
-  wxStaticText *label3 = new wxStaticText(m_Dialog, -1, "num. vertices",p, wxSize(150, 16 ));
-  wxTextCtrl *num_vertices = new wxTextCtrl(m_Dialog,ID_NUM_VERTICES, "num. vertices",p,wxSize(50, 16 ), wxNO_BORDER );
-  num_vertices->SetValidator(albaGUIValidator(this,ID_NUM_VERTICES,num_vertices,&m_NumVertices,0.0,999.0));
-
-  //wxStaticText *label3 = new wxStaticText(m_Dialog, -1, "extrusion factor (diameters)",p, wxSize(150, 16 ));
-  wxCheckBox *chk_reverse =   new wxCheckBox(m_Dialog, ID_REVERSE,"reverse", p, wxSize(80,20));
-  chk_reverse->SetValidator( albaGUIValidator(this, ID_REVERSE, chk_reverse, &m_ReverseExtrusion));
-
-	b_extrude->SetValidator(albaGUIValidator(this,ID_EXTRUDE,b_extrude));
-	radius->SetValidator(albaGUIValidator(this,ID_RADIUS,radius,&m_SphereRadius,0.0,999.0));
-	extrusion->SetValidator(albaGUIValidator(this,ID_EXTRUSION_FACTOR,extrusion,&m_ExtrusionFactor,0.0,999.0));
-
-	wxBoxSizer *h_sizer1 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer1->Add(label1,0,wxRIGHT);
-	h_sizer1->Add(radius,0,wxRIGHT);
-
-	wxBoxSizer *h_sizer2 = new wxBoxSizer(wxHORIZONTAL);
-	h_sizer2->Add(label2,0,wxRIGHT);
-	h_sizer2->Add(extrusion,0,wxRIGHT);
-	h_sizer2->Add(b_extrude,0,wxRIGHT);
-  h_sizer2->Add(chk_reverse,0,wxRIGHT);
-  h_sizer2->Add(label3,0,wxRIGHT);
-  h_sizer2->Add(num_vertices,0,wxRIGHT);
-
-	wxBoxSizer *v_sizer =  new wxBoxSizer( wxVERTICAL );
-	v_sizer->Add(m_Rwi->m_RwiBase, 1,wxEXPAND);
-	v_sizer->Add(h_sizer1,     0,wxEXPAND | wxALL,5);
-	v_sizer->Add(h_sizer2,     0,wxEXPAND | wxALL,5);
-	v_sizer->Add(h_sizer3,     0,wxEXPAND | wxALL,5);
-
-	m_Dialog->Add(v_sizer, 1, wxEXPAND);
-
-	int x_pos,y_pos,w,h;
-	albaGetFrame()->GetPosition(&x_pos,&y_pos);
-	m_Dialog->GetSize(&w,&h);
-	m_Dialog->SetSize(x_pos+5,y_pos+5,w,h);
+	m_DialogGui = new albaGUI(this);
+	m_DialogGui->Double(ID_RADIUS, "Sphere radius", &m_SphereRadius, 0.0, 999.0);
+	m_DialogGui->BeginRow();
+	m_DialogGui->Double(ID_EXTRUSION_FACTOR, "Extrusion factor (diameters)", &m_ExtrusionFactor, 0.0, 999.0);
+	m_DialogGui->Button(ID_EXTRUDE, "Apply extrusion");
+	m_DialogGui->Bool(ID_REVERSE, "Reverse", &m_ReverseExtrusion, 1);
+	m_DialogGui->Integer(ID_NUM_VERTICES, "Num. vertices", &m_NumVertices, 0, 999);
+	m_DialogGui->EndRow();
+	m_DialogGui->BeginRow();
+	m_DialogGui->Button(ID_OK, "Ok", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->Button(ID_CANCEL, "Cancel", "", "", GUI_EXPAND_WIDTH);
+	m_DialogGui->EndRow();
+	m_Dialog->Add(m_DialogGui);
 
 	CreatePolydataPipeline();
+	m_DialogGui->Update(); // the pipeline sets the sphere radius
 
 	this->m_Rwi->CameraUpdate();
 }

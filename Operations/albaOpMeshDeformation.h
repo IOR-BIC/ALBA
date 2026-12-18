@@ -65,14 +65,12 @@ protected:
     ID_ADDCURVE,
     ID_EDITMODE,
     ID_EDITMODE_HELP,
-    ID_EDITMODE_INFO,
     ID_ENABLE_OC_EDIT,
     ID_SHOW_OC,
     ID_SHOW_DC,
     ID_SHOW_CC,
     ID_SHOW_OM,
     ID_SHOW_DM,
-    ID_SHOW_XX_CHANGE,
     ID_SAVEOC,
     ID_SAVEDC,
     ID_DEFORMATIONMODE, 
@@ -358,6 +356,15 @@ protected:
   Updates the DeformationModeHelp text */
   virtual void OnDeformationMode();
 
+  /** Enables or disables a control of the dialog */
+  void EnableDialogControl(int id, bool enable);
+
+  /** Shows the values of the members in the dialog */
+  void UpdateDialogGui();
+
+  /** Sets the information about the selected point */
+  void SetEditModeInfo(const char *info);
+
   /** Called when the user picks something. */
   virtual void OnPick(vtkCellPicker* cellPicker);
 
@@ -439,23 +446,16 @@ protected:
 
   bool m_BDoNotCreateUndo;          //<true, if new items should not be created
 
-#pragma region //GUI Controls  
-  wxButton* m_BttnReset;
-  wxButton* m_BttnUndo;
-  wxButton* m_BttnPreview;    
-  wxStaticText* m_OCNameCtrl;    
-  wxStaticText* m_DCNameCtrl;
-  wxButton* m_BttnSelDC;  
-  wxTextCtrl* m_CCCtrl;  
-  wxButton* m_BttnGenCurves;
-  wxButton* m_BttnResetCurve;
-  wxButton* m_BttnAddCurve;    
-  wxTextCtrl* m_EditModeHelp;
-  wxStaticText* m_EditModeInfo;
-  wxCheckBox* m_ChckEditOC;
-  wxTextCtrl* m_DeformationModeHelp;
-
-  wxButton* m_BttnOK;  
+#pragma region //GUI Controls
+  albaGUI *m_ViewGui;           //<buttons under the view
+  albaGUI *m_SidePanelGui;      //<controls at the right of the view
+  albaString m_OCName;          //<name of the original curve to add
+  albaString m_DCName;          //<name of the deformed curve to add
+  albaString m_Correspondence;  //<correspondence between the vertices of the curves to add
+  albaString m_EditModeHelp;    //<help of the current edit mode
+  albaString m_EditModeInfo;    //<information about the selected point
+  albaString m_DeformationModeHelp; //<help of the current deformation method
+  int m_EditOC;                 //<non-zero, if the original curves can be edited
 #pragma endregion //GUI Controls
 #pragma endregion //Visualization stuff
 };

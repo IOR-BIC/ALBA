@@ -46,6 +46,9 @@ public:
   /** Set the cursor of the window; ALBA_CURSOR_NONE leaves the cursor unchanged */
   static void SetCursor(wxWindow *window, albaCursorType cursor);
 
+  /** Set as cursor of the window the xpm image, with its hot spot at (hotSpotX, hotSpotY) */
+  static void SetCursor(wxWindow *window, const char *const *xpm, int hotSpotX, int hotSpotY);
+
   /** Call this before application exit to avoid memory leaks */
   static void DeleteCursors();
 

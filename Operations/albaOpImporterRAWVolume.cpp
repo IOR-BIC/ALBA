@@ -29,6 +29,7 @@
 #include "albaGUI.h"
 #include "albaRWI.h"
 #include "albaGUIDialogPreview.h"
+#include "albaGUISlider.h"
 #include "albaTagItem.h"
 #include "albaTagArray.h"
 
@@ -189,10 +190,6 @@ void albaOpImporterRAWVolume::OpRun()
   m_GuiSlider = new albaGUI(this);
   m_SliceSlider = m_GuiSlider->Slider(ID_SLICE,"Slice num",&m_CurrentSlice,0);
 
-  m_GuiSlider->Show(true);
-  m_GuiSlider->Reparent(m_Dialog);
-  wxBoxSizer *slider_sizer = new wxBoxSizer( wxHORIZONTAL );
-  slider_sizer->Add(m_GuiSlider, 0, wxEXPAND);
    
 	EnableWidgets(false);
 
@@ -201,7 +198,7 @@ void albaOpImporterRAWVolume::OpRun()
    
   m_Dialog->GetGui()->AddGui(m_Gui);
   m_Dialog->GetRWI()->SetSize(0,0,400,400);
-  m_Dialog->m_RwiSizer->Add(slider_sizer, 0, wxEXPAND);
+  m_Dialog->AddUnderRWI(m_GuiSlider);
   m_Dialog->GetRWI()->m_RenFront->AddActor(m_Actor);
   m_Dialog->GetRWI()->CameraSet(CAMERA_CT);
 
@@ -211,10 +208,9 @@ void albaOpImporterRAWVolume::OpRun()
   m_Dialog->SetSize(x_pos+5,y_pos+5,w,h);
 
 	//show the dialog (show return when the user choose ok or cancel ) ++++++++
-	m_Dialog->ShowModal();
+	int res = (m_Dialog->ShowModal() == albaDIALOG_OK) ? OP_RUN_OK : OP_RUN_CANCEL;
 
 	//Import the file if required +++++++++++++++++++++++++++++++++
-	int res = (m_Dialog->GetReturnCode() == wxID_OK) ? OP_RUN_OK : OP_RUN_CANCEL;
 	
 	if(res == OP_RUN_OK)
     if( !Import() ) res = OP_RUN_CANCEL;
@@ -342,10 +338,10 @@ void albaOpImporterRAWVolume::	OnEvent(albaEventBase *alba_event)
 			}
 			break;
       case ID_GUI_OK:
-        m_Dialog->EndModal(wxID_OK);
+        m_Dialog->EndModal(albaDIALOG_OK);
       break;
       case ID_GUI_CANCEL:
-        m_Dialog->EndModal(wxID_CANCEL);
+        m_Dialog->EndModal(albaDIALOG_CANCEL);
       break;
       default:
         Superclass::OnEvent(alba_event);

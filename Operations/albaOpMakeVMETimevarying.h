@@ -109,8 +109,7 @@ protected:
   double m_VMETimestampIncrement;                 //< Define the increment of the timestamps
   int m_CurrentVMETimestampModality;              //< Define when the operation use the m_CurrentVMETimeStamp or m_CurrentVMETimeStampFromVME
 
-  wxStaticText * m_LblVMETimeStampFromVME;
-  wxStaticText * m_LblVMETimeStampFromVMEData;    //< Label showing m_CurrentVMETimeStampFromVME
+  albaString m_TimeStampFromVMEText;              //< Text of the label showing m_CurrentVMETimeStampFromVME
 
   std::vector <VmeTimevaryingItem *> m_AddedVMEs; //< Vector containing the added VMEs with the associated TimeStamps
 };

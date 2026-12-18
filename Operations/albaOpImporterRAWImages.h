@@ -40,6 +40,7 @@ class vtkPolyDataMapper;
 class vtkActor;
 class vtkDirectory;
 class albaRWI;
+class albaGUISlider;
 class vtkWindowLevelLookupTable;
 class albaGUIDialogPreview;
 class vtkTexture;
@@ -191,9 +192,7 @@ protected:
 
   //slice selector
   int					  m_CurrentSlice;
-  wxTextCtrl	 *m_SliceText;
-  wxSlider		 *m_SliceSlider;
-  wxStaticText *m_SliceLab;
+  albaGUISlider *m_SliceSlider;
 
   vtkWindowLevelLookupTable	*m_LookupTable;
 

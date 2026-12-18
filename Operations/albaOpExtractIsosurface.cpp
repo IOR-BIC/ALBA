@@ -36,8 +36,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaRWI.h"
 #include "albaViewVTK.h"
 
-#include "albaGUIButton.h"
-#include "albaGUIValidator.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIFloatSlider.h"
 
@@ -90,16 +88,9 @@ albaCxxTypeMacro(albaOpExtractIsosurface);
 //----------------------------------------------------------------------------
 enum EXTRACT_ISOSURFACE_ID
 {
-	ID_ISO_SLIDER = MINID,
-	ID_INCREASE_ISO,
-	ID_DECREASE_ISO,
-	ID_ISO,
+	ID_ISO = MINID,
 	ID_FIT,
-	ID_GRID,
 	ID_SLICE,
-	ID_SLICE_SLIDER,
-	ID_INCREASE_SLICE,
-	ID_DECREASE_SLICE,
 	ID_VIEW_SLICE,
 	ID_OPTIMIZE_CONTOUR,
 
@@ -128,6 +119,7 @@ albaOp(label)
   m_OutputGroup = NULL;
 
   m_Dialog = NULL;
+  m_DialogGui = NULL;
   m_Rwi = NULL;
 
   m_IsoValue = 0;
@@ -252,11 +244,8 @@ void albaOpExtractIsosurface::CreateOpDialog()
   m_PIPRen = vtkRenderer::New();
 
   // the dialog has a real view: the mouse, the picking of the PER and the tools work on it
-  wxWindow *oldFrame = albaGetFrame();
-  albaSetFrame(m_Dialog);
   m_View = new albaViewVTK("Extract Isosurface", CAMERA_PERSPECTIVE, false);
-  m_View->Create();
-  albaSetFrame(oldFrame);
+  m_Dialog->AddView(m_View);
 
   // the view GUI, built by the side bar when the view is selected, needs the selected VME
   m_View->VmeSelect(m_Input, true);
@@ -282,140 +271,44 @@ void albaOpExtractIsosurface::CreateOpDialog()
   m_PIPRen->GetActiveCamera()->SetViewUp(0,-1,0);
   m_PIPRen->GetActiveCamera()->ParallelProjectionOn();
 
-  wxPoint p = wxDefaultPosition;
+  m_DialogGui = new albaGUI(this);
 
   // iso interface
-  wxStaticText *lab  = new wxStaticText(m_Dialog,-1, "Contour value: ");
-  wxStaticText *foo  = new wxStaticText(m_Dialog,-1, "");
-  wxTextCtrl   *text = new wxTextCtrl  (m_Dialog,ID_ISO, "",								 		p,wxSize(50, 16 ), wxNO_BORDER );
-  m_IsoSlider				 = new albaGUIFloatSlider(m_Dialog,ID_ISO_SLIDER,m_IsoValue,m_MinDensity,m_MaxDensity,p,wxSize(150,20));
+  m_IsoSlider = m_DialogGui->FloatSlider(ID_ISO, "Contour value", &m_IsoValue, m_MinDensity, m_MaxDensity, "", true, GUI_EXPAND_WIDTH, true);
   m_IsoSlider->SetNumberOfSteps(sr[1]-sr[0]);
-  m_StepDensity = m_IsoSlider->GetStep();
-  //m_MinDensity  = m_IsoSlider->GetMin();
-  //m_MaxDensity  = m_IsoSlider->GetMax();
-  m_IsoValue  = m_IsoSlider->GetValue();
+  m_IsoValue = m_IsoSlider->GetValue();
 
   // slice interface
-  wxStaticText *lab_slice  = new wxStaticText(m_Dialog,   -1, "Slice position:   ");
-  wxStaticText *foo_slice  = new wxStaticText(m_Dialog,   -1, "");
-  wxTextCtrl   *text_slice = new wxTextCtrl  (m_Dialog,   ID_SLICE, "",							 		p,wxSize(50, 16 ), wxNO_BORDER );
-  m_SliceSlider						 = new albaGUIFloatSlider(m_Dialog, ID_SLICE_SLIDER,m_Slice,m_SliceMin,m_SliceMax,p,wxSize(150,20));
+  m_SliceSlider = m_DialogGui->FloatSlider(ID_SLICE, "Slice position", &m_Slice, m_SliceMin, m_SliceMax, "", true, GUI_EXPAND_WIDTH, true);
   m_SliceSlider->SetNumberOfSteps(200);
-  m_SliceStep = m_SliceSlider->GetStep();
-  m_SliceMin  = m_SliceSlider->GetMin();
-  m_SliceMax  = m_SliceSlider->GetMax();
-  m_Slice     = m_SliceSlider->GetValue();
+  m_SliceMin = m_SliceSlider->GetMin();
+  m_SliceMax = m_SliceSlider->GetMax();
+  m_Slice = m_SliceSlider->GetValue();
 
-  albaGUIButton *b_incr_slice = new albaGUIButton(m_Dialog, ID_INCREASE_SLICE, ">",	p,wxSize(25, 20));
-  albaGUIButton *b_decr_slice = new albaGUIButton(m_Dialog, ID_DECREASE_SLICE, "<",	p,wxSize(25, 20));
-  albaGUIButton *b_incr =       new albaGUIButton(m_Dialog, ID_INCREASE_ISO,   ">",	p,wxSize(25, 20));
-  albaGUIButton *b_decr =       new albaGUIButton(m_Dialog, ID_DECREASE_ISO,   "<",	p,wxSize(25, 20));
+  m_DialogGui->BeginRow();
+  m_DialogGui->Bool(ID_TRILINEAR_INTERPOLATION_ON, "Interpolation", &m_TrilinearInterpolationOn, 1);
+  m_DialogGui->Bool(ID_OPTIMIZE_CONTOUR, "Optimize", &m_Optimize, 1);
+  m_DialogGui->Bool(ID_VIEW_SLICE, "Slice", &m_ShowSlice, 1);
+  m_DialogGui->Bool(ID_CLEAN, "Clean", &m_Clean, 1);
+  m_DialogGui->Bool(ID_TRIANGULATE, "Triangulate", &m_Triangulate, 1);
+  m_DialogGui->Bool(ID_CONNECTIVITY, "Connectivity", &m_Connectivity, 1);
+  m_DialogGui->EndRow();
 
-  wxCheckBox *chk_interpolation = new wxCheckBox(m_Dialog, ID_TRILINEAR_INTERPOLATION_ON,"Interpolation", p, wxSize(80,20),1);
+  m_DialogGui->BeginRow();
+  m_DialogGui->Bool(ID_MULTIPLE_CONTOURS, "Multi contours", &m_MultiContoursFlag, 1);
+  m_DialogGui->Integer(ID_NUM_OF_CONTOURS, "Num", &m_NumberOfContours, 1, 100);
+  m_DialogGui->Double(ID_MIN_RANGE, "Range", &m_MinRange, m_MinDensity, m_MaxDensity);
+  m_DialogGui->Double(ID_MAX_RANGE, "-", &m_MaxRange, m_MinDensity, m_MaxDensity);
+  m_DialogGui->EndRow();
 
-  wxCheckBox *chk_slice = new wxCheckBox(m_Dialog, ID_VIEW_SLICE,       "Slice", p, wxSize(80,20));
-  wxCheckBox *chk_opt =   new wxCheckBox(m_Dialog, ID_OPTIMIZE_CONTOUR, "Optimize", p, wxSize(80,20));
-	wxCheckBox *chk_clean =   new wxCheckBox(m_Dialog, ID_CLEAN,"Clean", p, wxSize(80,20));
-	wxCheckBox *chk_triangulate =   new wxCheckBox(m_Dialog, ID_TRIANGULATE, "Triangulate", p, wxSize(80,20));
-	wxCheckBox *chk_connect = new wxCheckBox(m_Dialog, ID_CONNECTIVITY, "Connectivity", p, wxSize(80, 20));
-	//  wxCheckBox *b_grid  = new wxCheckBox(m_Dialog, ID_GRID,         "show/hide grid", p, wxSize(80,20));
-
-  albaGUIButton  *b_fit =    new albaGUIButton(m_Dialog, ID_FIT,    "Reset camera", p,wxSize(80,20));
-  albaGUIButton  *b_ok =     new albaGUIButton(m_Dialog, ID_OK,     "Ok", p, wxSize(80,20));
-  albaGUIButton  *b_cancel = new albaGUIButton(m_Dialog, ID_CANCEL, "Cancel", p, wxSize(80,20));
-
-  wxCheckBox *chk_multi = new wxCheckBox(m_Dialog, ID_MULTIPLE_CONTOURS, "Multi contours", p, wxSize(100,20));
-  wxTextCtrl *text_num_of_contours = new wxTextCtrl(m_Dialog, ID_NUM_OF_CONTOURS, "Num", p,wxSize(25, 16), wxNO_BORDER);
-  wxStaticText *lab_multi_contours  = new wxStaticText(m_Dialog,   -1, "Range: ");
-  wxTextCtrl *text_min_range = new wxTextCtrl(m_Dialog, ID_MIN_RANGE, "", p,wxSize(50, 16));
-  wxTextCtrl *text_max_range = new wxTextCtrl(m_Dialog, ID_MAX_RANGE, "", p,wxSize(50, 16));
-
-  // iso interface validator
-  text->SetValidator(albaGUIValidator(this,ID_ISO,text,&m_IsoValue,m_MinDensity,m_MaxDensity));
-  m_IsoSlider->SetValidator(albaGUIValidator(this,ID_ISO_SLIDER,m_IsoSlider,&m_IsoValue,text));
-  b_incr->SetValidator(albaGUIValidator(this,ID_INCREASE_ISO,b_incr));
-  b_decr->SetValidator(albaGUIValidator(this,ID_DECREASE_ISO,b_decr));
-
-  // slice interface validator
-  text_slice->SetValidator(albaGUIValidator(this,ID_SLICE,text_slice,&m_Slice,m_SliceMin,m_SliceMax));
-  m_SliceSlider->SetValidator(albaGUIValidator(this,ID_SLICE_SLIDER,m_SliceSlider,&m_Slice,text_slice));
-  b_incr_slice->SetValidator(albaGUIValidator(this,ID_INCREASE_SLICE,b_incr_slice));
-  b_decr_slice->SetValidator(albaGUIValidator(this,ID_DECREASE_SLICE,b_decr_slice));
-
-  b_fit->SetValidator(albaGUIValidator(this,ID_FIT,b_fit));
-  b_ok->SetValidator(albaGUIValidator(this,ID_OK,b_ok));
-  b_cancel->SetValidator(albaGUIValidator(this,ID_CANCEL,b_cancel));
-  //  b_grid->SetValidator(albaGUIValidator(this,ID_GRID,b_grid));
-  chk_interpolation->SetValidator( albaGUIValidator(this, ID_TRILINEAR_INTERPOLATION_ON, chk_interpolation, &m_TrilinearInterpolationOn));
-	chk_slice->SetValidator( albaGUIValidator(this, ID_VIEW_SLICE, chk_slice, &m_ShowSlice));
-	chk_clean->SetValidator( albaGUIValidator(this, ID_CLEAN, chk_clean, &m_Clean));
-  chk_triangulate->SetValidator( albaGUIValidator(this, ID_TRIANGULATE, chk_triangulate, &m_Triangulate));
-	chk_connect->SetValidator(albaGUIValidator(this, ID_CONNECTIVITY, chk_connect, &m_Connectivity));
-	chk_opt->SetValidator(albaGUIValidator(this, ID_OPTIMIZE_CONTOUR,chk_opt, &m_Optimize));
-
-  chk_multi->SetValidator(albaGUIValidator(this, ID_MULTIPLE_CONTOURS, chk_multi, &m_MultiContoursFlag));
-  text_num_of_contours->SetValidator(albaGUIValidator(this, ID_NUM_OF_CONTOURS,text_num_of_contours, &m_NumberOfContours, 1, 100));
-  text_min_range->SetValidator(albaGUIValidator(this, ID_MIN_RANGE,text_min_range, &m_MinRange, m_MinDensity, m_MaxDensity));
-  text_max_range->SetValidator(albaGUIValidator(this, ID_MAX_RANGE,text_max_range, &m_MaxRange, m_MinDensity, m_MaxDensity));
-
-  wxBoxSizer *h_sizer0 = NULL;
-  
-  wxBoxSizer *h_sizer1 = new wxBoxSizer(wxHORIZONTAL);
-  h_sizer1->Add(lab,     0,wxLEFT);	
-  h_sizer1->Add(text,    0,wxLEFT);	
-  h_sizer1->Add(b_decr,0,wxLEFT);
-  h_sizer1->Add(m_IsoSlider ,1,wxEXPAND);
-  h_sizer1->Add(b_incr,0,wxLEFT);	
-
-  wxBoxSizer *h_sizer2= new wxBoxSizer(wxHORIZONTAL);
-  h_sizer2->Add(lab_slice,     0, wxLEFT);	
-  h_sizer2->Add(text_slice,    0, wxLEFT);	
-  h_sizer2->Add(b_decr_slice,  0, wxLEFT);
-  h_sizer2->Add(m_SliceSlider, 1, wxEXPAND);
-  h_sizer2->Add(b_incr_slice,  0, wxLEFT);	
-
-  wxBoxSizer *h_sizer3 = new wxBoxSizer(wxHORIZONTAL);
-//  h_sizer3->Add(foo,       1,wxEXPAND);	
-  h_sizer3->Add(chk_interpolation,0,wxLEFT);
-  h_sizer3->Add(chk_opt,   0,wxLEFT);
-  h_sizer3->Add(chk_slice, 0,wxLEFT);
-	h_sizer3->Add(chk_clean, 0,wxLEFT);
-	h_sizer3->Add(chk_triangulate, 0,wxLEFT);
-	h_sizer3->Add(chk_connect, 0, wxLEFT);
-  //  h_sizer3->Add(b_grid,  0,wxRIGHT);
-  
-  wxBoxSizer *h_sizer4 = new wxBoxSizer(wxHORIZONTAL);
-  h_sizer4->Add(chk_multi, 0,wxLEFT);
-  h_sizer4->Add(text_num_of_contours, 0,wxLEFT);
-  h_sizer4->Add(lab_multi_contours, 0,wxLEFT);
-  h_sizer4->Add(text_min_range, 0,wxLEFT);
-  h_sizer4->Add(text_max_range, 0,wxLEFT);
-  
-  wxBoxSizer *h_sizer5 = new wxBoxSizer(wxHORIZONTAL);
-  h_sizer5->Add(foo,       1,wxEXPAND);	
-  h_sizer5->Add(b_fit,     0,wxRIGHT);
-  h_sizer5->Add(b_ok,      0,wxRIGHT);
-  h_sizer5->Add(b_cancel,  0,wxRIGHT);
-
-  wxBoxSizer *v_sizer =  new wxBoxSizer( wxVERTICAL );
-  v_sizer->Add(m_Rwi->m_RwiBase, 1,wxEXPAND);
-  if (h_sizer0 != NULL)
-  {
-	  v_sizer->Add(h_sizer0, 0,wxEXPAND | wxALL,5);
-  }
-  v_sizer->Add(h_sizer1,     0,wxEXPAND | wxALL,5);
-  v_sizer->Add(h_sizer2,     0,wxEXPAND | wxALL,5);
-  v_sizer->Add(h_sizer3,     0,wxEXPAND | wxALL,5);
-  v_sizer->Add(h_sizer4,     0,wxEXPAND | wxALL,5);
-	v_sizer->Add(new wxStaticLine(m_Dialog, -1/*, wxPoint(-1, -1), wxSize(panelWidth + 20, 1)*/), 0, wxEXPAND | wxALL, 5);
-  v_sizer->Add(h_sizer5,     0,wxEXPAND | wxALL,5);
-
-  m_Dialog->Add(v_sizer, 1, wxEXPAND);
-
-  int x_pos,y_pos,w,h;
-  albaGetFrame()->GetPosition(&x_pos,&y_pos);
-  m_Dialog->GetSize(&w,&h);
-  m_Dialog->SetSize(x_pos+5,y_pos+5,w,h);
+  m_DialogGui->Divider(1);
+  m_DialogGui->BeginRow();
+  m_DialogGui->Button(ID_FIT, "Reset camera", "", "", GUI_EXPAND_WIDTH);
+  m_DialogGui->Button(ID_OK, "Ok", "", "", GUI_EXPAND_WIDTH);
+  m_DialogGui->Button(ID_CANCEL, "Cancel", "", "", GUI_EXPAND_WIDTH);
+  m_DialogGui->EndRow();
+  m_DialogGui->Update();
+  m_Dialog->Add(m_DialogGui);
 
   this->m_Rwi->CameraUpdate();
 }
@@ -609,6 +502,9 @@ void albaOpExtractIsosurface::DeleteOpDialog()
   albaDEL(m_View);
   m_Rwi = NULL;
   cppDEL(m_Dialog);
+  m_DialogGui = NULL; // deleted with the dialog
+  m_IsoSlider = NULL;
+  m_SliceSlider = NULL;
 }
 
 //----------------------------------------------------------------------------
@@ -619,10 +515,10 @@ void albaOpExtractIsosurface::OnEvent(albaEventBase *alba_event)
     switch(e->GetId())
     {	
     case ID_OK:
-      m_Dialog->EndModal(wxID_OK);
+      m_Dialog->EndModal(albaDIALOG_OK);
       break;
     case ID_CANCEL:
-      m_Dialog->EndModal(wxID_CANCEL);
+      m_Dialog->EndModal(albaDIALOG_CANCEL);
       break;
     case ID_FIT:
       m_Rwi->m_RenFront->ResetCamera(m_BoundingBox);
@@ -631,48 +527,23 @@ void albaOpExtractIsosurface::OnEvent(albaEventBase *alba_event)
       m_PIPRen->ResetCamera();
       m_Rwi->m_RenderWindow->Render();
       break;
-    case ID_GRID:
-      //m_Rwi->SetGridVisibility(!m_Rwi->m_show_grid);
-      m_Rwi->m_RenderWindow->Render();
-      break;
     case ID_ISO:
-      m_Dialog->TransferDataToWindow();
-      m_IsoValue = m_IsoSlider->GetValue();
-      m_Dialog->TransferDataToWindow();
-      UpdateSurface();
-      break;
-    case ID_ISO_SLIDER:
-      UpdateSurface();
-      break;
-    case ID_INCREASE_ISO:
-      if(m_IsoValue<m_MaxDensity) m_IsoValue += m_StepDensity;
-      m_Dialog->TransferDataToWindow();  
-      UpdateSurface();
-      break;
-    case ID_DECREASE_ISO:
-      if(m_IsoValue>m_MinDensity) m_IsoValue -= m_StepDensity;
-      m_Dialog->TransferDataToWindow();  
+      // the value is moved to the nearest step of the slider
+      if (m_DialogGui)
+      {
+        m_DialogGui->Update();
+        m_IsoValue = m_IsoSlider->GetValue();
+        m_DialogGui->Update();
+      }
       UpdateSurface();
       break;
     case ID_SLICE:
-      m_Dialog->TransferDataToWindow();  
-      m_Slice = m_SliceSlider->GetValue();
-      m_Dialog->TransferDataToWindow();  
-      UpdateSlice();
-      break;
-    case ID_SLICE_SLIDER:
-      UpdateSlice();
-      break;
-    case ID_INCREASE_SLICE:
-      if(m_Slice < m_SliceMax) 
-        m_Slice += m_SliceStep;
-      m_Dialog->TransferDataToWindow();  
-      UpdateSlice();
-      break;
-    case ID_DECREASE_SLICE:
-      if(m_Slice > m_SliceMin) 
-        m_Slice -= m_SliceStep;
-      m_Dialog->TransferDataToWindow();  
+      if (m_DialogGui)
+      {
+        m_DialogGui->Update();
+        m_Slice = m_SliceSlider->GetValue();
+        m_DialogGui->Update();
+      }
       UpdateSlice();
       break;
     case ID_VIEW_SLICE:
@@ -719,14 +590,14 @@ void albaOpExtractIsosurface::OnEvent(albaEventBase *alba_event)
       if (m_MinRange > m_MaxRange)
       {
         m_MinRange = m_MaxRange;
-        m_Dialog->TransferDataToWindow();
+        m_DialogGui->Update();
       }
       break;
     case ID_MAX_RANGE:
       if (m_MaxRange < m_MinRange)
       {
         m_MaxRange = m_MinRange;
-        m_Dialog->TransferDataToWindow();
+        m_DialogGui->Update();
       }
       break;
     case ID_TRILINEAR_INTERPOLATION_ON:

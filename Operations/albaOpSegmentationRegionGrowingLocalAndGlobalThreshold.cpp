@@ -299,17 +299,12 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateGui()
   m_LowerLabel = VTK_UNSIGNED_CHAR_MIN;
   m_UpperLabel = VTK_UNSIGNED_CHAR_MAX;
 
-  wxBoxSizer *sizer2 = new wxBoxSizer(wxHORIZONTAL);
-  m_SliderLabels = new albaGUILutSlider(m_GuiLabels,ID_SLIDER_LABELS ,wxPoint(0,0),wxSize(10,24), 0, "Label");
+  m_SliderLabels = new albaGUILutSlider(m_GuiLabels, ID_SLIDER_LABELS, 5, 24, false, "Label");
   m_SliderLabels->SetListener(this);
-  m_SliderLabels->SetSize(5,24);
-  m_SliderLabels->SetMinSize(wxSize(5,24));
   m_SliderLabels->SetRange(m_LowerLabel,m_UpperLabel);
   m_SliderLabels->SetSubRange(m_LowerLabel,m_UpperLabel);
 
-  sizer2->Add(m_SliderLabels,wxALIGN_CENTER|wxRIGHT);
-
-  m_GuiLabels->Add(sizer2);
+  m_GuiLabels->Add(m_SliderLabels);
   m_GuiLabels->FitGui();
 
   m_Gui->Divider(1);
@@ -340,7 +335,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateHistogramDial
 {
   m_Dialog = new albaGUIDialog("Histogram", albaCLOSEWINDOW | albaRESIZABLE);
 
-  m_Histogram = new albaGUIHistogramWidget(m_Gui,-1,wxPoint(0,0),wxSize(400,500),wxTAB_TRAVERSAL);
+  m_Histogram = new albaGUIHistogramWidget(m_Gui, -1, 400, 500, false);
   m_Histogram->SetListener(this);
   vtkImageData *hd = vtkImageData::SafeDownCast(m_VolumeInput->GetOutput()->GetVTKData());
   m_Histogram->SetData(hd->GetPointData()->GetScalars());
@@ -353,7 +348,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateHistogramDial
   gui->Update();
 
   m_Dialog->Add(gui,1);
-  m_Dialog->SetMinSize(wxSize(600,600));
+  m_Dialog->SetDialogSize(600, 600);
 }
 //----------------------------------------------------------------------------
 void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::ComputeParam()
@@ -522,7 +517,7 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::OnEvent(albaEventBa
       break;
     case ID_DIALOG_OK:
       {
-        m_Dialog->EndModal(wxID_OK);
+        m_Dialog->EndModal(albaDIALOG_OK);
       }
       break;
     case ID_DIALOG_HISTOGRAM:

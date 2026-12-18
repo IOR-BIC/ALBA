@@ -94,6 +94,13 @@ bool albaGUIWizard::Run()
 	return RunWizard(m_FirstPage);
 	//ShowModal();
 }
+//----------------------------------------------------------------------------
+void albaGUIWizard::SetNextButtonLabel(const char *label)
+{
+	wxWindow *nextButton = FindWindowById(wxID_FORWARD);
+	if (nextButton)
+		nextButton->SetLabel(label);
+}
 //--------------------------------------------------------------------------------
 void albaGUIWizard::SetFirstPage(wxWizardPageSimple *firstPage)
 //--------------------------------------------------------------------------------

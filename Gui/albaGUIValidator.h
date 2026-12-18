@@ -117,6 +117,12 @@ public:
   /** Fill m_WidgetData member variable with widget_data information and validate it */
   void SetWidgetData(WidgetDataType &widget_data);
 
+  /** Set the range of the values accepted by an integer text */
+  void SetIntRange(int min, int max) { m_IntMin = min; m_IntMax = max; }
+
+  /** Text control of the validator: the text of a slider, for the validator of the slider */
+  wxTextCtrl *GetTextCtrl() { return m_TextCtrl; }
+
 DECLARE_EVENT_TABLE()
 
 protected:
