@@ -46,7 +46,6 @@ class albaWizardManager;
 class albaWizard;
 class albaGUIProgressBar;
 class albaGUITimeBar;
-class albaWXLog;
 class albaVTKLog;
 class albaGUIApplicationSettings;
 class albaGUISettingsTimeBar;
@@ -493,7 +492,6 @@ protected:
 	albaString				m_AboutImage;
 
 	bool							m_LogToFile;
-	albaWXLog          *m_Logger;
 	albaVTKLog         *m_VtkLog;
 
 	

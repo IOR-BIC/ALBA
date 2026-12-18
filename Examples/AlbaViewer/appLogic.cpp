@@ -214,9 +214,7 @@ void appLogic::OnQuit()
 
 	albaYield();
 	if (m_PlugLogPanel)
-	{
-		delete wxLog::SetActiveTarget(NULL);
-	}
+		m_Win->DeleteLog();
 
 	vtkTimerLog::CleanupLog();
 	vtkDEL(m_VtkLog);

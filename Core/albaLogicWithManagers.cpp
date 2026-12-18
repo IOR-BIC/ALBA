@@ -70,7 +70,6 @@
 #include "wx/splash.h"
 #include "albaVTKLog.h"
 #include "vtkTimerLog.h"
-#include "albaWXLog.h"
 #include "albaVMERoot.h"
 #include "albaVMELandmarkCloud.h"
 #include "albaVMELandmark.h"
@@ -105,7 +104,7 @@
 albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*/)
 {
 	if (mainFrame == NULL)
-		m_Win = new albaGUIMainFrame("alba", wxDefaultPosition, wxSize(800, 600));
+		m_Win = new albaGUIMainFrame("alba", 800, 600);
 	else
 		m_Win = mainFrame;
 
@@ -118,7 +117,6 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 
 
 	m_LogToFile = m_ApplicationSettings->GetLogToFileStatus();
-	m_Logger = NULL;
 	m_VtkLog = NULL;
 
 	m_AppTitle = "";
@@ -345,7 +343,7 @@ void albaLogicWithManagers::Show()
 	CreateToolBarsAndPanels();
 	CreateViewAreaMenu();
 
-	m_AppTitle = m_Win->GetTitle().ToAscii();
+	m_AppTitle = m_Win->GetFrameTitle();
 
 	m_Win->RestoreLayout();
 	UpdateViewAreaMenu();
@@ -466,9 +464,7 @@ void albaLogicWithManagers::OnQuit()
 
 	albaYield();
 	if (m_PlugLogPanel)
-	{
-		delete wxLog::SetActiveTarget(NULL);
-	}
+		m_Win->DeleteLog();
 #ifdef ALBA_USE_VTK 
 	vtkTimerLog::CleanupLog();
 	vtkDEL(m_VtkLog);
@@ -1237,29 +1233,9 @@ void albaLogicWithManagers::ShowViewContextualMenu(bool vmeMenu)
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateWizardToolbar()
 {
-	wxToolBar *serparatorBar = new wxToolBar(m_Win, -1, wxPoint(0, 0), wxSize(-1, -1), wxTB_FLAT | wxTB_NODIVIDER);
-	serparatorBar->SetMargins(0, 0);
-	serparatorBar->SetToolSeparation(2);
-	serparatorBar->SetToolBitmapSize(wxSize(20, 20));
-	serparatorBar->AddSeparator();
-	serparatorBar->Update();
-	serparatorBar->Realize();
-
 	m_WizardProgressBar = new albaGUIProgressBar(m_Win, "wizard", " Wizard\n Progress");
 	m_WizardManager->SetProgressBar(m_WizardProgressBar);
-
-	m_Win->AddDockPane(serparatorBar, wxPaneInfo()
-		.Name("wizardseparator")
-		//.Caption(wxT("ToolBar3"))
-		.Top()
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.Floatable(false)
-		.Movable(false)
-		.Gripper(false)
-	);
+	m_Win->AddWizardSeparator();
 }
 albaProsthesesDBManager * albaLogicWithManagers::GetProsthesesDBManager()
 {
@@ -1563,21 +1539,7 @@ void albaLogicWithManagers::CreateTimeBar()
 	m_TimePanel->SetTimeSettings(m_TimeBarSettings);
 	m_TimeBarSettings->SetListener(m_TimePanel);
 
-	m_Win->AddDockPane(m_TimePanel, wxPaneInfo()
-		.Name("timebar")
-		.Caption(wxT("Time Bar"))
-		.Bottom()
-		.Row(1)
-		.Layer(2)
-		.ToolbarPane()
-		.LeftDockable(false)
-		.RightDockable(false)
-		.MinSize(100,22)
-		.Floatable(false)
-		.Gripper(false)
-		.Resizable(false)
-		.Movable(false)
-		);
+	m_Win->AddTimeBar(m_TimePanel);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateControlPanel()
@@ -1717,11 +1679,7 @@ void albaLogicWithManagers::CreateNullLog()
 	m_VtkLog = albaVTKLog::New();
 	m_VtkLog->SetInstance(m_VtkLog);
 #endif  
-	wxTextCtrl *log = new wxTextCtrl(m_Win, -1, "", wxPoint(0, 0), wxSize(100, 300), wxNO_BORDER | wxTE_MULTILINE);
-	m_Logger = new albaWXLog(log);
-	log->Show(false);
-	wxLog *old_log = wxLog::SetActiveTarget(m_Logger);
-	cppDEL(old_log);
+	m_Win->CreateHiddenLog();
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateLogPanel()
@@ -1730,32 +1688,18 @@ void albaLogicWithManagers::CreateLogPanel()
 	m_VtkLog = albaVTKLog::New();
 	m_VtkLog->SetInstance(m_VtkLog);
 #endif
-	wxTextCtrl *log = new wxTextCtrl(m_Win, MENU_VIEW_LOGBAR, "", wxPoint(0, 0), wxSize(100, 300), /*wxNO_BORDER |*/ wxTE_MULTILINE);
-	m_Logger = new albaWXLog(log);
-	m_Logger->LogToFile(m_LogToFile);
+	m_Win->CreateLogPanel();
 	if (m_LogToFile)
 	{
 		time_t now = time(NULL);
 		tm *logTime = localtime(&now);
 		albaString s = m_ApplicationSettings->GetLogFolder();
-		s << "\\" << m_Win->GetTitle().ToAscii();
+		s << "\\" << m_Win->GetFrameTitle();
 		s << albaString::Format("_%02d_%02d_%d_%02d_%2d", logTime->tm_year + 1900, logTime->tm_mon + 1, logTime->tm_mday, logTime->tm_hour, logTime->tm_min);
 		s << ".log";
-		if (m_Logger->SetFileName(s.GetCStr()) == ALBA_ERROR)
+		if (!m_Win->SetLogFile(s))
 			albaWarningMessage("Unable to create log file %s!!", s.GetCStr());
 	}
-
-	wxLog *old_log = wxLog::SetActiveTarget(m_Logger);
-	cppDEL(old_log);
-
-	m_Win->AddDockPane(log, wxPaneInfo()
-		.Name("logbar")
-		.Caption(wxT("Log Panel"))
-		.Bottom()
-		.Layer(0)
-		.MinSize(100, 10)
-		.TopDockable(false) // prevent docking on top side - otherwise may dock also beside the toolbar -- and it's hugely
-	);
 
 	albaLogMessage("Welcome");
 }
