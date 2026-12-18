@@ -50,7 +50,6 @@ SET(vtkALBA_SRCS
   vtkALBAExtrudeToCircle.cxx  							vtkALBAExtrudeToCircle.h
   vtkALBAFillingHole.cxx  								vtkALBAFillingHole.h
   vtkALBAFixTopology.cxx  								vtkALBAFixTopology.h
-  vtkALBAMatrixVectorMath.h  							vtkALBAMatrixVectorMath.cxx
   vtkALBAPoissonSurfaceReconstruction.cxx  				vtkALBAPoissonSurfaceReconstruction.h
   vtkALBAPolyDataMirror.cxx  							vtkALBAPolyDataMirror.h
   vtkALBAPolyDataNavigator.h  							vtkALBAPolyDataNavigator.cxx
