@@ -163,14 +163,34 @@ void albaGUIDialog::OnSize(wxSizeEvent &event)
   }
 }
 //--------------------------------------------------------------------------------
-void albaGUIDialog::AddView(albaView *view)
+void albaGUIDialog::AddView(albaView *view, albaGUI *underView, albaGUI *sidePanel)
 {
 	// the view creates its window as a child of the frame: the dialog is the frame meanwhile
 	wxWindow *oldFrame = albaGetFrame();
 	albaSetFrame(this);
 	view->Create();
 	albaSetFrame(oldFrame);
-	m_GuiSizer->Add(view->GetWindow(), 1, wxEXPAND);
+
+	wxBoxSizer *viewSizer = new wxBoxSizer(wxVERTICAL);
+	viewSizer->Add(view->GetWindow(), 1, wxEXPAND);
+	if (underView)
+	{
+		underView->Reparent(this);
+		underView->FitGui();
+		viewSizer->Add(underView, 0, wxEXPAND);
+	}
+
+	if (sidePanel == NULL)
+	{
+		m_GuiSizer->Add(viewSizer, 1, wxEXPAND);
+		return;
+	}
+	sidePanel->Reparent(this);
+	sidePanel->FitGui();
+	wxBoxSizer *panelSizer = new wxBoxSizer(wxHORIZONTAL);
+	panelSizer->Add(viewSizer, 1, wxEXPAND);
+	panelSizer->Add(sidePanel, 0, wxEXPAND);
+	m_GuiSizer->Add(panelSizer, 1, wxEXPAND);
 }
 //--------------------------------------------------------------------------------
 void albaGUIDialog::EndModal(DIALOG_RESULTS result)

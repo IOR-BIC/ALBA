@@ -146,6 +146,12 @@ public:
     (e.g. for the size grip in the corner of a dialog) */
   void ReserveLastLineEnd(int width);
 
+  /** Set the background color of the labels added afterwards */
+  void SetBackgroundColor(const albaColor &color);
+
+  /** The labels added afterwards have the default background color */
+  void ResetBackgroundColor();
+
   /** The widgets created between BeginGroup and EndGroup are placed, one under the other, in a box with a title.
     Groups can be nested and placed in a row. The id is needed only to change the title with SetGroupTitle. */
   void BeginGroup(albaString title, int id = -1);

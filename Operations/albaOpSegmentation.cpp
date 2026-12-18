@@ -26,17 +26,17 @@
 #include "albaAbsMatrixPipe.h"
 #include "albaGUI.h"
 #include "albaGUIListBox.h"
-#include "albaGUIButton.h"
 #include "albaGUIDialog.h"
 #include "albaGUIDockManager.h"
-#include "albaGUIFloatSlider.h"
 #include "albaGUIHolder.h"
 #include "albaGUILutHistogramSwatch.h"
 #include "albaGUILutPreset.h"
 #include "albaGUILutSlider.h"
+#include "albaGUISlider.h"
+#include "albaCursor.h"
+#include "albaColor.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIRollOut.h"
-#include "albaGUIValidator.h"
 #include "albaToolSegmentationEdit.h"
 #include "albaToolSegmentationThreshold.h"
 #include "albaMatrix.h"
@@ -143,8 +143,8 @@ albaOpSegmentation::albaOpSegmentation(const albaString &label, int disableInit)
 
   m_Dialog       = NULL;
   m_View         = NULL;      
-  m_OkButton     = NULL;
-  m_CancelButton = NULL;
+  m_LutGui = NULL;
+  m_SnippetsGui = NULL;
 
   m_LutWidget = NULL;
   m_LutSlider = NULL;
@@ -167,10 +167,9 @@ albaOpSegmentation::albaOpSegmentation(const albaString &label, int disableInit)
 
   //////////////////////////////////////////////////////////////////////////
   //Manual initializations
-	m_InitModalityRadioBox = NULL;
-  m_ManualBrushShapeRadioBox = NULL;
   m_BrushShape = CIRCLE_BRUSH_SHAPE;
   m_BrushSize = 1;
+  m_FillThesholdPerc = 10;
 
   m_BrushSizeSlider = NULL;
   m_OldSelectedView = NULL;
@@ -208,7 +207,7 @@ albaOpSegmentation::albaOpSegmentation(const albaString &label, int disableInit)
 //----------------------------------------------------------------------------
 albaOpSegmentation::~albaOpSegmentation()
 {
-	m_CursorImageVect.clear();
+	m_CursorImages.clear();
 }
 //----------------------------------------------------------------------------
 bool albaOpSegmentation::InternalAccept(albaVME *node)
@@ -500,38 +499,29 @@ void albaOpSegmentation::CreateOpDialog()
 	// . Progress . SnipLabs   . Ok/Canc .
 	// ...................................
 
-	wxPoint defPos = wxDefaultPosition;
-	wxSize defSize = wxDefaultSize;
-
 	m_Dialog = new albaGUIDialog(m_Label.GetCStr(), albaCLOSEWINDOW);
 	m_Dialog->SetListener(this);
 
 	m_GuiDialog = new albaGUI(this);
-	m_GuiDialog->Reparent(m_Dialog);
 
-	//Change default frame to our dialog
-	wxWindow* oldFrame = albaGetFrame();
-
- 	int fw, fh;
- 	oldFrame->GetSize(&fw, &fh);
-	int dialogSize[2] = { 100, 100 };
-
-	albaSetFrame(m_Dialog);
+	// the labels of the view are placed in pixels: the view keeps this size
+	int viewSize[2] = { 800, 800 };
 
 	//////////////////////////////////////////////////////////////////////////
-	//Create rendering view   
+	// Lut Slider, under the view
+	m_LutGui = new albaGUI(this);
+	m_LutSlider = new albaGUILutSlider(m_LutGui, -1, viewSize[0], 24, true);
+	m_LutSlider->SetListener(this);
+	m_LutGui->Add(m_LutSlider);
+
+	//////////////////////////////////////////////////////////////////////////
+	//Create rendering view, with the lut slider under it and the gui at its right
 	m_View = new albaViewSliceSegmentation("View Segmentation Slice");
-	m_View->Create();
+	m_Dialog->AddView(m_View, m_LutGui, m_GuiDialog);
+	m_View->SetMinSize(viewSize[0], viewSize[1]);
 	m_View->GetGui();
 
 	m_View->VmeAdd(m_Input->GetRoot()); //add Root
-
-	albaSetFrame(oldFrame);
-	int offset = 200;
-	int viewSize[2] = { 800, 800 }; // 650x650
-
-	if (viewSize[0] < dialogSize[0] - 200)
-		viewSize[0] = dialogSize[0] - 200;
 
 	int labelOffset[2] = { 110, 15 };
 
@@ -581,76 +571,30 @@ void albaOpSegmentation::CreateOpDialog()
 
 	//InitializeTools();
 
-	// Display window      
+	// Display window
 	m_View->m_Rwi->SetSize(0, 0, viewSize[0], viewSize[1]);
 	m_View->m_Rwi->Show(true);
 
-	//////////////////////////////////////////////////////////////////////////
-	// Lut Slider
-	int lutSliderHeight = 24;
-
-	m_LutSlider = new albaGUILutSlider(m_Dialog, -1, wxPoint(0, 0), wxSize(viewSize[0], lutSliderHeight));
-	m_LutSlider->SetListener(this);
-	m_LutSlider->SetSize(viewSize[0], lutSliderHeight);
-	m_LutSlider->SetMinSize(wxSize(viewSize[0], lutSliderHeight));
-
-	wxBoxSizer *view_lut_Sizer = new wxBoxSizer(wxVERTICAL);
-	view_lut_Sizer->Add(m_View->m_Rwi->m_RwiBase, 1, wxEXPAND | wxALL, 5);
-	view_lut_Sizer->Add(m_LutSlider, 0, wxLEFT, 5);
-
 	m_LutSlider->Update();
-
-	//////////////////////////////////////////////////////////////////////////
 
 	albaVMEOutputVolume *volumeOutput = albaVMEOutputVolume::SafeDownCast(m_Volume->GetOutput());
 	m_ColorLUT = volumeOutput->GetMaterial()->m_ColorLut;
-	/////////////////////////////////////////////////////
-	wxBoxSizer *view_gui_Sizer = new wxBoxSizer(wxHORIZONTAL);
-	view_gui_Sizer->Add(view_lut_Sizer, 0, wxRIGHT);
-	view_gui_Sizer->Add(m_GuiDialog, 0, wxRIGHT);
 
 	//////////////////////////////////////////////////////////////////////////
-	// SNIPPETTS LAB Sizer
-
-	// OK CANCEL BTN + PROGRESS BAR Sizer
-	wxBoxSizer *okCancel_progress_Sizer = new wxBoxSizer(wxHORIZONTAL);
-	okCancel_progress_Sizer->SetMinSize(dialogSize[0], 20);
-
-	m_SnippetsLabel = new wxStaticText(m_Dialog, -1, "", defPos, wxSize(dialogSize[0] - 166, 20), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
-	m_SnippetsLabel->SetBackgroundColour(wxColor(254, 221, 134));
-	wxFont boldFont = wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT));
-	boldFont.SetWeight(wxBOLD);
-	m_SnippetsLabel->SetFont(boldFont);
-	m_SnippetsLabel->SetLabel(" Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold.");
-
-	m_ProgressBar = new wxGauge(m_Dialog, -1, 100, defPos, wxSize(200, 10));
-
-	m_OkButton = new albaGUIButton(m_Dialog, ID_OK, "Ok", defPos);
-	m_OkButton->SetListener(this);
-	m_OkButton->SetValidator(albaGUIValidator(this, ID_OK, m_OkButton));
-
-	m_CancelButton = new albaGUIButton(m_Dialog, ID_CANCEL, "Cancel", defPos);
-	m_CancelButton->SetListener(this);
-	m_CancelButton->SetValidator(albaGUIValidator(this, ID_CANCEL, m_CancelButton));
-
-	okCancel_progress_Sizer->Add(m_SnippetsLabel, 0, wxEXPAND | wxALL, 5);
-	okCancel_progress_Sizer->Add(m_ProgressBar, 0, wxEXPAND | wxALL, 5);
-	okCancel_progress_Sizer->Add(m_OkButton, 0, wxEXPAND | wxALL, 5);
-	okCancel_progress_Sizer->Add(m_CancelButton, 0, wxEXPAND | wxALL, 5);
-
-	//////////////////////////////////////////////////////////////////////////
-	// Dialog
-
-	m_Dialog->Add(view_gui_Sizer);
-	m_Dialog->Add(okCancel_progress_Sizer);
+	// Suggestions and Ok/Cancel buttons, under the view and the gui
+	m_SnippetsText = " Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold.";
+	m_SnippetsGui = new albaGUI(this);
+	m_SnippetsGui->BeginRow();
+	m_SnippetsGui->SetBackgroundColor(albaColor(254, 221, 134));
+	m_SnippetsGui->Label(&m_SnippetsText, true);
+	m_SnippetsGui->ResetBackgroundColor();
+	m_SnippetsGui->Button(ID_OK, "Ok");
+	m_SnippetsGui->Button(ID_CANCEL, "Cancel");
+	m_SnippetsGui->EndRow();
+	m_Dialog->Add(m_SnippetsGui);
 
 	//////////////////////////////////////////////////////////////////////////
 	// GuiDialog
-
-	int guiDialogSize[2] = { 300, viewSize[1] };
-
-	m_GuiDialog->SetMinSize(wxSize(guiDialogSize[0], guiDialogSize[1]));
-	m_GuiDialog->SetSize(wxSize(guiDialogSize[0], guiDialogSize[1]));
 
 	m_GuiDialog->Divider();
 
@@ -684,14 +628,6 @@ void albaOpSegmentation::CreateOpDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 	m_GuiDialog->FitGui();
-
-	int x_pos = (fw - dialogSize[0]) / 2;
-	int y_pos = (fh - dialogSize[1]) / 2;
-
-	m_Dialog->SetSize(x_pos, y_pos, dialogSize[0], dialogSize[1]);
-	m_Dialog->SetMinSize(wxSize(dialogSize[0], dialogSize[1]));
-
-	m_ProgressBar->Show(true);
 	m_GuiDialog->Update();
 
 	UpdateWindowing();
@@ -707,42 +643,7 @@ void albaOpSegmentation::CreateSliceNavigationGui()
 	////////////////////////////////////////////////////////////////////////
 	// SLICE SLIDER
 
-	wxPoint defPos = wxDefaultPosition;
-
-	int id_slider = m_GuiDialog->GetWidgetId(ID_SLICE_SLIDER);
-	int id_text = m_GuiDialog->GetWidgetId(ID_SLICE_TEXT);
-
-	// Slices ----------
-	wxTextCtrl *slice_text = NULL;
-	wxStaticText *slice_lab = NULL;
-	wxStaticText *slice_foo = NULL;
-
-	slice_lab = new wxStaticText(m_GuiDialog, -1, "Slice: ", defPos, wxSize(55, 18), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-	slice_foo = new wxStaticText(m_GuiDialog, -1, "", defPos, wxSize(8, 18), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-	slice_text = new wxTextCtrl(m_GuiDialog, ID_SLICE_SLIDER, "", defPos, wxSize(30, 18), wxTE_LEFT/*|wxTE_READONLY*/);
-	slice_text->Enable(true);
-	m_SliceText = slice_text;
-
-
-	m_SliceSlider = new wxSlider(m_GuiDialog, ID_SLICE_SLIDER, m_GUISliceIndex, 1, m_VolumeDims[2], defPos, wxSize(64, 18));
-	albaGUIButton *b_incr_slice = new albaGUIButton(m_GuiDialog, ID_SLICE_NEXT, ">", defPos, wxSize(18, 18));
-	albaGUIButton *b_decr_slice = new albaGUIButton(m_GuiDialog, ID_SLICE_PREV, "<", defPos, wxSize(18, 18));
-
-	slice_text->SetValidator(albaGUIValidator(this, ID_SLICE_TEXT, slice_text, &m_GUISliceIndex, m_SliceSlider, 1, m_VolumeDims[2]));
-	m_SliceSlider->SetValidator(albaGUIValidator(this, ID_SLICE_SLIDER, m_SliceSlider, &m_GUISliceIndex, slice_text));
-
-	b_incr_slice->SetValidator(albaGUIValidator(this, ID_SLICE_NEXT, b_incr_slice));
-	b_decr_slice->SetValidator(albaGUIValidator(this, ID_SLICE_PREV, b_decr_slice));
-
-	wxBoxSizer *slice_sizer = new wxBoxSizer(wxHORIZONTAL);
-	slice_sizer->Add(slice_lab, 0, wxRIGHT);
-	slice_sizer->Add(slice_text, 0);
-	slice_sizer->Add(slice_foo, 0);
-	slice_sizer->Add(b_decr_slice, 0);
-	slice_sizer->Add(m_SliceSlider, 0);
-	slice_sizer->Add(b_incr_slice, 0);
-
-	m_GuiDialog->Add(slice_sizer, 0, wxALL, 5);
+	m_SliceSlider = m_GuiDialog->Slider(ID_SLICE_SLIDER, "Slice", &m_GUISliceIndex, 1, m_VolumeDims[2], "", true, GUI_EXPAND_WIDTH, true);
 
 	//////////////////////////////////////////////////////////////////////////
 	// SLICE PLANES
@@ -755,9 +656,6 @@ void albaOpSegmentation::CreateSliceNavigationGui()
 
 	m_GuiDialog->Bool(ID_SHOW_LABELS, "Show labels", &m_ShowLabels, 1);
 	m_GuiDialog->Divider(1);
-
-	m_SliceSlider->SetValue(1);
-	m_SliceSlider->Update();
 }
 //----------------------------------------------------------------------------
 void albaOpSegmentation::CreateInitSegmentationGui()
@@ -769,16 +667,8 @@ void albaOpSegmentation::CreateInitSegmentationGui()
 
 	currentGui->Label("Init Modality type", true);
 
-	wxString choices[4] = { "Global","Z-Split", "Load", "Mask" };
-	int w_id = currentGui->GetWidgetId(ID_INIT_MODALITY);
-
-	m_InitModalityRadioBox = new wxRadioBox(currentGui, w_id, "", wxDefaultPosition, wxSize(200, -1), 4, choices, 2, wxRA_SPECIFY_COLS | wxTAB_TRAVERSAL);
-	m_InitModalityRadioBox->SetValidator(albaGUIValidator(currentGui, w_id, m_InitModalityRadioBox, &m_InitModality));
-
-	wxBoxSizer *thresholdTypeLabSizer = new wxBoxSizer(wxHORIZONTAL);
-	thresholdTypeLabSizer->Add(m_InitModalityRadioBox, 0, wxEXPAND, 2);
-
-	currentGui->Add(thresholdTypeLabSizer);
+	albaString choices[4] = { "Global","Z-Split", "Load", "Mask" };
+	currentGui->Radio(ID_INIT_MODALITY, "", &m_InitModality, 4, choices, 2);
 	currentGui->Divider(1);
 
 	// THRESHOLD GLOBAL
@@ -797,7 +687,7 @@ void albaOpSegmentation::CreateInitSegmentationGui()
 	//[ - ] [ - ] [ - ] 
 	m_Threshold[0] = ceil((sr[0] + sr[1]) / 2);
 	m_Threshold[1] = sr[1];
-	m_ThresholdSlider = new albaGUILutSlider(currentGui, -1, wxPoint(0, 0), wxSize(300, 24));
+	m_ThresholdSlider = new albaGUILutSlider(currentGui, -1, 300, 24, true);
 	m_ThresholdSlider->SetListener(this);
 	m_ThresholdSlider->SetText(1, "Threshold");
 	m_ThresholdSlider->SetRange(sr);
@@ -869,92 +759,27 @@ void albaOpSegmentation::CreateEditSegmentationGui()
 	//////////////////////////////////////////////////////////////////////////
 	// Brush Editing options
 
-	// BRUSH SHAPE
-	wxString shapes[2] = { "circle" , "square" };
+	currentGui->Label("Brush Options", true);
 
-	int w_id = currentGui->GetWidgetId(ID_MANUAL_BRUSH_SHAPE);
-	wxStaticText *brushShapeLab = new wxStaticText(currentGui, w_id, "Shape");
+	albaString shapes[2] = { "circle" , "square" };
+	currentGui->Radio(ID_MANUAL_BRUSH_SHAPE, "Shape", &m_BrushShape, 2, shapes, 2);
 
-	m_ManualBrushShapeRadioBox = new wxRadioBox(currentGui, w_id, "", wxDefaultPosition, wxSize(130, -1), 2, shapes, 2);
-	m_ManualBrushShapeRadioBox->SetValidator(albaGUIValidator(currentGui, w_id, m_ManualBrushShapeRadioBox, &m_BrushShape));
-
-	wxBoxSizer *brushShapesSizer = new wxBoxSizer(wxHORIZONTAL);
-	brushShapesSizer->Add(brushShapeLab, 0, wxRIGHT, 5);
-	brushShapesSizer->Add(m_ManualBrushShapeRadioBox, 0, wxRIGHT, 2);
-
-	// BRUSH SIZE
 	m_BrushSize = 10;
+	m_BrushSizeSlider = currentGui->Slider(ID_MANUAL_BRUSH_SIZE, "Size (unit)", &m_BrushSize, 1, int(min(m_VolumeDims[0], m_VolumeDims[1]) / 4), "", true, GUI_EXPAND_WIDTH);
 
-	wxStaticText *brushSizeLab = NULL;
-	int id = currentGui->GetWidgetId(ID_MANUAL_BRUSH_SIZE);
-
-	brushSizeLab = new wxStaticText(currentGui, id, "Size (unit)", wxDefaultPosition, wxDefaultSize, wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-
-	wxTextCtrl *brushSizeText = new wxTextCtrl(currentGui, id, "", wxDefaultPosition, wxSize(40, 18));
-	m_BrushSizeSlider = new albaGUIFloatSlider(currentGui, id, m_BrushSize, 1, int(min(m_VolumeDims[0], m_VolumeDims[1]) / 2), wxDefaultPosition, wxDefaultSize);
-
-	brushSizeText->SetValidator(albaGUIValidator(currentGui, id, brushSizeText, &m_BrushSize, m_BrushSizeSlider, 1, int(min(m_VolumeDims[0], m_VolumeDims[1]) / 2)));
-	m_BrushSizeSlider->SetValidator(albaGUIValidator(currentGui, id, m_BrushSizeSlider, &m_BrushSize, brushSizeText));
-
-	m_BrushSizeSlider->SetNumberOfSteps(int(min(m_VolumeDims[0], m_VolumeDims[1]) / 4) - 2);
-	m_BrushSizeSlider->SetRange(1, int(min(m_VolumeDims[0], m_VolumeDims[1]) / 4), m_BrushSize);
-	m_BrushSizeSlider->Update();
-	brushSizeText->Update();
-
-	wxBoxSizer *brushSizeSizer = new wxBoxSizer(wxHORIZONTAL);
-	brushSizeSizer->Add(brushSizeLab, 0, wxRIGHT, 5);
-	brushSizeSizer->Add(brushSizeText, 0);
-	brushSizeSizer->Add(m_BrushSizeSlider, 0);
-
-	id = currentGui->GetWidgetId(ID_MANUAL_AUTOFILL_ON_RELASE);
-	wxCheckBox *check = new wxCheckBox(currentGui, id, "", wxDefaultPosition, wxSize(40, 18));
-	check->SetValidator(albaGUIValidator(this, id, check, &m_AutofillOnRelease));
-
-	wxBoxSizer *autofillSizer = new wxBoxSizer(wxHORIZONTAL);
-	wxStaticText *lab = new wxStaticText(currentGui, id, "Autofill on release ");
-
-	autofillSizer->Add(lab, 0, wxRIGHT);
-	autofillSizer->Add(check, 0, wxRIGHT);
-
-	m_BrushEditingSizer = new wxStaticBoxSizer(wxVERTICAL, currentGui, "Brush Options");
-	m_BrushEditingSizer->Add(brushShapesSizer, 0, wxALL, 1);
-	m_BrushEditingSizer->Add(brushSizeSizer, 0, wxALL, 1);
-	m_BrushEditingSizer->Add(autofillSizer, 0, wxALL, 1);
+	currentGui->Bool(ID_MANUAL_AUTOFILL_ON_RELASE, "Autofill on release", &m_AutofillOnRelease, 1);
+	currentGui->Divider(1);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Fill Editing options
-	wxStaticText *fillSizeLab = new wxStaticText(currentGui, id, "Thresh %", wxDefaultPosition, wxDefaultSize, wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-
-	wxTextCtrl *fillSizeText = new wxTextCtrl(currentGui, id, "", wxDefaultPosition, wxSize(40, 18));
-	albaGUIFloatSlider *fillSizeSlider = new albaGUIFloatSlider(currentGui, id, m_FillThesholdPerc, 1, int(min(m_VolumeDims[0], m_VolumeDims[1]) / 2), wxDefaultPosition, wxDefaultSize);
-
-	fillSizeText->SetValidator(albaGUIValidator(currentGui, id, fillSizeText, &m_FillThesholdPerc, fillSizeSlider, 1, int(min(m_VolumeDims[0], m_VolumeDims[1]) / 2)));
-	fillSizeSlider->SetValidator(albaGUIValidator(currentGui, id, fillSizeSlider, &m_FillThesholdPerc, fillSizeText));
-
-	fillSizeSlider->SetNumberOfSteps(18);
-	fillSizeSlider->SetRange(2, 21, 10);
-	fillSizeSlider->SetMax(20);
-	fillSizeSlider->SetMin(1);
-
-	fillSizeSlider->Update();
-
-	m_FillEditingSizer = new wxStaticBoxSizer(wxVERTICAL, currentGui, "Fill Options");
-	wxBoxSizer *fillSizeSizer = new wxBoxSizer(wxHORIZONTAL);
-	fillSizeSizer->Add(fillSizeLab, 0, wxRIGHT, 5);
-	fillSizeSizer->Add(fillSizeText, 0);
-	fillSizeSizer->Add(fillSizeSlider, 0);
-	m_FillEditingSizer->Add(fillSizeSizer, 0, wxALL, 1);
-
-	
-	currentGui->Add(m_BrushEditingSizer, wxALIGN_CENTER_HORIZONTAL);
-	currentGui->Add(m_FillEditingSizer, wxALIGN_CENTER_HORIZONTAL);
+	currentGui->Label("Fill Options", true);
+	currentGui->Slider(ID_MANUAL_FILL_THRESHOLD, "Thresh %", &m_FillThesholdPerc, 1, 20, "", true, GUI_EXPAND_WIDTH);
+	currentGui->Divider(1);
 	currentGui->Button(ID_MANUAL_COPY_FROM_LAST_SLICE, "Copy from last slice");
 	currentGui->TwoButtons(ID_MANUAL_UNDO, ID_MANUAL_REDO, "Undo", "Redo");
 
-	EnableSizerContent(m_FillEditingSizer, false);
-	EnableSizerContent(m_BrushEditingSizer, true);
-
 	m_SegmentationOperationsGui[EDIT_SEGMENTATION] = currentGui;
+	EnableEditOptions(true, false);
 }
 
 //----------------------------------------------------------------------------
@@ -968,20 +793,22 @@ void albaOpSegmentation::EnableDisableGuiRange()
 	m_SegmentationOperationsGui[INIT_SEGMENTATION]->Enable(ID_RANGE_SELECTION, rightModality);
 }
 //----------------------------------------------------------------------------
-void albaOpSegmentation::EnableSizerContent(wxSizer* sizer, bool enable)
+void albaOpSegmentation::EnableEditOptions(bool brushOptions, bool fillOptions)
 {
-	wxSizerItemList childList = sizer->GetChildren();
-	for (int i = 0; i < childList.GetCount(); i++)
-	{
-		if (childList.Item(i)->GetData()->IsWindow())
-		{
-			childList.Item(i)->GetData()->GetWindow()->Enable(enable);
-		}
-		else if (childList.Item(i)->GetData()->IsSizer())
-		{
-			EnableSizerContent(childList.Item(i)->GetData()->GetSizer(), enable);
-		}
-	}
+	albaGUI *gui = m_SegmentationOperationsGui[EDIT_SEGMENTATION];
+	if (!gui)
+		return;
+	gui->Enable(ID_MANUAL_BRUSH_SHAPE, brushOptions);
+	gui->Enable(ID_MANUAL_BRUSH_SIZE, brushOptions);
+	gui->Enable(ID_MANUAL_AUTOFILL_ON_RELASE, brushOptions);
+	gui->Enable(ID_MANUAL_FILL_THRESHOLD, fillOptions);
+}
+//----------------------------------------------------------------------------
+void albaOpSegmentation::SetSnippet(const char *text)
+{
+	m_SnippetsText = text;
+	if (m_SnippetsGui)
+		m_SnippetsGui->Update();
 }
 
 //----------------------------------------------------------------------------
@@ -1026,25 +853,20 @@ void albaOpSegmentation::DeleteOpDialog()
 	vtkDEL(m_AutomaticSliceTextMapper);
 
 	//cppDEL(m_View);      
-	cppDEL(m_OkButton);
-	cppDEL(m_CancelButton);
 	cppDEL(m_LutWidget);
-	cppDEL(m_LutSlider);
-	cppDEL(m_InitModalityRadioBox);
-	cppDEL(m_ManualBrushShapeRadioBox);
-	cppDEL(m_BrushSizeSlider);
 
 	cppDEL(m_SegmentationOperationsGui[INIT_SEGMENTATION]);
 	cppDEL(m_SegmentationOperationsGui[EDIT_SEGMENTATION]);
-	cppDEL(m_ProgressBar);
-	cppDEL(m_SliceSlider);
-
-	cppDEL(m_SnippetsLabel);
 
 	albaDEL(m_View);
 	cppDEL(m_AppendingOpGui);
 	cppDEL(m_GuiDialog);
 	cppDEL(m_Dialog);
+
+	// deleted with the dialog and its guis
+	m_LutGui = m_SnippetsGui = NULL;
+	m_LutSlider = m_ThresholdSlider = NULL;
+	m_SliceSlider = m_BrushSizeSlider = NULL;
 
 }
 
@@ -1070,9 +892,8 @@ void albaOpSegmentation::UpdateSliderValidator()
 	int sliceMax = m_VolumeDims[m_SlicePlane];
 
 	m_SliceSlider->SetRange(1, sliceMax);
-	m_SliceText->SetValidator(albaGUIValidator(this, ID_SLICE_TEXT, m_SliceText, &m_GUISliceIndex, m_SliceSlider, 1, sliceMax));
 	SetSlicingIndexes(m_SlicePlane, m_SliceIndexByPlane[m_SlicePlane]);
-	m_SliceSlider->Update();
+	m_GuiDialog->Update();
 }
 //----------------------------------------------------------------------------
 void albaOpSegmentation::UpdateSlice()
@@ -1133,7 +954,7 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 		if (e->GetSender() == m_EditTool) // wheel with SHIFT in the view
 		{
 			// Shift+Alt Change Slice
-			if (wxGetKeyState(WXK_ALT))
+			if (m_EditTool->GetAltDown())
 			{
 				if (e->GetArg() < 0)
 				{
@@ -1205,16 +1026,6 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 			break;
 		case ID_BUTTON_INIT:
 			OnPreviousStep();
-			break;
-		case ID_SLICE_NEXT:
-			SliceNext();
-			break;
-		case ID_SLICE_TEXT:
-			SetSlicingIndexes(m_SlicePlane, m_GUISliceIndex);
-			OnUpdateSlice();
-			break;
-		case ID_SLICE_PREV:
-			SlicePrev();
 			break;
 		case ID_SLICE_SLIDER:
 			SetSlicingIndexes(m_SlicePlane, m_GUISliceIndex);
@@ -1299,7 +1110,7 @@ void albaOpSegmentation::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 void albaOpSegmentation::SliceNext()
 {
-	if (m_SliceIndex < m_SliceSlider->GetMax())
+	if (m_SliceIndex < m_VolumeDims[m_SlicePlane])
 	{
 		SetSlicingIndexes(m_SlicePlane, m_SliceIndex + 1);
 	}
@@ -1343,10 +1154,10 @@ void albaOpSegmentation::OnEditStep()
 	//gui stuff
 	//set brush cursor - enable drawing
 	// brush size slider: min = 1; max = slice size
-	m_SnippetsLabel->SetLabel(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size.");
+	SetSnippet(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size.");
 
 	m_BrushSize = 10;
-	m_BrushSizeSlider->Update();
+	m_SegmentationOperationsGui[EDIT_SEGMENTATION]->Update();
 	
 	m_View->CameraUpdate();
 
@@ -1369,8 +1180,7 @@ void albaOpSegmentation::OnEditStep()
 	
 	m_ManualSegmentationTools = DRAW_EDIT;
 
-	EnableSizerContent(m_FillEditingSizer, false);
-	EnableSizerContent(m_BrushEditingSizer, true);
+	EnableEditOptions(true, false);
 	m_SegmentationOperationsGui[EDIT_SEGMENTATION]->Update();
 
 	UpdateSlice();
@@ -1385,7 +1195,7 @@ void albaOpSegmentation::OnPreviousStep()
 
 	OnEditStepExit();
 
-	m_SnippetsLabel->SetLabel(" Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold.");
+	SetSnippet(" Ctrl + 'Left Click' select lower threshold. | Alt + 'Left Click' select upper threshold.");
 	m_CurrentPhase = INIT_SEGMENTATION;
 
 	m_AppendingOpGui->Remove(m_SegmentationOperationsGui[EDIT_SEGMENTATION]);
@@ -1839,17 +1649,13 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 			m_ManualSegmentationTools = SWITCH_PLANE;
 			m_SwitchTO = e->GetId();
 
-			m_SnippetsLabel->SetLabel(" Click on the image to switch to the selected plane");
+			SetSnippet(" Click on the image to switch to the selected plane");
 		
 			SetCursor(CUR_DEFAULT);
 
-			EnableSizerContent(m_FillEditingSizer, false);
-			EnableSizerContent(m_BrushEditingSizer, false);
+			EnableEditOptions(false, false);
 			m_GuiDialog->Enable(ID_SLICE_PLANE, false);
 			m_GuiDialog->Enable(ID_SLICE_SLIDER, false);
-			m_GuiDialog->Enable(ID_SLICE_NEXT, false);
-			m_GuiDialog->Enable(ID_SLICE_PREV, false);
-			m_GuiDialog->Enable(ID_SLICE_TEXT, false);
 			m_GuiDialog->Enable(ID_BUTTON_INIT, false);
 			m_GuiDialog->Enable(ID_MANUAL_COPY_FROM_LAST_SLICE, false);
 
@@ -1868,7 +1674,6 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 		case ID_MANUAL_BRUSH_SHAPE:
 		case ID_MANUAL_BRUSH_SIZE:
 		{
-			m_BrushShape = m_ManualBrushShapeRadioBox->GetSelection();
 			RestoreSliceBackup();
 			m_View->CameraUpdate();
 		}
@@ -1895,15 +1700,14 @@ void albaOpSegmentation::OnToolBrush()
 {
 	m_ManualSegmentationTools = DRAW_EDIT;
 
-	m_SnippetsLabel->SetLabel(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size.");
+	SetSnippet(" 'Left Click' Draw. | Ctrl + 'Left Click' Erase. | Shift + Scroll set brush size.");
 
 	if (m_BrushFillErase)
 		SetCursor(CUR_ERASE);
 	else
 		SetCursor(CUR_PENCIL);
 
-	EnableSizerContent(m_FillEditingSizer, false);
-	EnableSizerContent(m_BrushEditingSizer, true);
+	EnableEditOptions(true, false);
 	m_SegmentationOperationsGui[EDIT_SEGMENTATION]->Update();
 }
 
@@ -1912,12 +1716,11 @@ void albaOpSegmentation::OnConnectivity3d()
 {
 	m_ManualSegmentationTools = CONNECTIVITY_3D;
 
-	m_SnippetsLabel->SetLabel(" 'Left Click' Select connected area");
+	SetSnippet(" 'Left Click' Select connected area");
 
 	SetCursor(CUR_FILL);
 
-	EnableSizerContent(m_FillEditingSizer, false);
-	EnableSizerContent(m_BrushEditingSizer, false);
+	EnableEditOptions(false, false);
 	m_SegmentationOperationsGui[EDIT_SEGMENTATION]->Update();
 	RestoreSliceBackup();
 	OnUpdateSlice();
@@ -1991,7 +1794,7 @@ void albaOpSegmentation::OnEditStepExit()
   GetPositionalEventRouter()->PopTool(m_EditTool);
   GetPositionalEventRouter()->PushTool(m_ThresholdTool);
    
-  m_SnippetsLabel->SetLabel( "");
+  SetSnippet("");
 }
 
 
@@ -2042,9 +1845,6 @@ void albaOpSegmentation::SwitchPlane(albaEvent * e)
 
 	m_GuiDialog->Enable(ID_SLICE_PLANE, true);
 	m_GuiDialog->Enable(ID_SLICE_SLIDER, true);
-	m_GuiDialog->Enable(ID_SLICE_NEXT, true);
-	m_GuiDialog->Enable(ID_SLICE_PREV, true);
-	m_GuiDialog->Enable(ID_SLICE_TEXT, true);
 	m_GuiDialog->Enable(ID_BUTTON_INIT, true);
 	m_SegmentationOperationsGui[EDIT_SEGMENTATION]->Enable(ID_MANUAL_COPY_FROM_LAST_SLICE, false);
 
@@ -2385,21 +2185,9 @@ void albaOpSegmentation::SetCursor(int cursorId)
 {
 	m_CursorId = cursorId;
 	if (cursorId < 0)
-	{
-		m_View->GetWindow()->SetCursor(wxCursor(wxCURSOR_ARROW));
-	}
+		albaCursor::SetCursor(m_View->GetWindow(), ALBA_CURSOR_ARROW);
 	else
-	{
-		int spotX, spotY;
-
-		spotX = 0;
-		spotY = 63;
-
-		m_CursorImageVect[cursorId].SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, spotX);
-		m_CursorImageVect[cursorId].SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, spotY);
-
-		m_View->GetWindow()->SetCursor(wxCursor(m_CursorImageVect[cursorId]));
-	}
+		albaCursor::SetCursor(m_View->GetWindow(), m_CursorImages[cursorId], 0, 63); // hot spot at the bottom left
 }
 
 //----------------------------------------------------------------------------
@@ -2417,19 +2205,19 @@ void albaOpSegmentation::InitMouseCursors()
 #include "pic/Cursor/Slice_Up.xpm"
 #include "pic/Cursor/Slice_Down.xpm"
 
-	m_CursorImageVect.clear();
+	m_CursorImages.clear();
 
-	m_CursorImageVect.push_back(wxImage(Pencil_xpm));
-	m_CursorImageVect.push_back(wxImage(Pencil_Erase_xpm));
-	m_CursorImageVect.push_back(wxImage(Fill_xpm));
-	m_CursorImageVect.push_back(wxImage(Fill_Erase_xpm));
-	m_CursorImageVect.push_back(wxImage(Color_Pick_xpm));
-	m_CursorImageVect.push_back(wxImage(Color_Pick_Up_xpm));
-	m_CursorImageVect.push_back(wxImage(Color_Pick_Down_xpm));
-	m_CursorImageVect.push_back(wxImage(Pencil_Size_xpm));
-	m_CursorImageVect.push_back(wxImage(Pencil_Erase_Size_xpm));
-	m_CursorImageVect.push_back(wxImage(Slice_Up_xpm));
-	m_CursorImageVect.push_back(wxImage(Slice_Down_xpm));
+	m_CursorImages.push_back(Pencil_xpm);
+	m_CursorImages.push_back(Pencil_Erase_xpm);
+	m_CursorImages.push_back(Fill_xpm);
+	m_CursorImages.push_back(Fill_Erase_xpm);
+	m_CursorImages.push_back(Color_Pick_xpm);
+	m_CursorImages.push_back(Color_Pick_Up_xpm);
+	m_CursorImages.push_back(Color_Pick_Down_xpm);
+	m_CursorImages.push_back(Pencil_Size_xpm);
+	m_CursorImages.push_back(Pencil_Erase_Size_xpm);
+	m_CursorImages.push_back(Slice_Up_xpm);
+	m_CursorImages.push_back(Slice_Down_xpm);
 }
 
 //----------------------------------------------------------------------------
@@ -2437,12 +2225,11 @@ void albaOpSegmentation::OnFillEdit()
 {
 	m_ManualSegmentationTools = FILL_EDIT;
 
-	m_SnippetsLabel->SetLabel(" 'Left Click' Fill. | Ctrl + 'Left Click' Erase. | Shift + Scroll set threshold.");
+	SetSnippet(" 'Left Click' Fill. | Ctrl + 'Left Click' Erase. | Shift + Scroll set threshold.");
 
 	SetCursor(CUR_FILL);
 
-	EnableSizerContent(m_FillEditingSizer, true);
-	EnableSizerContent(m_BrushEditingSizer, false);
+	EnableEditOptions(false, true);
 	m_SegmentationOperationsGui[EDIT_SEGMENTATION]->Update();
 	RestoreSliceBackup();
 	//OnUpdateSlice();

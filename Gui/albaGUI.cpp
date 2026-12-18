@@ -31,6 +31,7 @@
 #include "albaGUICrossIncremental.h"
 
 #include "albaGUIValidator.h"
+#include "albaColor.h"
 #include "albaGUI.h"
 #include "albaGUIImage.h"
 #include "wx/statbmp.h"
@@ -420,6 +421,17 @@ void albaGUI::ReserveLastLineEnd(int width)
 		lastLine->AddSpacer(width);
 }
 //----------------------------------------------------------------------------
+void albaGUI::SetBackgroundColor(const albaColor &color)
+{
+	m_BackgroundColor = wxColour(color.GetRed(), color.GetGreen(), color.GetBlue());
+	m_UseBackgroundColor = true;
+}
+//----------------------------------------------------------------------------
+void albaGUI::ResetBackgroundColor()
+{
+	m_UseBackgroundColor = false;
+}
+//----------------------------------------------------------------------------
 // When no control of a line says that it grows, its controls share the width: labels keep theirs, and buttons too unless the line has only buttons
 static void albaGUIShareWidth(wxSizer *line)
 {
@@ -547,7 +559,11 @@ void albaGUI::Label(albaString *var, bool bold, bool multiline)
 
 	lab->SetValidator(albaGUIValidator(this, -1, lab, var));
 	
-	Add(lab, 0, wxEXPAND | wxALL, M);
+	// in a row the label takes the free space, since its text changes
+	if (m_RowSizer)
+		AddLine(lab, GUI_EXPAND_WIDTH);
+	else
+		Add(lab, 0, wxEXPAND | wxALL, M);
 }
 //----------------------------------------------------------------------------
 void albaGUI::Label(albaString label1, albaString label2, bool bold_label, bool bold_var, double customSizer, GUI_WIDTH_MODE widthMode)
@@ -677,6 +693,9 @@ void albaGUI::Button(int id, albaString button_text, albaString label, albaStrin
 	{
 		int w_id = GetWidgetId(id);
 		albaGUIButton *butt = new albaGUIButton(this, w_id, button_text.GetCStr(), dp, wxSize(DataWidth(FW, -1), BH), m_RowSizer ? wxBU_EXACTFIT : 0);
+		// in a row a button fits its text, but it is never narrower than a standard button
+		if (m_RowSizer && widthMode == GUI_FIXED_WIDTH)
+			butt->SetMinSize(wxSize(wxMax(butt->GetBestSize().GetWidth(), wxButton::GetDefaultSize().GetWidth()), -1));
 		butt->SetValidator(albaGUIValidator(this, w_id, butt));
 		butt->SetFont(m_Font);
 		if (!tooltip.IsEmpty())
