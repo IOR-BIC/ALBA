@@ -329,7 +329,7 @@ void albaGUI::Update()
 //----------------------------------------------------------------------------
 bool albaGUI::IsOkEnabled()
 {
-	wxWindow *win = FindWindow(wxOK);
+	wxWindow *win = FindWindow(ID_GUI_OK);
 	return win && win->IsEnabled();
 }
 //----------------------------------------------------------------------------
@@ -346,7 +346,7 @@ void albaGUI::PlaceAt(int x, int y, int width, int height)
 //----------------------------------------------------------------------------
 void albaGUI::Enable(int mod_id, bool enable)
 {
-	if (mod_id == wxOK || mod_id == wxCANCEL)
+	if (mod_id == ID_GUI_OK || mod_id == ID_GUI_CANCEL)
 	{
 		wxWindow* win = FindWindow(mod_id);
 		if (win)
@@ -1956,12 +1956,12 @@ void albaGUI::MultipleImageButtons(int numButtons, int numColumns, std::vector<i
 //----------------------------------------------------------------------------
 void albaGUI::OkCancel()
 {
-	albaGUIButton *b1 = new albaGUIButton(this, wxOK, "Ok", dp, wxSize(FW / 2, BH));
-	b1->SetValidator(albaGUIValidator(this, wxOK, b1));
+	albaGUIButton *b1 = new albaGUIButton(this, ID_GUI_OK, "Ok", dp, wxSize(FW / 2, BH));
+	b1->SetValidator(albaGUIValidator(this, ID_GUI_OK, b1));
 	b1->SetFont(m_Font);
 
-	albaGUIButton *b2 = new albaGUIButton(this, wxCANCEL, "Cancel", dp, wxSize(FW / 2, BH));
-	b2->SetValidator(albaGUIValidator(this, wxCANCEL, b2));
+	albaGUIButton *b2 = new albaGUIButton(this, ID_GUI_CANCEL, "Cancel", dp, wxSize(FW / 2, BH));
+	b2->SetValidator(albaGUIValidator(this, ID_GUI_CANCEL, b2));
 	b2->SetFont(m_Font);
 
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);

@@ -74,8 +74,26 @@ public:
   /** Convert the string to lower case */
   void ToLower();
 
+  /** Convert the string to upper case */
+  void ToUpper();
+
   /** Convert the whole string to an integer; return false, leaving value unchanged, if it is not an integer */
   bool ToLong(long &value) const;
+
+  /** Convert the whole string to a double; return false, leaving value unchanged, if it is not a number */
+  bool ToDouble(double &value) const;
+
+  /** Return the part after the first occurrence of c, or an empty string if c is not found */
+  albaString AfterFirst(char c) const;
+
+  /** Return the part after the last occurrence of c, or the whole string if c is not found */
+  albaString AfterLast(char c) const;
+
+  /** Return the part before the first occurrence of c, or the whole string if c is not found */
+  albaString BeforeFirst(char c) const;
+
+  /** Return the part before the last occurrence of c, or an empty string if c is not found */
+  albaString BeforeLast(char c) const;
 
   /** Split the string at any of the delimiters characters. As wxStringTokenizer:
       with only white space delimiters empty tokens are skipped, otherwise they are
@@ -153,6 +171,9 @@ public:
 
 	/** Replace each caracter from with to */
 	void Replace(char from, char to);
+
+	/** Replace each occurrence of the substring from with to */
+	void Replace(const char *from, const char *to);
 
 	/** Scan the string for the first occurrence of the character */
   int FindLastChr(const int c) const;

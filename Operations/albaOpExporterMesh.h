@@ -72,7 +72,7 @@ protected:
 
 	albaString GetWildcard();
 
-	wxString m_FileDir;
+	albaString m_FileDir;
   albaString m_File;
 
   /** Nodes file name*/

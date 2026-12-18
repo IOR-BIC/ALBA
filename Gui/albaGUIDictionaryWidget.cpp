@@ -95,7 +95,7 @@ void albaGUIDictionaryWidget::LoadDictionary()
   wxString wild_dict	= "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
   wxString m_dict		  = albaGetApplicationDirectory().GetCStr();
   m_dict = m_dict + "\\Config\\Dictionary\\";
-	wxString file       = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File",m_List).ToAscii();
+	wxString file       = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File",m_List).GetCStr();
 	if(file != "") LoadDictionary(file);
 }
 //----------------------------------------------------------------------------
@@ -164,7 +164,7 @@ void albaGUIDictionaryWidget::SetCloud(albaVME *vme)
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
-void albaGUIDictionaryWidget::AddItem(wxString item)
+void albaGUIDictionaryWidget::AddItem(const char *item)
 //----------------------------------------------------------------------------
 {
 	m_Items.push_back(item);

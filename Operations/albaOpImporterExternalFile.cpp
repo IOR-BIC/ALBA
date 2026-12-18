@@ -29,7 +29,6 @@
 #include "albaGUIDecl.h"
 #include "albaEvent.h"
 #include "albaVMEExternalData.h"
-#include "wx/filename.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpImporterExternalFile);
@@ -65,7 +64,7 @@ albaOp* albaOpImporterExternalFile::Copy()
 void albaOpImporterExternalFile::OpRun()   
 //----------------------------------------------------------------------------
 {
-  albaString wildc = _("All Files (*.*) |*.*");
+  albaString wildc = "All Files (*.*) |*.*";
   albaString f;
   if (m_File.IsEmpty())
   {
@@ -87,17 +86,17 @@ void albaOpImporterExternalFile::OpRun()
 void albaOpImporterExternalFile::ImportExternalFile()
 //----------------------------------------------------------------------------
 {
-	wxString path, name, ext;
-	wxFileName::SplitPath(m_File.GetCStr(), &path, &name, &ext);
+	albaString path, name, ext;
+	albaSplitFileName(m_File.GetCStr(), path, name, ext);
   
-	wxString vmeName;
+	albaString vmeName;
 	vmeName << name << "." << ext;
 
   albaNEW(m_Vme);
 	m_Vme->SetExtension(ext);
-	m_Vme->SetFileName(name.ToAscii());
-  m_Vme->SetCurrentPath(path.ToAscii());
-	m_Vme->SetName(vmeName.ToAscii());
+	m_Vme->SetFileName(name.GetCStr());
+  m_Vme->SetCurrentPath(path.GetCStr());
+	m_Vme->SetName(vmeName.GetCStr());
   m_Vme->ReparentTo(m_Input);
   m_Vme->Update();
 

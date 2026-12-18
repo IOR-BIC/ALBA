@@ -104,7 +104,7 @@ void albaOpReparentTo::SetTargetVme(albaVME *target)
 
   if((m_TargetVme == NULL) || !m_Input->CanReparentTo(m_TargetVme))
   {
-    albaMessage(_("Cannot re-parent to specified node"),_("Error"),wxICON_ERROR);
+    albaErrorMessage("Cannot re-parent to specified node");
     NotifyOpEnd(OP_RUN_CANCEL);
   }
 }
@@ -128,7 +128,7 @@ void albaOpReparentTo::OpDo()
   }
   else
   {
-    albaLogMessage(_("Something went wrong while re-parenting (bad pointer or memory errors)"));
+    albaLogMessage("Something went wrong while re-parenting (bad pointer or memory errors)");
   }
 }
 

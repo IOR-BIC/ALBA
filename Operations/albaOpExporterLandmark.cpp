@@ -24,8 +24,6 @@
 
 #include "albaOpExporterLandmark.h"
 #include "albaGUIBusyInfo.h"
-#include <wx/dirdlg.h>
-#include <wx/filename.h>
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -114,8 +112,8 @@ void albaOpExporterLandmark::OpRun()
 {
   int result = OP_RUN_CANCEL;
   int errors = 0;
-  wxString f;
-  wxString proposed = albaGetLastUserFolder();
+  albaString f;
+  albaString proposed = albaGetLastUserFolder();
 
   albaString info;
   info = "Exporting LC ";
@@ -131,21 +129,15 @@ void albaOpExporterLandmark::OpRun()
     {
       proposed += cloud->GetName();
 	    proposed += ".txt";
-      wxString wildc = "ascii file (*.txt)|*.txt";
-	    f = albaGetSaveFile(proposed,wildc).ToAscii(); 
+      albaString wildc = "ascii file (*.txt)|*.txt";
+	    f = albaGetSaveFile(proposed,wildc).GetCStr(); 
     }
     // SECOND CASE: Many LC to export
     else
     {
-      if (m_FileDir.length()==0)
+      if (m_FileDir.IsEmpty())
       {
-        wxDirDialog dialog(NULL, "Choose directory where to save files:", proposed.ToAscii(), wxRESIZE_BORDER);
-			  dialog.SetReturnCode(wxID_OK);
-			  int ret_code = dialog.ShowModal();
-			  if (ret_code == wxID_OK)
-			  {
-				  m_FileDir = dialog.GetPath();
-        }
+        m_FileDir = albaGetDirName(proposed, "Choose directory where to save files:");
       }
       f = m_FileDir;
       f += "/LC_SET_";
@@ -165,13 +157,10 @@ void albaOpExporterLandmark::OpRun()
     }
     if (count>1)
     {
-      std::stringstream out;
-      out << copies;
       // change only the file name: the folders may contain dots
-      wxFileName fileName(f);
-      fileName.SetName(fileName.GetName() + "_renamed_" + out.str().c_str());
-      fileName.SetExt("txt");
-      f = fileName.GetFullPath();
+      albaString path, name, ext;
+      albaSplitFileName(f, path, name, ext);
+      f = albaString::Format("%s\\%s_renamed_%d.txt", path.GetCStr(), name.GetCStr(), copies);
       copies++;
     }
     
@@ -198,14 +187,14 @@ void albaOpExporterLandmark::OpRun()
 void albaOpExporterLandmark::ExportLandmark(albaVMELandmarkCloud* cloud)
 //----------------------------------------------------------------------------
 {
-  albaGUIBusyInfo wait(_("Saving landmark position: Please wait"),m_TestMode);
+  albaGUIBusyInfo wait("Saving landmark position: Please wait",m_TestMode);
 
   if (cloud==NULL)
   {
     cloud = (albaVMELandmarkCloud*) m_Input;
   }
 
-  std::ofstream f_Out(m_File.ToAscii());
+  std::ofstream f_Out(m_File.GetCStr());
   if (!f_Out.bad())
   {
     int numberLandmark = cloud->GetNumberOfLandmarks();

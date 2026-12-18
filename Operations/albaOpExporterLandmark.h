@@ -62,8 +62,8 @@ protected:
 	/** Return true for the acceptable vme type. */
 	bool InternalAccept(albaVME*node);
 
-	wxString	m_File;
-	wxString	m_FileDir;
+	albaString	m_File;
+	albaString	m_FileDir;
 
   std::vector<albaVMELandmarkCloud*> m_LC_vector;
   std::vector<albaString> m_LC_names;

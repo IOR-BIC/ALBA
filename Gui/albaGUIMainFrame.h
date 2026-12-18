@@ -22,6 +22,7 @@
 #include <vector>
 #include "albaGUIDockManager.h"
 #include "albaServiceClient.h"
+#include "albaString.h"
 
 
 //----------------------------------------------------------------------------
@@ -31,6 +32,8 @@ class albaObserver;
 class albaGUI;
 class albaGUIViewArea;
 class albaGUIFileHistory;
+class albaGUITimeBar;
+class albaWXLog;
 /**
   Class Name: albaGUIMainFrame.
   Represents the main frame of a ALBA Application. On this frame  they'll be plugged  toolbars,  panels, progress bar etc...
@@ -41,7 +44,7 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
 {
  public:
   /** constructor. */
-  albaGUIMainFrame(const wxString& title, const wxPoint& pos, const wxSize& size, long style=0);
+  albaGUIMainFrame(const char *title, int width = 800, int height = 600);
   /** destructor. */
  ~albaGUIMainFrame(); 
   
@@ -140,6 +143,29 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
   /** Restore the layout saved by SaveLayout(); call it after all the dock panes are created */
   void RestoreLayout();
 
+  /** Return the title of the frame */
+  albaString GetFrameTitle();
+
+  // Dock panes //////////////////////////////////////////////////////////////
+
+  /** Create the log panel docked at the bottom of the frame and send the log messages to it */
+  void CreateLogPanel();
+
+  /** Create a hidden log, for the applications without the log panel */
+  void CreateHiddenLog();
+
+  /** Write the log messages also in the given file: return false if the file cannot be created */
+  bool SetLogFile(const char *fileName);
+
+  /** Stop sending the log messages to the log of the frame and delete it */
+  void DeleteLog();
+
+  /** Dock the time bar at the bottom of the frame */
+  void AddTimeBar(albaGUITimeBar *timeBar);
+
+  /** Dock an empty toolbar at the top of the frame, separating the wizard progress from the toolbar */
+  void AddWizardSeparator();
+
   /** Add the view area commands at the end of the Window menu: maximize the view and close the view */
   void CreateViewAreaMenu();
 
@@ -212,6 +238,7 @@ protected:
 
   // AUI Layout Manager -  //SIL. 23-may-2006 : 
   albaGUIDockManager    m_DockManager;
+  albaWXLog            *m_Logger;
 
   albaGUIViewArea *m_ViewArea;
   wxToolBar  *m_ToolBar;

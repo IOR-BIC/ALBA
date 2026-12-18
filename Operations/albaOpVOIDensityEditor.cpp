@@ -105,11 +105,11 @@ void albaOpVOIDensityEditor::OpRun()
 
 		m_Gui->Divider();
     m_Gui->Double(ID_SCALAR_VALUE, "fill scalar", &m_ScalarValue);
-		m_Gui->Button(ID_CHOOSE_SURFACE,_("VOI surface"));
+		m_Gui->Button(ID_CHOOSE_SURFACE,"VOI surface");
 		m_Gui->OkCancel();
 		m_Gui->Divider();
 
-    m_Gui->Enable(wxOK, m_Surface != NULL);
+    m_Gui->Enable(ID_GUI_OK, m_Surface != NULL);
 
 		ShowGui();
 	}
@@ -124,7 +124,7 @@ void albaOpVOIDensityEditor::OnEvent(albaEventBase *alba_event)
 		{
 			case ID_CHOOSE_SURFACE:
 			{
-        m_Surface = GetLogicManager()->ChooseVME(_("VOI surface"), &albaOpVOIDensityEditor::OutputSurfaceAccept);
+        m_Surface = GetLogicManager()->ChooseVME("VOI surface", &albaOpVOIDensityEditor::OutputSurfaceAccept);
 				if(m_Surface == NULL)
 					return;
 				m_Surface->Update();
@@ -141,18 +141,18 @@ void albaOpVOIDensityEditor::OnEvent(albaEventBase *alba_event)
 				if(FE->GetOutput()->GetNumberOfCells() != 0)
 				{
 					//open polydata
-					albaMessage(_("Open surface choosed!!"), _("Warning"));
+					albaWarningMessage("Open surface choosed!!");
 					m_Surface = NULL;
 					return;
 				}
 				
-        m_Gui->Enable(wxOK, m_Surface != NULL);
+        m_Gui->Enable(ID_GUI_OK, m_Surface != NULL);
 			}
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 			break;
       case ID_SCALAR_VALUE:

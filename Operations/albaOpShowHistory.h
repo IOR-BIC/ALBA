@@ -55,7 +55,7 @@ protected:
 	/** Return true for the acceptable vme type. */
 	bool InternalAccept(albaVME*node);
 
-	void InsertItem(const wxString& date, const wxString& vme, const wxString& type, const wxString& op, const wxString& app);
+	void InsertItem(const albaString& date, const albaString& vme, const albaString& type, const albaString& op, const albaString& app);
 
 	// Sorting logic
 	static int wxCALLBACK SortCallback(wxIntPtr item1, wxIntPtr item2, wxIntPtr sortData);
@@ -64,7 +64,7 @@ protected:
 
 	void OnResize(wxSizeEvent& event);
 
-	wxString ReformatDateTime(const wxString& input);
+	albaString ReformatDateTime(const albaString& input);
 	
 	int m_SortColumn;
 	bool m_SortAscending;

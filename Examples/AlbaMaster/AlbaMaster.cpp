@@ -49,7 +49,7 @@ PURPOSE. See the above copyright notice for more information.
 //--------------------------------------------------------------------------------
 // Create the Application
 //--------------------------------------------------------------------------------
-IMPLEMENT_APP(AlbaMaster)
+ALBA_IMPLEMENT_APP(AlbaMaster)
 
 //--------------------------------------------------------------------------------
 bool AlbaMaster::OnInit()
@@ -108,7 +108,6 @@ bool AlbaMaster::OnInit()
 	m_Logic->PlugSnapshotManager(true);
 	m_Logic->Configure();
 
-	SetTopWindow(albaGetFrame());  
 
 	m_Logic->PlugStandardOperations();
 	
@@ -125,25 +124,17 @@ bool AlbaMaster::OnInit()
 
 	//////////////////////////////////////////////////////////////////////////
 	// Splash Screen
-	albaString splashImageName = "AlbaMasterSplash.bmp";
-
-	wxString splashDir = albaGetConfigDirectory().GetCStr();
-	wxBitmap splashBitmap;
-	wxString splashFileName = splashDir + "\\" + splashImageName;
-	if (wxFileExists(splashFileName))
-	{
-		splashBitmap.LoadFile(splashFileName, wxBITMAP_TYPE_BMP);
-		m_Logic->ShowSplashScreen(splashBitmap);
-	}
+	albaString splashFileName = albaGetConfigDirectory();
+	splashFileName << "\\AlbaMasterSplash.bmp";
+	m_Logic->ShowSplashScreen(splashFileName);
 	//////////////////////////////////////////////////////////////////////////
-	wxHandleFatalExceptions();
 
 	m_Logic->SetAlbaBuildNum(ALBA_BUILD);
 	m_Logic->SetAppBuildNum(APP_BUILD);
 	m_Logic->SetCitationPaper("https://doi.org/10.1016/j.softx.2025.102188");
 	m_Logic->Show();
 	
-	m_Logic->Init(argc, argv); // calls FileNew - which create the root
+	m_Logic->Init(GetArgc(), GetArgv()); // calls FileNew - which create the root
 
 
 	m_LogicInitialized = true;
@@ -166,10 +157,7 @@ void AlbaMaster::OnFatalException()
 }
 
 //--------------------------------------------------------------------------------
-int AlbaMaster::FilterEvent(wxEvent& event)
+bool AlbaMaster::OnKey(int keyCode, bool down)
 {
-	if (m_LogicInitialized && m_Logic)
-		return m_Logic->AppEventFilter(event);
-
-	return -1;
+	return m_LogicInitialized && m_Logic && m_Logic->OnKey(keyCode, down);
 }

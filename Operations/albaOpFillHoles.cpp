@@ -24,6 +24,7 @@
 
 #include "albaPositionalEventRouter.h"
 #include "albaOpFillHoles.h"
+#include "albaProgressBarHelper.h"
 #include "albaGUIBusyInfo.h"
 
 #include "albaGUIDialog.h"
@@ -278,7 +279,6 @@ void albaOpFillHoles::DeleteOpDialog()
 void albaOpFillHoles::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Fill Holes", albaCLOSEWINDOW | albaRESIZABLE);
@@ -309,33 +309,33 @@ void albaOpFillHoles::CreateOpDialog()
 	wxPoint p = wxDefaultPosition;
 
   //BES: 23.6.2008 - added to avoid confusion of DIAMETER text box with smoothing parameters
-  wxStaticText* diam_label = new wxStaticText(m_Dialog, ID_DIAMETER_LABEL, _("  sphere size: "));
-	wxTextCtrl *diameter = new wxTextCtrl(m_Dialog,ID_DIAMETER, _("sphere dim."),p,wxSize(50, 16 ), wxNO_BORDER );
+  wxStaticText* diam_label = new wxStaticText(m_Dialog, ID_DIAMETER_LABEL, "  sphere size: ");
+	wxTextCtrl *diameter = new wxTextCtrl(m_Dialog,ID_DIAMETER, "sphere dim.",p,wxSize(50, 16 ), wxNO_BORDER );
 
-	m_ButtonOk			= new albaGUIButton(m_Dialog, ID_OK,_("ok"), p, wxSize(80,20));
-	albaGUIButton  *b_cancel	= new albaGUIButton(m_Dialog, ID_CANCEL,_("cancel"), p, wxSize(80,20));
-	m_ButtonFill		= new albaGUIButton(m_Dialog, ID_FILL,_("fill"), p, wxSize(80,20));
-  m_ButtonUndo    = new albaGUIButton(m_Dialog,ID_UNDO,_("undo"),p,wxSize(80,20));
+	m_ButtonOk			= new albaGUIButton(m_Dialog, ID_OK,"ok", p, wxSize(80,20));
+	albaGUIButton  *b_cancel	= new albaGUIButton(m_Dialog, ID_CANCEL,"cancel", p, wxSize(80,20));
+	m_ButtonFill		= new albaGUIButton(m_Dialog, ID_FILL,"fill", p, wxSize(80,20));
+  m_ButtonUndo    = new albaGUIButton(m_Dialog,ID_UNDO,"undo",p,wxSize(80,20));
 
-	wxCheckBox *c_all		= new wxCheckBox(m_Dialog, ID_ALL,_("all holes"), p, wxSize(80,20));
-	wxCheckBox *c_smooth	= new wxCheckBox(m_Dialog, ID_SMOOTH,_("smooth"), p, wxSize(70,20));
+	wxCheckBox *c_all		= new wxCheckBox(m_Dialog, ID_ALL,"all holes", p, wxSize(80,20));
+	wxCheckBox *c_smooth	= new wxCheckBox(m_Dialog, ID_SMOOTH,"smooth", p, wxSize(70,20));
 
-  m_SmoothTypeCtrl = new wxComboBox( m_Dialog, ID_SMOOTH_TYPE, wxEmptyString, 
+  m_SmoothTypeCtrl = new wxComboBox( m_Dialog, ID_SMOOTH_TYPE, "", 
     p, wxSize(90, 20 ), 0, NULL, wxCB_READONLY );
-  m_SmoothTypeCtrl->Append( wxT("membrane") );
-  m_SmoothTypeCtrl->Append( wxT("thin plate") );
+  m_SmoothTypeCtrl->Append( "membrane" );
+  m_SmoothTypeCtrl->Append( "thin plate" );
   m_SmoothTypeCtrl->SetToolTip( 
-    wxT("Membrane smoothing does not quarantee C1 connectivity of the patch and the "
+    "Membrane smoothing does not quarantee C1 connectivity of the patch and the "
     "surrounding mesh and, therefore, it is suitable for filling holes at the ends of "
     "blood vessels.\n\nThin plate smoothing guarantees C1 connectivity and, therefore, "
-    "it is suitable for filling holes in curved parts.") );
+    "it is suitable for filling holes in curved parts." );
   
 
-  wxStaticText* stepsLabel = new wxStaticText( m_Dialog, wxID_ANY, wxT("  steps:"));     
-  m_SmoothingStepsCtrl = new wxTextCtrl( m_Dialog, ID_SMOOTH_STEPS, wxEmptyString, 
+  wxStaticText* stepsLabel = new wxStaticText( m_Dialog, wxID_ANY, "  steps:");     
+  m_SmoothingStepsCtrl = new wxTextCtrl( m_Dialog, ID_SMOOTH_STEPS, "", 
     p, wxSize(50, 20 ), 0 );
   m_SmoothingStepsCtrl->SetToolTip( 
-    wxT("Number of steps for thin plate smoothing. Larger value means smoother patch.") );
+    "Number of steps for thin plate smoothing. Larger value means smoother patch." );
 
 
 	m_ButtonOk->SetValidator(albaGUIValidator(this,ID_OK,m_ButtonOk));
@@ -392,14 +392,13 @@ void albaOpFillHoles::CreateOpDialog()
 void albaOpFillHoles::Fill()
 //----------------------------------------------------------------------------
 {
-  if (!m_TestMode)
-  {
-    wxBusyCursor busy;
-  }
 
 	//fill the boundary polydata
 	vtkALBAFillingHole *fillingHoleFilter;
 	vtkNEW(fillingHoleFilter);
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(fillingHoleFilter);
 	//fillingHoleFilter->SetInput(m_ResultPolydata);
   fillingHoleFilter->SetInputData(m_VTKResult[m_VTKResult.size()-1]);
 	if(m_AllHoles)

@@ -395,7 +395,7 @@ albaView *albaViewManager::ViewCreate(albaString label)
   for(; index<m_TemplateNum; index++)
 	{
     // find the template view of the specified type
-		if(m_ViewTemplate[index]->GetLabel().Equals(label))
+		if(m_ViewTemplate[index]->GetLabel() == label)
 		{
 	    view = m_ViewTemplate[index];
 			break;

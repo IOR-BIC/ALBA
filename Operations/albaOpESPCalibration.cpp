@@ -20,6 +20,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaOpESPCalibration.h"
+#include "albaProgressBarHelper.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -129,8 +130,9 @@ albaOp* albaOpESPCalibration::Copy()
 //----------------------------------------------------------------------------
 void albaOpESPCalibration::OpRun()
 {
-	albaGUIBusyInfo wait(_("Extracting calibration info.\nPlease wait..."),m_TestMode);
-	wxBusyCursor waitCursor;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar("Extracting calibration info.\nPlease wait...");
 
 	m_Volume = albaVMEVolumeGray::SafeDownCast(m_Input);
 	
@@ -577,7 +579,7 @@ void albaOpESPCalibration::OnEvent(albaEventBase *alba_event)
 				SaveCalibration();
 				break;
 
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 				break;
 			}
@@ -1318,7 +1320,7 @@ void albaOpESPCalibration::CreateGui()
 
 	m_Gui->Divider(1);
 	
-	m_Gui->Button(wxOK, "Close");
+	m_Gui->Button(ID_GUI_OK, "Close");
 
 
 	ShowGui();
@@ -1374,7 +1376,7 @@ bool albaOpESPCalibration::SaveCalibration()
 	albaString wildc = "Calibration xml file (*.xml)|*.xml";
 	albaString calbrationFilename = albaGetSaveFile(initialFileName.GetCStr(), wildc);
 	
-	if (wxFileExists(calbrationFilename.GetCStr()))
+	if (albaFileExists(calbrationFilename.GetCStr()))
 	{
 		XMLParser = new  XERCES_CPP_NAMESPACE_QUALIFIER XercesDOMParser;
 

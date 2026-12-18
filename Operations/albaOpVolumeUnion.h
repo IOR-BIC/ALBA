@@ -48,7 +48,7 @@ class ALBA_EXPORT albaOpVolumeUnion: public albaOp
 {
 public:
              
-            	 albaOpVolumeUnion(const albaString &label=_("Volume Union"));
+            	 albaOpVolumeUnion(const albaString &label="Volume Union");
 	virtual     ~albaOpVolumeUnion();
 	/*virtual*/ void OnEvent(albaEventBase *alba_event);
 

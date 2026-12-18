@@ -94,10 +94,10 @@ albaOpMakeVMETimevarying::albaOpMakeVMETimevarying(const albaString &label /* = 
 
   m_VMETimevarying = NULL;
   m_CurrentVME = NULL;
-  m_CurrentVMEName = _("");
-  m_VMETimevaryingName = _("New Timevariyng VME");
-  m_VMEsType = _("albaVME");
-  m_VMEsOutputType = _("albaVMEOutput");
+  m_CurrentVMEName = "";
+  m_VMETimevaryingName = "New Timevariyng VME";
+  m_VMEsType = "albaVME";
+  m_VMEsOutputType = "albaVMEOutput";
   m_VMEsVTKDataType = VTK_DATA_SET;
 
   m_AddedVMEsListBox = NULL;
@@ -161,10 +161,10 @@ void albaOpMakeVMETimevarying::CreateGui()
   m_Gui->Divider();
 
   //------VME List panel------//
-  m_Gui->Label(_("Added VMEs"));
-  m_AddedVMEsListBox = m_Gui->ListBox(ID_ADDED_VMEs_LISTBOX,_(""),200);
+  m_Gui->Label("Added VMEs");
+  m_AddedVMEsListBox = m_Gui->ListBox(ID_ADDED_VMEs_LISTBOX,"",200);
   
-  m_Gui->TwoButtons(ID_ADD_VME_BUTTON,ID_DELETE_VME_BUTTON,_("Add"),_("Delete"));
+  m_Gui->TwoButtons(ID_ADD_VME_BUTTON,ID_DELETE_VME_BUTTON,"Add","Delete");
   m_Gui->Enable(ID_DELETE_VME_BUTTON,false);
   //-------------------------//
 
@@ -174,21 +174,21 @@ void albaOpMakeVMETimevarying::CreateGui()
   //------Add VME panel------//
   m_Gui->Label(&m_CurrentVMEName,true);
   albaString radioChoice[2];
-  radioChoice[0] = _("User input");
-  radioChoice[1] = _("From VME");
-  m_Gui->Radio(ID_TIMESTAMP_MODALITY_RADIO,_("Timestamp Modality"),&m_CurrentVMETimestampModality,2,radioChoice);
-  m_Gui->Double(ID_TIMESTAMP_TEXTBOX,_("User input"),&m_CurrentVMETimeStamp);
+  radioChoice[0] = "User input";
+  radioChoice[1] = "From VME";
+  m_Gui->Radio(ID_TIMESTAMP_MODALITY_RADIO,"Timestamp Modality",&m_CurrentVMETimestampModality,2,radioChoice);
+  m_Gui->Double(ID_TIMESTAMP_TEXTBOX,"User input",&m_CurrentVMETimeStamp);
   wxBoxSizer * hszVMETimeStampFromVME = new wxBoxSizer(wxHORIZONTAL);
-  m_LblVMETimeStampFromVME = new wxStaticText(m_Gui,ID_TIMESTAMP_FROM_VME_LABEL,_("From VME"),wxDefaultPosition,wxSize(55,17),wxALIGN_RIGHT);
+  m_LblVMETimeStampFromVME = new wxStaticText(m_Gui,ID_TIMESTAMP_FROM_VME_LABEL,"From VME",wxDefaultPosition,wxSize(55,17),wxALIGN_RIGHT);
   m_LblVMETimeStampFromVMEData = new wxStaticText(m_Gui,ID_TIMESTAMP_FROM_VME_LABEL_DATA,albaString::Format("%f",m_CurrentVMETimeStampFromVME),wxDefaultPosition,wxSize(100,17));
   m_LblVMETimeStampFromVME->Enable(false);
   m_LblVMETimeStampFromVMEData->Enable(false);
 	hszVMETimeStampFromVME->Add(m_LblVMETimeStampFromVME,0,wxRIGHT, 5);
 	hszVMETimeStampFromVME->Add(m_LblVMETimeStampFromVMEData,0,wxEXPAND || wxLEFT);
   m_Gui->Add(hszVMETimeStampFromVME);
-  m_Gui->Double(ID_TIMESTAMP_AUTOINCREMENT_TEXTBOX,_("Increment"),&m_VMETimestampIncrement);
+  m_Gui->Double(ID_TIMESTAMP_AUTOINCREMENT_TEXTBOX,"Increment",&m_VMETimestampIncrement);
   m_Gui->Divider();
-  m_Gui->TwoButtons(ID_ADD_VME_OK_BUTTON,ID_ADD_VME_CANCEL_BUTTON,_("Ok"),_("Cancel"));
+  m_Gui->TwoButtons(ID_ADD_VME_OK_BUTTON,ID_ADD_VME_CANCEL_BUTTON,"Ok","Cancel");
   m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,false);
   m_Gui->Enable(ID_TIMESTAMP_AUTOINCREMENT_TEXTBOX,false);
   m_Gui->Enable(ID_TIMESTAMP_MODALITY_RADIO,false);
@@ -200,12 +200,12 @@ void albaOpMakeVMETimevarying::CreateGui()
   m_Gui->Divider();
 
   //------Make VME panel------//
-  m_Gui->Label(_("Name"));
-  m_Gui->String(ID_VMETIMEVARYING_NAME_TEXTBOX,_(""),&m_VMETimevaryingName);
+  m_Gui->Label("Name");
+  m_Gui->String(ID_VMETIMEVARYING_NAME_TEXTBOX,"",&m_VMETimevaryingName);
   m_Gui->Divider();
-  m_Gui->Button(ID_RESET_BUTTON,_("Reset"));
+  m_Gui->Button(ID_RESET_BUTTON,"Reset");
   m_Gui->Enable(ID_RESET_BUTTON,false);
-  m_Gui->TwoButtons(ID_OK_BUTTON,ID_CANCEL_BUTTON,_("Ok"),_("Cancel"));
+  m_Gui->TwoButtons(ID_OK_BUTTON,ID_CANCEL_BUTTON,"Ok","Cancel");
   m_Gui->Enable(ID_OK_BUTTON,false);
   //--------------------------//
 
@@ -239,7 +239,7 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
       case ID_ADD_VME_BUTTON:
       {
         //albaNEW(m_CurrentVME);
-        m_CurrentVME = GetLogicManager()->ChooseVME(_("Choose VME"), &albaOpMakeVMETimevarying::DialogAcceptVME);
+        m_CurrentVME = GetLogicManager()->ChooseVME("Choose VME", &albaOpMakeVMETimevarying::DialogAcceptVME);
         bool VMEOk = AcceptVME(m_CurrentVME);
         if(m_CurrentVME)
         {
@@ -285,7 +285,7 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
           }
           else
           {
-            wxMessageBox(_("Cannot add a VME that represent a different object."),_("Error: Wrong VME's Type"),wxOK | wxICON_ERROR);
+            albaErrorMessage("Cannot add a VME that represent a different object.");
           }
         }
         break;
@@ -326,7 +326,7 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
         {
           AddVME(m_CurrentVME,currentTimestamp);
           //Update GUI
-          m_CurrentVMEName = _("");
+          m_CurrentVMEName = "";
           UpdateAddedVMEsListBox();
           m_Gui->Enable(ID_OK_BUTTON,true);
           m_Gui->Enable(ID_RESET_BUTTON,true);
@@ -347,14 +347,14 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
         }
         else
         {
-          wxMessageBox(_("Cannot add VMEs with the same TimeStamp."),_("Error: Already existing TimeStamp"),wxOK | wxICON_ERROR);
+          albaErrorMessage("Cannot add VMEs with the same TimeStamp.");
         }
         break;
       }
       //------------------------------------------//
       case ID_ADD_VME_CANCEL_BUTTON:
       {
-        m_CurrentVMEName = _("");
+        m_CurrentVMEName = "";
         //Update GUI
         m_Gui->Enable(ID_TIMESTAMP_TEXTBOX,false);
         m_LblVMETimeStampFromVME->Enable(false);
@@ -401,10 +401,10 @@ void albaOpMakeVMETimevarying::OnEvent(albaEventBase *alba_event)
       {
         m_AddedVMEs.clear();
         m_CurrentVMETimeStamp = 0;
-        m_VMEsType = _("albaVME");
-        m_VMEsOutputType = _("albaVMEOutput");
+        m_VMEsType = "albaVME";
+        m_VMEsOutputType = "albaVMEOutput";
         m_VMEsVTKDataType = VTK_DATA_SET;
-        m_VMETimevaryingName = _("New Timevariyng VME");
+        m_VMETimevaryingName = "New Timevariyng VME";
         //Update GUI
         m_Gui->Enable(ID_OK_BUTTON,false);
         m_Gui->Enable(ID_DELETE_VME_BUTTON,false);
@@ -465,7 +465,7 @@ bool albaOpMakeVMETimevarying::AcceptVME(albaVME * vme)
   if(NULL == vme)
     return false;
 
-  if(m_VMEsType.Equals(albaString(_("albaVME"))) && m_VMEsVTKDataType == VTK_DATA_SET && m_VMEsOutputType.Equals(albaString(_("albaVMEOutput"))))
+  if(m_VMEsType.Equals(albaString("albaVME")) && m_VMEsVTKDataType == VTK_DATA_SET && m_VMEsOutputType.Equals(albaString("albaVMEOutput")))
   {
     m_VMEsType = albaString(vme->GetTypeName());
     m_VMEsOutputType = albaString(vme->GetOutput()->GetTypeName());
@@ -527,8 +527,8 @@ void albaOpMakeVMETimevarying::DeleteVME(int index)
   if(m_AddedVMEs.size() == 1)
   {
     m_AddedVMEs.clear();
-    m_VMEsType = _("albaVME");
-    m_VMEsOutputType = _("albaVMEOutput");
+    m_VMEsType = "albaVME";
+    m_VMEsOutputType = "albaVMEOutput";
     m_VMEsVTKDataType = VTK_DATA_SET;
     m_CurrentVMETimeStamp = 0.0;
   }
@@ -547,11 +547,11 @@ void albaOpMakeVMETimevarying::UpdateAddedVMEsListBox()//GUI
   std::vector<VmeTimevaryingItem *>::iterator AddedVMEsIter;
   for(AddedVMEsIter = m_AddedVMEs.begin();AddedVMEsIter != m_AddedVMEs.end();AddedVMEsIter++)
   {
-    wxString newListBoxItem;
-    newListBoxItem = wxString("t = ");
+    albaString newListBoxItem;
+    newListBoxItem = albaString("t = ");
     newListBoxItem.Append(albaString::Format("%f",(* AddedVMEsIter)->m_TimeStamp));
-    newListBoxItem.Append(wxString(" - "));
-    newListBoxItem.Append(wxString((* AddedVMEsIter)->m_VME->GetName()));
+    newListBoxItem.Append(albaString(" - "));
+    newListBoxItem.Append(albaString((* AddedVMEsIter)->m_VME->GetName()));
     m_AddedVMEsListBox->Append(newListBoxItem);
   }
 }
@@ -562,50 +562,50 @@ void albaOpMakeVMETimevarying::Execute()
   assert(m_AddedVMEs.size() != 0);
 
   //Assign the correct type to the resulting timevarying VME
-  if(m_VMEsType.Equals(albaString(_("albaVMEImage"))))
+  if(m_VMEsType.Equals(albaString("albaVMEImage")))
   {
     albaVMEImage * tmpVME;
     albaNEW(tmpVME);
     m_VMETimevarying = tmpVME;
   }
-  else if(m_VMEsType.Equals(albaString(_("albaVMEMesh"))))//OK
+  else if(m_VMEsType.Equals(albaString("albaVMEMesh")))//OK
   {
     albaVMEMesh * tmpVME;
     albaNEW(tmpVME);
     m_VMETimevarying = tmpVME;
   }
-  else if(m_VMEsType.Equals(albaString(_("albaVMELandmarkCloud"))))//OK
+  else if(m_VMEsType.Equals(albaString("albaVMELandmarkCloud")))//OK
   {
     albaVMELandmarkCloud * tmpVME;
     albaNEW(tmpVME);
     m_VMETimevarying = tmpVME;
   }
-  else if(m_VMEsType.Equals(albaString(_("albaVMESurface"))))//OK
+  else if(m_VMEsType.Equals(albaString("albaVMESurface")))//OK
   {
     albaVMESurface * tmpVME;
     albaNEW(tmpVME);
     m_VMETimevarying = tmpVME;
   }
-  else if(m_VMEsType.Equals(albaString(_("albaVMESurfaceParametric"))))//OK
+  else if(m_VMEsType.Equals(albaString("albaVMESurfaceParametric")))//OK
   {
     //A timevarying VME created from a set of parametric surface (albaVMESurfaceParametric) is treated as a surface (albaVMESurface)
     albaVMESurface * tmpVME;
     albaNEW(tmpVME);
     m_VMETimevarying = tmpVME;
   }
-  else if(m_VMEsType.Equals(albaString(_("albaVMEVolumeGray"))))
+  else if(m_VMEsType.Equals(albaString("albaVMEVolumeGray")))
   {
     albaVMEVolumeGray * tmpVME;
     albaNEW(tmpVME);
     m_VMETimevarying = tmpVME;
   }
-  else if(m_VMEsType.Equals(albaString(_("albaVMEVolumeRGB"))))
+  else if(m_VMEsType.Equals(albaString("albaVMEVolumeRGB")))
   {
     albaVMEVolumeRGB * tmpVME;
     albaNEW(tmpVME);
     m_VMETimevarying = tmpVME;
   }
-  else if(m_VMEsType.Equals(albaString(_("albaVMEPolyline"))))//OK
+  else if(m_VMEsType.Equals(albaString("albaVMEPolyline")))//OK
   {
     albaVMEPolyline * tmpVME;
     albaNEW(tmpVME);

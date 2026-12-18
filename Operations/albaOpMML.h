@@ -88,11 +88,11 @@ protected:
   void    OnRegistrationCANCEL();
   bool    CreateInputsDlg();        // Dialog to select the polydata surface
   void    CreateRegistrationDlg();  // Dialog to perform the model fitting
-  albaRWI* CreateParameterViewalbaRWI(wxString lab, float r, float g, float b);
+  albaRWI* CreateParameterViewalbaRWI(albaString lab, float r, float g, float b);
   bool    SetUpInputs();
   bool	  SetUpParameterViews();
   bool	  SetUpModelView();
-  void	  SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSectionVMEName);
+  void	  SetUpLandmarks(albaString AtlasSectionVMEName, albaString PatientSectionVMEName);
 
   albaGUIDialog	*m_ChooseDlg;		// inputs dialog
   albaGUIDialog	*m_OpDlg;			  // operation dialog
@@ -152,19 +152,19 @@ protected:
   int             m_ShowAxes;
   int             m_ContourVisibility ;
 
-  wxString             m_VolName;
-  wxString             m_SurfaceName;
+  albaString             m_VolName;
+  albaString             m_SurfaceName;
 
   // msf file sections
-  wxString			   m_AtlasMSFSectionName;
-  wxString			   m_PatientMSFSectionName;
+  albaString			   m_AtlasMSFSectionName;
+  albaString			   m_PatientMSFSectionName;
 
   //atlas landmarks
   //names
-  wxString             m_L1Name;
-  wxString             m_L2Name;
-  wxString             m_L3Name;
-  wxString             m_L4Name;
+  albaString             m_L1Name;
+  albaString             m_L2Name;
+  albaString             m_L3Name;
+  albaString             m_L4Name;
   // points
   double			   m_L1Point[3];
   double			   m_L2Point[3];
@@ -173,10 +173,10 @@ protected:
 
   //patient landmarks
   // names
-  wxString             m_P1Name;
-  wxString             m_P2Name;
-  wxString             m_P3Name;
-  wxString             m_P4Name;
+  albaString             m_P1Name;
+  albaString             m_P2Name;
+  albaString             m_P3Name;
+  albaString             m_P4Name;
   // points
   double			   m_P1[3];
   double			   m_P2[3];

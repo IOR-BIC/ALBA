@@ -35,7 +35,6 @@
 #include "albaVMEIterator.h"
 #include "albaAbsLogicManager.h"
 
-#include "wx/filename.h"
 
 #include <vector>
 
@@ -113,13 +112,13 @@ int albaOpExporterMSF::ExportMSF()
 
 	assert(m_MSFFile != "");
 
-	if(!wxFileExists(wxString(m_MSFFile)))
+	if(!albaFileExists(albaString(m_MSFFile)))
 	{
-		wxString path, name, ext, dir2;
-		wxFileName::SplitPath(m_MSFFile.GetCStr(),&path,&name,&ext);
+		albaString path, name, ext, dir2;
+		albaSplitFileName(m_MSFFile.GetCStr(), path, name, ext);
 		dir2 = path + "\\" + name;
-		if(!wxDirExists(dir2))
-			wxMkdir(dir2);
+		if(!albaDirExists(dir2))
+			albaCreateDir(dir2);
 		m_MSFFile = dir2 + "\\" + name + "." + ext;
 	}
 
@@ -145,7 +144,7 @@ int albaOpExporterMSF::StorageFile()
 	{
 		if (!m_TestMode)
 		{
-			wxMessageBox("Error while exporting MSF");
+			albaMessage("Error while exporting MSF");
 		}
 		return ALBA_ERROR;
 	}

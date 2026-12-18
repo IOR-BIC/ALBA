@@ -91,21 +91,21 @@ void albaOpExporterMesh::OnOK()
 	m_FileDir << this->m_Input->GetName();
 	m_FileDir << ".txt";
 
-	wxString f;
-	f = albaGetSaveFile(m_FileDir, wildcard).ToAscii();
+	albaString f;
+	f = albaGetSaveFile(m_FileDir, wildcard).GetCStr();
 	if (!f.IsEmpty())
 	{
 		m_File = f;
 	}
 
 	// Generate the three output files
-	wxString wxstr(m_File.GetCStr());
-	wxString wxname = wxstr.BeforeLast('.');
-	wxString wxextension = wxstr.AfterLast('.');
+	albaString wxstr(m_File.GetCStr());
+	albaString wxname = wxstr.BeforeLast('.');
+	albaString wxextension = wxstr.AfterLast('.');
 
-	m_NodesFileName << wxname.ToAscii() << "_NODES." << wxextension.ToAscii();
-	m_ElementsFileName << wxname.ToAscii() << "_ELEMENTS." << wxextension.ToAscii();
-	m_MaterialsFileName << wxname.ToAscii() << "_MATERIALS." << wxextension.ToAscii();
+	m_NodesFileName << wxname.GetCStr() << "_NODES." << wxextension.GetCStr();
+	m_ElementsFileName << wxname.GetCStr() << "_ELEMENTS." << wxextension.GetCStr();
+	m_MaterialsFileName << wxname.GetCStr() << "_MATERIALS." << wxextension.GetCStr();
 
 	// Write to output
 	int result = Write();
@@ -114,7 +114,7 @@ void albaOpExporterMesh::OnOK()
 //----------------------------------------------------------------------------
 int albaOpExporterMesh::Write()
 {
-	albaGUIBusyInfo wait(_("Writing file ..."),m_TestMode);
+	albaGUIBusyInfo wait("Writing file ...",m_TestMode);
   
   // Create the writer and pass the file name
   albaVMEMeshAnsysTextExporter *writer = new albaVMEMeshAnsysTextExporter;
@@ -146,7 +146,7 @@ int albaOpExporterMesh::Write()
   {
     if (!m_TestMode)
     {
-      albaMessage(_("Error writing output files! See log window for details..."),_("Error"));
+      albaErrorMessage("Error writing output files! See log window for details...");
     }
   }
 

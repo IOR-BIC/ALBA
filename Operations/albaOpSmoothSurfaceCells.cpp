@@ -218,7 +218,6 @@ enum EXTRACT_ISOSURFACE_ID
 void albaOpSmoothSurfaceCells::CreateOpDialog()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	//===== setup interface ====
 	m_Dialog = new albaGUIDialog("Smooth Cells", albaCLOSEWINDOW | albaRESIZABLE);

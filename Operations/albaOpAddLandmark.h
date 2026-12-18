@@ -43,7 +43,7 @@ class albaVME;
 class albaVMELandmark;
 class albaVMELandmarkCloud;
 
-typedef std::vector<wxString> StringVector;
+typedef std::vector<albaString> StringVector;
 
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
@@ -84,7 +84,7 @@ public:
 		LM_MANDATORY_LINK
 	};
 
-	albaOpAddLandmark(const albaString &label = "AddLandmark  \tCtrl+A", const wxString dictionary = "", const wxString cloudName = "New landmark cloud", ADD_LM_LINK_TYPE linkType=LM_NO_LINK);
+	albaOpAddLandmark(const albaString &label = "AddLandmark  \tCtrl+A", const albaString dictionary = "", const albaString cloudName = "New landmark cloud", ADD_LM_LINK_TYPE linkType=LM_NO_LINK);
 	~albaOpAddLandmark();
 
 	virtual void OnEvent(albaEventBase *alba_event);
@@ -132,9 +132,9 @@ public:
 
 	void EnableAddMode(bool mode) { m_AddModeFlag = mode; };
 
-	void LoadDictionary(wxString fileName = "");
+	void LoadDictionary(albaString fileName = "");
 	void LoaDictionaryFromCloud(albaVMELandmarkCloud *cloud = NULL);
-	int SaveDictionary(wxString fileName = "");
+	int SaveDictionary(albaString fileName = "");
 
 protected:
 	/** Create the AddLandmarks interface. */
@@ -143,7 +143,7 @@ protected:
 	/** Return true for the acceptable vme type. */
 	bool InternalAccept(albaVME*node);
 
-	/** This method is called at the end of the operation and result contain the wxOK or wxCANCEL. */
+	/** This method is called at the end of the operation and result is OP_RUN_OK or OP_RUN_CANCEL. */
 	void OpStop(int result);
 
 	int LoadLandmarksFromVME();
@@ -151,7 +151,7 @@ protected:
 	/** Restore landmarks from vector. */
 	void RestoreLandmarkVect(std::vector<albaVMELandmark*> &landmarkVect);
 
-	int LoadLandmarksDefinitions(wxString fileName);
+	int LoadLandmarksDefinitions(albaString fileName);
 	int SaveLandmarksDefinitions(const char *landmarksFileName);
 
 	bool CheckNodeElement(XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node, const char *elementName);
@@ -161,9 +161,9 @@ protected:
 
 	void VmePicked(albaEvent *e);
 
-	void PushUniqueItem(wxString item);
-	void ReplaceItem(wxString oldItem, wxString newItem);
-	void RemoveItem(wxString item);
+	void PushUniqueItem(albaString item);
+	void ReplaceItem(albaString oldItem, albaString newItem);
+	void RemoveItem(albaString item);
 	
 	std::vector<albaVMELandmark *> m_LandmarkUndoVetc;
 	std::vector<albaVMELandmark *> m_LandmarkRedoVect;
@@ -192,7 +192,7 @@ protected:
 	bool m_AddModeFlag;
 
 	bool m_AddLandmarkFromDef;
-	wxString m_LandmarkNameFromDef;
+	albaString m_LandmarkNameFromDef;
 
 	bool m_FirstOpDo;
 	bool m_DictionaryLoaded;

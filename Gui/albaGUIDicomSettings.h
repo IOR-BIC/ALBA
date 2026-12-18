@@ -117,8 +117,8 @@ public:
     
   /** Helper function to store and retrieve the last Dicom dir opened */
 	/** Helper function to store and retrieve the last dicom dir opened */
-  void SetLastDicomDir(wxString lastDicomDir);
-  wxString GetLastDicomDir() {return m_LastDicomDir;};
+  void SetLastDicomDir(const char *lastDicomDir);
+  albaString GetLastDicomDir() {return m_LastDicomDir;};
 	
   /** Return if an element of custom name check list is checked */
   int GetEnabledCustomName(enum NAME_COMPOSITOR type);
@@ -180,7 +180,7 @@ protected:
   int m_AutoVMEType;
 	int m_AutoResample;
 	int m_SkipCrop;
-	wxString m_LastDicomDir;
+	albaString m_LastDicomDir;
   int m_DCM_ImagePositionPatientchoice;
 	int m_AcquisitionNumberStrategy;
 

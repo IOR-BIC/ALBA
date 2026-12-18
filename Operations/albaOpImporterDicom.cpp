@@ -28,7 +28,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaPositionalEventRouter.h"
 #include "albaGUIBusyInfo.h"
 #include "wx/listctrl.h"
-#include "wx/dir.h"
 
 #include "albaOpImporterDicom.h"
 #include "albaGUIListBox.h"
@@ -208,7 +207,7 @@ bool albaOpImporterDicom::InternalAccept(albaVME*node)
 //-------------------------------------------------------------------------
 albaVME* albaOpImporterDicom::FindVolumeInTree(albaVME *node)
 {
-	wxString typeName = "albaVMEVolumeGray";
+	albaString typeName = "albaVMEVolumeGray";
 
 	if (node->GetTypeName() == typeName)
 		return node;
@@ -227,25 +226,22 @@ albaVME* albaOpImporterDicom::FindVolumeInTree(albaVME *node)
 //----------------------------------------------------------------------------
 void albaOpImporterDicom::OpRun()
 {
-	m_Wizard = new albaGUIWizard(_("DICOM Importer"));
+	m_Wizard = new albaGUIWizard("DICOM Importer");
 	m_Wizard->SetListener(this);
 
 
 	//TODO RESTORE SET BUTTON STRING OPTION
 
 		
-	wxString lastDicomDir;
+	albaString lastDicomDir;
 	if(GetSetting())
 		lastDicomDir = GetSetting()->GetLastDicomDir();
 		
-	if (lastDicomDir == "UNEDFINED_m_LastDicomDir" || lastDicomDir.empty())
+	if (lastDicomDir == "UNEDFINED_m_LastDicomDir" || lastDicomDir.IsEmpty())
 		lastDicomDir = albaGetLastUserFolder();		
 			
-	wxDirDialog dialog(m_Wizard->GetParent(),"", lastDicomDir, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER, m_Wizard->GetPosition());
-	dialog.SetReturnCode(wxID_OK);
-	int ret_code = dialog.ShowModal();
-
-	if (ret_code == wxID_OK)
+	albaString path = albaGetDirName(lastDicomDir, "Select DICOM Directory");
+	if (!path.IsEmpty())
 	{
 		CreateSliceVTKPipeline(); 
 		
@@ -259,13 +255,12 @@ void albaOpImporterDicom::OpRun()
 		}
 		m_Wizard->SetFirstPage(m_LoadPage);
 
-		wxString path = dialog.GetPath();
 		GetSetting()->SetLastDicomDir(path);
 		GuiUpdate();
 
 		wxWindow* NextButton = m_Wizard->FindWindowById(wxID_FORWARD);
 
-		wxString tmp=NextButton->GetLabel();
+		albaString tmp=NextButton->GetLabel();
 		if (!GetSetting()->GetSkipCrop())
 			NextButton->SetLabel("&Crop >");
 		else
@@ -574,9 +569,9 @@ void albaOpImporterDicom::CreateLoadPage()
 	m_LoadGuiUnderCenter = new albaGUI(this);
 	m_LoadGuiCenter = new albaGUI(this);
 
-	m_StudyListbox  = m_LoadGuiUnderLeft->ListBox(ID_STUDY_SELECT,_("Study"),80,"",wxLB_HSCROLL,190);
+	m_StudyListbox  = m_LoadGuiUnderLeft->ListBox(ID_STUDY_SELECT,"Study",80,"",wxLB_HSCROLL,190);
 
-	m_SeriesListbox = m_LoadGuiUnderCenter->ListBox(ID_SERIES_SELECT,_("Series"),80,"", wxLB_HSCROLL,190);
+	m_SeriesListbox = m_LoadGuiUnderCenter->ListBox(ID_SERIES_SELECT,"Series",80,"", wxLB_HSCROLL,190);
 
 	m_LoadPage->AddGuiLowerLeft(m_LoadGuiLeft);
 	m_LoadPage->AddGuiLowerUnderLeft(m_LoadGuiUnderLeft);
@@ -623,13 +618,8 @@ void albaOpImporterDicom::GuiUpdate()
 //----------------------------------------------------------------------------
 bool albaOpImporterDicom::OpenDir(const char *dirPath)
 {
-	wxBusyCursor *busyCursor = NULL; 
-	if (!m_TestMode)
-		busyCursor = new wxBusyCursor();
 
 	bool successful = LoadDicomFromDir(dirPath);
-
-	cppDEL(busyCursor);
 
 	if (!successful)
 		return false;
@@ -680,7 +670,7 @@ void albaOpImporterDicom::OnEvent(albaEventBase *alba_event)
 					GetLogicManager()->SelectView(m_CropPage->GetView());
 
 				wxWindow* NextButton = m_Wizard->FindWindowById(wxID_FORWARD);
-				wxString tmp = NextButton->GetLabel();
+				albaString tmp = NextButton->GetLabel();
 
 				if (GetSetting() && !GetSetting()->GetSkipCrop())
 					NextButton->SetLabel("&Crop >");
@@ -847,11 +837,9 @@ void albaOpImporterDicom::FillSeriesListBox()
 //----------------------------------------------------------------------------
 bool albaOpImporterDicom::LoadDicomFromDir(const char *dicomDirABSPath)
 {   
-	wxDir dir;
-	wxArrayString allFiles;
-
 	//Reading file list in folder and sub folders
-	dir.GetAllFiles(dicomDirABSPath, &allFiles, wxEmptyString, wxDIR_FILES | wxDIR_DIRS);
+	std::vector<albaString> allFiles;
+	albaGetAllFiles(dicomDirABSPath, allFiles);
 	int fileNumber = allFiles.size();
 
 	albaProgressBarHelper progressHelper;
@@ -878,8 +866,8 @@ bool albaOpImporterDicom::LoadDicomFromDir(const char *dicomDirABSPath)
 	{
 		if (!this->m_TestMode)
 		{
-			wxString msg = "No study found!";
-			wxMessageBox(msg,"Confirm", wxOK , NULL);
+			albaString msg = "No study found!";
+			albaMessage("%s", msg.GetCStr());
 		}
 		return false;
 	}
@@ -1050,12 +1038,12 @@ void albaOpImporterDicom::CreateSliders()
 		m_LoadPage->RemoveGuiLowerLeft(m_LoadGuiLeft);
 		delete m_LoadGuiLeft;
 		m_LoadGuiLeft = new albaGUI(this);
-		m_SliceScannerLoadPage=m_LoadGuiLeft->Slider(ID_SCAN_SLICE,_("Slice #"),&m_CurrentSlice,0, numOfSlices -1,"",true);
+		m_SliceScannerLoadPage=m_LoadGuiLeft->Slider(ID_SCAN_SLICE,"Slice #",&m_CurrentSlice,0, numOfSlices -1,"",true);
 		m_LoadGuiLeft->Enable(ID_SCAN_SLICE, numOfSlices > 1);
 		if (cardiacImageNum > 1)
-			m_LoadGuiLeft->Slider(ID_SCAN_TIME, _("Time "), &m_CurrentTime, 0, cardiacImageNum);
+			m_LoadGuiLeft->Slider(ID_SCAN_TIME, "Time ", &m_CurrentTime, 0, cardiacImageNum);
 		m_LoadGuiLeft->Label("");
-		m_LoadGuiLeft->Bool(ID_SHOW_TEXT, "Show position info", &m_ShowOrientationPosition, 1, _("Shows position and orientation"));
+		m_LoadGuiLeft->Bool(ID_SHOW_TEXT, "Show position info", &m_ShowOrientationPosition, 1, "Shows position and orientation");
 		m_LoadPage->AddGuiLowerLeft(m_LoadGuiLeft);
 		m_LoadPage->Update();
 	}
@@ -1065,10 +1053,10 @@ void albaOpImporterDicom::CreateSliders()
 		m_CropPage->RemoveGuiLowerLeft(m_CropGuiLeft);
 		delete m_CropGuiLeft;
 		m_CropGuiLeft = new albaGUI(this);
-		m_SliceScannerCropPage=m_CropGuiLeft->Slider(ID_SCAN_SLICE,_("Slice #"),&m_CurrentSlice,0, numOfSlices -1,"",true);
+		m_SliceScannerCropPage=m_CropGuiLeft->Slider(ID_SCAN_SLICE,"Slice #",&m_CurrentSlice,0, numOfSlices -1,"",true);
 		m_CropGuiLeft->Enable(ID_SCAN_SLICE, numOfSlices > 1);
 		if (cardiacImageNum > 1)
-			m_CropGuiLeft->Slider(ID_SCAN_TIME, _("Time "), &m_CurrentTime, 0, cardiacImageNum);
+			m_CropGuiLeft->Slider(ID_SCAN_TIME, "Time ", &m_CurrentTime, 0, cardiacImageNum);
 		m_CropPage->AddGuiLowerLeft(m_CropGuiLeft);
 		m_CropPage->Update();
 	}
@@ -1116,7 +1104,7 @@ void albaOpImporterDicom::GenerateSliceTexture(int imageID)
 	m_SliceTexture->Modified();
 		
 	//Invert gray scale for Photometric Interpretation MONOCHROME1
-	if(wxString(slice->GetPhotometricInterpretation().GetCStr()).Contains("MONOCHROME1"))
+	if (slice->GetPhotometricInterpretation().FindFirst("MONOCHROME1") >= 0)
 		lutPreset(20,m_SliceLookupTable);
 	else
 		lutPreset(4, m_SliceLookupTable);
@@ -1289,9 +1277,9 @@ void albaOpImporterDicom::SelectSeries(albaDicomSeries * selectedSeries)
 {
 	if (m_SelectedSeries != selectedSeries)
 	{
-		wxBusyCursor *busyCursor = NULL;
-		if (!m_TestMode)
-			busyCursor = new wxBusyCursor();
+		albaProgressBarHelper progressHelper;
+		progressHelper.SetTextMode(m_TestMode);
+		progressHelper.InitProgressBar("Loading series: please wait...");
 
 		selectedSeries->SortSlices();
 		m_SelectedSeries = selectedSeries;
@@ -1314,7 +1302,7 @@ void albaOpImporterDicom::SelectSeries(albaDicomSeries * selectedSeries)
 				if (numberOfSlices > 1 && GetSetting() && !GetSetting()->GetAutoVMEType())
 				{
 					m_OutputType = 0;
-					albaString typeArrayVolumeImage[2] = { _("Volume"),_("Images") };
+					albaString typeArrayVolumeImage[2] = { "Volume","Images" };
 					m_LoadGuiCenter->Radio(ID_VME_TYPE, "VME", &m_OutputType, 2, typeArrayVolumeImage, 1, "");
 				}
 				else if (numberOfSlices == 1 || (GetSetting() && GetSetting()->GetOutputType() == TYPE_IMAGE))
@@ -1343,7 +1331,6 @@ void albaOpImporterDicom::SelectSeries(albaDicomSeries * selectedSeries)
 		SetPlaneDims();
 		CameraReset();
 		
-		cppDEL(busyCursor);
 	}
 }
 //----------------------------------------------------------------------------

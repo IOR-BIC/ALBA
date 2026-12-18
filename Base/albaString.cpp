@@ -706,6 +706,16 @@ void albaString::ToLower()
     *c = tolower((unsigned char)*c);
 }
 //----------------------------------------------------------------------------
+void albaString::ToUpper()
+//----------------------------------------------------------------------------
+{
+  if (IsEmpty())
+    return;
+  ForceDuplicate();
+  for (char *c = m_CStr; *c; c++)
+    *c = toupper((unsigned char)*c);
+}
+//----------------------------------------------------------------------------
 bool albaString::ToLong(long &value) const
 //----------------------------------------------------------------------------
 {
@@ -718,6 +728,48 @@ bool albaString::ToLong(long &value) const
     return false;
   value = result;
   return true;
+}
+//----------------------------------------------------------------------------
+bool albaString::ToDouble(double &value) const
+//----------------------------------------------------------------------------
+{
+  const char *str = GetCStr();
+  if (IsEmpty())
+    return false;
+  char *end;
+  double result = strtod(str, &end);
+  if (*end != '\0')
+    return false;
+  value = result;
+  return true;
+}
+//----------------------------------------------------------------------------
+albaString albaString::AfterFirst(char c) const
+//----------------------------------------------------------------------------
+{
+  int pos = FindChr(c);
+  return pos < 0 ? albaString() : SubString(pos + 1, Length() - 1);
+}
+//----------------------------------------------------------------------------
+albaString albaString::AfterLast(char c) const
+//----------------------------------------------------------------------------
+{
+  int pos = FindLastChr(c);
+  return pos < 0 ? *this : SubString(pos + 1, Length() - 1);
+}
+//----------------------------------------------------------------------------
+albaString albaString::BeforeFirst(char c) const
+//----------------------------------------------------------------------------
+{
+  int pos = FindChr(c);
+  return pos < 0 ? *this : SubString(0, pos - 1);
+}
+//----------------------------------------------------------------------------
+albaString albaString::BeforeLast(char c) const
+//----------------------------------------------------------------------------
+{
+  int pos = FindLastChr(c);
+  return pos < 0 ? albaString() : SubString(0, pos - 1);
 }
 //----------------------------------------------------------------------------
 std::vector<albaString> albaString::Tokenize(const char *delimiters) const
@@ -915,10 +967,8 @@ int albaString::FindChr(const int c) const
   {
     return -1;
   }
-  char *pdest;
-  pdest = strchr((char *)GetCStr(), c);
-  int result = (int)(pdest - GetCStr());
-  return result < 0 ? -1 : result;
+  const char *pdest = strchr(GetCStr(), c);
+  return pdest ? (int)(pdest - GetCStr()) : -1;
 //  return (IsEmpty()?-1:(strchr(GetCStr(),c)-GetCStr()));
 }
 
@@ -939,6 +989,25 @@ void albaString::Replace(char from, char to)
 }
 
 //----------------------------------------------------------------------------
+void albaString::Replace(const char *from, const char *to)
+//----------------------------------------------------------------------------
+{
+  int fromLen = Length(from);
+  if (IsEmpty() || fromLen == 0)
+    return;
+  std::string result;
+  const char *str = GetCStr();
+  for (const char *found = strstr(str, from); found; found = strstr(str, from))
+  {
+    result.append(str, found - str);
+    result.append(to ? to : "");
+    str = found + fromLen;
+  }
+  result.append(str);
+  *this = result.c_str();
+}
+
+//----------------------------------------------------------------------------
 int albaString::FindLastChr(const int c) const
 //----------------------------------------------------------------------------
 {
@@ -946,10 +1015,8 @@ int albaString::FindLastChr(const int c) const
   {
     return -1;
   }
-  char *pdest;
-  pdest = strrchr((char *)GetCStr(), c);
-  int result = (int)(pdest - GetCStr());
-  return result < 0 ? -1 : result;
+  const char *pdest = strrchr(GetCStr(), c);
+  return pdest ? (int)(pdest - GetCStr()) : -1;
 //  return (IsEmpty()?-1:(strrchr(GetCStr(),c)-GetCStr()));
 }
 

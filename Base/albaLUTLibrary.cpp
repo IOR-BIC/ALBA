@@ -63,7 +63,7 @@ void albaLUTLibrary::Clear(bool removeLibraryFromDisk)
   if (removeLibraryFromDisk)
   {
     assert(albaDirExists(m_LibraryDir.GetCStr()));
-    albaRmdir(m_LibraryDir.GetCStr());
+    albaRemoveDir(m_LibraryDir.GetCStr());
   }
 }
 
@@ -254,7 +254,7 @@ void albaLUTLibrary::Add( vtkLookupTable *inputLUT, const char *lutName )
 
 void albaLUTLibrary::Save()
 {
-  albaMkdir(m_LibraryDir.GetCStr());
+  albaCreateDir(m_LibraryDir.GetCStr());
   assert(albaDirExists(m_LibraryDir.GetCStr()));
 
   std::map<std::string, vtkLookupTable *>::iterator it;

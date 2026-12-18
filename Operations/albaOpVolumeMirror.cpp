@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpVolumeMirror.h"
+#include "albaProgressBarHelper.h"
 #include <albaGUIBusyInfo.h>
 
 #include "albaDecl.h"
@@ -160,10 +161,10 @@ void albaOpVolumeMirror::OnEvent(albaEventBase *alba_event)
 			case ID_FLIPNORMALS:
 	         Preview();
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);        
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);        
 			break;
 				default:
@@ -189,11 +190,9 @@ void albaOpVolumeMirror::OpStop(int result)
 void albaOpVolumeMirror::Preview()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor *wait=NULL;
-	if(!m_TestMode)
-	{
-		wait=new wxBusyCursor();
-	}
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 	
 	//creating a copy of the input
   m_OutputImageData->DeepCopy(m_InputImageData);
@@ -207,6 +206,7 @@ void albaOpVolumeMirror::Preview()
 	outX = m_MirrorX ? dims[0] - 1 : 0;
 	for (int inX = 0; inX < dims[0]; inX++)
 	{
+		progressHelper.UpdateProgressBar(inX * 100.0 / dims[0]);
 		outY = m_MirrorY ? dims[1] - 1 : 0;
 		for (int inY = 0; inY < dims[1]; inY++)
 		{
@@ -229,7 +229,4 @@ void albaOpVolumeMirror::Preview()
   ((albaVMEVolumeGray *)m_Input)->SetData(m_OutputImageData,m_Input->GetTimeStamp());
 
   GetViewManager()->CameraUpdate();
-
-	if (wait)
-		delete wait;
 }

@@ -59,7 +59,7 @@ public:
 
   /** Run the wizard with the given name in place of the running one (the running one stops if there is none):
   called by the running wizard */
-  void WizardSwitch(wxString wizardName);
+  void WizardSwitch(albaString wizardName);
 
   /** Run an operation required by a block of the running wizard, managing the special ones (PAUSE, SAVE, OPEN, ...) */
   void RunOp(const char *op);

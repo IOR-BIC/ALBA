@@ -21,7 +21,6 @@
 // Failing in doing this will result in a run-time error saying:
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
-#include <wx/wxprec.h>
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -32,6 +31,7 @@
 #include "vtkALBASmartPointer.h"
 
 #include "albaOpClassicICPRegistration.h"
+#include "albaProgressBarHelper.h"
 
 #include "albaVME.h"
 #include "albaVMELandmarkCloud.h"
@@ -64,7 +64,7 @@ albaOp(label)
 
 	m_ReportFilename		= "";	
 	m_InputName					= "";
-	m_TargetName				= _("none");
+	m_TargetName				= "none";
 	m_CopySubTree = false;
 }
 //----------------------------------------------------------------------------
@@ -101,26 +101,26 @@ enum
 void albaOpClassicICPRegistration::CreateGui()
 //----------------------------------------------------------------------------
 {
-	wxString wildcard = _("Report log (*.log)|*.log");
-	wxString dir = albaGetLastUserFolder();
-	if(!wxDirExists(dir)) dir = "";
-	m_ReportFilename = dir + _("report.log");
+	albaString wildcard = "Report log (*.log)|*.log";
+	albaString dir = albaGetLastUserFolder();
+	if(!albaDirExists(dir)) dir = "";
+	m_ReportFilename = dir + "report.log";
 	
 	m_InputName = m_Input->GetName();
 	
 	m_Gui = new albaGUI(this);
 	m_Gui->SetListener(this);
 
-	m_Gui->Label(_("Source:"),true);
+	m_Gui->Label("Source:",true);
 	m_Gui->Label(&m_InputName);
-	m_Gui->Label(_("Target:"),true);
+	m_Gui->Label("Target:",true);
 	m_Gui->Label(&m_TargetName);
-	m_Gui->Button(ID_CHOOSE,_("Choose target"));
+	m_Gui->Button(ID_CHOOSE,"Choose target");
 	m_Gui->Bool(-1, "Copy subtree", &m_CopySubTree,true);
 	
 	m_Gui->Divider(1);
-	m_Gui->Double(ID_CONVERGENCE, _("Conv.step"), &m_Convergence, 1.0e-20, 1.0e+20, 10);
-	m_Gui->FileSave(ID_FILE,_("Report log"),&m_ReportFilename,wildcard);
+	m_Gui->Double(ID_CONVERGENCE, "Conv.step", &m_Convergence, 1.0e-20, 1.0e+20, 10);
+	m_Gui->FileSave(ID_FILE,"Report log",&m_ReportFilename,wildcard);
 
 	//////////////////////////////////////////////////////////////////////////
 	m_Gui->Label("");
@@ -128,7 +128,7 @@ void albaOpClassicICPRegistration::CreateGui()
 	m_Gui->OkCancel();
 	m_Gui->Label("");
 
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 }
 //----------------------------------------------------------------------------
 void albaOpClassicICPRegistration::OpRun()   
@@ -148,10 +148,10 @@ void albaOpClassicICPRegistration::OnEvent(albaEventBase *alba_event)
 			case ID_CHOOSE:
 				OnChooseTarget();
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);           
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);        
 			break;
 			
@@ -165,11 +165,9 @@ void albaOpClassicICPRegistration::OnEvent(albaEventBase *alba_event)
 void albaOpClassicICPRegistration::OpDo()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor *busyCursor = NULL;
-  if (!m_TestMode)
-  {
-		busyCursor = new wxBusyCursor();
-  }
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.InitProgressBar();
 	
   assert( m_Target);
 	assert(!m_Registered);
@@ -263,7 +261,7 @@ void albaOpClassicICPRegistration::OpDo()
 
 	albaMatrix::Multiply4x4(*icp_matrix, *inputMatr, *final_matrix);
 
-  wxString name = albaString::Format(_("%s registered on %s"),m_Input->GetName(), m_Target->GetName());
+  albaString name = albaString::Format("%s registered on %s",m_Input->GetName(), m_Target->GetName());
 
 	if (m_CopySubTree)
 	{
@@ -286,17 +284,16 @@ void albaOpClassicICPRegistration::OpDo()
 
 	GetViewManager()->CameraUpdate();
 
-  wxString regString;
-  regString = _("Registration done!");
+  albaString regString;
+  regString = "Registration done!";
   regString << '\n';
-  regString << _("ICP registration error: ");
+  regString << "ICP registration error: ";
   regString << error;
   if (!m_TestMode)
   {
-    wxMessageBox(regString);
+    albaMessage("%s", regString.GetCStr());
   }
 
-	cppDEL(busyCursor);
 }
 //----------------------------------------------------------------------------
 void albaOpClassicICPRegistration::OnChooseTarget()   
@@ -307,17 +304,17 @@ void albaOpClassicICPRegistration::OnChooseTarget()
 	if(!vme) return; // the user choosed cancel - keep previous target
   if(!InternalAccept(vme)) // the user choosed ok     - check if it is a valid vme
 	{
-    wxString msg = _("target vme must be a non-empty LandmarkCloud or Surface\n please choose another vme \n");
-		wxMessageBox(msg,_("incorrect vme type"),wxOK|wxICON_ERROR);
+    albaString msg = "target vme must be a non-empty LandmarkCloud or Surface\n please choose another vme \n";
+		albaErrorMessage("%s", msg.GetCStr());
     m_Target				= NULL;
-  	m_TargetName		= _("none");
-		m_Gui->Enable(wxOK,false);
+  	m_TargetName		= "none";
+		m_Gui->Enable(ID_GUI_OK,false);
 		m_Gui->Update();
 		return;
 	}
   SetTarget(vme);
 
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 	m_Gui->Update();
 }
 //----------------------------------------------------------------------------

@@ -100,13 +100,13 @@ void albaOpExporterPLY::OnEvent(albaEventBase *alba_event)
 	{
     switch(e->GetId())
     {
-      case wxOK:
+      case ID_GUI_OK:
         if(ExportSurface()==ALBA_OK)
 					OpStop(OP_RUN_OK);
 				else
 					OpStop(OP_RUN_CANCEL);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
       default:
@@ -124,7 +124,7 @@ int albaOpExporterPLY::ExportSurface()
 		m_FileDir = albaGetLastUserFolder();
 		m_File = m_FileDir + "\\" + m_Input->GetName() + ".ply";
 
-		m_File = albaGetSaveFile(m_File, "Polygon File Format (*.ply)|*.ply", _("Choose PLY file"));
+		m_File = albaGetSaveFile(m_File, "Polygon File Format (*.ply)|*.ply", "Choose PLY file");
 
 		if (m_File.IsEmpty())
 			return ALBA_ERROR;

@@ -384,7 +384,7 @@ void albaGUIHistogramWidget::ExportData()
 	wxString proposed = GetProposedCSVNane();
 
 	wxString wildc = "ASCII CSV file (*.csv)|*.csv";
-	wxString f = albaGetSaveFile(proposed, wildc).ToAscii();
+	wxString f = albaGetSaveFile(proposed, wildc).GetCStr();
 	FILE *outFile = NULL;
 
 	if (!f.IsEmpty())
@@ -417,7 +417,7 @@ void albaGUIHistogramWidget::ExportStats()
 	wxString proposed=GetProposedCSVNane();
 
 	wxString wildc = "ASCII CSV file (*.csv)|*.csv";
-	wxString f = albaGetSaveFile(proposed, wildc).ToAscii();
+	wxString f = albaGetSaveFile(proposed, wildc).GetCStr();
 
 	bool firstAcces = !wxFileExists(f.ToAscii());
 
@@ -473,7 +473,7 @@ void albaGUIHistogramWidget::ExportStats()
 
 wxString albaGUIHistogramWidget::GetProposedCSVNane()
 {
-	wxString proposed = albaGetLastUserFolder().ToAscii();
+	wxString proposed = albaGetLastUserFolder().GetCStr();
 	proposed += m_Data->GetName();
 	if (m_Data->GetNumberOfComponents() > 1)
 	{

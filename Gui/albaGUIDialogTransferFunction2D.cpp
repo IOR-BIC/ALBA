@@ -463,10 +463,10 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
 //  rightPaneL->Add(new wxStaticText(this, -1, "", wxDefaultPosition, wxSize(-1, 20)), wxEXPAND, 0);
 
   // ok, cancel
-  b1 = new albaGUIButton(this, wxOK,    "ok", wxDefaultPosition, wxSize(-1, 20));
-  b1->SetValidator(albaGUIValidator(this, wxOK, b1));
-  b2 = new albaGUIButton(this, wxCANCEL,    "cancel",wxDefaultPosition, wxSize(-1, 20));
-  b2->SetValidator(albaGUIValidator(this, wxCANCEL, b2));
+  b1 = new albaGUIButton(this, ID_GUI_OK,    "ok", wxDefaultPosition, wxSize(-1, 20));
+  b1->SetValidator(albaGUIValidator(this, ID_GUI_OK, b1));
+  b2 = new albaGUIButton(this, ID_GUI_CANCEL,    "cancel",wxDefaultPosition, wxSize(-1, 20));
+  b2->SetValidator(albaGUIValidator(this, ID_GUI_CANCEL, b2));
   
   wxBoxSizer *applyOkCancelSizer = new wxBoxSizer(wxHORIZONTAL);
   applyOkCancelSizer->Add(b1, 0, wxALIGN_CENTER | wxLEFT,  12);
@@ -812,13 +812,13 @@ void albaGUIDialogTransferFunction2D::OnEvent(albaEventBase *alba_event)
   double framerate = 0;
   switch(alba_event->GetId()) 
 	{
-    case wxOK:
+    case ID_GUI_OK:
       this->m_Material->m_VolumeProperty2->DeepCopy(this->m_VolumeProperty);
 // 			this->m_Material->StoreToVme();
 			SaveTransferFunction();
       this->EndModal(wxOK); 
     break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       this->EndModal(wxCANCEL); 
     break;
     case ID_TF_SAVE:

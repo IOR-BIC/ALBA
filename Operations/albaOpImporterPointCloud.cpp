@@ -34,7 +34,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "vtkPointData.h"
 #include "vtkPolyData.h"
 #include "vtkCellArray.h"
-#include "wx/filename.h"
 
 
 //----------------------------------------------------------------------------
@@ -136,7 +135,7 @@ void albaOpImporterPointCloud::EnableDisableGui()
 	if (m_ScalarsNum > 2 && (m_ScalarCol[0] == m_ScalarCol[2] || m_ScalarCol[1] == m_ScalarCol[2]))
 		enableok = false;
 
-	m_Gui->Enable(wxOK, enableok);
+	m_Gui->Enable(ID_GUI_OK, enableok);
 
 	m_Gui->Update();
 }
@@ -149,7 +148,7 @@ void albaOpImporterPointCloud::OnEvent(albaEventBase *alba_event)
 	{
 		switch (e->GetId())
 		{
-			case wxOK:
+			case ID_GUI_OK:
 			{
 				if (Import() == ALBA_OK)
 					OpStop(OP_RUN_OK);
@@ -157,7 +156,7 @@ void albaOpImporterPointCloud::OnEvent(albaEventBase *alba_event)
 					OpStop(OP_RUN_CANCEL);
 			}
 			break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 				break;
 			case ID_INPUT:
@@ -227,9 +226,9 @@ int albaOpImporterPointCloud::Import(void)
 
 	if (!GetTestMode())
 	{
-		wxString f;
-		f = albaGetOpenFile("", wildcard).ToAscii();
-		if (!f.IsEmpty() && wxFileExists(f))
+		albaString f;
+		f = albaGetOpenFile("", wildcard).GetCStr();
+		if (!f.IsEmpty() && albaFileExists(f))
 			SetFileName(f);
 		else
 			return ALBA_ERROR;
@@ -243,9 +242,9 @@ int albaOpImporterPointCloud::Import(void)
 	}
 
 	
-	wxString path, name, ext;
+	albaString path, name, ext;
 
-	wxFileName::SplitPath(GetFileName().GetCStr(), &path, &name, &ext);
+	albaSplitFileName(GetFileName().GetCStr(), path, name, ext);
 
 	
 	albaVMEPointCloud *pointCloudVME;

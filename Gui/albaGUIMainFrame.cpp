@@ -38,6 +38,8 @@
 #include "albaGUIFileHistory.h"
 #include "albaString.h"
 #include <wx/toolbar.h>
+#include "albaWXLog.h"
+#include "albaGUITimeBar.h"
 
 #ifdef __WIN32__
 #include <malloc.h>
@@ -62,10 +64,11 @@ END_EVENT_TABLE()
 
 
 //----------------------------------------------------------------------------
-albaGUIMainFrame::albaGUIMainFrame(const wxString& title, const wxPoint& pos, const wxSize& size, long style)
+albaGUIMainFrame::albaGUIMainFrame(const char *title, int width, int height)
 //----------------------------------------------------------------------------
-: wxFrame((wxFrame *)NULL, -1, title, pos, size, wxDEFAULT_FRAME_STYLE|style)
+: wxFrame((wxFrame *)NULL, -1, title, wxDefaultPosition, wxSize(width, height), wxDEFAULT_FRAME_STYLE)
 {
+  m_Logger = NULL;
   albaSetFrame( this );
 
   this->SetMinSize(wxSize(600,500)); // m_DockManager cant handle correctly the frame MinSize (yet)
@@ -733,4 +736,88 @@ void albaGUIMainFrame::RestoreLayout()
 	bool maximized;
 	if (config.Read("Layout_Maximized", &maximized) && maximized)
 		Maximize();
+}
+//----------------------------------------------------------------------------
+albaString albaGUIMainFrame::GetFrameTitle()
+{
+	return albaString(GetTitle().ToAscii());
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::CreateLogPanel()
+{
+	wxTextCtrl *log = new wxTextCtrl(this, MENU_VIEW_LOGBAR, "", wxPoint(0, 0), wxSize(100, 300), wxTE_MULTILINE);
+	m_Logger = new albaWXLog(log);
+	delete wxLog::SetActiveTarget(m_Logger);
+
+	AddDockPane(log, wxPaneInfo()
+		.Name("logbar")
+		.Caption(wxT("Log Panel"))
+		.Bottom()
+		.Layer(0)
+		.MinSize(100, 10)
+		.TopDockable(false) // docked on the top side it could be placed beside the toolbar
+	);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::CreateHiddenLog()
+{
+	wxTextCtrl *log = new wxTextCtrl(this, -1, "", wxPoint(0, 0), wxSize(100, 300), wxNO_BORDER | wxTE_MULTILINE);
+	log->Show(false);
+	m_Logger = new albaWXLog(log);
+	delete wxLog::SetActiveTarget(m_Logger);
+}
+//----------------------------------------------------------------------------
+bool albaGUIMainFrame::SetLogFile(const char *fileName)
+{
+	if (m_Logger == NULL)
+		return false;
+	m_Logger->LogToFile(true);
+	return m_Logger->SetFileName(fileName) != ALBA_ERROR;
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::DeleteLog()
+{
+	delete wxLog::SetActiveTarget(NULL);
+	m_Logger = NULL;
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::AddTimeBar(albaGUITimeBar *timeBar)
+{
+	AddDockPane(timeBar, wxPaneInfo()
+		.Name("timebar")
+		.Caption(wxT("Time Bar"))
+		.Bottom()
+		.Row(1)
+		.Layer(2)
+		.ToolbarPane()
+		.LeftDockable(false)
+		.RightDockable(false)
+		.MinSize(100, 22)
+		.Floatable(false)
+		.Gripper(false)
+		.Resizable(false)
+		.Movable(false)
+	);
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::AddWizardSeparator()
+{
+	wxToolBar *separatorBar = new wxToolBar(this, -1, wxPoint(0, 0), wxSize(-1, -1), wxTB_FLAT | wxTB_NODIVIDER);
+	separatorBar->SetMargins(0, 0);
+	separatorBar->SetToolSeparation(2);
+	separatorBar->SetToolBitmapSize(wxSize(20, 20));
+	separatorBar->AddSeparator();
+	separatorBar->Realize();
+
+	AddDockPane(separatorBar, wxPaneInfo()
+		.Name("wizardseparator")
+		.Top()
+		.Layer(2)
+		.ToolbarPane()
+		.LeftDockable(false)
+		.RightDockable(false)
+		.Floatable(false)
+		.Movable(false)
+		.Gripper(false)
+	);
 }

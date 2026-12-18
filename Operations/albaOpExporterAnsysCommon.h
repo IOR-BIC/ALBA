@@ -54,7 +54,7 @@ public:
 		
   /** Set/Get output file name*/
   void SetOutputFileName(const char *outputFileName) {m_AnsysOutputFileNameFullPath = outputFileName;};
-  const char *GetOutputFileName() {return m_AnsysOutputFileNameFullPath.ToAscii();};
+  const char *GetOutputFileName() {return m_AnsysOutputFileNameFullPath.GetCStr();};
 
   /** Export the input mesh by writing it in Ansys .inp format */
   virtual int Write() = 0;
@@ -72,7 +72,7 @@ protected:
   int m_IntCharSize;
 
 	/** Ansys input file name */
-	wxString m_AnsysOutputFileNameFullPath;
+	albaString m_AnsysOutputFileNameFullPath;
 
 	albaString m_FrequencyFileName;
 	FILE *m_Freq_fp;

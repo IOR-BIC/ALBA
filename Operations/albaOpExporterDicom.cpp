@@ -117,19 +117,15 @@ void albaOpExporterDicom::OpRun()
   assert(inputData);
 
 
-	wxString lastDicomDir = GetSetting()->GetLastDicomDir();
+	albaString lastDicomDir = GetSetting()->GetLastDicomDir();
 
 	if (lastDicomDir == "UNEDFINED_m_LastDicomDir")
 		lastDicomDir = albaGetLastUserFolder();
 
-	wxDirDialog dialog(NULL, "Choose directory where to save files:", lastDicomDir, wxDD_DEFAULT_STYLE);
-	dialog.SetReturnCode(wxID_OK);
-	int ret_code = dialog.ShowModal();
-	if (ret_code == wxID_OK)
+	m_Folder = albaGetDirName(lastDicomDir, "Choose directory where to save files:");
+	if (!m_Folder.IsEmpty())
 	{
-		m_Folder = dialog.GetPath();
-
-		GetSetting()->SetLastDicomDir(dialog.GetPath());
+		GetSetting()->SetLastDicomDir(m_Folder);
 	
 		m_PatientsName = m_Input->GetTagArray()->GetTag("PatientsName") ? m_Input->GetTagArray()->GetTag("PatientsName")->GetValue() : "";
 		m_PatientsSex = m_Input->GetTagArray()->GetTag("PatientsSex") ? m_Input->GetTagArray()->GetTag("PatientsSex")->GetValue() : "";
@@ -163,7 +159,7 @@ void albaOpExporterDicom::OpRun()
 		m_Gui->Bool(ID_ANONYMIZE, "Anonymize", &m_Anonymize, true);
 
 		m_Gui->OkCancel();
-		m_Gui->Enable(wxOK, !m_Folder.IsEmpty());
+		m_Gui->Enable(ID_GUI_OK, !m_Folder.IsEmpty());
 
 		m_Gui->Divider();
 
@@ -185,11 +181,11 @@ void albaOpExporterDicom::OnEvent(albaEventBase *alba_event)
 			case ID_ANONYMIZE:
 				m_Gui->Enable(ID_TEXT_ENTRIES, !m_Anonymize);
 				break;
-      case wxOK:
+      case ID_GUI_OK:
         ExportDicom();
         OpStop(OP_RUN_OK);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
       default:
@@ -210,12 +206,10 @@ void albaOpExporterDicom::ExportDicom()
 
 	albaString firstFilename = GetIthFilename(0);
 
-	if (wxFileExists(firstFilename.GetCStr()))
+	if (albaFileExists(firstFilename.GetCStr()))
 	{
-		int tmp = wxMessageBox("The output directory already contains this Dicom\ndo you want to override it? ", "File Exists" , wxYES_NO | wxYES_DEFAULT | wxICON_QUESTION | wxCENTRE | wxSTAY_ON_TOP);
-
 		//User has pressed no
-		if (tmp == wxNO)
+		if (!albaAskYesNo("The output directory already contains this Dicom\ndo you want to override it? ", "File Exists"))
 			return;
 	}
 

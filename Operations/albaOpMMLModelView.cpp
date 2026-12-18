@@ -384,13 +384,13 @@ albaOpMMLModelView::albaOpMMLModelView( vtkRenderWindow *rw, vtkRenderer *ren, v
 	SetContourAxesLengthScale(2.0);
 	
 	////SIL. 24-12-2004: begin
-	//wxLogMessage("==================================");
+	//albaLogMessage("==================================");
 	//Print(m_pMuscleTransform1 ,               "m_pMuscleTransform1 ");
 	//Print(m_pMuscleTransform1PolyDataFilter , "m_pMuscleTransform1PolyDataFilter ");
 	//Print(m_pMuscleTransform2 ,               "m_pMuscleTransform2 ");
 	//Print(m_pMuscleTransform2PolyDataFilter , "m_pMuscleTransform2PolyDataFilter ");
 	//Print(m_pMuscleTransform2PolyDataFilter->GetOutput() , "m_pMuscleTransform2PolyDataFilter->GetOutput()");
-	//wxLogMessage("==================================");
+	//albaLogMessage("==================================");
 	//SIL. 24-12-2004: end
 
 
@@ -3066,21 +3066,21 @@ void albaOpMMLModelView::Switch3dDisplayOn()
 
 //SIL. 24-12-2004: begin
 //----------------------------------------------------------------------------
-void albaOpMMLModelView::Print(vtkObject* obj, wxString msg)
+void albaOpMMLModelView::Print(vtkObject* obj, albaString msg)
 //----------------------------------------------------------------------------
 {
-	wxLogMessage("%s", msg);
+	albaLogMessage("%s", msg.GetCStr());
 	std::stringstream ss1;
 
 	obj->Print(ss1);
-	wxString message = ss1.str().c_str();
-	wxLogMessage("[%s PRINTOUT:]\n", obj->GetClassName());
+	albaString message = ss1.str().c_str();
+	albaLogMessage("[%s PRINTOUT:]\n", obj->GetClassName());
 
-	for (int pos = message.Find('\n'); pos >= 0; pos = message.Find('\n'))
+	for (int pos = message.FindChr('\n'); pos >= 0; pos = message.FindChr('\n'))
 	{
-		wxString tmp = message.Mid(0, pos);
-		wxLogMessage(tmp);
-		message = message.Mid(pos + 1);
+		albaString tmp = message.SubString(0, pos - 1);
+		albaLogMessage("%s", tmp.GetCStr());
+		message = message.SubString(pos + 1, message.Length() - 1);
 	}
 
 }
@@ -3144,10 +3144,10 @@ void albaOpMMLModelView::SetGrainOfScans(int n)
 }
 
 
-//wxLogMessage("============ALIGN MUSCLE======================");
+//albaLogMessage("============ALIGN MUSCLE======================");
 //DEL 	//Print(m_pMuscleTransform1 ,               "m_pMuscleTransform1 ");
 //DEL 	//Print(m_pMuscleTransform1PolyDataFilter , "m_pMuscleTransform1PolyDataFilter ");
 //DEL 	//Print(m_pMuscleTransform2 ,               "m_pMuscleTransform2 ");
 //DEL 	//Print(m_pMuscleTransform2PolyDataFilter , "m_pMuscleTransform2PolyDataFilter ");
 //DEL 	//Print(m_pMuscleTransform2PolyDataFilter->GetOutput() , "m_pMuscleTransform2PolyDataFilter->GetOutput()");
-//DEL 	//wxLogMessage("==================================");
+//DEL 	//albaLogMessage("==================================");

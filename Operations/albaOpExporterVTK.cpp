@@ -130,13 +130,13 @@ void albaOpExporterVTK::OnEvent(albaEventBase *alba_event)
 	{
     switch(e->GetId())
     {
-      case wxOK:
+      case ID_GUI_OK:
         if (ExportVTK() == ALBA_OK)
           OpStop(OP_RUN_OK);
         else
           OpStop(OP_RUN_CANCEL);
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
 			case ID_ABS_MATRIX:
@@ -159,7 +159,7 @@ int albaOpExporterVTK::ExportVTK()
 		m_FileDir = albaGetLastUserFolder();
 		m_File = m_FileDir + "\\" + m_Input->GetName() + ".vtk";
 
-		m_File = albaGetSaveFile(m_File, "vtk Data (*.vtk)|*.vtk", _("Choose VTK file"));
+		m_File = albaGetSaveFile(m_File, "vtk Data (*.vtk)|*.vtk", "Choose VTK file");
 
 		if(m_File.IsEmpty())
 			return ALBA_ERROR;
@@ -173,7 +173,7 @@ int albaOpExporterVTK::ExportVTK()
     }
 		else
 		{
-			albaMessage( _("Data not present!"), _("Warning"), wxOK|wxICON_WARNING);
+			albaWarningMessage("Data not present!");
 			return ALBA_ERROR;
 		}
 	}

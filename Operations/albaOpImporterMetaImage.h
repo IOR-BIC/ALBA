@@ -67,7 +67,7 @@ protected:
 	/** Return true for the acceptable vme type. */
 	bool InternalAccept(albaVME*node) { return true; };
 
-  wxString m_FileDir;
+  albaString m_FileDir;
   
   albaVMEImage      *m_VmeImage;
   albaVMEVolumeGray *m_VmeGrayVol;

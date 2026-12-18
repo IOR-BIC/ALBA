@@ -107,7 +107,7 @@ public:
 	bool	SetUpContourCoordinateAxes();
 	bool	SetUpGlobalCoordinateAxes();
  
-  void Print(vtkObject *obj, wxString msg = ""); //SIL. 24-12-2004: 
+  void Print(vtkObject *obj, albaString msg = ""); //SIL. 24-12-2004: 
   
   
   BOOL m_ScalingOccured;

@@ -84,7 +84,7 @@ void albaGUIDialogLogin::OnEvent(albaEventBase *alba_event)
     case REMEMBER_ME_ID:
     break;
     case wxID_CANCEL:
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       if (m_InformationsInserted)
       {
         m_Username = m_UsernameOld;

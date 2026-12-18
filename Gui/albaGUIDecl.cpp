@@ -23,6 +23,8 @@
 #include <wx/textdlg.h>
 
 #include "wx/filename.h"
+#include "wx/dir.h"
+#include "wx/mimetype.h"
 #include "wx/stdpaths.h"
 #include "wx/confbase.h"
 #include "wx/config.h"
@@ -119,7 +121,7 @@ ALBA_EXPORT void albaEnableYielding(bool enable/*=true*/)
 }
 
 //----------------------------------------------------------------------------
-wxString  albaGetDirName(const char * initial, const char * title, wxWindow *parent)
+albaString  albaGetDirName(const char * initial, const char * title, wxWindow *parent)
 {
   wxDirDialog dialog(parent, title, initial, wxDD_DEFAULT_STYLE | wxDD_NEW_DIR_BUTTON);
 
@@ -135,7 +137,7 @@ wxString  albaGetDirName(const char * initial, const char * title, wxWindow *par
 }
 
 //----------------------------------------------------------------------------
-wxString albaGetOpenFile(const char *initial, const char * wild, const char * title, wxWindow *parent)
+albaString albaGetOpenFile(const char *initial, const char * wild, const char * title, wxWindow *parent)
 {
   wxString path, name, ext;
 	if (wxDirExists(initial))
@@ -163,7 +165,7 @@ wxString albaGetOpenFile(const char *initial, const char * wild, const char * ti
 }
 
 //----------------------------------------------------------------------------
-void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<wxString> &files, const char * title, wxWindow *parent)
+void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<albaString> &files, const char * title, wxWindow *parent)
 {  
   wxString wildcard = wild;
   wildcard += "|All Files (*.*)|*.*";
@@ -187,7 +189,7 @@ void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<wxS
 	}
 }
 //----------------------------------------------------------------------------
-wxString albaGetSaveFile(const char * initial, const char * wild, const char * title, wxWindow *parent, bool warnOverWrite)
+albaString albaGetSaveFile(const char * initial, const char * wild, const char * title, wxWindow *parent, bool warnOverWrite)
 {
   wxString path, name, ext;
 	wxString defaultname = "";
@@ -220,7 +222,15 @@ wxString albaGetSaveFile(const char * initial, const char * wild, const char * t
   return newPath;
 }
 //----------------------------------------------------------------------------
-wxString albaGetLastUserFolder()
+void albaGetAllFiles(const char *dir, std::vector<albaString> &files, const char *fileSpec, bool recursive)
+{
+	wxArrayString wxFiles;
+	wxDir::GetAllFiles(dir, &wxFiles, fileSpec, recursive ? wxDIR_FILES | wxDIR_DIRS : wxDIR_FILES);
+	for (int i = 0; i < wxFiles.size(); i++)
+		files.push_back(wxFiles[i].ToAscii());
+}
+//----------------------------------------------------------------------------
+albaString albaGetLastUserFolder()
 {  
   wxString lastUserFolder;
 
@@ -253,6 +263,31 @@ ALBA_EXPORT void albaOpenWithDefaultApp(const char *filename)
 bool albaLaunchDefaultApplication(const char *document)
 {
 	return wxLaunchDefaultApplication(document);
+}
+
+//----------------------------------------------------------------------------
+long albaOpenWithAssociatedApp(const char *filename, const char *ext)
+{
+	wxFileType *fileType = wxTheMimeTypesManager->GetFileTypeFromExtension(ext);
+	if (fileType == NULL)
+		return 0;
+
+	wxString mime, command;
+	fileType->GetMimeType(&mime);
+	bool found = fileType->GetOpenCommand(&command, wxFileType::MessageParameters(filename, mime));
+	delete fileType;
+	if (!found)
+		return 0;
+
+	command.Replace("/", "\\");
+	albaLogMessage("Executing command: '%s'", command.ToAscii());
+	return wxExecute(command);
+}
+
+//----------------------------------------------------------------------------
+void albaKillProcess(long pid)
+{
+	wxKill(pid);
 }
 
 //----------------------------------------------------------------------------
@@ -437,7 +472,7 @@ FILE *albaTryOpenFile(const char *filename, const char *mode)
 	if (albaString("filename").IsEmpty())
 		return NULL;
 
-	if ((albaString("r").Equals(mode) || albaString("r+").Equals(mode)) && !wxFileExists(filename))
+	if ((albaString("r") == mode || albaString("r+") == mode) && !wxFileExists(filename))
 		return NULL;
 
 	while (pFile == NULL)
@@ -466,4 +501,33 @@ FILE *albaTryOpenFile(const char *filename, const char *mode)
 bool albaIsAltKeyDown()
 {
 	return wxGetKeyState(WXK_ALT);
+}
+//----------------------------------------------------------------------------
+void albaShowWebSite(const char *url)
+{
+	albaLogMessage("Opening %s", url);
+	albaString target = url;
+
+	// the system handler does not manage the urls that contain an anchor:
+	// open a temporary page that redirects to the url
+	if (strchr(url, '#'))
+	{
+		target = albaGetAppDataDirectory();
+		target << "/loadPage.html";
+
+		FILE *tmpHtmlFile = fopen(target.GetCStr(), "w");
+		fprintf(tmpHtmlFile, "<html>\n");
+		fprintf(tmpHtmlFile, "<head>\n");
+		fprintf(tmpHtmlFile, "	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=ISO-8859-1\" />\n");
+		fprintf(tmpHtmlFile, "	<meta http-equiv=\"refresh\" content=\"1;url=%s\" />\n", url);
+		fprintf(tmpHtmlFile, "<title></title>\n");
+		fprintf(tmpHtmlFile, "</head>\n");
+		fprintf(tmpHtmlFile, "<body/>\n");
+		fprintf(tmpHtmlFile, "</html>\n");
+		fclose(tmpHtmlFile);
+	}
+
+	albaString command = "rundll32.exe url.dll,FileProtocolHandler \"";
+	command << target << "\"";
+	wxExecute(command.GetCStr());
 }

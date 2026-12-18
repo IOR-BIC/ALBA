@@ -138,7 +138,7 @@ protected:
 	bool InternalAccept(albaVME*node);
 
 	/** Stores a tag on the selected surface */
-	void SetDoubleTag(wxString tagName, double value);
+	void SetDoubleTag(albaString tagName, double value);
 
 	void CreatePointSamplingOutput();
 

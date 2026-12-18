@@ -105,10 +105,10 @@ protected:
 
   long m_OperationProgress;
 	/** Nodes file name*/
-	wxString m_NodesFileName;
+	albaString m_NodesFileName;
 
 	/** Materials file name*/
-	wxString m_MaterialsFileName;
+	albaString m_MaterialsFileName;
 
 
   

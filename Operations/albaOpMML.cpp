@@ -239,10 +239,10 @@ void albaOpMML::OpRun()
   //
   int res = (m_OpDlg->GetReturnCode() == wxID_OK) ? OP_RUN_OK : OP_RUN_CANCEL;
 
-  //wxDELETE(m_RwiBase);
-  //for(int i=0; i<9; i++) wxDELETE(m_RenderWindow[i]);
+  //cppDEL(m_RwiBase);
+  //for(int i=0; i<9; i++) cppDEL(m_RenderWindow[i]);
   //vtkDEL(m_rw_camera);
-  wxDELETE(m_OpDlg);
+  cppDEL(m_OpDlg);
 
   OpStop(res);
 }
@@ -357,8 +357,8 @@ void albaOpMML::OnEvent(albaEventBase *alba_event)
       break;
 
     case ID_CHOOSE_SCANS_DISTANCE:
-      //wxLogMessage("ttt");
-      //wxLogMessage("arg1 changed to %d", m_arg1)
+      //albaLogMessage("ttt");
+      //albaLogMessage("arg1 changed to %d", m_arg1)
       break;
 
     default:
@@ -507,16 +507,16 @@ void albaOpMML::OnRegistrationOK()
   {
   // last child
   albaVME *LastChildVME = OurMuscleVME->GetLastChild();
-  wxString Name = LastChildVME->GetName();
+  albaString Name = LastChildVME->GetName();
 
   // extension
-  wxString ext = Name.AfterLast('.');
+  albaString ext = Name.AfterLast('.');
   ext.ToLong(&num);
   }
 
   */
   // set name, extension is no of last child + 1
-  //	wxString ext;
+  //	albaString ext;
   //	ext.Printf("%d", num + 1);
 
   //
@@ -636,7 +636,7 @@ void albaOpMML::OnMuscleSelection()
   //
   if(m_Surface == NULL)
   {
-    wxMessageBox("Wrong type of vme, a muscle vme is required","alert",wxICON_WARNING);
+    albaWarningMessage("Wrong type of vme, a muscle vme is required");
     return;
   }
 
@@ -653,7 +653,7 @@ void albaOpMML::OnMuscleSelection()
     // tag 2: number of slices
     if(vme->GetTagArray()->IsTagPresent("NUMBER_OF_SLICES_TAG") == false)
     {
-      wxMessageBox("Number of slices tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("Number of slices tag in already registered muscle vme is missing!");
       return;
     }
     albaTagItem *NumberOfSlicesTag;
@@ -667,7 +667,7 @@ void albaOpMML::OnMuscleSelection()
     // tag 3: xy scaling factors
     if(vme->GetTagArray()->IsTagPresent("XY_SCALING_FACTORS_TAG") == false)
     {
-      wxMessageBox("XY scaling factors tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("XY scaling factors tag in already registered muscle vme is missing!");
       return;
     }
     albaTagItem *XYScalingFactorsTag;
@@ -683,7 +683,7 @@ void albaOpMML::OnMuscleSelection()
     // slice id
     if(vme->GetTagArray()->IsTagPresent("SLICE_ID_STACK_TAG") == false)
     {
-      wxMessageBox("Slice id tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("Slice id tag in already registered muscle vme is missing!");
       return;
     }
     m_SliceIdStackTag = vme->GetTagArray()->GetTag("SLICE_ID_STACK_TAG");
@@ -691,7 +691,7 @@ void albaOpMML::OnMuscleSelection()
     // z value
     if(vme->GetTagArray()->IsTagPresent("Z_VALUE_STACK_TAG") == false)
     {
-      wxMessageBox("Z value tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("Z value tag in already registered muscle vme is missing!");
       return;
     }
     m_ZValueStackTag = vme->GetTagArray()->GetTag("Z_VALUE_STACK_TAG");
@@ -699,7 +699,7 @@ void albaOpMML::OnMuscleSelection()
     // operation type
     if(vme->GetTagArray()->IsTagPresent("OPERATION_TYPE_STACK_TAG") == false)
     {
-      wxMessageBox("Operation type tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("Operation type tag in already registered muscle vme is missing!");
       return;
     }
     m_OperationTypeStackTag = vme->GetTagArray()->GetTag("OPERATION_TYPE_STACK_TAG");
@@ -707,7 +707,7 @@ void albaOpMML::OnMuscleSelection()
     // parameter 1
     if(vme->GetTagArray()->IsTagPresent("PARAMETER_1_STACK_TAG") == false)
     {
-      wxMessageBox("Parameter 1 tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("Parameter 1 tag in already registered muscle vme is missing!");
       return;
     }
     m_Parameter1StackTag = vme->GetTagArray()->GetTag("PARAMETER_1_STACK_TAG");
@@ -715,7 +715,7 @@ void albaOpMML::OnMuscleSelection()
     // parameter 2
     if(vme->GetTagArray()->IsTagPresent("PARAMETER_2_STACK_TAG") == false)
     {
-      wxMessageBox("Parameter 2 tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("Parameter 2 tag in already registered muscle vme is missing!");
       return;
     }
     m_Parameter2StackTag = vme->GetTagArray()->GetTag("PARAMETER_2_STACK_TAG");
@@ -723,7 +723,7 @@ void albaOpMML::OnMuscleSelection()
     // tag 5: type of muscle
     if(vme->GetTagArray()->IsTagPresent("TYPE_OF_MUSCLE_TAG") == false)
     {
-      wxMessageBox("Type of muscle tag in already registered muscle vme is missing!","alert",wxICON_WARNING);
+      albaWarningMessage("Type of muscle tag in already registered muscle vme is missing!");
       return;
     }
     albaTagItem *TypeOfMuscleTag;
@@ -732,7 +732,7 @@ void albaOpMML::OnMuscleSelection()
 
     // set m_Surface to parent vme (original non-registered muscle)
     // to identify landmarks correctly
-    wxString ParentVMEName;
+    albaString ParentVMEName;
     ParentVMEName = m_SurfaceName.BeforeFirst('.');
     m_SurfaceName = ParentVMEName;
   }
@@ -778,9 +778,9 @@ void albaOpMML::OnMuscleSelection()
   transform->Delete();
   //
   //	// if all landmarks chosen
-  //	if (m_l1_name.compare("none") != 0 &&
-  //		m_l2_name.compare("none") != 0 &&
-  //		m_l3_name.compare("none") != 0
+  //	if (m_l1_name.Compare("none") != 0 &&
+  //		m_l2_name.Compare("none") != 0 &&
+  //		m_l3_name.Compare("none") != 0
   //	   )
   //	{
   //		// activate ok button
@@ -1273,7 +1273,7 @@ void albaOpMML::OnOperation()
     {
       m_State = 3;
       m_OpDlg->TransferDataToWindow();
-      wxMessageBox("Operation Unavailable (Scaling Occured)","alert",wxICON_WARNING);
+      albaWarningMessage("Operation Unavailable (Scaling Occured)");
       return;
     }
 
@@ -1293,7 +1293,7 @@ void albaOpMML::OnOperation()
       {
         m_State = 3;
         m_OpDlg->TransferDataToWindow();
-        wxMessageBox("Operation Unavailable (Scaling Occured)","alert",wxICON_WARNING);
+        albaWarningMessage("Operation Unavailable (Scaling Occured)");
         return;
       }
 
@@ -1314,7 +1314,7 @@ void albaOpMML::OnOperation()
         {
           m_State = 3;
           m_OpDlg->TransferDataToWindow();
-          wxMessageBox("Operation Unavailable (Scaling Occured)","alert",wxICON_WARNING);
+          albaWarningMessage("Operation Unavailable (Scaling Occured)");
           return;
         }
 
@@ -1343,7 +1343,7 @@ void albaOpMML::OnOperation()
           // is set to true, albaOpMMLContourWidget::OnLeftButtonUp
         }
         else
-          wxMessageBox("Unknown operation","alert",wxICON_WARNING);
+          albaWarningMessage("Unknown operation");
 
   //
   m_Model->Render();
@@ -1466,7 +1466,7 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
   //
   if(m_Surface == NULL)
   {
-    wxMessageBox("No muscle selected","alert",wxICON_WARNING);
+    albaWarningMessage("No muscle selected");
     return;
   }
 
@@ -1476,7 +1476,7 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
   albaVMELandmark *lm = albaVMELandmark::SafeDownCast(vme);
   if(lm == NULL)
   {
-    wxMessageBox("wrong type of vme, a Landmark VME is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a Landmark VME is required");
     return;
   }
 
@@ -1487,7 +1487,7 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
   albaVME* parentvme = vme->GetParent();
 
   // search vme tree upwards
-  wxString   parentvmename;
+  albaString   parentvmename;
   bool inatlasmsfsection = 0;
 
   while (parentvme != root)
@@ -1495,7 +1495,7 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
     parentvme = parentvme->GetParent();
     parentvmename = parentvme->GetName();
 
-    if (parentvmename.compare(m_AtlasMSFSectionName) == 0)
+    if (parentvmename.Compare(m_AtlasMSFSectionName) == 0)
     {
       inatlasmsfsection = 1;
       break;
@@ -1504,7 +1504,7 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
 
   if (!inatlasmsfsection)
   {
-    wxMessageBox("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section");
     return;
   }
 
@@ -1513,15 +1513,15 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
   albaVME *L1PatientParentVME = root->FindInTreeByName(m_PatientMSFSectionName);
   if(L1PatientParentVME == NULL)
   {
-    wxMessageBox("No " + m_PatientMSFSectionName + " section", "alert", wxICON_WARNING);
+    albaWarningMessage("No " + m_PatientMSFSectionName + " section");
     return;
   }
 
   // if identical to L2 or L3
-  wxString   Name = vme->GetName();
-  if (Name.compare(m_L2Name) == 0 || Name.compare(m_L3Name) == 0)
+  albaString   Name = vme->GetName();
+  if (Name.Compare(m_L2Name) == 0 || Name.Compare(m_L3Name) == 0)
   {
-    wxMessageBox("landmarks must be distinct", "alert", wxICON_WARNING);
+    albaWarningMessage("landmarks must be distinct");
     return;
   }
 
@@ -1529,14 +1529,14 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
   albaVME *L1PatientVME = L1PatientParentVME->FindInTreeByName(vme->GetName());
   if(L1PatientVME == NULL)
   {
-    wxMessageBox("Landmark missing from " + m_PatientMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark missing from " + m_PatientMSFSectionName + " section");
     return;
   }
   // get landmark
   albaVMELandmark *L1PatientVMELandmark = albaVMELandmark::SafeDownCast(L1PatientVME);
   if(L1PatientVMELandmark == NULL)
   {
-    wxMessageBox("wrong type of vme, a landmark vme is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a landmark vme is required");
     return;
   }
 
@@ -1549,9 +1549,9 @@ void albaOpMML::OnLandmark1AtlasPatientSelection()
   m_P1Name = L1PatientVME->GetName();
 
   // if all landmarks chosen
-  if (m_L1Name.compare("none") != 0 &&
-    m_L2Name.compare("none") != 0 &&
-    m_L3Name.compare("none") != 0
+  if (m_L1Name.Compare("none") != 0 &&
+    m_L2Name.Compare("none") != 0 &&
+    m_L3Name.Compare("none") != 0
     )
   {
     // activate ok button
@@ -1572,7 +1572,7 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
   //
   if(m_Surface == NULL)
   {
-    wxMessageBox("No muscle selected","alert",wxICON_WARNING);
+    albaWarningMessage("No muscle selected");
     return;
   }
 
@@ -1582,7 +1582,7 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
   albaVMELandmark *lm = albaVMELandmark::SafeDownCast(vme);
   if(lm == NULL)
   {
-    wxMessageBox("wrong type of vme, a Landmark VME is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a Landmark VME is required");
     return;
   }
 
@@ -1593,7 +1593,7 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
   albaVME* parentvme = vme->GetParent();
 
   // search vme tree upwards
-  wxString   parentvmename;
+  albaString   parentvmename;
   bool inatlasmsfsection = 0;
 
   while (parentvme != root)
@@ -1601,7 +1601,7 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
     parentvme = parentvme->GetParent();
     parentvmename = parentvme->GetName();
 
-    if (parentvmename.compare(m_AtlasMSFSectionName) == 0)
+    if (parentvmename.Compare(m_AtlasMSFSectionName) == 0)
     {
       inatlasmsfsection = 1;
       break;
@@ -1610,7 +1610,7 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
 
   if (!inatlasmsfsection)
   {
-    wxMessageBox("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section");
     return;
   }
 
@@ -1619,15 +1619,15 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
   albaVME *L2PatientParentVME = root->FindInTreeByName(m_PatientMSFSectionName);
   if(L2PatientParentVME == NULL)
   {
-    wxMessageBox("No " + m_PatientMSFSectionName + " section", "alert", wxICON_WARNING);
+    albaWarningMessage("No " + m_PatientMSFSectionName + " section");
     return;
   }
 
   // if identical to L1 or L3
-  wxString   Name = vme->GetName();
-  if (Name.compare(m_L1Name) == 0 || Name.compare(m_L3Name) == 0)
+  albaString   Name = vme->GetName();
+  if (Name.Compare(m_L1Name) == 0 || Name.Compare(m_L3Name) == 0)
   {
-    wxMessageBox("landmarks must be distinct", "alert", wxICON_WARNING);
+    albaWarningMessage("landmarks must be distinct");
     return;
   }
 
@@ -1635,14 +1635,14 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
   albaVME *L2PatientVME = L2PatientParentVME->FindInTreeByName(vme->GetName());
   if(L2PatientVME == NULL)
   {
-    wxMessageBox("Landmark missing from " + m_PatientMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark missing from " + m_PatientMSFSectionName + " section");
     return;
   }
   // get landmark
   albaVMELandmark *L2PatientVMELandmark = albaVMELandmark::SafeDownCast(L2PatientVME);
   if(L2PatientVMELandmark == NULL)
   {
-    wxMessageBox("wrong type of vme, a landmark vme is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a landmark vme is required");
     return;
   }
 
@@ -1655,9 +1655,9 @@ void albaOpMML::OnLandmark2AtlasPatientSelection()
   m_P2Name = L2PatientVME->GetName();
 
   // if all landmarks chosen
-  if (m_L1Name.compare("none") != 0 &&
-    m_L2Name.compare("none") != 0 &&
-    m_L3Name.compare("none") != 0
+  if (m_L1Name.Compare("none") != 0 &&
+    m_L2Name.Compare("none") != 0 &&
+    m_L3Name.Compare("none") != 0
     )
   {
     // activate ok button
@@ -1678,7 +1678,7 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
   //
   if(m_Surface == NULL)
   {
-    wxMessageBox("No muscle selected","alert",wxICON_WARNING);
+    albaWarningMessage("No muscle selected");
     return;
   }
 
@@ -1688,7 +1688,7 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
   albaVMELandmark *lm = albaVMELandmark::SafeDownCast(vme);
   if(lm == NULL)
   {
-    wxMessageBox("wrong type of vme, a Landmark VME is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a Landmark VME is required");
     return;
   }
 
@@ -1699,7 +1699,7 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
   albaVME* parentvme = vme->GetParent();
 
   // search vme tree upwards
-  wxString   parentvmename;
+  albaString   parentvmename;
   bool inatlasmsfsection = 0;
 
   while (parentvme != root)
@@ -1707,7 +1707,7 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
     parentvme = parentvme->GetParent();
     parentvmename = parentvme->GetName();
 
-    if (parentvmename.compare(m_AtlasMSFSectionName) == 0)
+    if (parentvmename.Compare(m_AtlasMSFSectionName) == 0)
     {
       inatlasmsfsection = 1;
       break;
@@ -1716,7 +1716,7 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
 
   if (!inatlasmsfsection)
   {
-    wxMessageBox("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section");
     return;
   }
 
@@ -1725,15 +1725,15 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
   albaVME *L3PatientParentVME = root->FindInTreeByName(m_PatientMSFSectionName);
   if(L3PatientParentVME == NULL)
   {
-    wxMessageBox("No " + m_PatientMSFSectionName + " section", "alert", wxICON_WARNING);
+    albaWarningMessage("No " + m_PatientMSFSectionName + " section");
     return;
   }
 
   // if identical to L1 or L2
-  wxString   Name = vme->GetName();
-  if (Name.compare(m_L1Name) == 0 || Name.compare(m_L2Name) == 0)
+  albaString   Name = vme->GetName();
+  if (Name.Compare(m_L1Name) == 0 || Name.Compare(m_L2Name) == 0)
   {
-    wxMessageBox("landmarks must be distinct", "alert", wxICON_WARNING);
+    albaWarningMessage("landmarks must be distinct");
     return;
   }
 
@@ -1741,14 +1741,14 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
   albaVME *L3PatientVME = L3PatientParentVME->FindInTreeByName(vme->GetName());
   if(L3PatientVME == NULL)
   {
-    wxMessageBox("Landmark missing from " + m_PatientMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark missing from " + m_PatientMSFSectionName + " section");
     return;
   }
   // get landmark
   albaVMELandmark *L3PatientVMELandmark = albaVMELandmark::SafeDownCast(L3PatientVME);
   if(L3PatientVMELandmark == NULL)
   {
-    wxMessageBox("wrong type of vme, a landmark vme is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a landmark vme is required");
     return;
   }
 
@@ -1761,9 +1761,9 @@ void albaOpMML::OnLandmark3AtlasPatientSelection()
   m_P3Name = L3PatientVME->GetName();
 
   // if all landmarks chosen
-  if (m_L1Name.compare("none") != 0 &&
-    m_L2Name.compare("none") != 0 &&
-    m_L3Name.compare("none") != 0
+  if (m_L1Name.Compare("none") != 0 &&
+    m_L2Name.Compare("none") != 0 &&
+    m_L3Name.Compare("none") != 0
     )
   {
     // activate ok button
@@ -1784,7 +1784,7 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
   //
   if(m_Surface == NULL)
   {
-    wxMessageBox("No muscle selected","alert",wxICON_WARNING);
+    albaWarningMessage("No muscle selected");
     return;
   }
 
@@ -1794,7 +1794,7 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
   albaVMELandmark *lm = albaVMELandmark::SafeDownCast(vme);
   if(lm == NULL)
   {
-    wxMessageBox("wrong type of vme, a Landmark VME is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a Landmark VME is required");
     return;
   }
 
@@ -1805,7 +1805,7 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
   albaVME* parentvme = vme->GetParent();
 
   // search vme tree upwards
-  wxString   parentvmename;
+  albaString   parentvmename;
   bool inatlasmsfsection = 0;
 
   while (parentvme != root)
@@ -1813,7 +1813,7 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
     parentvme = parentvme->GetParent();
     parentvmename = parentvme->GetName();
 
-    if (parentvmename.compare(m_AtlasMSFSectionName) == 0)
+    if (parentvmename.Compare(m_AtlasMSFSectionName) == 0)
     {
       inatlasmsfsection = 1;
       break;
@@ -1822,7 +1822,7 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
 
   if (!inatlasmsfsection)
   {
-    wxMessageBox("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark chosen is not from the " + m_AtlasMSFSectionName + " section");
     return;
   }
 
@@ -1831,15 +1831,15 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
   albaVME *L3PatientParentVME = root->FindInTreeByName(m_PatientMSFSectionName);
   if(L3PatientParentVME == NULL)
   {
-    wxMessageBox("No " + m_PatientMSFSectionName + " section", "alert", wxICON_WARNING);
+    albaWarningMessage("No " + m_PatientMSFSectionName + " section");
     return;
   }
 
   // if identical to L1 or L2
-  wxString   Name = vme->GetName();
-  if (Name.compare(m_L1Name) == 0 || Name.compare(m_L2Name) == 0)
+  albaString   Name = vme->GetName();
+  if (Name.Compare(m_L1Name) == 0 || Name.Compare(m_L2Name) == 0)
   {
-    wxMessageBox("landmarks must be distinct", "alert", wxICON_WARNING);
+    albaWarningMessage("landmarks must be distinct");
     return;
   }
 
@@ -1847,14 +1847,14 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
   albaVME *L3PatientVME = L3PatientParentVME->FindInTreeByName(vme->GetName());
   if(L3PatientVME == NULL)
   {
-    wxMessageBox("Landmark missing from " + m_PatientMSFSectionName + " section","alert",wxICON_WARNING);
+    albaWarningMessage("Landmark missing from " + m_PatientMSFSectionName + " section");
     return;
   }
   // get landmark
   albaVMELandmark *L3PatientVMELandmark = albaVMELandmark::SafeDownCast(L3PatientVME);
   if(L3PatientVMELandmark == NULL)
   {
-    wxMessageBox("wrong type of vme, a landmark vme is required","alert",wxICON_WARNING);
+    albaWarningMessage("wrong type of vme, a landmark vme is required");
     return;
   }
 
@@ -1867,9 +1867,9 @@ void albaOpMML::OnLandmark4AtlasPatientSelection()
   m_P3Name = L3PatientVME->GetName();
 
   // if all landmarks chosen
-  if (m_L1Name.compare("none") != 0 &&
-    m_L2Name.compare("none") != 0 &&
-    m_L3Name.compare("none") != 0
+  if (m_L1Name.Compare("none") != 0 &&
+    m_L2Name.Compare("none") != 0 &&
+    m_L3Name.Compare("none") != 0
     )
   {
     // activate ok button
@@ -2075,7 +2075,7 @@ bool albaOpMML::CreateInputsDlg()
   int returncode =  m_ChooseDlg->GetReturnCode();
 
   // destroy object
-  wxDELETE(m_ChooseDlg);
+  cppDEL(m_ChooseDlg);
 
   //
   if (returncode == wxID_OK) // ok button pressed
@@ -2086,7 +2086,7 @@ bool albaOpMML::CreateInputsDlg()
     }
     else
     {
-      wxMessageBox("Not all parameters have been set up","alert",wxICON_WARNING);
+      albaWarningMessage("Not all parameters have been set up");
       return 0;
     }
   }
@@ -2104,9 +2104,9 @@ void albaOpMML::CreateRegistrationDlg()
 { 
 
   // create dialog
-  wxString Title;
+  albaString Title;
   Title = "registration of " + m_SurfaceName;
-  m_OpDlg = new albaGUIDialog(Title); 
+  m_OpDlg = new albaGUIDialog(Title.GetCStr()); 
 
 
   // left/right vertical box sizers
@@ -2706,7 +2706,7 @@ bool albaOpMML::SetUpModelView()
 }
 
 //----------------------------------------------------------------------------
-albaRWI* albaOpMML::CreateParameterViewalbaRWI(wxString lab, float r, float g, float b)
+albaRWI* albaOpMML::CreateParameterViewalbaRWI(albaString lab, float r, float g, float b)
 //----------------------------------------------------------------------------
 { 
   albaRWI *rwi = new albaRWI(m_OpDlg);
@@ -2723,7 +2723,7 @@ albaRWI* albaOpMML::CreateParameterViewalbaRWI(wxString lab, float r, float g, f
   vtkTextSource *ts = vtkTextSource::New();
   ts->SetForegroundColor(r,g,b);
   ts->BackingOff(); // no background drawn with text
-  ts->SetText(lab.ToAscii());
+  ts->SetText(lab.GetCStr());
 
   vtkPolyDataMapper2D *mapper = vtkPolyDataMapper2D::New();
   mapper->SetInputConnection(ts->GetOutputPort());
@@ -2737,16 +2737,16 @@ albaRWI* albaOpMML::CreateParameterViewalbaRWI(wxString lab, float r, float g, f
 }
 
 //----------------------------------------------------------------------------
-void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSectionVMEName)
+void albaOpMML::SetUpLandmarks(albaString AtlasSectionVMEName, albaString PatientSectionVMEName)
 //----------------------------------------------------------------------------
 {
   int i;
 
   // landmarks (names)
-  wxString Landmark1VMEName;
-  wxString Landmark2VMEName;
-  wxString Landmark3VMEName;
-  wxString Landmark4VMEName;
+  albaString Landmark1VMEName;
+  albaString Landmark2VMEName;
+  albaString Landmark3VMEName;
+  albaString Landmark4VMEName;
 
   // landmarks (coordinates)
   double a1[3];
@@ -2785,7 +2785,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
   m_P4Name      = "none";
 
 	// select strings
-	if (m_SurfaceName.compare("obturator externus") == 0)
+	if (m_SurfaceName.Compare("obturator externus") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Superior edge of lateral surface of the Right ischial ramus at juncture with inferior pubic ramus ";
@@ -2796,7 +2796,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.10; // 0.14
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("gamellus inferior") == 0)
+	else if (m_SurfaceName.Compare("gamellus inferior") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Most superior point on posterior surface of Right ischial tuberosity at height of lesser sciatic notch ";
@@ -2807,7 +2807,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.20; // 0.28
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("gamellus superior") == 0)
+	else if (m_SurfaceName.Compare("gamellus superior") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Most superior point on posterior surface of Right ischial tuberosity at height of lesser sciatic notch ";
@@ -2818,7 +2818,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.25; // 0.32
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("piriformis") == 0)
+	else if (m_SurfaceName.Compare("piriformis") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Anterior surface of the Right sacrum between second and third foramen midway between line of foramen and lateral border (first sacral foramen is most superior)";
@@ -2829,7 +2829,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.20; // 0.27
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("gluteus minimus") == 0)
+	else if (m_SurfaceName.Compare("gluteus minimus") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Top of ridge on lateral surface of the Right ilium between superior tubercle of iliac crest (pt. 39) and acetabulum (pt. 5) along a line from anterior superior iliac spine ASIS (pt. 1) to posterior superior iliac spine PSIS (pt. 3) ";
@@ -2840,7 +2840,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.05;// 0.00
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("tensor fasciae latae") == 0)
+	else if (m_SurfaceName.Compare("tensor fasciae latae") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Midpoint along Right lateral superior ridge of iliac crest between the anterior superior iliac spine ASIS and most lateral point on superior tubercle of the iliac crest ";
@@ -2851,7 +2851,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.60; // 0.69
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("adductor longus") == 0)
+	else if (m_SurfaceName.Compare("adductor longus") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Anterior corner of inferior surface of the Right pubic tubercle ";
@@ -2862,7 +2862,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.20;// -0.16
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("adductor brevis") == 0)
+	else if (m_SurfaceName.Compare("adductor brevis") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Midpoint of lateral surface of the Right inferior pubic ramus ";
@@ -2873,7 +2873,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.20;// -0.14
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("rectus femoris") == 0)
+	else if (m_SurfaceName.Compare("rectus femoris") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Right Anterior Inferior Iliac Spine ";
@@ -2884,7 +2884,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.15; // 0.19
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("semitendinous") == 0)
+	else if (m_SurfaceName.Compare("semitendinous") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Posterior most point on medial border of posterior surface of the Right ischial tuberosity";
@@ -2895,7 +2895,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.25; // 0.32
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("gluteus maximus") == 0)
+	else if (m_SurfaceName.Compare("gluteus maximus") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Lateral corner of Right sacral-coccygeal facet  ";
@@ -2906,7 +2906,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.20;// -0.15
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("gluteus medius") == 0)
+	else if (m_SurfaceName.Compare("gluteus medius") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Lateral surface of the Right ilium at midpoint between most lateral point on superior tubercle of iliac crest (pt. 39) and origin of Gluteus Medius posterior fibers (pt. 41).   ";
@@ -2917,7 +2917,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.25;// -0.18
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("pectineus") == 0)
+	else if (m_SurfaceName.Compare("pectineus") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Base of the Right superior pubic ramus on superior surface lateral to pectineal line ";
@@ -2928,7 +2928,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.15;// -0.09
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("adductor magnus") == 0)
+	else if (m_SurfaceName.Compare("adductor magnus") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Most lateral aspect at posterior corner of lateral surface of Right ischial tuberosity ";
@@ -2939,7 +2939,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.10; // 0.15
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("quadratus femoris") == 0)
+	else if (m_SurfaceName.Compare("quadratus femoris") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "On lateral surface of Right ischial tuberosity at midpoint between obturator foramen and lateral posterior corner ";
@@ -2950,7 +2950,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.20;// -0.14
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("sartorius") == 0)
+	else if (m_SurfaceName.Compare("sartorius") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Right Anterior Superior Iliac Spine (repeat of pt. 1) ";
@@ -2961,7 +2961,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.15;// -0.10
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("vastus medialis") == 0)
+	else if (m_SurfaceName.Compare("vastus medialis") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "most medial corner of femoral shaft cross-section at height of midpoint between juncture of pectineal/gluteal lines and juncture of medial/lateral supracondylar lines";
@@ -2972,7 +2972,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = -0.30;// -0.25
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("semimembranous") == 0)
+	else if (m_SurfaceName.Compare("semimembranous") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Bottom of superior depression on posterior surface of Right ischial tuberosity ";
@@ -2983,7 +2983,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.00; // 0.06
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("obturator internal") == 0)
+	else if (m_SurfaceName.Compare("obturator internal") == 0)
 	{
 		// DAVID P. 19-01-2005: This is not the permanent solution.
 		// landmarks
@@ -3004,7 +3004,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.50; // 0.58
 		m_MuscleType = 2;
 	}
-	else if (m_SurfaceName.compare("long head of the biceps") == 0)
+	else if (m_SurfaceName.Compare("long head of the biceps") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Posterior most point on medial border of posterior surface of the Right ischial tuberosity";
@@ -3015,7 +3015,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.15; // 0.20
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("short head of the biceps") == 0)
+	else if (m_SurfaceName.Compare("short head of the biceps") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "on linea aspera at midpoint between juncture of pectineal/gluteal lines and juncture of medial/lateral supracondylar lines";
@@ -3026,7 +3026,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.00; // 0.07
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("gracilis") == 0)
+	else if (m_SurfaceName.Compare("gracilis") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "Inferior margin of lateral surface of right inferior pubic ramus ";
@@ -3037,7 +3037,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 		b = 0.25; // 0.30
 		m_MuscleType = 1;
 	}
-	else if (m_SurfaceName.compare("vastus lateralis and intermedius") == 0)
+	else if (m_SurfaceName.Compare("vastus lateralis and intermedius") == 0)
 	{
 		// landmarks
 		Landmark1VMEName = "most anterior point on anterior surface of femoral shaft at height of juncture of pectineal/gluteal lines";
@@ -3050,7 +3050,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	}
 	else
 	{
-		wxMessageBox("Muscle not in built in dictionary!", "alert", wxICON_WARNING);
+		albaWarningMessage("Muscle not in built in dictionary!");
 		return;
 	}
 
@@ -3061,7 +3061,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *AtlasSectionVME = RootVME->FindInTreeByName(AtlasSectionVMEName);
 	if (AtlasSectionVME == NULL)
 	{
-		wxMessageBox("No section" + AtlasSectionVMEName, "alert", wxICON_WARNING);
+		albaWarningMessage("No section" + AtlasSectionVMEName);
 		return;
 	}
 
@@ -3069,7 +3069,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *PatientSectionVME = RootVME->FindInTreeByName(PatientSectionVMEName);
 	if (PatientSectionVME == NULL)
 	{
-		wxMessageBox("No section" + PatientSectionVMEName, "alert", wxICON_WARNING);
+		albaWarningMessage("No section" + PatientSectionVMEName);
 		return;
 	}
 
@@ -3078,7 +3078,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark1AtlasVME = AtlasSectionVME->FindInTreeByName(Landmark1VMEName);
 	if (Landmark1AtlasVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark1VMEName + " in section " + AtlasSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark1VMEName + " in section " + AtlasSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3097,7 +3097,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark2AtlasVME = AtlasSectionVME->FindInTreeByName(Landmark2VMEName);
 	if (Landmark2AtlasVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark2VMEName + " in section " + AtlasSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark2VMEName + " in section " + AtlasSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3116,7 +3116,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark3AtlasVME = AtlasSectionVME->FindInTreeByName(Landmark3VMEName);
 	if (Landmark3AtlasVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark3VMEName + " in section " + AtlasSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark3VMEName + " in section " + AtlasSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3135,7 +3135,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark4AtlasVME = AtlasSectionVME->FindInTreeByName(Landmark4VMEName);
 	if (Landmark4AtlasVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark4VMEName + " in section " + AtlasSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark4VMEName + " in section " + AtlasSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3154,7 +3154,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark1PatientVME = PatientSectionVME->FindInTreeByName(Landmark1VMEName);
 	if (Landmark1PatientVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark1VMEName + " in section " + PatientSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark1VMEName + " in section " + PatientSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3173,7 +3173,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark2PatientVME = PatientSectionVME->FindInTreeByName(Landmark2VMEName);
 	if (Landmark2PatientVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark2VMEName + " in section " + PatientSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark2VMEName + " in section " + PatientSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3192,7 +3192,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark3PatientVME = PatientSectionVME->FindInTreeByName(Landmark3VMEName);
 	if (Landmark3PatientVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark3VMEName + " in section " + PatientSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark3VMEName + " in section " + PatientSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3211,7 +3211,7 @@ void albaOpMML::SetUpLandmarks(wxString AtlasSectionVMEName, wxString PatientSec
 	albaVME *Landmark4PatientVME = PatientSectionVME->FindInTreeByName(Landmark4VMEName);
 	if (Landmark4PatientVME == NULL)
 	{
-		wxMessageBox("Expected " + Landmark4VMEName + " in section " + PatientSectionVMEName + " is missing!", "alert", wxICON_WARNING);
+		albaWarningMessage("Expected " + Landmark4VMEName + " in section " + PatientSectionVMEName + " is missing!");
 	}
 	else
 	{
@@ -3312,7 +3312,7 @@ void albaOpMML::OnPOperationButton()
   // not allowed if scaling has happened
   if (m_Model->GetScalingOccured())
   {
-    wxMessageBox("Operation Unavailable (Scaling Occured)","alert",wxICON_WARNING);
+    albaWarningMessage("Operation Unavailable (Scaling Occured)");
     return;
   }
 
@@ -3369,7 +3369,7 @@ void albaOpMML::OnTOperationButton()
   // not allowed if scaling has happened
   if (m_Model->GetScalingOccured())
   {
-    wxMessageBox("Operation Unavailable (Scaling Occured)","alert",wxICON_WARNING);
+    albaWarningMessage("Operation Unavailable (Scaling Occured)");
     return;
   }
 
@@ -3426,7 +3426,7 @@ void albaOpMML::OnROperationButton()
   // not allowed if scaling has happened
   if (m_Model->GetScalingOccured())
   {
-    wxMessageBox("Operation Unavailable (Scaling Occured)","alert",wxICON_WARNING);
+    albaWarningMessage("Operation Unavailable (Scaling Occured)");
     return;
   }
 

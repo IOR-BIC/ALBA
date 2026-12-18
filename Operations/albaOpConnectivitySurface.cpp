@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpConnectivitySurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -107,29 +108,29 @@ void albaOpConnectivitySurface::CreateGui()
   m_OriginalPolydata->GetBounds(bounds);
 
   m_Gui->Label("");
-  m_Gui->Label(_("Extract the largest surface"),true);
+  m_Gui->Label("Extract the largest surface",true);
 
-  m_Gui->Bool(ID_EXTRACT_BIGGEST_SURFACE,_("Enable"),&m_ExtractBiggestSurface);
+  m_Gui->Bool(ID_EXTRACT_BIGGEST_SURFACE,"Enable",&m_ExtractBiggestSurface);
   m_Gui->Divider(2);
   //-------------------------------------
 
-  m_Gui->Label(_("Filter Output by Size"),true);
-  m_Gui->Label(_("Size Thresh."));
-  //m_Gui->Double(ID_THRESOLD,"", &m_Thresold,0,MAXDOUBLE,-1,_("The operation will get rid of surfaces which are under this size"));
+  m_Gui->Label("Filter Output by Size",true);
+  m_Gui->Label("Size Thresh.");
+  //m_Gui->Double(ID_THRESOLD,"", &m_Thresold,0,MAXDOUBLE,-1,"The operation will get rid of surfaces which are under this size");
   m_Gui->Slider(ID_THRESOLD,"",&m_Thresold,0,100);
 
   m_Gui->Label("Input bounds dimensions:",true);
 
   albaString labelX;
-  labelX.Append(albaString::Format(_("DimX:  %.2f"),(bounds[1]-bounds[0])));
+  labelX.Append(albaString::Format("DimX:  %.2f",(bounds[1]-bounds[0])));
   m_Gui->Label(labelX);
 
   albaString labelY;
-  labelY.Append(albaString::Format(_("DimY:  %.2f"),(bounds[3]-bounds[2])));
+  labelY.Append(albaString::Format("DimY:  %.2f",(bounds[3]-bounds[2])));
   m_Gui->Label(labelY);
 
   albaString labelZ;
-  labelZ.Append(albaString::Format(_("DimZ:  %.2f"),(bounds[5]-bounds[4])));
+  labelZ.Append(albaString::Format("DimZ:  %.2f",(bounds[5]-bounds[4])));
   m_Gui->Label(labelZ);
 
 
@@ -138,10 +139,10 @@ void albaOpConnectivitySurface::CreateGui()
   //-------------------------------------
 
 
-  m_Gui->Button(ID_VTK_CONNECT,_("run connectivity"));
+  m_Gui->Button(ID_VTK_CONNECT,"run connectivity");
 
   m_Gui->Label("");
-  m_Gui->Label(_("Extracted:"), &m_NumberOfExtractedSurfaces);
+  m_Gui->Label("Extracted:", &m_NumberOfExtractedSurfaces);
 
 
   vtkALBASmartPointer<vtkPolyDataConnectivityFilter> connectivityFilter;
@@ -154,7 +155,7 @@ void albaOpConnectivitySurface::CreateGui()
 
   if(regionNumbers > 100)
   {
-    m_Alert= _("Warning: process time will be heavy");
+    m_Alert= "Warning: process time will be heavy";
   }
   else
     m_Alert = "";
@@ -167,7 +168,7 @@ void albaOpConnectivitySurface::CreateGui()
 	m_Gui->OkCancel();
 	m_Gui->Label("");
 
-	m_Gui->Enable(wxOK, false);
+	m_Gui->Enable(ID_GUI_OK, false);
 	ShowGui();
 }
 //----------------------------------------------------------------------------
@@ -238,10 +239,10 @@ void albaOpConnectivitySurface::OnEvent(albaEventBase *alba_event)
       case ID_VTK_CONNECT:
         OnVtkConnect();
       break;
-      case wxOK:
+      case ID_GUI_OK:
         OpStop(OP_RUN_OK);        
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);        
       break;
 		default:
@@ -271,7 +272,6 @@ void albaOpConnectivitySurface::OnVtkConnect()
 {
   if(!m_TestMode)
   {
-	  wxBusyCursor wait;
 	  m_Gui->Enable(ID_VTK_CONNECT,false);
 	  m_Gui->Update();
   }
@@ -295,14 +295,17 @@ void albaOpConnectivitySurface::OnVtkConnect()
 
 //   if(m_Thresold > maxBound)
 //   {
-//     m_NumberOfExtractedSurfaces = _("0");
-//     m_Alert= _("Over max bound you've no extraction");
+//     m_NumberOfExtractedSurfaces = "0";
+//     m_Alert= "Over max bound you've no extraction";
 //     m_Gui->Enable(ID_VTK_CONNECT,true);
-//     m_Gui->Enable(wxOK,true);
+//     m_Gui->Enable(ID_GUI_OK,true);
 //     m_Gui->Update();
 //     return;
 //   }
 	vtkALBASmartPointer<vtkPolyDataConnectivityFilter> connectivityFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(connectivityFilter);
 	connectivityFilter->SetInputData(m_OriginalPolydata);
 	int regionNumbers;
 	if(m_ExtractBiggestSurface == 1)
@@ -350,7 +353,7 @@ void albaOpConnectivitySurface::OnVtkConnect()
 
   if(regionNumbers > 100)
   {
-    m_Alert= _("Warning: process time will be heavy");
+    m_Alert= "Warning: process time will be heavy";
   }
   else
     m_Alert = "";
@@ -358,7 +361,7 @@ void albaOpConnectivitySurface::OnVtkConnect()
   if(!m_TestMode)
   {
 	  m_Gui->Enable(ID_VTK_CONNECT,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
 	  m_Gui->Update();
   }
 }

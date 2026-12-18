@@ -746,7 +746,7 @@ void albaRWIBase::SaveImageFromImageData(albaString &filename, vtkImageData *ima
 		wxString file = "";
 
 		file.Append(filename);
-		file = albaGetSaveFile(file, wildc).ToAscii();
+		file = albaGetSaveFile(file, wildc).GetCStr();
 		if (file.IsEmpty())
 			return;
 		filename = file;

@@ -38,7 +38,6 @@
 
 #include <fstream>
 #include "albaProgressBarHelper.h"
-#include "wx/filename.h"
 
 
 albaCxxTypeMacro(albaOpImporterLandmark);
@@ -75,10 +74,10 @@ albaOp* albaOpImporterLandmark::Copy()
 //----------------------------------------------------------------------------
 void albaOpImporterLandmark::OpRun()   
 {
-	wxString fileDir;
+	albaString fileDir;
 	
 	m_File = "";
-	wxString pgd_wildc	= "Landmark (*.*)|*.*";
+	albaString pgd_wildc	= "Landmark (*.*)|*.*";
 
 	fileDir = albaGetLastUserFolder();
 	  
@@ -90,7 +89,7 @@ void albaOpImporterLandmark::OpRun()
     if (!m_TestMode)
     {
       m_Gui = new albaGUI(this);
-			albaString choices[4] = { _("Comma"),_("Space"),_("Semicolon"),_("Tab") };
+			albaString choices[4] = { "Comma","Space","Semicolon","Tab" };
       m_Gui->Radio(ID_TYPE_SEPARATION,"Separator",&m_TypeSeparation,4,choices,1,"");   
       m_Gui->Divider();
       m_Gui->Bool(ID_TYPE_FILE,"Coordinates only",&m_OnlyCoordinates,true,"Check if the format is \"x y z\"");
@@ -114,10 +113,10 @@ void albaOpImporterLandmark::	OnEvent(albaEventBase *alba_event)
   {
 		switch (e->GetId())
 		{
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 				break;
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 				break;
 			case ID_TYPE_FILE:
@@ -133,8 +132,8 @@ void albaOpImporterLandmark::OpDo()
 {
   Read();
 
-  wxString path, name, ext;
-  wxFileName::SplitPath(m_File.ToAscii(),&path,&name,&ext);
+  albaString path, name, ext;
+  albaSplitFileName(m_File.GetCStr(), path, name, ext);
   m_VmeCloud->SetName(name);
 	
 	albaTagItem tag_Nature;
@@ -149,12 +148,12 @@ void albaOpImporterLandmark::OpDo()
 void albaOpImporterLandmark::Read()   
 {
   // need the number of landmarks for the progress bar
-  std::ifstream  landmarkNumberPromptFileStream(m_File.ToAscii());
+  std::ifstream  landmarkNumberPromptFileStream(m_File.GetCStr());
   int numberOfLines = 0;
 	char line[512], separator;
 	double x = 0, y = 0, z = 0, t = 0;
 	long counter = 0, linesReaded = 0;
-	wxString name;
+	albaString name;
 
   while(!landmarkNumberPromptFileStream.fail())
   {
@@ -170,13 +169,13 @@ void albaOpImporterLandmark::Read()
 	  m_VmeCloud->TestModeOn();
   }
 
-  std::ifstream  landmarkFileStream(m_File.ToAscii());
+  std::ifstream  landmarkFileStream(m_File.GetCStr());
  
   albaProgressBarHelper progressHelper;
 	progressHelper.SetTextMode(m_TestMode);
 	progressHelper.InitProgressBar("Reading Landmark Cloud");
 	
-	switch (m_TypeSeparation) //_("Comma"),_("Space"),_("Semicolon"),_("Tab")
+	switch (m_TypeSeparation) //"Comma","Space","Semicolon","Tab"
 	{
 		case 0:
 			separator = ',';
@@ -214,7 +213,7 @@ void albaOpImporterLandmark::Read()
 		{      
 			ConvertLine(line, counter, separator, name, x, y, z);
      
-			if (m_VmeCloud->GetLandmarkIndex(name.ToAscii()) == -1)
+			if (m_VmeCloud->GetLandmarkIndex(name.GetCStr()) == -1)
 			{
 				//New Landmark
 				m_VmeCloud->AppendLandmark(x, y, z, name);
@@ -249,9 +248,9 @@ void albaOpImporterLandmark::Read()
   m_Output = m_VmeCloud;
 }
 
-void albaOpImporterLandmark::ConvertLine(char *line, int count, char separator, wxString &name, double &x, double &y, double &z)
+void albaOpImporterLandmark::ConvertLine(char *line, int count, char separator, albaString &name, double &x, double &y, double &z)
 {
-	wxString str = wxString(line);
+	albaString str = albaString(line);
 
 	if (m_OnlyCoordinates)
 	{
@@ -261,15 +260,15 @@ void albaOpImporterLandmark::ConvertLine(char *line, int count, char separator, 
 	else
 	{
 		name = str.BeforeFirst(separator);
-		str = str.After(separator);
+		str = str.AfterFirst(separator);
 	}
 
-	wxString xStr = str.BeforeFirst(separator);
+	albaString xStr = str.BeforeFirst(separator);
 	str = str.AfterFirst(separator);
-	wxString yStr = str.BeforeFirst(separator);
-	wxString zStr = str.AfterFirst(separator);
+	albaString yStr = str.BeforeFirst(separator);
+	albaString zStr = str.AfterFirst(separator);
 
-	xStr.ToDouble(&x);
-	yStr.ToDouble(&y);
-	zStr.ToDouble(&z);
+	xStr.ToDouble(x);
+	yStr.ToDouble(y);
+	zStr.ToDouble(z);
 }

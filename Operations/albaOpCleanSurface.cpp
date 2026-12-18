@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpCleanSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -107,15 +108,15 @@ void albaOpCleanSurface::CreateGui()
   m_Gui = new albaGUI(this);
 
   m_Gui->Label("");
-  m_Gui->Label(_("Clean Surface"),true);
-  m_Gui->Button(ID_SMOOTH,_("Apply Clean"));
+  m_Gui->Label("Clean Surface",true);
+  m_Gui->Button(ID_SMOOTH,"Apply Clean");
 
   m_Gui->Divider(2);
   m_Gui->Label("");
-  m_Gui->Button(ID_PREVIEW,_("preview"));
-  m_Gui->Button(ID_CLEAR,_("clear"));
+  m_Gui->Button(ID_PREVIEW,"preview");
+  m_Gui->Button(ID_CLEAR,"clear");
   m_Gui->OkCancel();
-  m_Gui->Enable(wxOK,false);
+  m_Gui->Enable(ID_GUI_OK,false);
 
   m_Gui->Enable(ID_PREVIEW,false);
   m_Gui->Enable(ID_CLEAR,false);
@@ -155,12 +156,12 @@ void albaOpCleanSurface::OnEvent(albaEventBase *alba_event)
 		case ID_CLEAR:
 			OnClear(); 
 			break;
-		case wxOK:
+		case ID_GUI_OK:
 			if(m_PreviewResultFlag)
 				OnPreview();
 			OpStop(OP_RUN_OK);        
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			if(m_ClearInterfaceFlag)
 				OnClear();
 			OpStop(OP_RUN_CANCEL);        
@@ -177,13 +178,15 @@ void albaOpCleanSurface::OnClean()
 {
   if(!m_TestMode)
   {
-	  wxBusyCursor wait;
 	  m_Gui->Enable(ID_SMOOTH,false);
 	  m_Gui->Enable(ID_ITERACTION,false);
 	  m_Gui->Update();
   }
 
 	vtkALBASmartPointer<vtkCleanPolyData> cleanFilter;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(cleanFilter);
 	cleanFilter->SetTolerance(0.0); // aacc expose from GUI?
 	cleanFilter->SetInputData(m_ResultPolydata);
 	cleanFilter->Update();
@@ -198,7 +201,7 @@ void albaOpCleanSurface::OnClean()
 
 	  m_Gui->Enable(ID_PREVIEW,true);
 	  m_Gui->Enable(ID_CLEAR,true);
-	  m_Gui->Enable(wxOK,true);
+	  m_Gui->Enable(ID_GUI_OK,true);
   }
 
 	m_PreviewResultFlag = true;
@@ -207,13 +210,12 @@ void albaOpCleanSurface::OnClean()
 void albaOpCleanSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,true);
-	m_Gui->Enable(wxOK,true);
+	m_Gui->Enable(ID_GUI_OK,true);
 
 	m_PreviewResultFlag   = false;
 	m_ClearInterfaceFlag	= true;
@@ -224,7 +226,6 @@ void albaOpCleanSurface::OnPreview()
 void albaOpCleanSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
 	((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 
@@ -235,7 +236,7 @@ void albaOpCleanSurface::OnClear()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_CLEAR,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	m_Gui->Update();
 
 	m_PreviewResultFlag = false;

@@ -213,13 +213,13 @@ void albaOpMeasure2D::CreateGui()
 
 	m_Gui->Divider(1);
 	int const numInter = 9;
-	albaString choises[numInter] = { _("Point"),_("Distance"),_("MidPoint"),_("CenterPoint"),_("Line"),_("Line Distance"),_("Angle"),_("Angle by Line"), "Ellipse"};
+	albaString choises[numInter] = { "Point","Distance","MidPoint","CenterPoint","Line","Line Distance","Angle","Angle by Line", "Ellipse"};
 	m_Gui->Combo(ID_SELECT_INTERACTOR, "", &m_SelectedTool, numInter, choises, "Select Measure Type");
 	
 	m_MeasureListBox = m_Gui->ListBox(ID_MEASURE_LIST, "", 200);
 	m_Gui->Divider();
-	m_Gui->Button(ID_REMOVE_MEASURE, _("Remove"));
-	m_Gui->Integer(ID_MEASURE_MAX, _("Max"), &m_MaxMeasures,-1, 1000, "-1 = Infinite");
+	m_Gui->Button(ID_REMOVE_MEASURE, "Remove");
+	m_Gui->Integer(ID_MEASURE_MAX, "Max", &m_MaxMeasures,-1, 1000, "-1 = Infinite");
 
 	m_Gui->Divider(1);
 	m_Gui->Label("Measure", true);
@@ -266,7 +266,7 @@ void albaOpMeasure2D::ExportCSV()
 	albaString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Measures", 0, false);
 	if (!newFileName.IsEmpty())
 	{
-		bool firstAcces = !wxFileExists(newFileName.GetCStr());
+		bool firstAcces = !albaFileExists(newFileName.GetCStr());
 
 		FILE *pFile;
 		pFile = fopen(newFileName.GetCStr(), "a+");
@@ -413,11 +413,11 @@ void albaOpMeasure2D::OnEvent(albaEventBase *alba_event)
 				ExportCSV();
 			}
 			break;
-			case wxOK:
+			case ID_GUI_OK:
 				OpStop(OP_RUN_OK);
 				break;
 
-			case wxCANCEL:
+			case ID_GUI_CANCEL:
 				OpStop(OP_RUN_CANCEL);
 				break;
 			}
@@ -506,11 +506,11 @@ void albaOpMeasure2D::UpdateMeasureList()
 		if (m_ToolVector.size() > 0)
 			for (int i = 0; i < m_ToolVector[m_CurrentTool]->GetMeasureCount(); i++)
 			{
-				wxString measure = m_ToolVector[m_CurrentTool]->GetMeasureLabel(i);
+				albaString measure = m_ToolVector[m_CurrentTool]->GetMeasureLabel(i);
 				if (!measure.IsEmpty())
 					measure += " ";
 				measure += m_ToolVector[m_CurrentTool]->GetMeasureText(i);
-				m_MeasureListBox->Append(_(measure));
+				m_MeasureListBox->Append(measure);
 			}
 
 		m_Gui->Enable(ID_REMOVE_MEASURE, m_MeasureListBox->GetCount() != 0);

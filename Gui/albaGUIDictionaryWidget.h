@@ -54,7 +54,7 @@ public:
   /** Set the reference cloud. */
   void SetCloud(albaVME *vme);
   
-	void AddItem(wxString item);
+	void AddItem(const char *item);
 
 	int RemoveItem(long itemId);
 

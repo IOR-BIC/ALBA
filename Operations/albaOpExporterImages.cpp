@@ -48,7 +48,6 @@
 #include "vtkJPEGWriter.h"
 #include "vtkPNGWriter.h"
 #include "vtkTIFFWriter.h"
-#include "wx/dir.h"
 
 albaCxxTypeMacro(albaOpExporterImages);
 
@@ -89,7 +88,7 @@ void albaOpExporterImages::OpRun()
     //Crete GUI
     m_Gui = new albaGUI(this);
     
-    m_Gui->DirOpen(ID_DIROPEN, "export dir", &m_DirName, _("choose dir") );
+    m_Gui->DirOpen(ID_DIROPEN, "export dir", &m_DirName, "choose dir" );
 
 		const albaString fileFormats[] = { "BMP", "JPEG", "PNG", "TIFF"};
 
@@ -99,7 +98,7 @@ void albaOpExporterImages::OpRun()
     m_Gui->OkCancel(); 
      
     m_Gui->Divider();
-    m_Gui->Enable(wxOK, false);
+    m_Gui->Enable(ID_GUI_OK, false);
 
     ShowGui(); 
 	}
@@ -133,23 +132,23 @@ void albaOpExporterImages::SaveImages()
   {
     if (dir->GetNumberOfFiles() > 2) // More than "." and ".."
     {
-      wxString inputName = m_Input->GetName();
-      wxString newDirName = wxString(m_DirName.GetCStr()) + wxFILE_SEP_PATH + inputName;
+      albaString inputName = m_Input->GetName();
+      albaString newDirName = albaString(m_DirName.GetCStr()) + "\\" + inputName;
 
       // Check if subdirectory exists and append progressive number if needed
       int counter = 0;
-      wxString finalDirName = newDirName;
+      albaString finalDirName = newDirName;
 
-      while (wxDir::Exists(finalDirName))
+      while (albaDirExists(finalDirName))
       {
         counter++;
-        finalDirName = albaString::Format("%s_%d", newDirName.ToAscii(), counter);
+        finalDirName = albaString::Format("%s_%d", newDirName.GetCStr(), counter);
       }
 
       // Create the subdirectory
-      if (!wxFileName::Mkdir(finalDirName, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL))
+      if (!albaCreateDir(finalDirName))
       {
-        albaErrorMessage("Failed to create subdirectory: %s", finalDirName.ToAscii());
+        albaErrorMessage("Failed to create subdirectory: %s", finalDirName.GetCStr());
         return; // Exit if directory creation fails
       }
 
@@ -290,14 +289,14 @@ void albaOpExporterImages::OnEvent(albaEventBase *alba_event)
     switch (e->GetId())
     {
     case ID_DIROPEN:
-      m_Gui->Enable(wxOK, !m_DirName.IsEmpty());
+      m_Gui->Enable(ID_GUI_OK, !m_DirName.IsEmpty());
       break;
-    case wxOK:
+    case ID_GUI_OK:
     {
       OpStop(OP_RUN_OK);
     }
     break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
     {
       OpStop(OP_RUN_CANCEL);
     }

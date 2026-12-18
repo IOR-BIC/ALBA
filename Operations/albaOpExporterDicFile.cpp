@@ -108,7 +108,7 @@ void albaOpExporterDicFile::OpRun()
 
 	m_Gui = new albaGUI(this);
 	m_Gui->Label("");
-	m_Gui->FileSave(ID_CHOOSE_FILENAME, _("DIC file"), &m_File, wildc);
+	m_Gui->FileSave(ID_CHOOSE_FILENAME, "DIC file", &m_File, wildc);
 /*	m_Gui->Label("File type", true);*/
 	m_Gui->Bool(ID_ABS_MATRIX, "Apply Absolute matrix", &m_ABSMatrixFlag, 1);
 
@@ -122,7 +122,7 @@ void albaOpExporterDicFile::OpRun()
 	m_Gui->OkCancel();
 	m_Gui->Label("");
 
-	m_Gui->Enable(wxOK, !m_File.IsEmpty());
+	m_Gui->Enable(ID_GUI_OK, !m_File.IsEmpty());
 
 	ShowGui();
 }
@@ -134,14 +134,14 @@ void albaOpExporterDicFile::OnEvent(albaEventBase *alba_event)
 	{
     switch(e->GetId())
     {
-      case wxOK:
+      case ID_GUI_OK:
         ExportDIC();
         OpStop(OP_RUN_OK);
       break;
       case ID_CHOOSE_FILENAME:
-        m_Gui->Enable(wxOK, !m_File.IsEmpty());
+        m_Gui->Enable(ID_GUI_OK, !m_File.IsEmpty());
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         OpStop(OP_RUN_CANCEL);
       break;
 			case ID_ABS_MATRIX:
@@ -164,7 +164,7 @@ void albaOpExporterDicFile::ExportDIC()
 
 	if(!outPointData->GetArray("Deformed Coordinates") || !outPointData->GetArray("Displacements") || !outPointData->GetArray("Displ Magnitudo") || !outPointData->GetArray("Index X") || !outPointData->GetArray("Index Y"))
 	{
- 		albaMessage( _("DIC Data not present!"), _("Warning"), wxOK|wxICON_WARNING);
+ 		albaWarningMessage("DIC Data not present!");
 	}
 	else
 	{
@@ -203,7 +203,7 @@ void albaOpExporterDicFile::SaveDICData()
 	FILE *file = fopen(m_File.GetCStr(), "w");
 	if (!file)
 	{
-		albaMessage(_("Unable to open file for writing!"), _("Error"), wxOK | wxICON_ERROR);
+		albaErrorMessage("Unable to open file for writing!");
 		return;
 	}
 

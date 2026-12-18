@@ -164,7 +164,7 @@ void albaGUIDicomSettings::InitializeSettings()
 	if(m_Config->Read("LastDicomDir", &string_item))
 		m_LastDicomDir=string_item.ToAscii();
 	else
-		m_Config->Write("LastDicomDir",m_LastDicomDir);
+		m_Config->Write("LastDicomDir", m_LastDicomDir.GetCStr());
 	
 	if(m_Config->Read("AutoVMEType", &long_item))
 		m_AutoVMEType=long_item;
@@ -220,11 +220,11 @@ void albaGUIDicomSettings::InitializeSettings()
 	m_Config->Flush();
 }
 //----------------------------------------------------------------------------
-void albaGUIDicomSettings::SetLastDicomDir( wxString lastDicomDir )
+void albaGUIDicomSettings::SetLastDicomDir(const char *lastDicomDir)
 {
   m_LastDicomDir = lastDicomDir;
   assert(m_Config);
-  m_Config->Write("LastDicomDir",m_LastDicomDir);
+  m_Config->Write("LastDicomDir", m_LastDicomDir.GetCStr());
 
 }
 

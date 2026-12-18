@@ -46,8 +46,6 @@ PURPOSE. See the above copyright notice for more information.
 #include <fstream>
 
 #include "albaGUIBusyInfo.h"
-#include "wx/filename.h"
-#include "wx/stdpaths.h"
 
 
 //buffer size 1024*1024 
@@ -67,7 +65,7 @@ albaOpImporterAbaqusFile::albaOpImporterAbaqusFile(const albaString &label) : al
   m_ImportedVmeMesh = NULL;
   m_Output=NULL;
 
-  wxString userPath= wxStandardPaths::Get().GetUserDataDir();
+  albaString userPath= albaGetAppDataDirectory();
 
   m_DataDir = userPath + "\\Data";
   m_CacheDir = m_DataDir + "\\AbaqusReaderCache";
@@ -114,9 +112,9 @@ void albaOpImporterAbaqusFile::OpRun()
   int result = OP_RUN_CANCEL;
   m_FileName = "";
 
-  wxString f;
-  f = albaGetOpenFile("", m_Wildc).ToAscii();
-  if(!f.IsEmpty() && wxFileExists(f))
+  albaString f;
+  f = albaGetOpenFile("", m_Wildc).GetCStr();
+  if(!f.IsEmpty() && albaFileExists(f))
   {
     m_FileName = f;
     ImportFile();
@@ -131,13 +129,13 @@ void albaOpImporterAbaqusFile::OnEvent(albaEventBase *alba_event)
   {
     switch(e->GetId())
     {
-    case wxOK:
+    case ID_GUI_OK:
       {
         this->ImportFile();
         this->OpStop(OP_RUN_OK);
       }
       break;
-    case wxCANCEL:
+    case ID_GUI_CANCEL:
       {
         this->OpStop(OP_RUN_CANCEL);
       }
@@ -158,19 +156,19 @@ int albaOpImporterAbaqusFile::ImportFile()
   m_MatIDMap.clear();
 	m_Parts.clear();
 
-  albaLogMessage("Current working directory is: '%s' ", wxGetCwd().ToAscii());
+  albaLogMessage("Current working directory is: '%s' ", albaGetWorkingDirectory().GetCStr());
 
   // Create tmp path
   mkdir(m_DataDir);
 
-  if(!wxDirExists(m_DataDir.GetCStr()))
+  if(!albaDirExists(m_DataDir.GetCStr()))
   {
     albaLogMessage("Cloud not create \"Data\" Directory");
     return ALBA_ERROR;
   }
 
   mkdir(m_CacheDir);
-  if(!wxDirExists(m_CacheDir.GetCStr()))
+  if(!albaDirExists(m_CacheDir.GetCStr()))
   {
     albaLogMessage("Cloud not create Read Cache Directory");
     return ALBA_ERROR;
@@ -200,14 +198,14 @@ int albaOpImporterAbaqusFile::ImportFile()
     if (returnValue == ALBA_ERROR)
     {
       if (!m_TestMode)
-        albaMessage(_("Error parsing input files! See log window for details..."),_("Error"));
+        albaErrorMessage("Error parsing input files! See log window for details...");
       else
         printf("Error parsing input files!");
     } 
     else if (returnValue == ALBA_OK)
     {
-      wxString name, path, ext;
-      wxFileName::SplitPath(m_FileName.GetCStr(), &path, &name, &ext);
+      albaString name, path, ext;
+      albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
 
       albaNEW(m_ImportedVmeMesh);
 
@@ -249,7 +247,7 @@ int albaOpImporterAbaqusFile::ParseAbaqusFile(albaString fileName)
 
 	if (ReadInit(fileName, m_TestMode, true, "Please wait parsing Abaqus File...", m_Listener) == ALBA_ERROR)
 	{
-		albaLogMessage("Cannot Open: %s", fileName);
+		albaLogMessage("Cannot Open: %s", fileName.GetCStr());
 		ReadFinalize();
 		return ALBA_ERROR;
 	}

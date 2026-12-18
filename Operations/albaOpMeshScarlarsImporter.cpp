@@ -271,10 +271,7 @@ void albaOpMeshScarlarsImporter::CreateNewScalars()
 		{
 			albaString message;
 			message.Printf("The mesh already has scalars named %s.\nDo you want to replace the current scalars with new ones?", m_ScalarNames[i].GetCStr());
-			wxMessageDialog dialog(NULL, message.GetCStr(), "Scalar already present", wxYES_NO | wxICON_QUESTION);
-			int answer = dialog.ShowModal();
-
-			if (answer == wxID_YES) 
+			if (albaAskYesNo(message, "Scalar already present"))
 			{
 				if (m_ScalarScope == ELEMENT_SCALARS)
 					mesh->GetCellData()->RemoveArray(m_ScalarNames[i]);
@@ -317,11 +314,11 @@ void albaOpMeshScarlarsImporter::OnEvent(albaEventBase* alba_event)
 	{
 		switch (e->GetId())
 		{
-		case wxOK:
+		case ID_GUI_OK:
 			CreateNewScalars();
 			OpStop(OP_RUN_OK);
 			break;
-		case wxCANCEL:
+		case ID_GUI_CANCEL:
 			OpStop(OP_RUN_CANCEL);
 			break;
 		default:
@@ -363,9 +360,9 @@ void albaOpMeshScarlarsImporter::OpRun()
 
 	m_LisScalarFile = "";
 
-	wxString f;
+	albaString f;
 	f = albaGetOpenFile("Select scalar Lis File", wildcard); 
-	if(!f.IsEmpty() && wxFileExists(f))
+	if(!f.IsEmpty() && albaFileExists(f))
 	{
 		m_LisScalarFile = f;
 		

@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaOpDecimateSurface.h"
+#include "albaProgressBarHelper.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
@@ -130,7 +131,7 @@ void albaOpDecimateSurface::OpRun()
 		m_Gui->Button(ID_PREVIEW,"preview");
 		m_Gui->Button(ID_RESET_ALL,"undo");
 		m_Gui->OkCancel();
-		m_Gui->Enable(wxOK,false);
+		m_Gui->Enable(ID_GUI_OK,false);
 
 		m_Gui->Enable(ID_PREVIEW,false);
 		m_Gui->Enable(ID_RESET_ALL,false);
@@ -187,12 +188,12 @@ void albaOpDecimateSurface::OnEvent(albaEventBase *alba_event)
       case ID_RESET_ALL:
         OnClear(); 
       break;    
-      case wxOK:
+      case ID_GUI_OK:
         if(m_PreviewResultFlag)
           OnPreview();
         OpStop(OP_RUN_OK);        
       break;
-      case wxCANCEL:
+      case ID_GUI_CANCEL:
         if(m_ClearInterfaceFlag)
           OnClear();
         OpStop(OP_RUN_CANCEL);        
@@ -223,7 +224,6 @@ void albaOpDecimateSurface::OnDecimate()
 {
 	if(!m_TestMode)
 	{
-		wxBusyCursor wait;
 		m_Gui->Enable(ID_DECIMATE,false);
 		m_Gui->Enable(ID_PRESERVE_TOPOLOGY,false);
 		m_Gui->Enable(ID_REDUCTION,false);
@@ -231,6 +231,9 @@ void albaOpDecimateSurface::OnDecimate()
 	}
 
 	vtkALBASmartPointer<vtkDecimatePro> decimate;
+	albaProgressBarHelper progressHelper;
+	progressHelper.SetTextMode(m_TestMode);
+	progressHelper.BindToVTKFilter(decimate);
 	decimate->SetInputData(m_ResultPolydata);
 	decimate->SetPreserveTopology(m_TopologyFlag); 
 	decimate->SetTargetReduction(m_Reduction/100.0);
@@ -246,7 +249,7 @@ void albaOpDecimateSurface::OnDecimate()
 
 		m_Gui->Enable(ID_PREVIEW,true);
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 	}
 
@@ -256,16 +259,13 @@ void albaOpDecimateSurface::OnDecimate()
 void albaOpDecimateSurface::OnPreview()
 //----------------------------------------------------------------------------
 {
-	if(!m_TestMode)
-		wxBusyCursor wait;
-	
   ((albaVMESurface *)m_Input)->SetData(m_ResultPolydata,m_Input->GetTimeStamp());
 
 	if(!m_TestMode)
 	{
 		m_Gui->Enable(ID_PREVIEW,false);
 		m_Gui->Enable(ID_RESET_ALL,true);
-		m_Gui->Enable(wxOK,true);
+		m_Gui->Enable(ID_GUI_OK,true);
 		m_Gui->Update();
 	}
 	
@@ -280,7 +280,6 @@ void albaOpDecimateSurface::OnPreview()
 void albaOpDecimateSurface::OnClear()  
 //----------------------------------------------------------------------------
 {
-	wxBusyCursor wait;
 
   ((albaVMESurface *)m_Input)->SetData(m_OriginalPolydata,m_Input->GetTimeStamp());
 	
@@ -299,7 +298,7 @@ void albaOpDecimateSurface::OnClear()
 
 	m_Gui->Enable(ID_PREVIEW,false);
 	m_Gui->Enable(ID_RESET_ALL,false);
-	m_Gui->Enable(wxOK,false);
+	m_Gui->Enable(ID_GUI_OK,false);
 	
 
 	m_PreviewResultFlag = false;

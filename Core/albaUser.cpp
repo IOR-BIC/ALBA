@@ -290,7 +290,7 @@ void albaUser::InitUserInfoHome()
   m_UserHome = albaGetUserLocalDataDir();
   if (!albaDirExists(m_UserHome))
   {
-    albaMkdir(m_UserHome);
+    albaCreateDir(m_UserHome);
   }
   m_UserInfoFile = m_UserHome;
   m_UserInfoFile << "/.usrInfo";

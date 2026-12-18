@@ -101,21 +101,21 @@ void albaOpVolumeMeasure::OpRun()
 {
   m_VmeSurface = m_Input;
 
-	albaString measure[3] = {_("points"), _("lines"), _("angle")};
+	albaString measure[3] = {"points", "lines", "angle"};
 
   // setup Gui
 	m_Gui = new albaGUI(this);
 	m_Gui->SetListener(this);
 
-  m_Gui->Button(ID_COMPUTE_MEASURE,_("Compute"));
-  m_Gui->Label(_("Measure result"),true);
+  m_Gui->Button(ID_COMPUTE_MEASURE,"Compute");
+  m_Gui->Label("Measure result",true);
     
-  m_Gui->Label(_(" Volume="),&m_VolumeMeasure, false, false, false, 0.36);
-	m_Gui->Label(_(" Surf. area="),&m_SurfaceArea, false, false, false, 0.36);
-	m_Gui->Label(_(" N.S.I.="),&m_NormalizedShapeIndex, false, false, false, 0.36);
+  m_Gui->Label(" Volume=",&m_VolumeMeasure, false, false, false, 0.36);
+	m_Gui->Label(" Surf. area=",&m_SurfaceArea, false, false, false, 0.36);
+	m_Gui->Label(" N.S.I.=",&m_NormalizedShapeIndex, false, false, false, 0.36);
   
   m_Gui->Divider(1);
-  m_Gui->Label(_("Measure description"),true);
+  m_Gui->Label("Measure description",true);
   //m_Gui->Button(ID_ADD_TO_VME_TREE,"Add to msf");
 	m_Gui->TwoButtons(ID_STORE_MEASURE, ID_REMOVE_MEASURE, "Store", "Remove");
   m_MeasureList = m_Gui->ListBox(ID_MEASURE_LIST);
@@ -138,7 +138,7 @@ void albaOpVolumeMeasure::OpRun()
 	//////////////////////////////////////////////////////////////////////////
 	m_Gui->Label("");
 	m_Gui->Divider(1);
-	m_Gui->Button(ID_CLOSE_OP, _("Close"));
+	m_Gui->Button(ID_CLOSE_OP, "Close");
 	m_Gui->Label("");
 
 	ShowGui();
@@ -238,9 +238,9 @@ void albaOpVolumeMeasure::VolumeCompute(albaVME *vme)
 {
 	if (vme == NULL)
 	{
-		m_NormalizedShapeIndex = albaString::Format(_("Impossible compute the N.S.I."));
-		m_SurfaceArea = albaString::Format(_("Impossible compute the surface area"));
-		m_VolumeMeasure = albaString::Format(_("Impossible compute the surface volume"));
+		m_NormalizedShapeIndex = albaString::Format("Impossible compute the N.S.I.");
+		m_SurfaceArea = albaString::Format("Impossible compute the surface area");
+		m_VolumeMeasure = albaString::Format("Impossible compute the surface volume");
 	}
 	else
 	{
@@ -252,8 +252,8 @@ void albaOpVolumeMeasure::VolumeCompute(albaVME *vme)
 		m_MassProperties->SetInputConnection(m_TriangleFilter->GetOutputPort());
 		m_MassProperties->Update();
 
-		m_NormalizedShapeIndex = albaString::Format(_("%g"),m_MassProperties->GetNormalizedShapeIndex());
-		m_SurfaceArea = albaString::Format(_("%g"),m_MassProperties->GetSurfaceArea());
-		m_VolumeMeasure = albaString::Format(_("%g"), m_MassProperties->GetVolume());
+		m_NormalizedShapeIndex = albaString::Format("%g",m_MassProperties->GetNormalizedShapeIndex());
+		m_SurfaceArea = albaString::Format("%g",m_MassProperties->GetSurfaceArea());
+		m_VolumeMeasure = albaString::Format("%g", m_MassProperties->GetVolume());
 	}
 }

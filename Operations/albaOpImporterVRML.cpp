@@ -44,7 +44,6 @@
 #include "vtkVRMLImporter.h"
 #include "vtkRendererCollection.h"
 
-#include "wx/filename.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpImporterVRML);
@@ -192,11 +191,11 @@ void  albaOpImporterVRML::SetFileName(const char *file_name)
 int  albaOpImporterVRML::ImportFile()
 //----------------------------------------------------------------------------
 {
-  wxString path, name, ext;
-  wxFileName::SplitPath(m_FileName.GetCStr(),&path,&name,&ext);
+  albaString path, name, ext;
+  albaSplitFileName(m_FileName.GetCStr(), path, name, ext);
 
   albaNEW(m_Group);
-  m_Group->SetName(name.ToAscii());
+  m_Group->SetName(name.GetCStr());
 
   vtkALBASmartPointer<vtkRenderWindow> rw;
 
@@ -217,7 +216,7 @@ int  albaOpImporterVRML::ImportFile()
 
   if(!m_TestMode)
   {
-    wxMessageBox("ALBA VRML does  not support all entities these standard allows to encode, because some were\nconsidered not relevant and did not may to ALBA data model.");
+    albaMessage("ALBA VRML does  not support all entities these standard allows to encode, because some were\nconsidered not relevant and did not may to ALBA data model.");
   }
   
   for (int i = 0; i < num_actors; i++)
@@ -228,13 +227,13 @@ int  albaOpImporterVRML::ImportFile()
 
     if (actor->GetMapper() != NULL && actor->GetMapper()->GetInput() != NULL)
     {
-      wxString name;
+      albaString name;
       name.Printf("surface_%d", i);
 
       albaTimeStamp t;
       t = m_Input->GetTimeStamp();
       albaSmartPointer<albaVMESurface> surface;
-      surface->SetName(name.ToAscii());
+      surface->SetName(name.GetCStr());
       vtkPolyData *data = (vtkPolyData *)actor->GetMapper()->GetInput();
       if(data->GetNumberOfPolys() != 0)
       {

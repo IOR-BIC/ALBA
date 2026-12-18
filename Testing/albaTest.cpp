@@ -338,7 +338,7 @@ albaString albaTest::GetTestDataDir(albaString suiteName)
 	testDataFolder.Replace('/', '\\');
 
 	if (!albaDirExists(testDataFolder))
-		albaMkdir(testDataFolder);
+		albaCreateDir(testDataFolder);
 
 	return testDataFolder;
 }

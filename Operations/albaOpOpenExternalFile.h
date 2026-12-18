@@ -42,7 +42,7 @@ public:
  /** Builds operation's interface. */
  void OpRun();
 
- /** Return the "pid" of the wxExecute() */
+ /** Return the id of the process that opened the file */
  long GetPid();
 
 protected:
