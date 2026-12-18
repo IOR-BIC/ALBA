@@ -20,7 +20,6 @@
 #include "albaVME.h"
 
 #include "vtkSystemIncludes.h"
-#include "wx/gauge.h"
 
 
 //----------------------------------------------------------------------------
@@ -29,9 +28,7 @@
 class albaEvent;
 class albaGUIListBox;
 class albaGUI;
-class albaGUIButton;
 class albaGUIDialog;
-class albaGUIFloatSlider;
 class albaGUILutHistogramSwatch;
 class albaGUILutSlider;
 class albaGUIRollOut;
@@ -51,8 +48,7 @@ class vtkSphereSource;
 class vtkImageData;
 class vtkTextMapper;
 class vtkUnsignedCharArray;
-class wxNotebook;
-class wxStaticBoxSizer;
+class albaGUISlider;
 
 //----------------------------------------------------------------------------
 // albaOpSegmentation :
@@ -98,9 +94,6 @@ public:
 		ID_LUT_CHOOSER,
 		ID_ALL_SLICES,
 		ID_SLICE_SLIDER,
-		ID_SLICE_TEXT,
-		ID_SLICE_NEXT,
-		ID_SLICE_PREV,
 		ID_SLICE_PLANE,
 		ID_SHOW_LABELS,
 		ID_PRE_VOLUME_SPACING,
@@ -115,6 +108,7 @@ public:
 		ID_MANUAL_BRUSH_SHAPE,
 		ID_MANUAL_BRUSH_SIZE,
 		ID_MANUAL_AUTOFILL_ON_RELASE,
+		ID_MANUAL_FILL_THRESHOLD,
     ID_MANUAL_BUCKET_ACTION,
     ID_MANUAL_BUCKET_GLOBAL,
     ID_MANUAL_CANCEL,
@@ -288,22 +282,18 @@ protected:
   
 	albaGUIDialog* m_Dialog;             //<Dialog - GUI
 	albaViewSliceSegmentation* m_View;                 //<Rendering Slice view
-  albaGUIButton* m_OkButton;           //<Button -GUI
-  albaGUIButton* m_CancelButton;       //<Button -GUI
-  albaGUIButton* m_LoadSegmentationButton; //<Button -GUI
   albaGUI* m_GuiDialog;                  //Dialog - GUI
+  albaGUI* m_LutGui;                     //<Gui of the LUT slider, under the view
+  albaGUI* m_SnippetsGui;                //<Gui of the suggestions and of the Ok and Cancel buttons, under the view
+  albaString m_SnippetsText;             //<Suggestions shown under the view
   albaGUILutHistogramSwatch	*m_LutWidget; //<LUT widget
   albaGUILutSlider *m_LutSlider;         //<LUT Slider
   vtkLookupTable *m_ColorLUT;           //<Lookup table for LUT widget
-  wxSlider *m_SliceSlider;              //<Slice slider - GUI
-  wxTextCtrl *m_SliceText;              //<Slice text box - GUI
-	wxNotebook *m_SegmentationOperationsNotebook;
+  albaGUISlider *m_SliceSlider;         //<Slice slider - GUI
   albaGUI *m_SegmentationOperationsGui[2]; //<Steps gui
-  wxComboBox *m_OperationsList;         //<List if operations (not used)
   albaVME *m_OldVolumeParent;           //<Old volume parent
   albaMatrix m_Matrix;                   //<Volume initial matrix
 	albaVMESurface *m_OutputSurface;          //<Output Surface
-  wxStaticText *m_SnippetsLabel;        //<Suggestion labels - GUI
   albaToolSegmentationThreshold *m_ThresholdTool; //<Tool of the threshold initialization
   albaToolSegmentationEdit *m_EditTool;           //<Tool of the editing
   albaView *m_OldSelectedView;                    //<View selected before the operation
@@ -329,11 +319,7 @@ protected:
   /** Create the real drawn image */
   void CreateSliceBackup();
 
-  albaGUIFloatSlider *m_BrushSizeSlider;   //<Brush size slider - GUI
-  wxRadioBox *m_ManualBrushShapeRadioBox;       //<Brush shape radio - GUI
-	wxRadioBox *m_InitModalityRadioBox;					//<Threshold Type radio - GUI
-  wxStaticBoxSizer *m_BrushEditingSizer;
-  albaGUIButton *m_ManualApplyChanges;           //<Apply changes button - GUI
+  albaGUISlider *m_BrushSizeSlider;   //<Brush size slider - GUI
   
 	int m_ManualSegmentationTools;                //<Manual segmentation tools (bucket/brush)
 	int m_OldManualSegmentationTools;
@@ -350,7 +336,6 @@ protected:
   std::vector<UndoRedoState> m_RedoList;  // Redo stack
   vtkUnsignedCharArray *m_SliceBackup;       //<Real drawn image used in brush preview
   int m_LastMouseMovePointID;                   //<Last point id in mouse move event
-  wxStaticBoxSizer *m_FillEditingSizer;       //<
   //////////////////////////////////////////////////////////////////////////
 
   //////////////////////////////////////////////////////////////////////////
@@ -416,11 +401,13 @@ protected:
 
 	int m_SwitchTO;        //<Plane to switch to
  
-  wxGauge *m_ProgressBar; //< display progress
-
 	albaOpSegmentationHelper m_Helper;
 	
-  void EnableSizerContent(wxSizer* sizer, bool enable);
+  /** Enable the brush options and the fill options of the edit gui */
+  void EnableEditOptions(bool brushOptions, bool fillOptions);
+
+  /** Show the suggestion under the view */
+  void SetSnippet(const char *text);
 
   void Fill(albaEvent *e);
 
@@ -437,7 +424,7 @@ protected:
 	/** Handle the keys forwarded by the tools: the event bool is set to true if the key is used */
 	void OnKeyEvent(albaEvent *e);
 
-	std::vector<wxImage> m_CursorImageVect;
+	std::vector<const char *const *> m_CursorImages; ///< xpm images of the cursors, in the order of MOUSE_CURSOR
 
 	enum MOUSE_CURSOR
 	{

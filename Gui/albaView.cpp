@@ -118,6 +118,12 @@ void albaView::SetSize(int width, int height, int x, int y)
     m_Win->SetSize(x, y, width, height);
 }
 //----------------------------------------------------------------------------
+void albaView::SetMinSize(int width, int height)
+{
+  if (m_Win)
+    m_Win->SetMinSize(wxSize(width, height));
+}
+//----------------------------------------------------------------------------
 void albaView::ShowInsideView(albaView *container)
 {
   if (m_Win == NULL || container->m_Win == NULL)

@@ -17,9 +17,12 @@
 #include "albaCursor.h"
 #include "wx/cursor.h"
 #include "wx/app.h"
+#include "wx/image.h"
+#include <map>
 
 bool GLO_cursorIniialized = false;
 std::vector<wxCursor *> GLO_Cursors; // Store custom cursor instances.
+std::map<const char *const *, wxCursor *> GLO_ImageCursors; // cursors made from xpm images, by image
 
 
 void albaCursor::SetCursor(wxWindow *window, albaCursorType cursor)
@@ -32,6 +35,23 @@ void albaCursor::SetCursor(wxWindow *window, albaCursorType cursor)
 		window->SetCursor(*GLO_Cursors[cursor - 1]);
 		window->Update();
 	}
+}
+
+//----------------------------------------------------------------------------
+void albaCursor::SetCursor(wxWindow *window, const char *const *xpm, int hotSpotX, int hotSpotY)
+{
+	if (!window || !xpm)
+		return;
+
+	wxCursor *&imageCursor = GLO_ImageCursors[xpm];
+	if (imageCursor == NULL)
+	{
+		wxImage image(xpm);
+		image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_X, hotSpotX);
+		image.SetOption(wxIMAGE_OPTION_CUR_HOTSPOT_Y, hotSpotY);
+		imageCursor = new wxCursor(image);
+	}
+	window->SetCursor(*imageCursor);
 }
 
 //----------------------------------------------------------------------------
@@ -122,5 +142,8 @@ void albaCursor::DeleteCursors()
 		delete GLO_Cursors[i];
 	}
 	GLO_Cursors.clear();
+	for (auto &imageCursor : GLO_ImageCursors)
+		delete imageCursor.second;
+	GLO_ImageCursors.clear();
 	GLO_cursorIniialized = false;
 }

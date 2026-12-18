@@ -30,7 +30,7 @@
 #include "albaStorage.h"
 #include "albaGUI.h"
 #include "albaOp.h"
-#include "albaGUIValidator.h"
+#include "albaGUISlider.h"
 #include "albaRWIBase.h"
 #include "albaRWI.h"
 #include "albaGUIDialogPreview.h"
@@ -114,9 +114,8 @@ albaOpImporterRAWImages::albaOpImporterRAWImages(albaString label) : albaOp(labe
   m_Pattern   = "%s%04d";
   m_Extension = ".raw";
 
-  m_SliceText   = NULL;
   m_SliceSlider = NULL;
-  m_SliceLab    = NULL;
+  m_GuiSlider = NULL;
   m_LookupTable	 = NULL;
   m_Texture		   = NULL;
   m_Plane = NULL;
@@ -286,60 +285,27 @@ void albaOpImporterRAWImages::CreateGui()
     m_Gui->Update();
 		
     //slice slider +++++++++++++++++++++++++++++++++++++++++++
-    wxPoint dp = wxDefaultPosition;
-    m_SliceLab     = new wxStaticText(m_Dialog, -1, " Slice num. ",dp, wxSize(-1,16));
-    m_SliceText    = new wxTextCtrl  (m_Dialog, -1, "",					   dp, wxSize(30,16), wxNO_BORDER);
-    m_SliceSlider  = new wxSlider     (m_Dialog, -1,0,0,100,		   dp, wxSize(200,22));
-
-    m_SliceSlider->SetValidator(albaGUIValidator(this,ID_SLICE,m_SliceSlider,&m_CurrentSlice,m_SliceText));
-    m_SliceText->SetValidator(albaGUIValidator(this,ID_SLICE,m_SliceText,  &m_CurrentSlice,m_SliceSlider,0,100));
-
-#pragma warning(suppress: 6211) // warning C6211: Leaking memory 'slice_sizer' due to an exception. Consider using a local catch block to clean up memory:
-    wxBoxSizer *slice_sizer = new wxBoxSizer(wxHORIZONTAL);
-    slice_sizer->Add(m_SliceLab,    0, wxALIGN_CENTER|wxRIGHT, 5);
-    slice_sizer->Add(m_SliceText,	 0, wxALIGN_CENTER|wxRIGHT, 5);
-    slice_sizer->Add(m_SliceSlider, 1, wxALIGN_CENTER|wxEXPAND);
-
-#pragma warning(suppress: 6211) // warning C6211: Leaking memory 'slice_sizer' due to an exception. Consider using a local catch block to clean up memory:
-    m_GuiSlider = new albaGUI(this);      
+    m_GuiSlider = new albaGUI(this);
+    m_GuiSlider->BeginRow();
+    m_SliceSlider = m_GuiSlider->Slider(ID_SLICE, "Slice num.", &m_CurrentSlice, 0, 100, "", true, GUI_EXPAND_WIDTH);
     m_GuiSlider->Bool(ID_LOOKUPTABLE, "Use lookup table", &m_UseLookupTable, 1, 
       "Determines whether the default lookup table should be used for the preview");
-    m_GuiSlider->Reparent(m_Dialog);
-    m_GuiSlider->Show(true);
-    slice_sizer->Add(m_GuiSlider, 0, wxALIGN_CENTER|wxLEFT);
+    m_GuiSlider->EndRow();
 
     EnableWidgets(false);
 
-    //sizing & positioning +++++++++++++++++++++++++++++++++++++++++++
-    int x_init = albaGetFrame()->GetPosition().x;
-    int y_init = albaGetFrame()->GetPosition().y;
-
-    wxBoxSizer *v_sizer = new wxBoxSizer(wxVERTICAL);
-    //v_sizer->Add(m_Rwi->m_RwiBase,1, wxEXPAND);
-    v_sizer->Add(slice_sizer, 0, wxEXPAND);
-
-  
     m_Dialog->GetGui()->AddGui(m_Gui);
     m_Dialog->GetRWI()->SetSize(0,0,380,275);
-    m_Dialog->m_RwiSizer->Add(v_sizer, 0, wxEXPAND);
+    m_Dialog->AddUnderRWI(m_GuiSlider);
     m_Dialog->GetRWI()->SetSize(0,0,500,575);
     m_Dialog->GetRWI()->CameraSet(CAMERA_CT);
     m_Dialog->GetRWI()->m_RenFront->AddActor(m_Actor);
     m_Dialog->GetRWI()->m_RenFront->AddActor(m_GizmoActor);
 
-    int w,h;
-    m_Dialog->GetSize(&w,&h);
-    m_Dialog->SetSize(x_init+10,y_init+10,w,h);
-
-    //m_Dialog->SetSizer(h_sizer);    
-    //m_Dialog->SetAutoLayout(true);	
-    //h_sizer->Fit(m_Dialog);	
-
     //show the dialog (show return when the user choose ok or cancel ) ++++++++
-    m_Dialog->ShowModal();
+    res = (m_Dialog->ShowModal() == albaDIALOG_OK) ? OP_RUN_OK : OP_RUN_CANCEL;
 
     //Import the file if required +++++++++++++++++++++++++++++++++	
-    res = (m_Dialog->GetReturnCode() == wxID_OK) ? OP_RUN_OK : OP_RUN_CANCEL;
     if(res == OP_RUN_OK)
     { 
       albaGUIBusyInfo wait("Importing RAW data, please wait...",m_TestMode);
@@ -410,8 +376,7 @@ void albaOpImporterRAWImages::OpUndo()
 void albaOpImporterRAWImages::EnableWidgets(bool enable)
 //----------------------------------------------------------------------------
 {
-  _VERIFY_RET(m_Gui != NULL && m_SliceLab != NULL && 
-    m_SliceText != NULL && m_SliceSlider != NULL);
+  _VERIFY_RET(m_Gui != NULL && m_GuiSlider != NULL);
 
   m_Gui->Enable(ID_BITS,		enable);
   if(enable && m_Bit == 3)
@@ -433,9 +398,7 @@ void albaOpImporterRAWImages::EnableWidgets(bool enable)
   m_Gui->Enable(ID_STRING_PATTERN, enable);
   m_Gui->Enable(ID_GUI_OK,		    enable);
 
-  m_SliceLab->Enable(enable);
-  m_SliceText->Enable(enable);
-  m_SliceSlider->Enable(enable);
+  m_GuiSlider->Enable(ID_SLICE, enable);
 }
 //----------------------------------------------------------------------------
 void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event) 
@@ -512,8 +475,6 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
       break;
     case ID_SLICE:
       {
-        m_SliceSlider->SetValue(m_CurrentSlice);
-        m_SliceText->SetLabel(albaString::Format("%d",m_CurrentSlice));
         //throw down
       }
     case ID_LOOKUPTABLE:
@@ -546,6 +507,7 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
       }
 
       m_SliceSlider->SetRange(0,m_NumberSlices - 1);
+      m_GuiSlider->Update();
       m_Gui->Update();
       UpdateReader();
       if(e->GetId() == ID_SLICE)
@@ -571,10 +533,10 @@ void albaOpImporterRAWImages::OnEvent(albaEventBase *alba_event)
           albaMessage("Control numerical order of raw files");
           return;
         }
-        m_Dialog->EndModal(wxID_OK);
+        m_Dialog->EndModal(albaDIALOG_OK);
       break;
     case ID_GUI_CANCEL:
-      m_Dialog->EndModal(wxID_CANCEL);
+      m_Dialog->EndModal(albaDIALOG_CANCEL);
       break;
     default:
       Superclass::OnEvent(alba_event);
@@ -924,8 +886,7 @@ void albaOpImporterRAWImages::OnStringPrefix()
   {
     m_SliceSlider->SetRange(0,m_NumberSlices - 1);
     m_CurrentSlice = m_NumberSlices/2;	
-    m_SliceSlider->SetValue(m_CurrentSlice);
-    m_SliceText->SetLabel(albaString::Format("%d",m_CurrentSlice));
+    m_GuiSlider->Update();
     m_Actor->VisibilityOn();
     m_Dialog->GetRWI()->CameraReset();    	 
     m_Gui->Update();

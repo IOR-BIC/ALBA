@@ -270,8 +270,6 @@ protected:
 	
 	int           m_ZCropBounds[2];
 	int						m_CurrentSlice;
-	wxSlider		 *m_SliceScannerLoadPage;
-	wxSlider		 *m_SliceScannerCropPage;
 	
 	int						m_CurrentTime;
 	

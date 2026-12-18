@@ -30,7 +30,6 @@
 //----------------------------------------------------------------------------
 
 class albaGUIDialog;
-class albaGUIButton;
 class albaRWI;
 class albaView;
 class albaViewVTK;
@@ -103,7 +102,7 @@ protected:
 	void CreatePolydataPipeline();
 
 	albaGUIDialog							*m_Dialog;
-	albaGUIButton							*m_ButtonOk;
+	albaGUI *m_DialogGui; ///< controls of the dialog, below the view
 	albaRWI *m_Rwi;
 	albaViewVTK *m_View = NULL;            ///< the view of the dialog: the mouse and the interaction work on it
 	albaView *m_OldSelectedView = NULL;  ///< view selected before the operation

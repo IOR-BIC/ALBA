@@ -29,7 +29,6 @@
 #include "albaGUI.h"
 #include "albaGUIDialog.h"
 #include "albaGUIFloatSlider.h"
-#include "albaGUIValidator.h"
 #include "albaVME.h"
 #include "albaTagArray.h"
 #include "albaVMESurface.h"
@@ -210,45 +209,14 @@ void albaOpExtractGeometry::CreateSurfaceDecimationGui()
   if(!m_ExtractSurfaceGui)
     return;
 
-  wxStaticBoxSizer *boxsizer = new wxStaticBoxSizer(wxVERTICAL, m_ExtractSurfaceGui, "Surface Decimation");
-
-  int w_id = m_ExtractSurfaceGui->GetWidgetId(ID_DECIMATE_SURFACE);
-
-  //////////////////////////////////////////////////////////////////////////
-  //BOOL
-
-  wxCheckBox *check = new wxCheckBox(m_ExtractSurfaceGui, w_id, "On/Off", wxDefaultPosition,
-    wxSize(-1,20), 0 );
-  check->SetValidator( albaGUIValidator(m_ExtractSurfaceGui,w_id,check,&m_DecimateSurface) );
-  boxsizer->Add(check,0,wxALL, 1);
-  //////////////////////////////////////////////////////////////////////////
-
-
-  w_id = m_ExtractSurfaceGui->GetWidgetId(ID_DECIMATE_SURFACE_RATE);
-
-  wxStaticText *lab = new wxStaticText(m_ExtractSurfaceGui, w_id, "Reduction rate", wxDefaultPosition, 
-    wxDefaultSize, wxALIGN_RIGHT | wxST_NO_AUTORESIZE );
-  wxTextCtrl  *text = new wxTextCtrl  (m_ExtractSurfaceGui, w_id, ""   , wxDefaultPosition,
-    wxSize(60, 18), wxSUNKEN_BORDER   );
-  text->SetValidator( albaGUIValidator(m_Gui,w_id,text,&m_DecimateReductionRate,0,100) );
-  wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
-  sizer->Add( text, 0, wxRIGHT, 5);
-  sizer->Add( lab,  0, wxRIGHT, 2);
-  boxsizer->Add(sizer, 0, wxALL, 1);
-
-
-  w_id = m_ExtractSurfaceGui->GetWidgetId(ID_DECIMATE_SURFACE_TOPOLOGY);
-  wxCheckBox *checkTopology = new wxCheckBox(m_ExtractSurfaceGui, w_id, "Preserve Topology", wxDefaultPosition,
-    wxSize(-1,20), 0 );
-  checkTopology->SetValidator( albaGUIValidator(m_ExtractSurfaceGui,w_id,checkTopology,&m_DecimatePreserveTopology) );
-  boxsizer->Add(checkTopology,0,wxALL, 1);
-
+  m_ExtractSurfaceGui->Label(albaString("Surface Decimation"), true);
+  m_ExtractSurfaceGui->Divider();
+  m_ExtractSurfaceGui->Bool(ID_DECIMATE_SURFACE, "On/Off", &m_DecimateSurface, 1);
+  m_ExtractSurfaceGui->Integer(ID_DECIMATE_SURFACE_RATE, "Reduction rate", &m_DecimateReductionRate, 0, 100);
+  m_ExtractSurfaceGui->Bool(ID_DECIMATE_SURFACE_TOPOLOGY, "Preserve Topology", &m_DecimatePreserveTopology, 1);
 
   m_ExtractSurfaceGui->Enable(ID_DECIMATE_SURFACE_RATE, false);
   m_ExtractSurfaceGui->Enable(ID_DECIMATE_SURFACE_TOPOLOGY, false);
-
-
-  m_ExtractSurfaceGui->Add(boxsizer);
 
 }
 

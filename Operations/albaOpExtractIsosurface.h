@@ -108,6 +108,7 @@ protected:
 
   albaVMEGroup *m_OutputGroup; 
   albaGUIDialog		*m_Dialog;
+  albaGUI *m_DialogGui; ///< controls of the dialog, below the view
 	albaRWI *m_Rwi;
 	albaViewVTK *m_View = NULL;            ///< the view of the dialog: the mouse and the interaction work on it
 	albaView *m_OldSelectedView = NULL;  ///< view selected before the operation
@@ -115,11 +116,9 @@ protected:
 	double       m_IsoValue;
 	double       m_MaxDensity;
 	double       m_MinDensity;
-	double       m_StepDensity;
   double       m_Slice;
   double       m_SliceMin;
   double       m_SliceMax;
-	double       m_SliceStep;
   int          m_ShowSlice;
   int          m_Optimize;
 	int					 m_Clean;

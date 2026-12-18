@@ -26,6 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaGUIDecl.h"
 
 #include "albaGUI.h"
+#include "albaColor.h"
 #include "albaHTMLTemplateParser.h"
 #include "albaTransform.h"
 #include "albaVME.h"
@@ -1217,11 +1218,11 @@ bool albaOpESPCalibration::FitPoints()
 //----------------------------------------------------------------------------
 void albaOpESPCalibration::CreateGui()
 {
-	wxColour red = wxColour(230, 0, 0);
-	wxColour orange = wxColour(240, 126, 0);
-	wxColour yellow = wxColour(240, 228, 0);
-	wxColour black = wxColour(0, 0, 0);
-	wxColour color;
+	albaColor red(230, 0, 0);
+	albaColor orange(240, 126, 0);
+	albaColor yellow(240, 228, 0);
+	albaColor black(0, 0, 0);
+	albaColor color;
 
 	// Interface:
 	m_Gui = new albaGUI(this);
@@ -1237,7 +1238,7 @@ void albaOpESPCalibration::CreateGui()
 		color = orange;
 	else if (m_Intercept > 10)
 		color = yellow;
-	m_Gui->Double(-1, "Intercept*", &m_Intercept, m_Intercept, m_Intercept, 4, "", true, 1.0, color);
+	m_Gui->Double(-1, "Intercept*", &m_Intercept, m_Intercept, m_Intercept, 4, "", true, 1.0, &color);
 
 	color = black;
 	if (m_RSquare < 0.90)
@@ -1246,7 +1247,7 @@ void albaOpESPCalibration::CreateGui()
 		color = orange;
 	else if (m_RSquare < 0.98)
 		color = yellow;
-	m_Gui->Double(-1, "R^2*", &m_RSquare, m_RSquare, m_RSquare, 4, "", true, 1.0, color);
+	m_Gui->Double(-1, "R^2*", &m_RSquare, m_RSquare, m_RSquare, 4, "", true, 1.0, &color);
 	m_Gui->Divider(1);
 
 	m_Gui->Divider();

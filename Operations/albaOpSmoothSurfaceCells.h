@@ -132,6 +132,7 @@ protected:
 	int                  m_UnselectCells;
 
 	albaGUIDialog						*m_Dialog;
+	albaGUI *m_DialogGui; ///< controls of the dialog, below the view
 	albaRWI *m_Rwi;
 	albaViewVTK *m_View = NULL;            ///< the view of the dialog: the mouse and the interaction work on it
 	albaView *m_OldSelectedView = NULL;  ///< view selected before the operation

@@ -31,7 +31,6 @@ PURPOSE. See the above copyright notice for more information.
 class albaVME;
 class albaVMEMesh;
 class albaEvent;
-class wxBusyInfo;
 class albaProgressBarHelper;
 
 struct AbaqusElset

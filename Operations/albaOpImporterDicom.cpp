@@ -27,7 +27,6 @@ PURPOSE.  See the above copyright notice for more information.
 
 #include "albaPositionalEventRouter.h"
 #include "albaGUIBusyInfo.h"
-#include "wx/listctrl.h"
 
 #include "albaOpImporterDicom.h"
 #include "albaGUIListBox.h"
@@ -108,8 +107,6 @@ albaOp(label)
 	m_CropGuiCenter = NULL;
 	m_LoadGuiCenter = NULL;
 	m_LoadGuiUnderCenter = NULL;
-	m_SliceScannerCropPage = NULL;
-	m_SliceScannerLoadPage = NULL;
 	m_StudyListbox = NULL;
 	m_SeriesListbox = NULL;
 	//vtk stuff
@@ -258,13 +255,10 @@ void albaOpImporterDicom::OpRun()
 		GetSetting()->SetLastDicomDir(path);
 		GuiUpdate();
 
-		wxWindow* NextButton = m_Wizard->FindWindowById(wxID_FORWARD);
-
-		albaString tmp=NextButton->GetLabel();
 		if (!GetSetting()->GetSkipCrop())
-			NextButton->SetLabel("&Crop >");
+			m_Wizard->SetNextButtonLabel("&Crop >");
 		else
-			NextButton->SetLabel("Finish");
+			m_Wizard->SetNextButtonLabel("Finish");
 
 		if (OpenDir(path))
 		{
@@ -564,9 +558,9 @@ void albaOpImporterDicom::CreateLoadPage()
 	m_LoadGuiUnderCenter = new albaGUI(this);
 	m_LoadGuiCenter = new albaGUI(this);
 
-	m_StudyListbox  = m_LoadGuiUnderLeft->ListBox(ID_STUDY_SELECT,"Study",80,"",wxLB_HSCROLL,190);
+	m_StudyListbox  = m_LoadGuiUnderLeft->ListBox(ID_STUDY_SELECT,"Study",80,"",true,190);
 
-	m_SeriesListbox = m_LoadGuiUnderCenter->ListBox(ID_SERIES_SELECT,"Series",80,"", wxLB_HSCROLL,190);
+	m_SeriesListbox = m_LoadGuiUnderCenter->ListBox(ID_SERIES_SELECT,"Series",80,"",true,190);
 
 	m_LoadPage->AddGuiLowerLeft(m_LoadGuiLeft);
 	m_LoadPage->AddGuiLowerUnderLeft(m_LoadGuiUnderLeft);
@@ -657,13 +651,11 @@ void albaOpImporterDicom::OnEvent(albaEventBase *alba_event)
 				m_Wizard->GetCurrentPage()->SetFocus();
 				m_Wizard->GetCurrentPage()->Update();
 
-				wxWindow* NextButton = m_Wizard->FindWindowById(wxID_FORWARD);
-				albaString tmp = NextButton->GetLabel();
 
 				if (GetSetting() && !GetSetting()->GetSkipCrop())
-					NextButton->SetLabel("&Crop >");
+					m_Wizard->SetNextButtonLabel("&Crop >");
 				else
-					NextButton->SetLabel("Finish");
+					m_Wizard->SetNextButtonLabel("Finish");
 				CameraReset(); 
 			}
 			break;
@@ -1026,7 +1018,7 @@ void albaOpImporterDicom::CreateSliders()
 		m_LoadPage->RemoveGuiLowerLeft(m_LoadGuiLeft);
 		delete m_LoadGuiLeft;
 		m_LoadGuiLeft = new albaGUI(this);
-		m_SliceScannerLoadPage=m_LoadGuiLeft->Slider(ID_SCAN_SLICE,"Slice #",&m_CurrentSlice,0, numOfSlices -1,"",true);
+		m_LoadGuiLeft->Slider(ID_SCAN_SLICE,"Slice #",&m_CurrentSlice,0, numOfSlices -1,"",true);
 		m_LoadGuiLeft->Enable(ID_SCAN_SLICE, numOfSlices > 1);
 		if (cardiacImageNum > 1)
 			m_LoadGuiLeft->Slider(ID_SCAN_TIME, "Time ", &m_CurrentTime, 0, cardiacImageNum);
@@ -1041,7 +1033,7 @@ void albaOpImporterDicom::CreateSliders()
 		m_CropPage->RemoveGuiLowerLeft(m_CropGuiLeft);
 		delete m_CropGuiLeft;
 		m_CropGuiLeft = new albaGUI(this);
-		m_SliceScannerCropPage=m_CropGuiLeft->Slider(ID_SCAN_SLICE,"Slice #",&m_CurrentSlice,0, numOfSlices -1,"",true);
+		m_CropGuiLeft->Slider(ID_SCAN_SLICE,"Slice #",&m_CurrentSlice,0, numOfSlices -1,"",true);
 		m_CropGuiLeft->Enable(ID_SCAN_SLICE, numOfSlices > 1);
 		if (cardiacImageNum > 1)
 			m_CropGuiLeft->Slider(ID_SCAN_TIME, "Time ", &m_CurrentTime, 0, cardiacImageNum);
@@ -1365,8 +1357,7 @@ void albaOpImporterDicom::OnWizardChangePage( albaEvent * e )
 		GetPositionalEventRouter()->PopTool(m_DicomTool);
 
 		//TODO RESTORE THIS
-		wxWindow* NextButton = m_Wizard->FindWindowById(wxID_FORWARD);
-		NextButton->SetLabel("Crop >");
+		m_Wizard->SetNextButtonLabel("Crop >");
 	}
 	
 	CameraReset();
@@ -1404,10 +1395,8 @@ void albaOpImporterDicom::OnChangeSlice()
 	}
 	if (m_CropPage)
 	{
-		m_SliceScannerLoadPage->SetValue(m_CurrentSlice);
-		m_SliceScannerLoadPage->Update();
-		m_SliceScannerCropPage->SetValue(m_CurrentSlice);
-		m_SliceScannerCropPage->Update();
+		m_LoadGuiLeft->Update();
+		m_CropGuiLeft->Update();
 	}
 
 	CameraUpdate();

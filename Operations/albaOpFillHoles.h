@@ -27,7 +27,6 @@
 // forward references :
 //----------------------------------------------------------------------------
 
-class albaGUIButton;
 class albaGUIDialog;
 class albaRWI;
 class albaView;
@@ -86,7 +85,6 @@ protected:
     ID_SMOOTH,
     ID_SMOOTH_TYPE,
     ID_SMOOTH_STEPS,
-    ID_DIAMETER_LABEL,
     ID_DIAMETER,
     ID_UNDO,
   };
@@ -138,13 +136,7 @@ protected:
 
 	double	m_Diameter;
 
-	albaGUIButton  *m_ButtonOk;
-	albaGUIButton  *m_ButtonFill;
-  albaGUIButton  *m_ButtonUndo;
-
-  //GUI controls
-  wxComboBox* m_SmoothTypeCtrl; 
-  wxTextCtrl* m_SmoothingStepsCtrl;
+	albaGUI *m_DialogGui; ///< controls of the dialog, below the view
 
   std::vector<vtkPolyData*> m_VTKResult;
 };
