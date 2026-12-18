@@ -189,6 +189,9 @@ public:
 
   /** String entry widget. */
   void String(int id,albaString label,albaString *var, albaString tooltip = "", bool multiline = false, bool password = false, bool interactive = false, double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+
+  /** Read-only string widget: shows var, the user cannot change it. */
+  void ReadOnlyString(int id, albaString label, albaString *var, bool multiline = false, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
   
   /** Integer entry widget. */
   void Integer(int id,albaString label,int *var, int min = MININT, int max = MAXINT, albaString tooltip = "", bool labelAlwaysEnable = false, double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);

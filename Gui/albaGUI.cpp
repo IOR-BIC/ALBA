@@ -1090,6 +1090,14 @@ void albaGUI::String(int id, wxString label, wxString* var, wxString tooltip, bo
 	}
 }
 //----------------------------------------------------------------------------
+void albaGUI::ReadOnlyString(int id, albaString label, albaString *var, bool multiline, GUI_WIDTH_MODE widthMode)
+{
+	long entryStyle = m_EntryStyle;
+	m_EntryStyle |= wxTE_READONLY;
+	String(id, label, var, "", multiline, false, false, 1.0, widthMode);
+	m_EntryStyle = entryStyle;
+}
+//----------------------------------------------------------------------------
 void albaGUI::String(int id, albaString label, albaString *var, albaString tooltip, bool multiline, bool password, bool interactive, double customSizer, GUI_WIDTH_MODE widthMode)
 {
 	int lh = LH;
