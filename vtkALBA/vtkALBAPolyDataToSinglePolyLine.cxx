@@ -62,7 +62,20 @@ int vtkALBAPolyDataToSinglePolyLine::RequestData( vtkInformation *vtkNotUsed(req
 
 	int numLines = input->GetNumberOfLines();
   if(numLines == 0) return 1;
-	int numPts = numLines+1;
+
+	// the points are taken in index order; the lines may be segments or polyline cells:
+	// a closed loop has as many edges as points and repeats the first point at the end
+	vtkIdType numEdges = 0;
+	vtkIdType npts;
+	const vtkIdType *pts;
+	vtkCellArray *inLines = input->GetLines();
+	for (inLines->InitTraversal(); inLines->GetNextCell(npts, pts);)
+		numEdges += npts > 1 ? npts - 1 : 0;
+
+	int numInPts = InPts->GetNumberOfPoints();
+	bool closed = numInPts > 2 && numEdges >= numInPts;
+	int numPts = closed ? numInPts + 1 : numInPts;
+	numLines = numPts - 1;
 	double /*x[3],*/ tc[3]/*, v[3]*/;
 	int i/*, j*/;
 
@@ -91,8 +104,7 @@ int vtkALBAPolyDataToSinglePolyLine::RequestData( vtkInformation *vtkNotUsed(req
 	for (i=0; i<numPts; i++) 
 	{
 		double Point1[3];
-		// a closed polyline has as many lines as points: the last point is the first one again
-		InPts->GetPoint(i % InPts->GetNumberOfPoints(),Point1);
+		InPts->GetPoint(i % numInPts,Point1);
 		tc[0] = ((double)i/numLines);//this may be wrong...
 		newPoints->InsertPoint(i,Point1);
 		newTCoords->InsertTuple(i,tc);

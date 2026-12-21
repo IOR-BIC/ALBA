@@ -88,3 +88,74 @@ void vtkALBAPolyDataToSinglePolyLineTest::TestConversion()
                    pO[2] == pR[2]);
   }
 }
+
+//----------------------------------------------------------------------------
+void vtkALBAPolyDataToSinglePolyLineTest::TestSinglePolylineCell()
+{
+	// a single polyline cell of 5 points gives the same 5 points
+	vtkALBASmartPointer<vtkPolyData> poly;
+	vtkALBASmartPointer<vtkPoints> points;
+	vtkALBASmartPointer<vtkCellArray> cells;
+	cells->InsertNextCell(5);
+	for (int i = 0; i < 5; i++)
+	{
+		points->InsertNextPoint(i, 2 * i, 0);
+		cells->InsertCellPoint(i);
+	}
+	poly->SetPoints(points);
+	poly->SetLines(cells);
+
+	vtkALBASmartPointer<vtkALBAPolyDataToSinglePolyLine> filter;
+	filter->SetInputData(poly);
+	filter->Update();
+
+	vtkPolyData *result = filter->GetOutput();
+	CPPUNIT_ASSERT(result->GetNumberOfCells() == 1);
+	CPPUNIT_ASSERT(result->GetNumberOfPoints() == 5);
+	for (int i = 0; i < 5; i++)
+		CPPUNIT_ASSERT(result->GetPoint(i)[0] == i && result->GetPoint(i)[1] == 2 * i);
+}
+
+//----------------------------------------------------------------------------
+void vtkALBAPolyDataToSinglePolyLineTest::TestClosedLoop()
+{
+	// a loop of 4 segments on 4 points, and the same loop as a single closed polyline cell
+	for (int singleCell = 0; singleCell < 2; singleCell++)
+	{
+		vtkALBASmartPointer<vtkPolyData> poly;
+		vtkALBASmartPointer<vtkPoints> points;
+		vtkALBASmartPointer<vtkCellArray> cells;
+		double square[4][3] = { { 0, 0, 0 }, { 1, 0, 0 }, { 1, 1, 0 }, { 0, 1, 0 } };
+
+		for (int i = 0; i < 4; i++)
+		{
+			points->InsertNextPoint(square[i]);
+			if (!singleCell)
+			{
+				vtkIdType pointId[2] = { i, (i + 1) % 4 };
+				cells->InsertNextCell(2, pointId);
+			}
+		}
+		if (singleCell)
+		{
+			vtkIdType pointId[5] = { 0, 1, 2, 3, 0 };
+			cells->InsertNextCell(5, pointId);
+		}
+		poly->SetPoints(points);
+		poly->SetLines(cells);
+
+		vtkALBASmartPointer<vtkALBAPolyDataToSinglePolyLine> filter;
+		filter->SetInputData(poly);
+		filter->Update();
+
+		// the output repeats the first point at the end
+		vtkPolyData *result = filter->GetOutput();
+		CPPUNIT_ASSERT(result->GetNumberOfCells() == 1);
+		CPPUNIT_ASSERT(result->GetNumberOfPoints() == 5);
+		for (int i = 0; i < 5; i++)
+		{
+			double *p = result->GetPoint(i);
+			CPPUNIT_ASSERT(p[0] == square[i % 4][0] && p[1] == square[i % 4][1]);
+		}
+	}
+}

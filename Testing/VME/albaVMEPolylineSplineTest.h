@@ -28,6 +28,7 @@ class albaVMEPolylineSplineTest : public albaTest
 	CPPUNIT_TEST( TestSplineAttributes );
 	CPPUNIT_TEST( TestOrderByAxisAttributes );
 	CPPUNIT_TEST( TestClosedSpline );
+	CPPUNIT_TEST( TestSplineTension );
 	CPPUNIT_TEST_SUITE_END();
 
 protected:
@@ -35,6 +36,7 @@ protected:
 	void TestSplineAttributes();
 	void TestOrderByAxisAttributes();
 	void TestClosedSpline();
+	void TestSplineTension();
 
 	/** Straight polyline of numPoints points along -X, with a point scalar equal to the point id and a cell scalar equal to 10 * cell id */
 	void CreatePolylineWithAttributes(vtkPolyData *data, int numPoints);

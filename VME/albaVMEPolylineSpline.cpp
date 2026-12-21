@@ -35,7 +35,7 @@
 #include "vtkALBASmartPointer.h"
 #include "vtkALBADataPipe.h"
 #include "vtkPolyData.h"
-#include "vtkCardinalSpline.h"
+#include "vtkKochanekSpline.h"
 #include "vtkPoints.h"
 #include "vtkTransform.h"
 #include "vtkCellArray.h"
@@ -45,6 +45,7 @@
 #include "vtkTransformPolyDataFilter.h"
 
 #include "vtkMath.h"
+#include <vector>
 
 #include <assert.h>
 #include "albaVMELandmarkCloud.h"
@@ -74,20 +75,17 @@ albaVMEPolylineSpline::albaVMEPolylineSpline()
 	vtkNEW(m_Polyline);
   dpipe->SetInput(m_Polyline);
 
-	m_PointsSplined = NULL;
-	vtkNEW(m_PointsSplined);
-
-	m_SplineCoefficient = 100;
+	m_SplineCoefficient = 50;
   m_OrderByAxisMode   = AXIS_NONE;
 
 	m_ClosePolyline = false;
+	m_SplineTension = 0;
   //m_MinimumSpacing = 0.;
 }
 //-------------------------------------------------------------------------
 albaVMEPolylineSpline::~albaVMEPolylineSpline()
 {
   vtkDEL(m_Polyline);
-	vtkDEL(m_PointsSplined);
   albaDEL(m_Transform);
   SetOutput(NULL);
 }
@@ -114,6 +112,7 @@ int albaVMEPolylineSpline::DeepCopy(albaVME *a)
     m_SplineCoefficient = splinePolyline->m_SplineCoefficient;
     m_OrderByAxisMode = splinePolyline->m_OrderByAxisMode;
     m_ClosePolyline = splinePolyline->m_ClosePolyline;
+    m_SplineTension = splinePolyline->m_SplineTension;
 
     return ALBA_OK;
   }  
@@ -130,6 +129,7 @@ bool albaVMEPolylineSpline::Equals(albaVME *vme)
           GetPolylineLink() == ((albaVMEPolylineSpline *)vme)->GetPolylineLink() && \
           m_OrderByAxisMode == ((albaVMEPolylineSpline *)vme)->m_OrderByAxisMode &&
           m_ClosePolyline == ((albaVMEPolylineSpline *)vme)->m_ClosePolyline &&
+          m_SplineTension == ((albaVMEPolylineSpline *)vme)->m_SplineTension &&
           m_SplineCoefficient == ((albaVMEPolylineSpline *)vme)->m_SplineCoefficient;
 
   }
@@ -233,9 +233,7 @@ void albaVMEPolylineSpline::InternalUpdate() //Multi
 	}
 	
 
-  this->SplinePolyline(poly); // generate a "splined" polyline 
-
-  this->OrderPolyline(poly); // create orderer sequence of points and cells
+  this->SplinePolyline(poly); // generate the "splined" polyline, as a single polyline cell
 
   m_Polyline->DeepCopy(poly);
 
@@ -252,7 +250,9 @@ int albaVMEPolylineSpline::InternalStore(albaStorageElement *parent)
 	{
 		if (parent->StoreMatrix("Transform", &m_Transform->GetMatrix()) == ALBA_OK &&
 			parent->StoreInteger("AxisReorder", m_OrderByAxisMode) == ALBA_OK &&
-			parent->StoreInteger("ClosePolyline", m_ClosePolyline) == ALBA_OK)
+			parent->StoreInteger("ClosePolyline", m_ClosePolyline) == ALBA_OK &&
+			parent->StoreInteger("SplineDensity", m_SplineCoefficient) == ALBA_OK &&
+			parent->StoreDouble("SplineTension", m_SplineTension) == ALBA_OK)
 			return ALBA_OK;
 	}
   return ALBA_ERROR;
@@ -267,6 +267,9 @@ int albaVMEPolylineSpline::InternalRestore(albaStorageElement *node)
     {
 			node->RestoreInteger("AxisReorder", m_OrderByAxisMode);
 			node->RestoreInteger("ClosePolyline", m_ClosePolyline);
+			// missing in files saved before they existed: the defaults are kept
+			node->RestoreInteger("SplineDensity", m_SplineCoefficient);
+			node->RestoreDouble("SplineTension", m_SplineTension);
       m_Transform->SetMatrix(matrix);
 			GetViewManager()->CameraUpdate();
       return ALBA_OK;
@@ -314,12 +317,13 @@ albaGUI* albaVMEPolylineSpline::CreateGui()
   m_Gui->SetListener(this);
   m_Gui->Divider();
 
-	m_Gui->Integer(ID_NUMBER_NODES,"Degree",&m_SplineCoefficient);
-
 	albaVME *polyline_vme = GetPolylineLink();
   m_PolylineLinkName = polyline_vme ? polyline_vme->GetName() : "none";
   m_Gui->Button(ID_LINK_POLYLINE,&m_PolylineLinkName,"Polyline / Landmark Cloud", "Select the Polyline or Landmark Cloud to create the Spline");
 	m_Gui->Bool(ID_CLOSE_POLYLINE, "Close Polyline", &m_ClosePolyline, 1);
+	m_Gui->Label("Spline:");
+	m_Gui->Slider(ID_NUMBER_NODES, "Density", &m_SplineCoefficient, 5, 100, "Average number of points of the spline for each segment of the source, the points are equally spaced along the spline");
+	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Tension", &m_SplineTension, -1, 1, "How tight the curve is: 1 gives almost straight segments, -1 a looser and rounder curve");
 	m_Gui->Update();
 	//this->InternalUpdate();
 
@@ -350,6 +354,7 @@ void albaVMEPolylineSpline::OnEvent(albaEventBase *alba_event)
       }
       break;
 			case ID_CLOSE_POLYLINE:
+			case ID_SPLINE_PARAMETERS:
 			case ID_NUMBER_NODES:
 				{
 					InternalUpdate();
@@ -385,26 +390,8 @@ void albaVMEPolylineSpline::OrderPolyline(vtkPolyData *polyline)
     }
   }
 
-	// a closed polyline has a last segment back to the first point
-	if (m_ClosePolyline && polyline->GetNumberOfPoints() > 2)
-	{
-		pointId[0] = polyline->GetNumberOfPoints() - 1;
-		pointId[1] = 0;
-		cellArray->InsertNextCell(2, pointId);
-	}
-
   polyline->SetLines(cellArray);
   polyline->Modified();
-}
-
-//-------------------------------------------------------------------------
-// First point of the source segment that contains the spline parameter t,
-// on a closed polyline the segment after the last point goes back to the first one
-static vtkIdType SourceSegment(double t, vtkIdType numPts, bool closed)
-{
-	vtkIdType p1 = (vtkIdType)t;
-	vtkIdType last = closed ? numPts - 1 : numPts - 2;
-	return p1 < last ? p1 : last;
 }
 
 //-------------------------------------------------------------------------
@@ -422,87 +409,129 @@ static void CopyEdgeCellData(vtkPolyData *polyline, vtkIdType p1, vtkIdType p2, 
 			return;
 		}
 
-	// the closing segment of an open source polyline: data of a cell of the first point
-	if (cellIds->GetNumberOfIds() > 0)
-		toData->CopyData(polyline->GetCellData(), cellIds->GetId(0), toId);
-	else
-		toData->NullData(toId);
+	toData->NullData(toId);
 }
 
 //-------------------------------------------------------------------------
 void albaVMEPolylineSpline::SplinePolyline(vtkPolyData *polyline)
 {
-  // ALGORITHM
-  m_PointsSplined->Reset();
-
-  //cleaned point list
-  vtkALBASmartPointer<vtkPoints> pts;
-
-  pts->DeepCopy(polyline->GetPoints());
-
-  /*vtkALBASmartPointer<vtkCellArray> lineCells;
-  lineCells->InsertNextCell(pts->GetNumberOfPoints());
-  for (int i = 0; i < pts->GetNumberOfPoints(); i ++)
-  lineCells->InsertCellPoint(i);      */ 
-
-
-  vtkALBASmartPointer<vtkCardinalSpline> splineX;
-  vtkALBASmartPointer<vtkCardinalSpline> splineY;
-  vtkALBASmartPointer<vtkCardinalSpline> splineZ;
-
-  for(int i=0 ; i<pts->GetNumberOfPoints(); i++)
-  {
-    //albaLogMessage(albaString::Format("old %d : %f %f %f", i, pts->GetPoint(i)[0],pts->GetPoint(i)[1],pts->GetPoint(i)[2] ));
-    splineX->AddPoint(i, pts->GetPoint(i)[0]);
-    splineY->AddPoint(i, pts->GetPoint(i)[1]);
-    splineZ->AddPoint(i, pts->GetPoint(i)[2]);
-  }
-
-	vtkIdType numPts = pts->GetNumberOfPoints();
-	vtkIdType numSplined = numPts * m_SplineCoefficient;
-
-	// a closed spline runs from the last point back to the first one (parameter numPts),
-	// that point is not repeated: OrderPolyline adds the closing segment
+	vtkPoints *pts = polyline->GetPoints();
+	vtkIdType numPts = pts ? pts->GetNumberOfPoints() : 0;
 	bool closed = m_ClosePolyline && numPts > 2;
-	splineX->SetClosed(closed);
-	splineY->SetClosed(closed);
-	splineZ->SetClosed(closed);
-	double step = closed ? (double)numPts / numSplined : (numPts - 1.0) / (numSplined - 1.0);
-	vtkIdType numSegments = closed ? numSplined : numSplined - 1;
+	vtkIdType numSegments = numPts < 2 ? 0 : (closed ? numPts : numPts - 1);
+	int density = m_SplineCoefficient > 0 ? m_SplineCoefficient : 1;
 
-	// the attributes of the source polyline are interpolated on the splined points,
-	// the splined segment i (points i, i+1) takes the data of the source cell that contains its middle
+	// centripetal parametrization: the parameter interval of a segment is the square root of its length,
+	// on a closed spline param[numPts] is the first point again
+	std::vector<double> param(numPts + 1, 0.0);
+	for (vtkIdType k = 1; k <= numSegments; k++)
+	{
+		double p0[3], p1[3];
+		pts->GetPoint(k - 1, p0);
+		pts->GetPoint(k % numPts, p1);
+		double interval = sqrt(sqrt(vtkMath::Distance2BetweenPoints(p0, p1)));
+		param[k] = param[k - 1] + (interval > 1e-6 ? interval : 1e-6); // coincident points
+	}
+
+	vtkALBASmartPointer<vtkKochanekSpline> splineX;
+	vtkALBASmartPointer<vtkKochanekSpline> splineY;
+	vtkALBASmartPointer<vtkKochanekSpline> splineZ;
+	vtkKochanekSpline *splines[3] = { splineX, splineY, splineZ };
+	for (int c = 0; c < 3; c++)
+	{
+		splines[c]->SetClosed(closed);
+		splines[c]->SetDefaultTension(m_SplineTension);
+		if (closed)
+			splines[c]->SetParametricRange(param[0], param[numPts]);
+
+		for (vtkIdType k = 0; k < numPts; k++)
+			splines[c]->AddPoint(param[k], pts->GetPoint(k)[c]);
+	}
+
+	// arc length of the spline, measured on a fine sampling of each segment
+	int fineSteps = 4 * density;
+	vtkIdType numFine = numSegments * fineSteps + 1;
+	std::vector<double> fineLength(numFine, 0.0);
+	double previous[3], current[3];
+	for (vtkIdType f = 0; f < numFine && numSegments > 0; f++)
+	{
+		vtkIdType k = f / fineSteps < numSegments ? f / fineSteps : numSegments - 1;
+		double t = param[k] + (param[k + 1] - param[k]) * (f - k * fineSteps) / fineSteps;
+		current[0] = splineX->Evaluate(t); current[1] = splineY->Evaluate(t); current[2] = splineZ->Evaluate(t);
+		if (f > 0)
+			fineLength[f] = fineLength[f - 1] + sqrt(vtkMath::Distance2BetweenPoints(previous, current));
+		previous[0] = current[0]; previous[1] = current[1]; previous[2] = current[2];
+	}
+	double length = numSegments > 0 ? fineLength[numFine - 1] : 0;
+
+	// the points are spaced at a constant length along the spline, "density" points per segment on average.
+	// An open spline starts and ends on the source end points, a closed one goes back to the first point
+	// without repeating it. The point data are interpolated on the source segment of each point.
+	// A source with less than 2 points, or of null length, is kept as it is.
+	bool resample = numSegments > 0 && length > 0;
+	vtkIdType numSplined = resample ? numSegments * density + (closed ? 0 : 1) : numPts;
+	double stepLength = resample ? length / (closed ? numSplined : numSplined - 1) : 0;
+
+	// new points at every call: the output must not share them with a previous one
+	vtkALBASmartPointer<vtkPoints> splinedPoints;
 	vtkALBASmartPointer<vtkPointData> pointData;
-	vtkALBASmartPointer<vtkCellData> cellData;
 	pointData->InterpolateAllocate(polyline->GetPointData(), numSplined);
-	cellData->CopyAllocate(polyline->GetCellData(), numSegments > 0 ? numSegments : 0);
-	polyline->BuildLinks();
 
-  for(vtkIdType i=0 ; i<numSplined; i++)
-  {
-    double t = step * i;
-    m_PointsSplined->InsertPoint(i , splineX->Evaluate(t), splineY->Evaluate(t), splineZ->Evaluate(t));
+	// the output is a single polyline cell, so that the filters working by cell (e.g. tubes) see one continuous line
+	vtkALBASmartPointer<vtkCellArray> lines;
+	if (numSplined > 0)
+		lines->InsertNextCell(resample && closed ? numSplined + 1 : numSplined);
 
-		if (numPts > 1)
+	vtkIdType f = 0;
+	for (vtkIdType id = 0; id < numSplined; id++)
+	{
+		if (!resample)
 		{
-			vtkIdType p1 = SourceSegment(t, numPts, closed);
-			pointData->InterpolateEdge(polyline->GetPointData(), i, p1, (p1 + 1) % numPts, t - p1);
-
-			if (i < numSegments)
-			{
-				p1 = SourceSegment(step * (i + 0.5), numPts, closed);
-				CopyEdgeCellData(polyline, p1, (p1 + 1) % numPts, cellData, i);
-			}
+			splinedPoints->InsertPoint(id, pts->GetPoint(id));
+			pointData->CopyData(polyline->GetPointData(), id, id);
 		}
-  }
+		else
+		{
+			// fine step that contains the arc length of this point, then the parameter by linear interpolation in it
+			double s = (!closed && id == numSplined - 1) ? length : stepLength * id;
+			while (f < numFine - 2 && fineLength[f + 1] < s)
+				f++;
+			double stepFraction = fineLength[f + 1] > fineLength[f] ? (s - fineLength[f]) / (fineLength[f + 1] - fineLength[f]) : 0;
+			stepFraction = stepFraction < 0 ? 0 : (stepFraction > 1 ? 1 : stepFraction);
+
+			vtkIdType k = f / fineSteps < numSegments ? f / fineSteps : numSegments - 1;
+			double weight = (f - k * fineSteps + stepFraction) / fineSteps;
+			double t = param[k] + (param[k + 1] - param[k]) * weight;
+
+			splinedPoints->InsertPoint(id, splineX->Evaluate(t), splineY->Evaluate(t), splineZ->Evaluate(t));
+			pointData->InterpolateEdge(polyline->GetPointData(), id, k, (k + 1) % numPts, weight);
+		}
+		lines->InsertCellPoint(id);
+	}
+
+	if (resample && closed)
+		lines->InsertCellPoint(0);
 
   /*if(m_MinimumSpacing != 0.)
     OptimizeMinimumSpacingSpline();*/
 
-	polyline->DeleteLinks();
-  polyline->SetPoints(m_PointsSplined);
+	// the cell data are kept only for a source made of one cell, the only case that matches the output cell
+	vtkALBASmartPointer<vtkCellData> cellData;
+	if (polyline->GetNumberOfCells() == 1)
+	{
+		cellData->CopyAllocate(polyline->GetCellData(), 1);
+		vtkIdType firstCell = 0;
+		cellData->CopyData(polyline->GetCellData(), firstCell, firstCell);
+	}
+
+  polyline->SetPoints(splinedPoints);
+	polyline->SetVerts(NULL);
+	polyline->SetLines(lines);
+	polyline->SetPolys(NULL);
+	polyline->SetStrips(NULL);
 	polyline->GetPointData()->ShallowCopy(pointData);
 	polyline->GetCellData()->ShallowCopy(cellData);
+	polyline->Modified();
 }
 
 /*/-------------------------------------------------------------------------
