@@ -173,9 +173,8 @@ protected:
 	double m_SphereRadius;
 	double m_TubeResolution;
 	double m_SphereResolution;
-	double m_SplineBias;
-	double m_SplineContinuty;
 	double m_SplineTension;
+	int m_SplineDensity; ///< average number of points for each segment of the spline
 
   double m_Opacity;
 

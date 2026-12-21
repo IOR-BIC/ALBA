@@ -26,6 +26,8 @@ class vtkALBAPolyDataToSinglePolyLineTest : public albaTest
     CPPUNIT_TEST_SUITE( vtkALBAPolyDataToSinglePolyLineTest );
     CPPUNIT_TEST( TestFixture );
     CPPUNIT_TEST( TestConversion );
+    CPPUNIT_TEST( TestSinglePolylineCell );
+    CPPUNIT_TEST( TestClosedLoop );
     CPPUNIT_TEST_SUITE_END();
 
   protected:
@@ -33,6 +35,8 @@ class vtkALBAPolyDataToSinglePolyLineTest : public albaTest
     void Test();
     void TestFixture();
     void TestConversion();
+    void TestSinglePolylineCell();
+    void TestClosedLoop();
 
 };
 

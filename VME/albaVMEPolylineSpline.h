@@ -94,7 +94,7 @@ public:
   /** Get links for the Polyline*/
 	albaVME *GetPolylineLink();
 
-  /** Order the points and cell in polydata*/
+  /** Replaces the points of polyline with the spline through them (centripetal Kochanek spline), as a single polyline cell closed if ClosePolyline is set. The points are spaced at a constant length along the spline, GetSplineCoefficient() points per source segment on average, and their point data are interpolated. */
   void SplinePolyline(vtkPolyData *polyline);
 
   /** Order the points and cell in polydata*/
@@ -114,6 +114,7 @@ public:
     ID_LINK_POLYLINE = Superclass::ID_LAST,
 		ID_NUMBER_NODES,
 		ID_CLOSE_POLYLINE,
+		ID_SPLINE_PARAMETERS,
     ID_LAST
   };
 
@@ -122,11 +123,19 @@ public:
 	/** Precess events coming from other objects */ 
   virtual void OnEvent(albaEventBase *alba_event);
 
-  /** Get Coefficient used for calculated number of points*/ 
+  /** Average number of points of the spline for each segment of the source ("Density" in the GUI, from 5 to 100, 50 by default)*/ 
   int GetSplineCoefficient(){return m_SplineCoefficient;}
   void SetSplineCoefficient(int coeff){m_SplineCoefficient = coeff;}
 
   void SetOrderByAxisFlag(int axis){m_OrderByAxisMode = axis;};
+
+  /** Close the spline with a segment from the last point back to the first one*/
+  int GetClosePolyline(){return m_ClosePolyline;}
+  void SetClosePolyline(int close){m_ClosePolyline = close;}
+
+  /** Tension of the Kochanek spline, from -1 (looser) to 1 (tighter), 0 by default: Catmull-Rom spline (bias and continuity are always 0)*/
+  void SetSplineTension(double tension){m_SplineTension = tension;}
+  double GetSplineTension(){return m_SplineTension;}
  
   // obsolete function
   //void SetMinimumSpacingOptimization(double spacing){m_MinimumSpacing = spacing;}
@@ -152,7 +161,6 @@ protected:
   albaTransform*     m_Transform; ///< pose matrix for the spline 
 
   vtkPolyData				*m_Polyline;
-	vtkPoints					*m_PointsSplined;
 
 	int								m_SplineCoefficient;
   //double            m_MinimumSpacing;
@@ -160,6 +168,9 @@ protected:
 	albaString					m_PolylineLinkName;
   int               m_OrderByAxisMode;
 	int							m_ClosePolyline;
+
+	// tension of the Kochanek spline, from -1 to 1
+	double m_SplineTension;
 
 private:
   albaVMEPolylineSpline(const albaVMEPolylineSpline&); // Not implemented

@@ -70,6 +70,20 @@
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaPipePolyline);
+
+//----------------------------------------------------------------------------
+// Subdivisions of each polyline cell for vtkSplineFilter: "density" points for each segment, on average
+static int SplineSubdivisions(vtkPolyData *data, int density)
+{
+	vtkIdType numSegments = 0, numCells = 0, npts;
+	const vtkIdType *pts;
+	vtkCellArray *lines = data->GetLines();
+	for (lines->InitTraversal(); lines->GetNextCell(npts, pts); numCells++)
+		numSegments += npts > 1 ? npts - 1 : 0;
+
+	int subdivisions = numCells > 0 ? (int)(density * (double)numSegments / numCells + 0.5) : density;
+	return subdivisions > 0 ? subdivisions : 1;
+}
 //----------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------
@@ -97,7 +111,8 @@ albaPipePolyline::albaPipePolyline()
 	m_SplineFilter		= NULL;
 	
   m_SplineMode      = -1;
-	m_SplineBias = m_SplineContinuty = m_SplineTension = 0;
+	m_SplineTension = 0;
+	m_SplineDensity = 50;
 }
 //----------------------------------------------------------------------------
 void albaPipePolyline::Create(albaSceneNode *n)
@@ -138,8 +153,7 @@ void albaPipePolyline::Create(albaSceneNode *n)
 
 	vtkALBASmartPointer<vtkKochanekSpline> spline;
 	vtkNEW(m_SplineFilter);
-	m_SplineFilter->SetSubdivideToLength();
-	m_SplineFilter->SetLength(5.0);
+	m_SplineFilter->SetSubdivideToSpecified();
 	m_SplineFilter->SetInputConnection(port);
 	m_SplineFilter->SetSpline(spline);
 	m_SplineFilter->Update();
@@ -261,9 +275,8 @@ albaGUI *albaPipePolyline::CreateGui()
 	
 	m_Gui->Divider(2);
 	m_Gui->Label("Spline:");
-	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Bias", &m_SplineBias, -1, 1);
-	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Continuity", &m_SplineContinuty, -1, 1);
-	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Tension", &m_SplineTension, -1, 1);
+	m_Gui->Slider(ID_SPLINE_PARAMETERS, "Density", &m_SplineDensity, 5, 100, "Average number of points of the spline for each segment, the points are equally spaced along the spline");
+	m_Gui->FloatSlider(ID_SPLINE_PARAMETERS, "Tension", &m_SplineTension, -1, 1, "How tight the curve is: 1 gives almost straight segments, -1 a looser and rounder curve");
 	m_Gui->Divider(2);
 
 	EnableDisableGui();
@@ -387,9 +400,7 @@ void albaPipePolyline::OnEvent(albaEventBase *alba_event)
 		case ID_SPLINE_PARAMETERS:
 		{
 			vtkKochanekSpline *spline = (vtkKochanekSpline *)m_SplineFilter->GetSpline();
-			spline->SetDefaultBias(m_SplineBias);
 			spline->SetDefaultTension(m_SplineTension);
-			spline->SetDefaultContinuity(m_SplineContinuty);
 			m_SplineFilter->SetSpline(spline);
 			m_SplineFilter->Modified();
 			m_SplineFilter->Update();
@@ -434,7 +445,10 @@ void albaPipePolyline::UpdateProperty(bool fromTag)
 		m_AppendPolyData->RemoveAllInputs();
 
 		if (m_SplineMode == true)
+		{
+			m_SplineFilter->SetNumberOfSubdivisions(SplineSubdivisions(data, m_SplineDensity));
 			port = m_SplineFilter->GetOutputPort();
+		}
 
 		if (m_Representation == TUBES)
 		{
@@ -447,7 +461,7 @@ void albaPipePolyline::UpdateProperty(bool fromTag)
 			m_AppendPolyData->AddInputConnection(port);
 		}
 
-		if (m_ShowSpheres)
+		if (m_ShowSpheres || m_Representation == SPHERES)
 		{
 			m_Glyph->Update();
 			m_Glyph->Modified();
