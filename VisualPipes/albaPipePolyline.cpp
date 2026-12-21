@@ -447,7 +447,7 @@ void albaPipePolyline::UpdateProperty(bool fromTag)
 			m_AppendPolyData->AddInputConnection(port);
 		}
 
-		if (m_ShowSpheres)
+		if (m_ShowSpheres || m_Representation == SPHERES)
 		{
 			m_Glyph->Update();
 			m_Glyph->Modified();
