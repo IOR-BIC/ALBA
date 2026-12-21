@@ -113,6 +113,7 @@ int albaVMEPolylineSpline::DeepCopy(albaVME *a)
     }
     m_SplineCoefficient = splinePolyline->m_SplineCoefficient;
     m_OrderByAxisMode = splinePolyline->m_OrderByAxisMode;
+    m_ClosePolyline = splinePolyline->m_ClosePolyline;
 
     return ALBA_OK;
   }  
@@ -128,6 +129,7 @@ bool albaVMEPolylineSpline::Equals(albaVME *vme)
     ret = m_Transform->GetMatrix() == ((albaVMEPolylineSpline *)vme)->m_Transform->GetMatrix() && \
           GetPolylineLink() == ((albaVMEPolylineSpline *)vme)->GetPolylineLink() && \
           m_OrderByAxisMode == ((albaVMEPolylineSpline *)vme)->m_OrderByAxisMode &&
+          m_ClosePolyline == ((albaVMEPolylineSpline *)vme)->m_ClosePolyline &&
           m_SplineCoefficient == ((albaVMEPolylineSpline *)vme)->m_SplineCoefficient;
 
   }
@@ -215,17 +217,6 @@ void albaVMEPolylineSpline::InternalUpdate() //Multi
 				pointId[1] = i;
 				in_cells->InsertNextCell(2, pointId);
 			}
-		}
-
-		if (m_ClosePolyline)
-		{
-			double point[3], rot[3];
-			vmeLC->GetChild(0)->GetOutput()->GetPose(point, rot);
-			in_points->InsertNextPoint(point);
-
-				pointId[0] = vmeLC->GetNumberOfChildren() - 1;
-				pointId[1] = 0;
-				in_cells->InsertNextCell(2, pointId);
 		}
 
 		in_points->Modified();
@@ -390,20 +381,30 @@ void albaVMEPolylineSpline::OrderPolyline(vtkPolyData *polyline)
     {             
       pointId[0] = i - 1;
       pointId[1] = i;
-      cellArray->InsertNextCell(2 , pointId);  
+      cellArray->InsertNextCell(2 , pointId);
     }
   }
+
+	// a closed polyline has a last segment back to the first point
+	if (m_ClosePolyline && polyline->GetNumberOfPoints() > 2)
+	{
+		pointId[0] = polyline->GetNumberOfPoints() - 1;
+		pointId[1] = 0;
+		cellArray->InsertNextCell(2, pointId);
+	}
 
   polyline->SetLines(cellArray);
   polyline->Modified();
 }
 
 //-------------------------------------------------------------------------
-// First point of the source segment that contains the spline parameter t
-static vtkIdType SourceSegment(double t, vtkIdType numPts)
+// First point of the source segment that contains the spline parameter t,
+// on a closed polyline the segment after the last point goes back to the first one
+static vtkIdType SourceSegment(double t, vtkIdType numPts, bool closed)
 {
 	vtkIdType p1 = (vtkIdType)t;
-	return p1 < numPts - 1 ? p1 : numPts - 2;
+	vtkIdType last = closed ? numPts - 1 : numPts - 2;
+	return p1 < last ? p1 : last;
 }
 
 //-------------------------------------------------------------------------
@@ -421,7 +422,11 @@ static void CopyEdgeCellData(vtkPolyData *polyline, vtkIdType p1, vtkIdType p2, 
 			return;
 		}
 
-	toData->NullData(toId);
+	// the closing segment of an open source polyline: data of a cell of the first point
+	if (cellIds->GetNumberOfIds() > 0)
+		toData->CopyData(polyline->GetCellData(), cellIds->GetId(0), toId);
+	else
+		toData->NullData(toId);
 }
 
 //-------------------------------------------------------------------------
@@ -456,29 +461,37 @@ void albaVMEPolylineSpline::SplinePolyline(vtkPolyData *polyline)
 	vtkIdType numPts = pts->GetNumberOfPoints();
 	vtkIdType numSplined = numPts * m_SplineCoefficient;
 
+	// a closed spline runs from the last point back to the first one (parameter numPts),
+	// that point is not repeated: OrderPolyline adds the closing segment
+	bool closed = m_ClosePolyline && numPts > 2;
+	splineX->SetClosed(closed);
+	splineY->SetClosed(closed);
+	splineZ->SetClosed(closed);
+	double step = closed ? (double)numPts / numSplined : (numPts - 1.0) / (numSplined - 1.0);
+	vtkIdType numSegments = closed ? numSplined : numSplined - 1;
+
 	// the attributes of the source polyline are interpolated on the splined points,
 	// the splined segment i (points i, i+1) takes the data of the source cell that contains its middle
 	vtkALBASmartPointer<vtkPointData> pointData;
 	vtkALBASmartPointer<vtkCellData> cellData;
 	pointData->InterpolateAllocate(polyline->GetPointData(), numSplined);
-	cellData->CopyAllocate(polyline->GetCellData(), numSplined > 1 ? numSplined - 1 : 0);
+	cellData->CopyAllocate(polyline->GetCellData(), numSegments > 0 ? numSegments : 0);
 	polyline->BuildLinks();
 
   for(vtkIdType i=0 ; i<numSplined; i++)
   {
-    double t;
-    t = ( numPts - 1.0 ) / ( numSplined - 1.0 ) * i;
+    double t = step * i;
     m_PointsSplined->InsertPoint(i , splineX->Evaluate(t), splineY->Evaluate(t), splineZ->Evaluate(t));
 
 		if (numPts > 1)
 		{
-			vtkIdType p1 = SourceSegment(t, numPts);
-			pointData->InterpolateEdge(polyline->GetPointData(), i, p1, p1 + 1, t - p1);
+			vtkIdType p1 = SourceSegment(t, numPts, closed);
+			pointData->InterpolateEdge(polyline->GetPointData(), i, p1, (p1 + 1) % numPts, t - p1);
 
-			if (i < numSplined - 1)
+			if (i < numSegments)
 			{
-				p1 = SourceSegment(( numPts - 1.0 ) / ( numSplined - 1.0 ) * (i + 0.5), numPts);
-				CopyEdgeCellData(polyline, p1, p1 + 1, cellData, i);
+				p1 = SourceSegment(step * (i + 0.5), numPts, closed);
+				CopyEdgeCellData(polyline, p1, (p1 + 1) % numPts, cellData, i);
 			}
 		}
   }

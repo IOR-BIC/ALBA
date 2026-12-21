@@ -91,7 +91,8 @@ int vtkALBAPolyDataToSinglePolyLine::RequestData( vtkInformation *vtkNotUsed(req
 	for (i=0; i<numPts; i++) 
 	{
 		double Point1[3];
-		InPts->GetPoint(i,Point1);
+		// a closed polyline has as many lines as points: the last point is the first one again
+		InPts->GetPoint(i % InPts->GetNumberOfPoints(),Point1);
 		tc[0] = ((double)i/numLines);//this may be wrong...
 		newPoints->InsertPoint(i,Point1);
 		newTCoords->InsertTuple(i,tc);

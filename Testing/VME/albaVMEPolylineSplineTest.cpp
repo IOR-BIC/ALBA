@@ -266,3 +266,65 @@ void albaVMEPolylineSplineTest::TestOrderByAxisAttributes()
 
 	albaDEL(polylineSpline);
 }
+
+//----------------------------------------------------------------------------
+void albaVMEPolylineSplineTest::TestClosedSpline()
+{
+	// square with a point scalar equal to the point id, not closed in the source
+	vtkALBASmartPointer<vtkPolyData> data;
+	vtkALBASmartPointer<vtkPoints> points;
+	vtkALBASmartPointer<vtkCellArray> cells;
+	vtkALBASmartPointer<vtkDoubleArray> pointScalars;
+	pointScalars->SetName("pointValue");
+	double square[4][3] = { { 0, 0, 0 }, { 10, 0, 0 }, { 10, 10, 0 }, { 0, 10, 0 } };
+
+	for (int i = 0; i < 4; i++)
+	{
+		points->InsertNextPoint(square[i]);
+		pointScalars->InsertNextValue(i);
+
+		if (i > 0)
+		{
+			vtkIdType pointId[2] = { i - 1, i };
+			cells->InsertNextCell(2, pointId);
+		}
+	}
+
+	data->SetPoints(points);
+	data->SetLines(cells);
+	data->GetPointData()->SetScalars(pointScalars);
+
+	albaVMEPolylineSpline *polylineSpline;
+	albaNEW(polylineSpline);
+	polylineSpline->SetClosePolyline(true);
+
+	polylineSpline->SplinePolyline(data);
+	polylineSpline->OrderPolyline(data);
+
+	int coefficient = polylineSpline->GetSplineCoefficient();
+	int numSplined = data->GetNumberOfPoints();
+	CPPUNIT_ASSERT(numSplined == 4 * coefficient);
+
+	// one segment per point, the last one back to the first point
+	CPPUNIT_ASSERT(data->GetNumberOfCells() == numSplined);
+	vtkIdType npts;
+	const vtkIdType *pts;
+	data->GetCellPoints(numSplined - 1, npts, pts);
+	CPPUNIT_ASSERT(npts == 2 && pts[0] == numSplined - 1 && pts[1] == 0);
+
+	// the spline passes through the source points, the first one is not repeated
+	for (int i = 0; i < 4; i++)
+	{
+		double *p = data->GetPoint(i * coefficient);
+		CPPUNIT_ASSERT(vtkMath::Distance2BetweenPoints(p, square[i]) < 1e-12);
+	}
+	CPPUNIT_ASSERT(vtkMath::Distance2BetweenPoints(data->GetPoint(numSplined - 1), square[0]) > 1e-6);
+
+	// on the closing segment the point value goes from 3 back to 0
+	vtkDataArray *splinedScalars = data->GetPointData()->GetArray("pointValue");
+	CPPUNIT_ASSERT(splinedScalars->GetNumberOfTuples() == numSplined);
+	double t = 4.0 / numSplined * (numSplined - 1);
+	CPPUNIT_ASSERT(fabs(splinedScalars->GetTuple1(numSplined - 1) - 3 * (4 - t)) < 1e-6);
+
+	albaDEL(polylineSpline);
+}

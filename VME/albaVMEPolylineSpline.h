@@ -127,6 +127,10 @@ public:
   void SetSplineCoefficient(int coeff){m_SplineCoefficient = coeff;}
 
   void SetOrderByAxisFlag(int axis){m_OrderByAxisMode = axis;};
+
+  /** Close the spline with a segment from the last point back to the first one*/
+  int GetClosePolyline(){return m_ClosePolyline;}
+  void SetClosePolyline(int close){m_ClosePolyline = close;}
  
   // obsolete function
   //void SetMinimumSpacingOptimization(double spacing){m_MinimumSpacing = spacing;}
