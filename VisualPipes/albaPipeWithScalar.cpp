@@ -641,8 +641,7 @@ void albaPipeWithScalar::CreateFieldDataControlArrays()
   albaString *tempScalarsPointsName=new albaString[numPointScalars + numCellScalars];
   int count=0;
 
-  int pointArrayNumber;
-  for(pointArrayNumber = 0; pointArrayNumber<numPointScalars; pointArrayNumber++)
+  for(int pointArrayNumber = 0; pointArrayNumber<numPointScalars; pointArrayNumber++)
   {
 		const char *arrayName=pointData->GetArrayName(pointArrayNumber);
     if(arrayName && strcmp(arrayName,"")!=0 && strcmp(arrayName, "normals") != 0 && strcmp(arrayName, "scalars") != 0)
@@ -651,6 +650,8 @@ void albaPipeWithScalar::CreateFieldDataControlArrays()
       tempScalarsPointsName[count-1]=pointData->GetArrayName(pointArrayNumber);
     }
   }
+	// the arrays skipped above must not be counted, the GUI combo is built with m_NumberOfArrays entries
+	int numShownPointArrays = count;
   for(int cellArrayNumber=0;cellArrayNumber<numCellScalars;cellArrayNumber++)
   {
 		const char *arrayName=cellData->GetArrayName(cellArrayNumber);
@@ -666,14 +667,14 @@ void albaPipeWithScalar::CreateFieldDataControlArrays()
   for(int j=0;j<count;j++)
   {
     m_ScalarsVTKName[j]=tempScalarsPointsName[j];
-    if(j<pointArrayNumber)
+    if(j<numShownPointArrays)
       m_ScalarsInComboBoxNames[j]="[POINT] " + tempScalarsPointsName[j];
     else
       m_ScalarsInComboBoxNames[j]="[CELL] " + tempScalarsPointsName[j];
   }
 
-  m_PointCellArraySeparation = numPointScalars;
-	m_NumberOfArrays = numPointScalars + numCellScalars;
+  m_PointCellArraySeparation = numShownPointArrays;
+	m_NumberOfArrays = count;
 
 
   delete []tempScalarsPointsName;
