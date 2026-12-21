@@ -24,8 +24,8 @@
 //----------------------------------------------------------------------------
 
 /**
-  class name :albaWizardSettings 
-  class that manage wizard specific settings
+  class name: albaWizardSettings
+  Settings of the application wizards (albaWizardManager), such as showing the information boxes.
 */
 class ALBA_EXPORT albaWizardSettings : public albaGUISettings
 {

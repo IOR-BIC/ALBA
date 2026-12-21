@@ -248,7 +248,6 @@ SET(GUI_SRCS
   ../Gui/albaGUIContextualMenu.cpp  	../Gui/albaGUIContextualMenu.h
   ../Gui/albaGUIWizard.cpp  				../Gui/albaGUIWizard.h
   ../Gui/albaGUIWizardPage.cpp  			../Gui/albaGUIWizardPage.h
-  ../Gui/albaGUIWizardPageNew.cpp  			../Gui/albaGUIWizardPageNew.h
   ../Gui/albaGUIDicomSettings.cpp  			../Gui/albaGUIDicomSettings.h
   ../Gui/albaGUISettingsAdvanced.cpp  		../Gui/albaGUISettingsAdvanced.h
   ../Gui/albaGUILutHistogramSwatch.cpp  	../Gui/albaGUILutHistogramSwatch.h

@@ -30,7 +30,7 @@ PURPOSE.  See the above copyright notice for more information.
 
 #include "albaOpImporterDicom.h"
 #include "albaGUIListBox.h"
-#include "albaGUIWizardPageNew.h"
+#include "albaGUIWizardPage.h"
 #include "albaGUIValidator.h"
 #include "albaToolDICOMImporter.h"
 #include "albaViewVTK.h"
@@ -262,7 +262,6 @@ void albaOpImporterDicom::OpRun()
 
 		if (OpenDir(path))
 		{
-			GetLogicManager()->SelectView(m_LoadPage->GetView());
 			int wizardResult = RunWizard();
 			OpStop(wizardResult);
 		}
@@ -318,10 +317,6 @@ void albaOpImporterDicom::OpStop(int result)
 {
 	if (m_DicomTool)
 		GetPositionalEventRouter()->PopTool(m_DicomTool);
-
-	// the previous view is selected again before the views of the pages are deleted
-	if (m_LoadPage)
-		GetLogicManager()->SelectView(m_OldSelectedView);
 
 	if (m_LoadPage)
 	{
@@ -557,7 +552,7 @@ int albaOpImporterDicom::BuildVMEVolumeGrayOutput()
 //----------------------------------------------------------------------------
 void albaOpImporterDicom::CreateLoadPage()
 {
-	m_LoadPage = new albaGUIWizardPageNew(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI);
+	m_LoadPage = new albaGUIWizardPage(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI);
 	m_LoadGuiLeft = new albaGUI(this);
 	m_LoadGuiUnderLeft = new albaGUI(this);
 	m_LoadGuiUnderCenter = new albaGUI(this);
@@ -572,8 +567,6 @@ void albaOpImporterDicom::CreateLoadPage()
 	m_LoadPage->AddGuiLowerUnderCenter(m_LoadGuiUnderCenter);
 	m_LoadPage->AddGuiLowerCenter(m_LoadGuiCenter);
 
-	// the views of the pages are selected while they are shown: the mouse and the interaction work on them
-	m_OldSelectedView = GetViewManager()->GetSelectedView();
 	if (m_Input)
 		m_LoadPage->GetView()->VmeSelect(m_Input, true); // the view GUI, built by the side bar, needs the selected VME
 	m_LoadPage->GetRWI()->m_RenFront->AddActor(m_SliceActor);
@@ -583,7 +576,7 @@ void albaOpImporterDicom::CreateLoadPage()
 //----------------------------------------------------------------------------
 void albaOpImporterDicom::CreateCropPage()
 {
-	m_CropPage = new albaGUIWizardPageNew(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI,true);
+	m_CropPage = new albaGUIWizardPage(m_Wizard,albaWIZARDUSEGUI|albaWIZARDUSERWI,true);
 	m_CropPage->SetListener(this);
 	m_CropGuiLeft = new albaGUI(this);
 	m_CropGuiCenter = new albaGUI(this);
@@ -657,11 +650,6 @@ void albaOpImporterDicom::OnEvent(albaEventBase *alba_event)
 				m_Wizard->GetCurrentPage()->Show();
 				m_Wizard->GetCurrentPage()->SetFocus();
 				m_Wizard->GetCurrentPage()->Update();
-
-				if (m_Wizard->GetCurrentPage() == m_LoadPage)
-					GetLogicManager()->SelectView(m_LoadPage->GetView());
-				else if (m_CropPage && m_Wizard->GetCurrentPage() == m_CropPage)
-					GetLogicManager()->SelectView(m_CropPage->GetView());
 
 
 				if (GetSetting() && !GetSetting()->GetSkipCrop())

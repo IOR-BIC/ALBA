@@ -16,7 +16,6 @@ SET(PROJECT_SRCS
 	albaGUIDicomSettingsTest.h 		albaGUIDicomSettingsTest.cpp
 	albaGUIWizardTest.h 				albaGUIWizardTest.cpp
 	albaGUIWizardPageTest.h 			albaGUIWizardPageTest.cpp
-	albaGUIWizardPageNewTest.h 		albaGUIWizardPageNewTest.cpp
 	albaZipArchiveTest.h 		albaZipArchiveTest.cpp
 	albaProgressBarHelperTest.h 	albaProgressBarHelperTest.cpp
 )

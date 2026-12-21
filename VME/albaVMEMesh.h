@@ -110,10 +110,10 @@ class ALBA_EXPORT albaVMEMesh : public albaVMEGeneric
 public:
 	enum 
 	{
-		ID_NONE = MINID,
-		ID_DISABLED,
+		ID_DISABLED = Superclass::ID_LAST,
 		ID_BONEMAT_CONFIG_ROLLOUT,
 		ID_SAVE,
+		ID_LAST
 	};
 
 	albaTypeMacro(albaVMEMesh, albaVMEGeneric);

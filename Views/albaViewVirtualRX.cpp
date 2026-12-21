@@ -202,26 +202,17 @@ void albaViewVirtualRX::OnEvent(albaEventBase *alba_event)
 			// events from the slider
 		case ID_RANGE_MODIFIED:
 		{
-			// PROJECTION SLIDERS
 			double min, max, low, hi;
-			// LUT SLIDERS
-			// is the volume visible?
-			if (((albaViewSlice *)m_ChildViewList[RX_FRONT_VIEW])->IsVolumeVisible())
+			// the lut sliders change the lut only when the volume is visible, the projection sliders always work
+			if (e->GetSender() == m_LutSliders[RX_FRONT_VIEW] || e->GetSender() == m_LutSliders[RX_SIDE_VIEW])
 			{
-
-				// from which lut slider the event is coming?
-				if (alba_event->GetSender() == m_LutSliders[RX_FRONT_VIEW])
+				if (((albaViewSlice *)m_ChildViewList[RX_FRONT_VIEW])->IsVolumeVisible())
 				{
-					m_LutSliders[RX_FRONT_VIEW]->GetSubRange(&low, &hi);
-					((albaViewRX *)m_ChildViewList[RX_FRONT_VIEW])->SetLutRange(low, hi);
+					int view = e->GetSender() == m_LutSliders[RX_FRONT_VIEW] ? RX_FRONT_VIEW : RX_SIDE_VIEW;
+					m_LutSliders[view]->GetSubRange(&low, &hi);
+					((albaViewRX *)m_ChildViewList[view])->SetLutRange(low, hi);
+					CameraUpdate();
 				}
-				else if (alba_event->GetSender() == m_LutSliders[RX_SIDE_VIEW])
-				{
-					m_LutSliders[RX_SIDE_VIEW]->GetSubRange(&low, &hi);
-					((albaViewRX *)m_ChildViewList[RX_SIDE_VIEW])->SetLutRange(low, hi);
-				}
-
-				CameraUpdate();
 			}
 			else if (e->GetSender() == m_ProjectionRangeGuiSliderX)
 			{

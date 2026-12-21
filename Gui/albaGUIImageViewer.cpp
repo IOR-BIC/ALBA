@@ -32,7 +32,7 @@
 #include "albaGUIDialog.h"
 #include "albaGUILab.h"
 #include "albaGUIValidator.h"
-#include "albaGUIWizardPageNew.h"
+#include "albaGUIWizardPage.h"
 #include "albaRWI.h"
 #include "albaVME.h"
 #include "albaVMEGroup.h"

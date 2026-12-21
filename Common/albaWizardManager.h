@@ -41,8 +41,8 @@ EXPORT_STL_VECTOR(ALBA_EXPORT,albaWizard *);
 
 /**
   Class Name: albaWizardManager.
-  Class for wizards management 
-  This class creates the menu, starts the wizards and manage wizard related events
+  Manager of the application wizards (albaWizard): it creates their menu, runs them block by block,
+  runs the operations of their blocks through the logic and shows their progress.
 */
 class ALBA_EXPORT albaWizardManager
 {

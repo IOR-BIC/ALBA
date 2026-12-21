@@ -194,13 +194,13 @@ void albaViewSliceBlendRX::OnEvent(albaEventBase *alba_event)
 				SetLutRange(low, hi);
 			}
 		}
+		break;
 		case MOUSE_UP:
 		case MOUSE_MOVE:
 		{
 			//Manage MOUSE events
 			OnEventMouseMove(e);
 		}
-		break;
 		break;
 		default:
 			//Other events
