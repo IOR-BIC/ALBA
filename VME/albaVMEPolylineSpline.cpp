@@ -39,6 +39,9 @@
 #include "vtkPoints.h"
 #include "vtkTransform.h"
 #include "vtkCellArray.h"
+#include "vtkPointData.h"
+#include "vtkIdList.h"
+#include "vtkCellData.h"
 #include "vtkTransformPolyDataFilter.h"
 
 #include "vtkMath.h"
@@ -187,9 +190,10 @@ void albaVMEPolylineSpline::InternalUpdate() //Multi
 
 		vtkPolyData *polyline = ((vtkPolyData *)vmePL->GetOutput()->GetVTKData());
 
-		if (m_OrderByAxisMode) OrderPolylineByAxis(polyline, m_OrderByAxisMode);
-
+		// order the copy, not the data of the linked polyline
 		poly->DeepCopy(polyline);
+
+		if (m_OrderByAxisMode) OrderPolylineByAxis(poly, m_OrderByAxisMode);
 	}
 	else
 	{
@@ -395,6 +399,32 @@ void albaVMEPolylineSpline::OrderPolyline(vtkPolyData *polyline)
 }
 
 //-------------------------------------------------------------------------
+// First point of the source segment that contains the spline parameter t
+static vtkIdType SourceSegment(double t, vtkIdType numPts)
+{
+	vtkIdType p1 = (vtkIdType)t;
+	return p1 < numPts - 1 ? p1 : numPts - 2;
+}
+
+//-------------------------------------------------------------------------
+// Copies to toId the cell data of the polyline cell that contains both points, null data if no cell does.
+// The polyline links must be built.
+static void CopyEdgeCellData(vtkPolyData *polyline, vtkIdType p1, vtkIdType p2, vtkCellData *toData, vtkIdType toId)
+{
+	vtkALBASmartPointer<vtkIdList> cellIds;
+	polyline->GetPointCells(p1, cellIds);
+
+	for (vtkIdType i = 0; i < cellIds->GetNumberOfIds(); i++)
+		if (polyline->IsPointUsedByCell(p2, cellIds->GetId(i)))
+		{
+			toData->CopyData(polyline->GetCellData(), cellIds->GetId(i), toId);
+			return;
+		}
+
+	toData->NullData(toId);
+}
+
+//-------------------------------------------------------------------------
 void albaVMEPolylineSpline::SplinePolyline(vtkPolyData *polyline)
 {
   // ALGORITHM
@@ -423,18 +453,43 @@ void albaVMEPolylineSpline::SplinePolyline(vtkPolyData *polyline)
     splineZ->AddPoint(i, pts->GetPoint(i)[2]);
   }
 
-  for(int i=0 ; i<(pts->GetNumberOfPoints() * m_SplineCoefficient); i++)
-  {		 
+	vtkIdType numPts = pts->GetNumberOfPoints();
+	vtkIdType numSplined = numPts * m_SplineCoefficient;
+
+	// the attributes of the source polyline are interpolated on the splined points,
+	// the splined segment i (points i, i+1) takes the data of the source cell that contains its middle
+	vtkALBASmartPointer<vtkPointData> pointData;
+	vtkALBASmartPointer<vtkCellData> cellData;
+	pointData->InterpolateAllocate(polyline->GetPointData(), numSplined);
+	cellData->CopyAllocate(polyline->GetCellData(), numSplined > 1 ? numSplined - 1 : 0);
+	polyline->BuildLinks();
+
+  for(vtkIdType i=0 ; i<numSplined; i++)
+  {
     double t;
-    t = ( pts->GetNumberOfPoints() - 1.0 ) / ( pts->GetNumberOfPoints()*m_SplineCoefficient - 1.0 ) * i;
+    t = ( numPts - 1.0 ) / ( numSplined - 1.0 ) * i;
     m_PointsSplined->InsertPoint(i , splineX->Evaluate(t), splineY->Evaluate(t), splineZ->Evaluate(t));
 
+		if (numPts > 1)
+		{
+			vtkIdType p1 = SourceSegment(t, numPts);
+			pointData->InterpolateEdge(polyline->GetPointData(), i, p1, p1 + 1, t - p1);
+
+			if (i < numSplined - 1)
+			{
+				p1 = SourceSegment(( numPts - 1.0 ) / ( numSplined - 1.0 ) * (i + 0.5), numPts);
+				CopyEdgeCellData(polyline, p1, p1 + 1, cellData, i);
+			}
+		}
   }
 
   /*if(m_MinimumSpacing != 0.)
     OptimizeMinimumSpacingSpline();*/
 
+	polyline->DeleteLinks();
   polyline->SetPoints(m_PointsSplined);
+	polyline->GetPointData()->ShallowCopy(pointData);
+	polyline->GetCellData()->ShallowCopy(cellData);
 }
 
 /*/-------------------------------------------------------------------------
@@ -504,107 +559,43 @@ void albaVMEPolylineSpline::SetColor(double r, double g, double b)
 //-------------------------------------------------------------------------
 void albaVMEPolylineSpline::OrderPolylineByAxis(vtkPolyData* polyline, int axis)
 {
-  vtkALBASmartPointer<vtkPolyData> poly;
-  poly->DeepCopy(polyline);
+	int coord = (axis == AXIS_X) ? 0 : (axis == AXIS_Y) ? 1 : (axis == AXIS_Z) ? 2 : -1;
+	vtkIdType numPts = polyline->GetNumberOfPoints();
+	if (coord < 0 || numPts < 2)
+		return;
 
-  vtkALBASmartPointer<vtkPoints> points;
-  points->DeepCopy(poly->GetPoints());
+	double firstPoint[3], lastPoint[3];
+	polyline->GetPoint(0, firstPoint);
+	polyline->GetPoint(numPts - 1, lastPoint);
 
-  vtkALBASmartPointer<vtkCellArray> cells;
-  cells->DeepCopy(poly->GetLines());
+	// the polyline is reversed when it runs against the axis, together with its point and cell data
+	if (firstPoint[coord] <= lastPoint[coord])
+		return;
 
-  double firstPoint[3], lastPoint[3];
+	vtkALBASmartPointer<vtkPoints> newPoints;
+	vtkALBASmartPointer<vtkCellArray> newLines;
+	vtkALBASmartPointer<vtkPointData> newPointData;
+	vtkALBASmartPointer<vtkCellData> newCellData;
+	newPointData->CopyAllocate(polyline->GetPointData(), numPts);
+	newCellData->CopyAllocate(polyline->GetCellData(), numPts - 1);
+	polyline->BuildLinks();
 
-  points->GetPoint(0, firstPoint);
-  points->GetPoint(points->GetNumberOfPoints()-1, lastPoint);
+	for (vtkIdType i = 0; i < numPts; i++)
+	{
+		newPoints->InsertNextPoint(polyline->GetPoint(numPts - 1 - i));
+		newPointData->CopyData(polyline->GetPointData(), numPts - 1 - i, i);
 
-  vtkALBASmartPointer<vtkPoints> newPoints;
-  vtkALBASmartPointer<vtkCellArray> newLines;
+		if (i > 0)
+		{
+			vtkIdType pointId[2] = { i - 1, i };
+			newLines->InsertNextCell(2, pointId);
+			CopyEdgeCellData(polyline, numPts - i, numPts - 1 - i, newCellData, i - 1);
+		}
+	}
 
-  if(axis == AXIS_X)
-  {
-    //control first and last point x coordinate
-    if(firstPoint[0] > lastPoint[0])
-    {
-      int i;
-      for(i = points->GetNumberOfPoints()-1; i >= 0; i--)
-      {
-        newPoints->InsertNextPoint(points->GetPoint(i));
-      }
-
-      int j;
-			vtkIdType pointId[2];
-      for(j = 0; j< newPoints->GetNumberOfPoints();j++)
-      {
-        if (j > 0)
-        {             
-          pointId[0] = j - 1;
-          pointId[1] = j;
-          newLines->InsertNextCell(2 , pointId);  
-        }
-      }
-    }
-    else
-      return;
-    
-  }
-  else if(axis == AXIS_Y)
-  {
-    //control first and last point y coordinate
-    if(firstPoint[1] > lastPoint[1])
-    {
-      int i;
-      for(i = points->GetNumberOfPoints()-1; i >= 0; i--)
-      {
-        newPoints->InsertNextPoint(points->GetPoint(i));
-      }
-
-      int j;
-			vtkIdType pointId[2];
-      for(j = 0; j< newPoints->GetNumberOfPoints();j++)
-      {
-        if (j > 0)
-        {             
-          pointId[0] = j - 1;
-          pointId[1] = j;
-          newLines->InsertNextCell(2 , pointId);  
-        }
-      }
-    }
-    else
-      return;
-  }
-  else if(axis == AXIS_Z)
-  {
-    //control first and last point z coordinate
-    if(firstPoint[2] > lastPoint[2])
-    {
-      int i;
-      for(i = points->GetNumberOfPoints()-1; i >= 0; i--)
-      {
-        newPoints->InsertNextPoint(points->GetPoint(i));
-      }
-
-      int j;
-			vtkIdType pointId[2];
-      for(j = 0; j< newPoints->GetNumberOfPoints();j++)
-      {
-        if (j > 0)
-        {             
-          pointId[0] = j - 1;
-          pointId[1] = j;
-          newLines->InsertNextCell(2 , pointId);  
-        }
-      }
-    }
-    else
-      return;
-  }
-  else
-    return;
-
-  poly->SetPoints(newPoints);
-  poly->SetLines(newLines);
-
-  polyline->DeepCopy(poly);
+	polyline->DeleteLinks();
+	polyline->SetPoints(newPoints);
+	polyline->SetLines(newLines);
+	polyline->GetPointData()->ShallowCopy(newPointData);
+	polyline->GetCellData()->ShallowCopy(newCellData);
 }

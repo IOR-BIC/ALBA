@@ -37,6 +37,9 @@
 #include "vtkMath.h"
 #include "vtkCellArrayIterator.h"
 #include "vtkSmartPointer.h"
+#include "vtkPointData.h"
+#include "vtkCellData.h"
+#include "vtkDoubleArray.h"
 
 #include <iostream>
 
@@ -164,4 +167,102 @@ double albaVMEPolylineSplineTest::CalculateLengthSubstitute(vtkPolyData *data)
 		}
 	}
 	return sum;
+}
+
+//----------------------------------------------------------------------------
+void albaVMEPolylineSplineTest::CreatePolylineWithAttributes(vtkPolyData *data, int numPoints)
+{
+	vtkALBASmartPointer<vtkPoints> points;
+	vtkALBASmartPointer<vtkCellArray> cells;
+	vtkALBASmartPointer<vtkDoubleArray> pointScalars;
+	vtkALBASmartPointer<vtkDoubleArray> cellScalars;
+	pointScalars->SetName("pointValue");
+	cellScalars->SetName("cellValue");
+
+	for (int i = 0; i < numPoints; i++)
+	{
+		points->InsertNextPoint(-i, 0, 0);
+		pointScalars->InsertNextValue(i);
+
+		if (i > 0)
+		{
+			vtkIdType pointId[2] = { i - 1, i };
+			cells->InsertNextCell(2, pointId);
+			cellScalars->InsertNextValue(10 * (i - 1));
+		}
+	}
+
+	data->SetPoints(points);
+	data->SetLines(cells);
+	data->GetPointData()->SetScalars(pointScalars);
+	data->GetCellData()->SetScalars(cellScalars);
+}
+
+//----------------------------------------------------------------------------
+void albaVMEPolylineSplineTest::TestSplineAttributes()
+{
+	vtkALBASmartPointer<vtkPolyData> data;
+	CreatePolylineWithAttributes(data, 4);
+
+	albaVMEPolylineSpline *polylineSpline;
+	albaNEW(polylineSpline);
+
+	polylineSpline->SplinePolyline(data);
+	polylineSpline->OrderPolyline(data);
+
+	int numSplined = data->GetNumberOfPoints();
+	CPPUNIT_ASSERT(numSplined == 4 * polylineSpline->GetSplineCoefficient());
+
+	vtkDataArray *pointScalars = data->GetPointData()->GetArray("pointValue");
+	vtkDataArray *cellScalars = data->GetCellData()->GetArray("cellValue");
+	CPPUNIT_ASSERT(pointScalars && pointScalars->GetNumberOfTuples() == numSplined);
+	CPPUNIT_ASSERT(cellScalars && cellScalars->GetNumberOfTuples() == data->GetNumberOfCells());
+	CPPUNIT_ASSERT(data->GetNumberOfCells() == numSplined - 1);
+
+	// the point value is linear with the spline parameter, the cell value is the one of the source segment
+	for (int i = 0; i < numSplined; i++)
+	{
+		double t = 3.0 / (numSplined - 1.0) * i;
+		CPPUNIT_ASSERT(fabs(pointScalars->GetTuple1(i) - t) < 1e-6);
+
+		if (i < numSplined - 1)
+		{
+			int segment = (int)(3.0 / (numSplined - 1.0) * (i + 0.5));
+			CPPUNIT_ASSERT(cellScalars->GetTuple1(i) == 10 * segment);
+		}
+	}
+
+	albaDEL(polylineSpline);
+}
+
+//----------------------------------------------------------------------------
+void albaVMEPolylineSplineTest::TestOrderByAxisAttributes()
+{
+	vtkALBASmartPointer<vtkPolyData> data;
+	CreatePolylineWithAttributes(data, 4);
+
+	albaVMEPolylineSpline *polylineSpline;
+	albaNEW(polylineSpline);
+
+	// the polyline runs along -X, ordering by X reverses points and attributes
+	polylineSpline->OrderPolylineByAxis(data, albaVMEPolylineSpline::AXIS_X);
+
+	vtkDataArray *pointScalars = data->GetPointData()->GetArray("pointValue");
+	vtkDataArray *cellScalars = data->GetCellData()->GetArray("cellValue");
+	CPPUNIT_ASSERT(data->GetNumberOfPoints() == 4 && data->GetNumberOfCells() == 3);
+
+	for (int i = 0; i < 4; i++)
+	{
+		CPPUNIT_ASSERT(data->GetPoint(i)[0] == i - 3);
+		CPPUNIT_ASSERT(pointScalars->GetTuple1(i) == 3 - i);
+	}
+
+	for (int i = 0; i < 3; i++)
+		CPPUNIT_ASSERT(cellScalars->GetTuple1(i) == 10 * (2 - i));
+
+	// already ordered: nothing changes
+	polylineSpline->OrderPolylineByAxis(data, albaVMEPolylineSpline::AXIS_X);
+	CPPUNIT_ASSERT(pointScalars->GetTuple1(0) == 3);
+
+	albaDEL(polylineSpline);
 }
