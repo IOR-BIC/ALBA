@@ -111,12 +111,6 @@ public:
   void OnCommandEvent(wxCommandEvent& event);
   void OnButton(wxCommandEvent& event);
 
-  /** Fill widget_data with the active widget value */
-  void GetWidgetData(WidgetDataType &widget_data);
-
-  /** Fill m_WidgetData member variable with widget_data information and validate it */
-  void SetWidgetData(WidgetDataType &widget_data);
-
   /** Set the range of the values accepted by an integer text */
   void SetIntRange(int min, int max) { m_IntMin = min; m_IntMax = max; }
 
@@ -153,7 +147,7 @@ protected:
   int         m_IntMax;
   int         m_IntMin;
   
-  WidgetDataType  m_WidgetData; ///< Used in Collaborative Mode and contains the active widget informations
+  int m_Selection; ///< selected row of a list box or list control, restored when the values are transferred to it
 
   albaObserver    *m_Listener;
   int             m_ModuleId;

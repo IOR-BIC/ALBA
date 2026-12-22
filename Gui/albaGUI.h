@@ -379,10 +379,6 @@ public:
 
   int* GetALBAWidgetId();
 
-  void GetWidgetValue(long widget_id, WidgetDataType &widget_data);
-
-  void SetWidgetValue(int id, WidgetDataType &widget_data);
-
 	void DisableRecursive();
 
 protected:

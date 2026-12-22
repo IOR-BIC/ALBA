@@ -67,25 +67,6 @@ const int MAXWIZARD = 50;
 
 // extern ALBA_EXPORT int ALBAExpertMode; ///< Flag to turn On/Off detailed debug information or GUI widgets
 
-/** Data Type enum that identify data stored in WidgetDataType struct */
-enum ALBA_EXPORT WIDGET_DATA_TYPE_ID
-{
-	NULL_DATA,
-	INT_DATA,
-	FLOAT_DATA,
-	DOUBLE_DATA,
-	STRING_DATA,
-};
-
-struct ALBA_EXPORT WidgetDataType
-{
-	int    iValue;
-	float  fValue;
-	double dValue;
-	const char *sValue;
-	int    dType;
-};
-
 /** conventional device button values */
 enum ALBA_EXPORT DEVICE_BUTTONS
 {

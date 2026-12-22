@@ -63,15 +63,6 @@ enum HIGHEST_EVENT_ID
   albaEvent::albaEvent(void *sender, int id, albaMatrix        *m1,albaMatrix  *m2)					    { Init(sender, id, 0);   m_Matrix =m1; m_OldMatrix =m2;}
   albaEvent::albaEvent(void *sender, int id, albaObject        *albaobj,  long arg)						  { Init(sender, id, arg); m_MafObject = albaobj;}
   albaEvent::albaEvent(void *sender, int id, albaObject        *albaobj,  albaString *s,long arg){ Init(sender, id, arg); m_MafObject = albaobj; m_ALBAString =s;}
-  albaEvent::albaEvent(void *sender, int id, WidgetDataType   &widget_data,  long arg)
-  {
-    Init(sender, id, arg);
-    m_WidgetData.dType = widget_data.dType;
-    m_WidgetData.dValue= widget_data.dValue;
-    m_WidgetData.fValue= widget_data.fValue;
-    m_WidgetData.iValue= widget_data.iValue;
-    m_WidgetData.sValue= widget_data.sValue;
-  }
 #ifdef ALBA_USE_VTK
   albaEvent::albaEvent(void *sender, int id, vtkObject       *vtkobj, long arg)							{ Init(sender, id, arg); m_VtkObj = vtkobj;}
   albaEvent::albaEvent(void *sender, int id, vtkObject       *vtkobj, albaString *s)         { Init(sender, id, 0);   m_VtkObj = vtkobj;m_ALBAString =s;}
@@ -121,11 +112,6 @@ albaEvent* albaEvent::Copy()
   e->m_y = m_y;
   e->m_width = m_width;
   e->m_height = m_height;
-  e->m_WidgetData.dType = m_WidgetData.dType;
-  e->m_WidgetData.dValue= m_WidgetData.dValue;
-  e->m_WidgetData.fValue= m_WidgetData.fValue;
-  e->m_WidgetData.iValue= m_WidgetData.iValue;
-  e->m_WidgetData.sValue= m_WidgetData.sValue;
 #ifdef ALBA_USE_VTK
   e->m_VtkProp		  = m_VtkProp;
   e->m_Matrix   = m_Matrix;
@@ -155,7 +141,6 @@ void albaEvent::DeepCopy(const albaEventBase *alba_event)
   m_y         = ((albaEvent *)alba_event)->GetY();
   m_width     = ((albaEvent *)alba_event)->GetWidth();
   m_height    = ((albaEvent *)alba_event)->GetHeight();
-  ((albaEvent *)alba_event)->GetWidgetData(m_WidgetData);
 #ifdef ALBA_USE_VTK
   m_VtkObj  = ((albaEvent *)alba_event)->GetVtkObj();
 #endif
@@ -187,26 +172,6 @@ void albaEvent::Init(void *sender, int id, long arg)
 #endif
 }
 
-//----------------------------------------------------------------------------
-void albaEvent::GetWidgetData(WidgetDataType &widget_data)
-//----------------------------------------------------------------------------
-{
-  widget_data.dType = m_WidgetData.dType;
-  widget_data.dValue= m_WidgetData.dValue;
-  widget_data.fValue= m_WidgetData.fValue;
-  widget_data.iValue= m_WidgetData.iValue;
-  widget_data.sValue= m_WidgetData.sValue;
-}
-//----------------------------------------------------------------------------
-void albaEvent::SetWidgetData(WidgetDataType &widget_data)
-//----------------------------------------------------------------------------
-{
-  m_WidgetData.dType = widget_data.dType;
-  m_WidgetData.dValue= widget_data.dValue;
-  m_WidgetData.fValue= widget_data.fValue;
-  m_WidgetData.iValue= widget_data.iValue;
-  m_WidgetData.sValue= widget_data.sValue;
-}
 //------------------------------------------------------------------------------
 albaString* albaEvent::GetString()
 //------------------------------------------------------------------------------

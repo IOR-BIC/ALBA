@@ -2413,43 +2413,6 @@ void albaAddMenuItem(wxMenu *menu, int id, const char *label, char **icon)
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::GetWidgetValue(long widget_id, WidgetDataType &widget_data)
-{
-	albaGUIValidator *validator = NULL;
-	wxWindow *widget = NULL;
-	widget = m_Widget->FindWindow(widget_id);
-
-	if (widget == NULL)
-		return;
-
-	validator = (albaGUIValidator *)widget->GetValidator();
-	if (validator == NULL)
-		return;
-
-	validator->GetWidgetData(widget_data);
-}
-//----------------------------------------------------------------------------
-void albaGUI::SetWidgetValue(int id, WidgetDataType &widget_data)
-{
-	albaGUIValidator *validator = NULL;
-	wxWindow *widget = NULL;
-	widget = m_Widget->FindWindow(id);
-
-	if (widget == NULL)
-		return;
-
-	validator = (albaGUIValidator *)widget->GetValidator();
-	if (validator == NULL)
-		return;
-
-	validator->SetWidgetData(widget_data);
-
-	if (id >= MINID && id < MAXID)
-		id = GetModuleId(id);
-
-	albaEventMacro(albaEvent(this, id));
-}
-//----------------------------------------------------------------------------
 int* albaGUI::GetALBAWidgetId()
 {
 	static int ALBAWidgetId = MINID;

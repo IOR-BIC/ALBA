@@ -65,7 +65,6 @@ public:
   albaEvent(void *sender, int id, albaOp					 *op,      long arg=0);
   albaEvent(void *sender, int id, albaObject       *albaobj,  long arg=0);
   albaEvent(void *sender, int id, albaObject       *albaobj,  albaString       *s, long arg=0);
-  albaEvent(void *sender, int id, WidgetDataType  &widget_data,  long arg=0);
   albaEvent(void *sender, int id, albaMatrix    *m1,albaMatrix  *m2=NULL);
 
   virtual void DeepCopy(const albaEventBase *alba_event);
@@ -86,8 +85,6 @@ public:
   int GetWidth() {return m_width;};
   int GetHeight() {return m_height;};
 
-  void GetWidgetData(WidgetDataType &widget_data);
-
   void SetArg(long arg)         { m_Arg = arg;};
   void SetBool(bool b)          { m_Bool = b;};
   void SetDouble(double f)      { m_Double = f;};
@@ -98,7 +95,6 @@ public:
   void SetMatrix(albaMatrix* mat)       { m_Matrix = mat;};
   void SetOldMatrix(albaMatrix* mat2)   { m_OldMatrix =mat2;};
   void SetMafObject(albaObject* obj)    { m_MafObject = obj;}
-  void SetWidgetData(WidgetDataType &widget_data);
 
 
 	/** Returns Pointer */
@@ -119,7 +115,6 @@ protected:
   albaMatrix       *m_Matrix;
   albaMatrix       *m_OldMatrix;
   albaObject       *m_MafObject;
-  WidgetDataType   m_WidgetData;
 	void						*m_Pointer;
 
   int m_x;
