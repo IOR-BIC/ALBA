@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 
+#include "albaGUIWXDecl.h"
 #include "albaGUIVMEChooserTree.h" 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -134,7 +135,7 @@ void albaGUIVMEChooserTree::InitializeImageList()
   // the corresponding icon index can be retrieved as 
   // ClassNameToIcon(vme-class-name) + vme-state
 
-  std::vector<wxString>  v;
+  std::vector<albaString> v;
   albaPictureFactory::GetPictureFactory()->GetVmeNames(v);
 
   const int num_of_status = 5; 
@@ -149,17 +150,17 @@ void albaGUIVMEChooserTree::InitializeImageList()
 
   //retrieve state icons
   wxBitmap state_ico[num_of_status];
-  state_ico[NODE_NON_VISIBLE] = albaPictureFactory::GetPictureFactory()->GetBmp("DISABLED");
-  state_ico[NODE_VISIBLE_OFF] = albaPictureFactory::GetPictureFactory()->GetBmp("DISABLED");
-  state_ico[NODE_VISIBLE_ON]  = albaPictureFactory::GetPictureFactory()->GetBmp("DISABLED");
-  state_ico[NODE_MUTEX_OFF]   = albaPictureFactory::GetPictureFactory()->GetBmp("DISABLED");
-  state_ico[NODE_MUTEX_ON]    = albaPictureFactory::GetPictureFactory()->GetBmp("DISABLED");
+  state_ico[NODE_NON_VISIBLE] = albaGetBitmap("DISABLED");
+  state_ico[NODE_VISIBLE_OFF] = albaGetBitmap("DISABLED");
+  state_ico[NODE_VISIBLE_ON]  = albaGetBitmap("DISABLED");
+  state_ico[NODE_MUTEX_OFF]   = albaGetBitmap("DISABLED");
+  state_ico[NODE_MUTEX_ON]    = albaGetBitmap("DISABLED");
   int sw = state_ico[0].GetWidth();
   int sh = state_ico[0].GetHeight();
 
   //get icon size 
   //I assume all vme-icon to have the same size
-  wxBitmap bmp = albaPictureFactory::GetPictureFactory()->GetVmePic(v[0]);
+  wxBitmap bmp = albaGetVmeBitmap(v[0].GetCStr());
   int w = bmp.GetWidth();
   int h = bmp.GetHeight();
   assert(w>0 && h>0);
@@ -171,12 +172,12 @@ void albaGUIVMEChooserTree::InitializeImageList()
 
   for(int i=0; i<num_types; i++)
   {
-    wxString name = v[i];
+    wxString name = v[i].GetCStr();
     m_MapClassNameToIcon[name]=i*num_of_status;
 
     for( int s=0; s<num_of_status; s++)
     {
-      wxBitmap vmeico = albaPictureFactory::GetPictureFactory()->GetVmePic(name);
+      wxBitmap vmeico = albaGetVmeBitmap(name.ToAscii());
       if(s==0) 
 				vmeico = albaWhiteFade(vmeico);
 			else 

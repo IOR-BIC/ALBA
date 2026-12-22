@@ -35,6 +35,7 @@
 #include "albaVMEVolume.h"
 #include "albaDataVector.h"
 #include "albaVMEItem.h"
+#include "vtkObject.h"
 
 //---------------------------------------------------------
 void albaOpGarbageCollectMSFDirTest::TestOpRun()

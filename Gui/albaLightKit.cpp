@@ -46,7 +46,7 @@ albaLightKit::albaLightKit(albaGUI *parent, vtkRenderer *r)
 	m_LightElevation	= 0.0;
 	m_LightIntensity	= 1.0;
 	m_LightOnOff		  = 1;
-	m_LightColor		  = wxColour(255,255,255);
+	m_LightColor		  = albaColor(255,255,255);
 	m_SelectedLight	  = NULL;
 	m_LightCounter		= 0;
 
@@ -290,7 +290,7 @@ void albaLightKit::ParametersInit()
 	m_LightElevation = 0.0;
 	m_LightIntensity = 1.0;
 	m_LightOnOff = 1;
-	m_LightColor = wxColour(255,255,255);
+	m_LightColor = albaColor(255,255,255);
 	m_LightCounter = 0;
 	m_Gui->Update();
 }

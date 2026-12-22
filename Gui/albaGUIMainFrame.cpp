@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 
+#include "albaGUIWXDecl.h"
 #include "albaGUIMainFrame.h"
 #include <wx/config.h>
 #include "albaGUIViewArea.h"
@@ -100,11 +101,11 @@ albaGUIMainFrame::albaGUIMainFrame(const char *title, int width, int height)
 #endif
 
   wxIconBundle ib;
-  ib.AddIcon( albaPictureFactory::GetPictureFactory()->GetIcon("FRAME_ICON16x16") );
-  ib.AddIcon( albaPictureFactory::GetPictureFactory()->GetIcon("FRAME_ICON32x32") );
-	ib.AddIcon(albaPictureFactory::GetPictureFactory()->GetIcon("FRAME_ICON64x64"));
-	ib.AddIcon(albaPictureFactory::GetPictureFactory()->GetIcon("FRAME_ICON128x128"));
-	ib.AddIcon(albaPictureFactory::GetPictureFactory()->GetIcon("FRAME_ICON256x256"));
+  ib.AddIcon( albaGetIcon("FRAME_ICON16x16") );
+  ib.AddIcon( albaGetIcon("FRAME_ICON32x32") );
+	ib.AddIcon(albaGetIcon("FRAME_ICON64x64"));
+	ib.AddIcon(albaGetIcon("FRAME_ICON128x128"));
+	ib.AddIcon(albaGetIcon("FRAME_ICON256x256"));
   SetIcons(ib);
 
 }
@@ -604,7 +605,7 @@ void albaGUIMainFrame::AddToolbarItem(int id, const char *tooltip, const char *p
 		m_ToolBar->SetToolSeparation(2);
 		m_ToolBar->SetToolBitmapSize(wxSize(20, 20));
 	}
-	wxBitmap bitmap = albaPictureFactory::GetPictureFactory()->GetBmp(pictureName);
+	wxBitmap bitmap = albaGetBitmap(pictureName);
 	if (toggle)
 	{
 		m_ToolBar->AddCheckTool(id, tooltip, bitmap, wxNullBitmap, tooltip);

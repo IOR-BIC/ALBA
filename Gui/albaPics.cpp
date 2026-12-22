@@ -25,6 +25,9 @@
 
 
 #include "albaPics.h" 
+#include "albaGUIWXDecl.h"
+#include <wx/image.h>
+#include "vtkImageData.h"
 #include <map>
 #include <string>
 
@@ -199,84 +202,64 @@ albaPictureFactory::~albaPictureFactory()
   cppDEL(m_PictureMaps);
 }
 //----------------------------------------------------------------------------
-void albaPictureFactory::Add(wxString id,char** xpm)
+void albaPictureFactory::Add(const char *id, char** xpm)
 //----------------------------------------------------------------------------
 {
   m_PictureMaps->map[id] = wxImage(xpm);
 }
 //----------------------------------------------------------------------------
-wxBitmap albaPictureFactory::GetBmp(wxString id)
+void albaPictureFactory::AddVmePic(const char *id, char** xpm)
 //----------------------------------------------------------------------------
 {
-  albaPicMap::iterator it = m_PictureMaps->map.find(id.ToAscii());
-  if (it != m_PictureMaps->map.end())
-    return wxBitmap((*it).second);
-  else
-  {
-    albaLogMessage("albaPictureFactory: bmp with id = %s not found",id.ToAscii());
-    return wxNullBitmap;
-  }
+  m_PictureMaps->vme_map[id] = wxImage(xpm);
 }
 //----------------------------------------------------------------------------
-wxImage albaPictureFactory::GetImg(wxString id)
-//----------------------------------------------------------------------------
-{
-  albaPicMap::iterator it = m_PictureMaps->map.find(id.ToAscii());
-  if (it != m_PictureMaps->map.end())
-    return (*it).second;
-  else
-  {
-    albaLogMessage("albaPictureFactory: img with id = %s not found",id.ToAscii());
-    return wxNullImage;
-  }
-}
-//----------------------------------------------------------------------------
-wxIcon albaPictureFactory::GetIcon(wxString id)
-//----------------------------------------------------------------------------
-{
-  albaPicMap::iterator it = m_PictureMaps->map.find(id.ToAscii());
-  if (it != m_PictureMaps->map.end())
-  {
-    wxBitmap bmp = wxBitmap((*it).second);
-    wxIcon icon;
-    icon.CopyFromBitmap(bmp);
-    return icon;
-  }
-  else
-  {
-    albaLogMessage("albaPictureFactory: icon with id = %s not found",id.ToAscii());
-    return wxNullIcon;
-  }
-}
-//----------------------------------------------------------------------------
-void albaPictureFactory::AddVmePic(wxString id,char** xpm)
-//----------------------------------------------------------------------------
-{
-  m_PictureMaps->vme_map[id.ToAscii()] = wxImage(xpm);
-}
-//----------------------------------------------------------------------------
-wxBitmap albaPictureFactory::GetVmePic(wxString id)
-//----------------------------------------------------------------------------
-{
-  albaPicMap::iterator it = m_PictureMaps->vme_map.find(id.ToAscii());
-  if (it != m_PictureMaps->vme_map.end())
-    return wxBitmap((*it).second);
-  else
-  {
-    albaLogMessage("albaPictureFactory: vme-pic with id = %s not found",id.ToAscii());
-    return wxNullBitmap;
-  }
-}
-//----------------------------------------------------------------------------
-void albaPictureFactory::GetVmeNames( std::vector<wxString>& v )
+void albaPictureFactory::GetVmeNames(std::vector<albaString> &v)
 //----------------------------------------------------------------------------
 {
   v.clear();
   for (albaPicMap::iterator it = m_PictureMaps->vme_map.begin(); it != m_PictureMaps->vme_map.end(); it++)
+    v.push_back(albaString((*it).first.ToAscii()));
+}
+//----------------------------------------------------------------------------
+// albaPictureFactoryAccess: the pictures of the factory, for the functions of albaGUIWXDecl
+//----------------------------------------------------------------------------
+struct albaPictureFactoryAccess
+{
+  /** Return the image with the given id in the picture map or in the vme picture map, NULL if not found */
+  static wxImage *Find(const char *id, bool vme)
   {
-    wxString s = ((*it).first).ToAscii();
-    v.push_back(s);
+    albaPicMap &map = vme ? albaPictureFactory::GetPictureFactory()->m_PictureMaps->vme_map : albaPictureFactory::GetPictureFactory()->m_PictureMaps->map;
+    albaPicMap::iterator it = map.find(id);
+    if (it == map.end())
+    {
+      albaLogMessage("albaPictureFactory: picture with id = %s not found", id);
+      return NULL;
+    }
+    return &(*it).second;
   }
+};
+//----------------------------------------------------------------------------
+wxBitmap albaGetBitmap(const char *id)
+{
+  wxImage *img = albaPictureFactoryAccess::Find(id, false);
+  return img ? wxBitmap(*img) : wxNullBitmap;
+}
+//----------------------------------------------------------------------------
+wxIcon albaGetIcon(const char *id)
+{
+  wxImage *img = albaPictureFactoryAccess::Find(id, false);
+  if (img == NULL)
+    return wxNullIcon;
+  wxIcon icon;
+  icon.CopyFromBitmap(wxBitmap(*img));
+  return icon;
+}
+//----------------------------------------------------------------------------
+wxBitmap albaGetVmeBitmap(const char *vmeType)
+{
+  wxImage *img = albaPictureFactoryAccess::Find(vmeType, true);
+  return img ? wxBitmap(*img) : wxNullBitmap;
 }
 //----------------------------------------------------------------------------
 albaPictureFactory* albaPictureFactory::GetPictureFactory()
@@ -305,13 +288,13 @@ int foo = albaAddPic(vme_xpm);  //correct, but will be called before ThePicMap h
     #include "vtkPointData.h"
 
     //----------------------------------------------------------------------------
-    vtkImageData* albaPictureFactory::GetVTKImg(wxString id)
+    vtkImageData* albaPictureFactory::GetVTKImg(const char *id)
     //----------------------------------------------------------------------------
     {
-      albaPicMap::iterator it = m_PictureMaps->map.find(id.ToAscii());
+      albaPicMap::iterator it = m_PictureMaps->map.find(id);
       if (it == m_PictureMaps->map.end())
       {
-        albaLogMessage("albaPictureFactory: icon with id = %s not found",id.ToAscii());
+        albaLogMessage("albaPictureFactory: icon with id = %s not found",id);
         return NULL;
       }
 

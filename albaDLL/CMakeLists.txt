@@ -189,6 +189,7 @@ SET(GUI_SRCS
   ../Gui/albaGUIApplicationSettings.cpp  	../Gui/albaGUIApplicationSettings.h
   ../Gui/albaGUIButton.cpp  				../Gui/albaGUIButton.h
   ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
+  ../Gui/albaGUIWXDecl.h
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
   ../Gui/albaApp.cpp  				../Gui/albaApp.h

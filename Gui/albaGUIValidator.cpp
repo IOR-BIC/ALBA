@@ -26,6 +26,7 @@
 
 
 #include "albaGUIValidator.h"
+#include "albaGUIWXDecl.h"
 #include <wx/colordlg.h>
 #include "wx/filename.h"
 //#include <math.h>
@@ -765,7 +766,7 @@ bool albaGUIValidator::TransferToWindow(void)
 			}
   	break;
     case VAL_COLOR:
-      m_TextCtrl->SetBackgroundColour(m_ColorVar->Get());
+      m_TextCtrl->SetBackgroundColour(albaToWxColour(*m_ColorVar));
       m_TextCtrl->Refresh();
     break;
   }
@@ -934,7 +935,10 @@ bool albaGUIValidator::TransferFromWindow(void)
     case VAL_FILESAVE:
     break;
     case VAL_COLOR:
-			m_ColorVar->Set(m_TextCtrl->GetBackgroundColour());
+		{
+			wxColour colour = m_TextCtrl->GetBackgroundColour();
+			m_ColorVar->SetRGB(colour.Red(), colour.Green(), colour.Blue()); // the alpha is kept
+		}
     break;
   }
   return true;

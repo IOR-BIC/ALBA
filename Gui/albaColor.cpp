@@ -23,7 +23,8 @@
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
 
-#include "albaColor.h" 
+#include "albaColor.h"
+#include "albaGUIWXDecl.h" 
 
 //----------------------------------------------------------------------------
 albaColor::albaColor()
@@ -46,23 +47,14 @@ albaColor::albaColor( double *vtkRGBA )
   SetFloatRGB( vtkRGBA[0], vtkRGBA[1], vtkRGBA[2], vtkRGBA[3]);
 }
 //----------------------------------------------------------------------------
-albaColor::albaColor( wxColour col )
-//----------------------------------------------------------------------------
+wxColour albaToWxColour(const albaColor &color)
 {
-  m_Alpha = 0;
-  Set( col );
+  return wxColour(color.GetRed(), color.GetGreen(), color.GetBlue());
 }
 //----------------------------------------------------------------------------
-void albaColor::Set( wxColour col )
-//----------------------------------------------------------------------------
+albaColor albaFromWxColour(const wxColour &colour)
 {
-  SetRGB( col.Red(), col.Green(), col.Blue() );
-}
-//----------------------------------------------------------------------------
-wxColour albaColor::Get()
-//----------------------------------------------------------------------------
-{
-  return wxColour(m_Red, m_Green, m_Blue);
+  return albaColor(colour.Red(), colour.Green(), colour.Blue());
 }
 //----------------------------------------------------------------------------
 void albaColor::SetRGB( int r, int g, int b, int a )

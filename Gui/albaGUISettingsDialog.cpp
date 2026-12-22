@@ -25,6 +25,7 @@
 
 
 #include <wx/event.h>
+#include "albaGUIWXDecl.h"
 #include "albaGUIBusyInfo.h"
 #include <wx/settings.h>
 #include <wx/laywin.h>
@@ -54,7 +55,7 @@ albaGUISettingsDialog::albaGUISettingsDialog(albaString dialog_title)
   #include <pic/FOLDER.xpm>
   albaPictureFactory::GetPictureFactory()->Add("FOLDER", FOLDER_xpm);
   wxImageList *tree_images = new wxImageList(20,20,false,1);
-  tree_images->Add(albaPictureFactory::GetPictureFactory()->GetBmp("FOLDER"));
+  tree_images->Add(albaGetBitmap("FOLDER"));
 
   m_Dialog = new albaGUIDialog(dialog_title.GetCStr());
 	m_Tree   = new albaGUITree(m_Dialog,ID_SELECT_PAGE,false,true);

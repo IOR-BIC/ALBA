@@ -29,7 +29,7 @@ albaColor is a class representing an RGBA color:
   are kept in sync. This provide a kind of implicit conversion.
 
 - Provide conversion among the usual color format ( rgb on [0..255] ),
-  the vtk format ( rgba on [0..1] ) and wxWindows ( wxColour ). These are accepted
+  and the vtk format ( rgba on [0..1] ). These are accepted
   from all the Set,Get and Constructors.
 
 - Provide weighted interpolation among two colors. Both in RGB and HSV space. 
@@ -49,13 +49,6 @@ class ALBA_EXPORT albaColor
   albaColor( int r, int g, int b, int a=0 ); 
   /** ctor accepting an vtk color */
   albaColor( double *vtkRGBA ); 
-  /** ctor accepting an wxColour */
-  albaColor( wxColour col ); 
-
-  /** Set using wxColour */ 
-  void     Set( wxColour col );
-  /** Get returning wxColour */ 
-  wxColour Get();
   
   /** Set using integer RGBA - components in [0..255] */
   void SetRGB( int r, int g, int b, int a=-1 );

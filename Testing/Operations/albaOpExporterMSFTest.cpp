@@ -33,6 +33,7 @@
 #include "albaVMEStorage.h"
 #include "albaVMEFactory.h"
 #include "albaVMEGroup.h"
+#include "vtkObject.h"
 
 
 

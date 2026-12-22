@@ -39,7 +39,6 @@
 #include "albaMatrix.h"
 #include "albaOpManager.h"
 #include "albaOpVolumeResample.h"
-#include "albaPics.h"
 #include "albaPipeVolumeOrthoSlice.h"
 #include "albaRWI.h"
 #include "albaTagArray.h"

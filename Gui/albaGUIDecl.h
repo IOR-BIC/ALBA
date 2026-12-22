@@ -81,12 +81,6 @@ ALBA_EXPORT void albaResetRandomColor();
 /** return a random wxColour from a palette of 16 */
 ALBA_EXPORT albaColor albaRandomColor();
 
-/** Used to generate gray scale bitmap given a colored one.*/
-ALBA_EXPORT wxBitmap albaWhiteFade(wxBitmap bmp, double level = 0.5);
-
-/** Used to generate red scale bitmap to represent a VME with data not present.*/
-ALBA_EXPORT wxBitmap albaBlueScale(wxBitmap bmp);
-
 /** return the Last User directory */
 ALBA_EXPORT albaString albaGetLastUserFolder();
 

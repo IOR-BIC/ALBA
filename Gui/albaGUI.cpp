@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaGUIWXDecl.h"
 #include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
@@ -674,7 +675,7 @@ void albaGUI::HintBox(int id, wxString label, wxString title, int mode, bool sho
 		if (mode == 2) iconName = "WARN_IMAGE_ICON";
 
 		int w_id = GetWidgetId(id);
-		wxBitmap bitmap = albaPictureFactory::GetPictureFactory()->GetBmp(iconName);
+		wxBitmap bitmap = albaGetBitmap(iconName.ToAscii());
 		wxBitmapButton *bmpButton = new wxBitmapButton(this, w_id, bitmap, wxPoint(0, 0), wxSize(19, 20));
 		bmpButton->SetValidator(albaGUIValidator(this, w_id, bmpButton));
 
@@ -1269,7 +1270,7 @@ void albaGUI::Float(int id, albaString label, float* var, float min, float max, 
 //----------------------------------------------------------------------------
 void albaGUI::Double(int id, albaString label, double* var, double min, double max, int decimal_digit, albaString tooltip, bool labelAlwaysEnable, double customSizer, albaColor *fontColor, GUI_WIDTH_MODE widthMode)
 {
-	wxColour textColor = fontColor ? fontColor->Get() : wxColour(0, 0, 0);
+	wxColour textColor = fontColor ? albaToWxColour(*fontColor) : wxColour(0, 0, 0);
 	int w_id;
 	int fw = FW;
 	int lw = LW;
@@ -1985,7 +1986,7 @@ void albaGUI::MultipleImageButtons(int numButtons, int numColumns, std::vector<i
 		w_ids.push_back(GetWidgetId(ids[i]));
 
 		albaGUIPicButton *btn = new albaGUIPicButton();
-		wxBitmap bitmap = albaPictureFactory::GetPictureFactory()->GetBmp(images[i]);
+		wxBitmap bitmap = albaGetBitmap(images[i]);
 
 		btn->Create(this, w_ids[i], bitmap, wxDefaultPosition, wxSize(DataWidth(FW / numColumns, -1), bitmap.GetHeight()));
 		btn->SetBitmapLabel(bitmap);

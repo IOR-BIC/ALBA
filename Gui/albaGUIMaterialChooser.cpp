@@ -91,9 +91,9 @@ albaGUIMaterialChooser::albaGUIMaterialChooser(wxString dialog_title)
   
   //initialize first material 
   m_MaterialName      = "new material";
-	m_AmbientColor      = wxColour(0,0,0);
+	m_AmbientColor      = albaColor(0,0,0);
 	m_DiffuseColor      = albaRandomColor();
-	m_SpecularColor     = wxColour(255,255,255); 
+	m_SpecularColor     = albaColor(255,255,255); 
   m_AmbientIntensity  = 0.1;
   m_DiffuseIntensity  = 1;
 	m_SpecularIntensity = 0.5;
