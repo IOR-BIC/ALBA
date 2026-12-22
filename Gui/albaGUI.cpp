@@ -211,6 +211,8 @@ albaGUI::~albaGUI()
 		delete m_ListBoxes[i];
 	for (int i = 0; i < m_ComboBoxes.size(); i++)
 		delete m_ComboBoxes[i];
+	for (int i = 0; i < m_CheckListBoxes.size(); i++)
+		delete m_CheckListBoxes[i];
 	for (int i = 0; i < m_Sliders.size(); i++)
 		delete m_Sliders[i];
 	for (int i = 0; i < m_Tables.size(); i++)
@@ -2129,9 +2131,9 @@ wxGrid *albaGUI::Grid(int id, wxString label, int height, int row, int cols, wxS
 albaGUICheckListBox* albaGUI::CheckList(int id, wxString label, int height, wxString tooltip, GUI_WIDTH_MODE widthMode)
 {
 	int width = (label == "") ? FW : DW;
-	albaGUICheckListBox *clb = new albaGUICheckListBox(this, GetWidgetId(id), dp, wxSize(width, height));
-
-	clb->SetListener(this);
+	albaGUICheckListBox *checkList = new albaGUICheckListBox(this, GetWidgetId(id), width, height);
+	m_CheckListBoxes.push_back(checkList);
+	wxWindow *clb = checkList->GetWindow();
 	if (tooltip != "")
 		clb->SetToolTip(tooltip);
 
@@ -2154,7 +2156,7 @@ albaGUICheckListBox* albaGUI::CheckList(int id, wxString label, int height, wxSt
 		AddLine(sizer, widthMode);
 	}
 
-	return clb;
+	return checkList;
 }
 
 //----------------------------------------------------------------------------

@@ -391,6 +391,7 @@ protected:
 
   std::vector<albaGUIListBox *> m_ListBoxes; ///< lists created by ListBox(), deleted with the GUI
   std::vector<albaGUIComboBox *> m_ComboBoxes; ///< combos created by Combo(), deleted with the GUI
+  std::vector<albaGUICheckListBox *> m_CheckListBoxes; ///< lists created by CheckList(), deleted with the GUI
   std::vector<albaGUITable *> m_Tables; ///< tables created by Table(), deleted with the GUI
   std::vector<albaGUISlider *> m_Sliders; ///< sliders created by Slider(), deleted with the GUI
   std::vector<albaGUIImage *> m_Images; ///< images created by Image(), deleted with the GUI

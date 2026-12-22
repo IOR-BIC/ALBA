@@ -26,7 +26,6 @@
 //----------------------------------------------------------------------------
 // forward reference
 //----------------------------------------------------------------------------
-class albaGUICheckListBox;
 
 /**
   Class Name : albaGUIDicomSettings.
@@ -170,7 +169,6 @@ protected:
 	void EnableItems();
 
 	// albaString m_Dictionary;
-	albaGUICheckListBox *m_DicomModalityListBox;
   
   int m_CheckNameCompositor[5];
 	
