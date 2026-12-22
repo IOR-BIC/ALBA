@@ -34,7 +34,6 @@
 #include "albaPics.h"
 #include "albaAbsLogicManager.h"
 #include "albaGUI.h"
-#include "albaGUIViewPage.h"
 #include "albaGUIFileHistory.h"
 #include "albaString.h"
 #include <wx/toolbar.h>
@@ -82,7 +81,7 @@ albaGUIMainFrame::albaGUIMainFrame(const char *title, int width, int height)
 	artProvider->SetMetric(wxAUI_ART_GRADIENT_TYPE, wxAUI_GRADIENT_HORIZONTAL);
 
   m_ViewArea = new albaGUIViewArea(this);
-  m_DockManager.AddPane(m_ViewArea, wxPaneInfo().Name("views").CenterPane().PaneBorder(false));
+  m_DockManager.AddPane(m_ViewArea->GetWindow(), wxPaneInfo().Name("views").CenterPane().PaneBorder(false));
   m_DockManager.Update();
   
   m_ID_PBCall = 0;
@@ -654,7 +653,7 @@ void albaGUIMainFrame::CreateViewAreaMenu()
 //----------------------------------------------------------------------------
 void albaGUIMainFrame::UpdateViewAreaMenu()
 {
-	albaGUIViewPage *active = m_ViewArea->GetActivePage();
+	albaView *active = m_ViewArea->GetActiveView();
 	CheckCommand(MENU_VIEW_AREA_MAXIMIZE, m_ViewArea->IsMaximized());
 	EnableCommand(MENU_VIEW_AREA_CLOSE, active != NULL);
 
@@ -671,16 +670,16 @@ void albaGUIMainFrame::UpdateViewAreaMenu()
 	m_ViewListSeparator = NULL;
 
 	size_t pos;
-	std::vector<albaGUIViewPage *> pages = m_ViewArea->GetPages();
-	if (pages.empty() || !windowMenu->FindChildItem(MENU_VIEW_AREA_CLOSE, &pos))
+	std::vector<albaView *> views = m_ViewArea->GetViews();
+	if (views.empty() || !windowMenu->FindChildItem(MENU_VIEW_AREA_CLOSE, &pos))
 		return;
 	m_ViewListSeparator = windowMenu->InsertSeparator(++pos);
-	int count = wxMin((int)pages.size(), MENU_VIEW_AREA_LIST_LAST - MENU_VIEW_AREA_LIST_FIRST + 1);
+	int count = wxMin((int)views.size(), MENU_VIEW_AREA_LIST_LAST - MENU_VIEW_AREA_LIST_FIRST + 1);
 	for (int i = 0; i < count; i++)
 	{
-		wxString caption = m_ViewArea->GetViewCaption(pages[i]);
+		wxString caption = m_ViewArea->GetViewCaption(views[i]).GetCStr();
 		wxString label = i < 9 ? wxString::Format("&%d %s", i + 1, caption) : caption;
-		windowMenu->InsertCheckItem(pos + 1 + i, MENU_VIEW_AREA_LIST_FIRST + i, label)->Check(pages[i] == active);
+		windowMenu->InsertCheckItem(pos + 1 + i, MENU_VIEW_AREA_LIST_FIRST + i, label)->Check(views[i] == active);
 	}
 }
 //----------------------------------------------------------------------------

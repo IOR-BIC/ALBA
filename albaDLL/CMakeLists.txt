@@ -236,7 +236,6 @@ SET(GUI_SRCS
   ../Gui/albaGUITree.cpp  					../Gui/albaGUITree.h
   ../Gui/albaGUIValidator.cpp  				../Gui/albaGUIValidator.h
   ../Gui/albaGUIViewArea.cpp  				../Gui/albaGUIViewArea.h
-  ../Gui/albaGUIViewFrame.cpp  				../Gui/albaGUIViewFrame.h
   ../Gui/albaGUIViewPage.cpp  				../Gui/albaGUIViewPage.h
   ../Gui/albaGUIViewWin.cpp  				../Gui/albaGUIViewWin.h
   ../Gui/albaGUICrossIncremental.cpp  		../Gui/albaGUICrossIncremental.h

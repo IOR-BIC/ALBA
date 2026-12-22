@@ -144,7 +144,7 @@ void albaView::ActivatePage()
 {
   albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(m_Frame);
   if (page)
-    page->GetViewArea()->ActivateView(page);
+    page->GetViewArea()->ActivateView(this);
 }
 //----------------------------------------------------------------------------
 void albaView::CloseFrame()

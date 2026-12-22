@@ -27,7 +27,6 @@
 #include "albaGUI.h"
 #include "albaGUIListBox.h"
 #include "albaGUIDialog.h"
-#include "albaGUIDockManager.h"
 #include "albaGUILutPreset.h"
 #include "albaGUILutSlider.h"
 #include "albaGUISlider.h"

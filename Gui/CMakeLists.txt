@@ -69,7 +69,6 @@ SET(PROJECT_SRCS
   albaGUITree.cpp  					albaGUITree.h
   albaGUIValidator.cpp  				albaGUIValidator.h
   albaGUIViewArea.cpp  				albaGUIViewArea.h
-  albaGUIViewFrame.cpp  				albaGUIViewFrame.h
   albaGUIViewPage.cpp  				albaGUIViewPage.h
   albaGUIViewWin.cpp  				albaGUIViewWin.h
   albaGUICrossIncremental.cpp  		albaGUICrossIncremental.h

@@ -19,127 +19,85 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/panel.h>
+#include "albaDefines.h"
+#include "albaString.h"
 #include <vector>
-#include <map>
 
-// wx/aui is included only by albaGUIViewArea.cpp: its names clash with the ones of albaGUIDockManager.h
-class wxAuiNotebook;
+//----------------------------------------------------------------------------
+// forward reference
+//----------------------------------------------------------------------------
+class albaGUIViewAreaWX;
 class albaGUIViewPage;
-class albaGUIViewAreaHint;
 class albaObserver;
-
-/**
-  Layout of the view areas: a leaf holds a notebook, a split holds its children side by side (columns) or stacked (rows),
-  with their relative sizes. Nested splits always alternate direction, so each layout has a single representation.
-*/
-struct albaGUIViewAreaNode
-{
-	albaGUIViewAreaNode() { m_Notebook = NULL; m_Columns = false; }
-	bool IsLeaf() { return m_Kids.empty(); }
-
-	wxAuiNotebook *m_Notebook;
-	bool m_Columns;
-	std::vector<albaGUIViewAreaNode> m_Kids;
-	std::vector<double> m_Weights;
-};
+class albaView;
+class wxWindow;
 
 /**
   Class Name: albaGUIViewArea.
   The area of the main frame that shows the views. It is split into at most four areas (at most one vertical and one
-  horizontal division), each one a notebook whose pages are the views (albaGUIViewPage). Views are moved between the areas
-  and new areas are created by dragging a tab; the drop zones and the layout are computed here, not by wx.
+  horizontal division), each one a notebook whose pages are the views. Views are moved between the areas and new areas
+  are created by dragging a tab.
   In maximized mode only the active view is shown, on the whole view area, without tab bar; a single view is always
   shown this way.
   The listener receives VIEW_AREA_CHANGED when the active view, the list of the views or the maximized mode change.
 */
-class ALBA_EXPORT albaGUIViewArea : public wxPanel
+class ALBA_EXPORT albaGUIViewArea
 {
 public:
-	albaGUIViewArea(wxWindow *parent);
-	~albaGUIViewArea();
-
-	void SetListener(albaObserver *listener) { m_Listener = listener; }
+	void SetListener(albaObserver *listener);
 
 	/** Add a view to the active area and make it the active view */
-	void AddView(albaGUIViewPage *page);
-
-	/** Remove a view from its area and destroy it; an area left empty disappears. Called by the page when it is closed */
-	void RemoveView(albaGUIViewPage *page);
+	void AddView(albaView *view);
 
 	/** Show the view and make it the active one */
-	void ActivateView(albaGUIViewPage *page);
+	void ActivateView(albaView *view);
 
 	/** Return the view shown in the active area, NULL if there are no views */
-	albaGUIViewPage *GetActivePage();
+	albaView *GetActiveView();
 
 	/** Return all the views, area by area (left to right, top to bottom) */
-	std::vector<albaGUIViewPage *> GetPages();
+	std::vector<albaView *> GetViews();
 
 	/** Set the title of the view on its tab */
-	void SetViewCaption(albaGUIViewPage *page, wxString caption);
+	void SetViewCaption(albaView *view, const char *caption);
 
 	/** Return the title of the view */
-	wxString GetViewCaption(albaGUIViewPage *page);
+	albaString GetViewCaption(albaView *view);
 
 	/** Maximized mode: only the active view is shown, without tab bar */
 	void SetMaximized(bool maximize);
-	bool IsMaximized() { return m_Maximized; }
+	bool IsMaximized();
 
-	/** Return the notebook of the active area */
-	wxAuiNotebook *GetActiveNotebook() { return m_Active; }
+	/** Allow or forbid closing the view, e.g. while an operation is running */
+	void SetAllowCloseView(albaView *view, bool allowClose);
+
+	/** Give the keyboard focus to the view */
+	void FocusView(albaView *view);
+
+	/** Redraw the page of the view */
+	void RefreshView(albaView *view);
+
+	/** Called when the application quits: the views are no longer selected */
+	static void OnQuit();
 
 protected:
-	struct Sash
-	{
-		wxRect m_Rect;
-		std::vector<int> m_Path;
-		int m_Index;
-		bool m_Columns;
-		int m_Extent;
-		int m_Total;
-	};
+	friend class albaGUIMainFrame;
+	friend class albaGUIViewAreaWX;
+	friend class albaGUIViewPage;
 
-	wxAuiNotebook *CreateNotebook();
-	void SetActive(wxAuiNotebook *nb);
-	void RemoveIfEmpty(wxAuiNotebook *nb);
-	wxAuiNotebook *FindNotebook(albaGUIViewPage *page);
-	std::vector<wxAuiNotebook *> GetNotebooks();
+	/** Created by the main frame */
+	albaGUIViewArea(wxWindow *parent);
+	virtual ~albaGUIViewArea();
 
-	/** Select the active view in the application if it changed, and notify the listener */
-	void ActivePageChanged();
-	void Notify();
+	/** Return the window of the view area */
+	wxWindow *GetWindow();
 
-	void ComputeRects(albaGUIViewAreaNode &n, wxRect r, std::vector<int> &path, std::map<wxAuiNotebook *, wxRect> &rects, std::vector<Sash> *sashes);
-	void DoLayout();
+	/** Return the page that shows the view, NULL if none */
+	albaGUIViewPage *FindPage(albaView *view);
 
-	int SashAt(wxPoint p);
-	void OnMouseDown(wxMouseEvent &e);
-	void OnMouseMove(wxMouseEvent &e);
-	void OnMouseUp(wxMouseEvent &e);
-	void OnCaptureLost(wxMouseCaptureLostEvent &e);
-	void OnLeave(wxMouseEvent &e);
-	void OnSize(wxSizeEvent &e);
+	/** Remove the page from its area and destroy it; called by the page when it is closed */
+	void RemovePage(albaGUIViewPage *page);
 
-	int ComputeDrop(wxAuiNotebook *src, wxAuiNotebook *&target, albaGUIViewAreaNode &result, wxRect &hint);
-	void OnDragMotion(wxAuiNotebook *src);
-	void OnEndDrag(wxAuiNotebook *src, int page);
-	void HideHint();
-
-	albaObserver *m_Listener;
-	albaGUIViewAreaNode m_Root;
-	wxAuiNotebook *m_Active;
-	albaGUIViewPage *m_SelectedPage;
-	bool m_Maximized;
-	bool m_NotifyPending;
-	int m_SashSize;
-	std::vector<Sash> m_Sashes;
-	int m_SashDrag;
-	Sash m_SashInfo;
-	wxPoint m_DragStart;
-	int m_SashExtent;
-	bool m_SashMoved;
-	albaGUIViewAreaHint *m_Hint;
-	albaGUIViewAreaHint *m_SashGhost;
+	albaGUIViewAreaWX *m_Widget;
 };
 #endif

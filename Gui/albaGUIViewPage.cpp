@@ -55,7 +55,7 @@ albaGUIViewPage::albaGUIViewPage(albaGUIViewArea *area, albaView *view)
 	// created hidden: the view area shows it when the page is added, not to appear before;
 	// after the members, which the events sent by Create (e.g. OnSize) use
 	Hide();
-	Create(area, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN);
+	Create(area->GetWindow(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN);
 
 	// the window of the view is shown by OnSize, once it has the size of the page: not at its initial size
 	m_Win = m_View->GetWindow();
@@ -69,7 +69,7 @@ albaGUIViewPage::~albaGUIViewPage()
 void albaGUIViewPage::OnSelect(wxCommandEvent &event)
 {
 	// a click on the view makes it the active one, also with the right button
-	m_ViewArea->ActivateView(this);
+	m_ViewArea->ActivateView(m_View);
 }
 //----------------------------------------------------------------------------
 void albaGUIViewPage::OnSize(wxSizeEvent &event)
@@ -100,5 +100,5 @@ void albaGUIViewPage::OnCloseWindow(wxCloseEvent &event)
 	if (m_View && albaServiceLocator::GetViewManager())
 		albaServiceLocator::GetViewManager()->ViewDelete(m_View);
 	m_View = NULL;
-	m_ViewArea->RemoveView(this);
+	m_ViewArea->RemovePage(this);
 }

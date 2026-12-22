@@ -25,6 +25,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "appLogic.h"
 
 #include "albaGUIAboutDialog.h"
+#include "albaGUIViewArea.h"
 #include "albaGUIApplicationSettings.h"
 #include "albaLogicWithManagers.h"
 #include "albaOpImporterDicom.h"
@@ -45,8 +46,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "vtkObject.h"
 #include "vtkPointData.h"
 #include "vtkPoints.h"
-#include "albaGUIViewFrame.h"
-#include "albaGUIViewPage.h"
 #include "vtkTimerLog.h"
 #include "albaTagArray.h"
 
@@ -195,8 +194,7 @@ void appLogic::OnQuit()
 	
 	m_Win->SaveLayout();
 
-	albaGUIViewFrame::OnQuit();
-	albaGUIViewPage::OnQuit();
+	albaGUIViewArea::OnQuit();
 	m_Win->OnQuit();
 
 	if (m_SnapshotManager)

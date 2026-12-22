@@ -50,7 +50,6 @@ class albaGUIApplicationSettings;
 class albaGUISettingsTimeBar;
 class albaHelpManager;
 class albaSnapshotManager;
-class albaGUIViewPage;
 class albaProsthesesDBManager;
 
 
@@ -388,8 +387,8 @@ protected:
 	/** Add the view area commands to the Window menu, after the dockable panes */
 	virtual void CreateViewAreaMenu();
 
-	/** Return the active view page, NULL if there are no views */
-	albaGUIViewPage *GetActiveViewPage();
+	/** Return the view shown in the active area, NULL if there are no views */
+	albaView *GetActiveView();
 
 	/** Show the tree in a dialog and return the VMEs chosen by the user, an empty vector on cancel. */
 	virtual std::vector<albaVME*> ChooseVMEs(albaString title = "Choose Nodes", albaVMEAcceptFunction acceptFunction = NULL, albaVME *selected = NULL) override;

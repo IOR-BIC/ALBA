@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUIViewArea
+ Module: albaGUIViewAreaWX
  Authors: Gianluigi Crimi
 
  Copyright (c) BIC
@@ -35,6 +35,124 @@
 #include "albaAbsLogicManager.h"
 #include "albaView.h"
 #include <algorithm>
+#include <map>
+
+class albaGUIViewAreaHint;
+
+/**
+  Layout of the view areas: a leaf holds a notebook, a split holds its children side by side (columns) or stacked (rows),
+  with their relative sizes. Nested splits always alternate direction, so each layout has a single representation.
+*/
+struct albaGUIViewAreaNode
+{
+	albaGUIViewAreaNode() { m_Notebook = NULL; m_Columns = false; }
+	bool IsLeaf() { return m_Kids.empty(); }
+
+	wxAuiNotebook *m_Notebook;
+	bool m_Columns;
+	std::vector<albaGUIViewAreaNode> m_Kids;
+	std::vector<double> m_Weights;
+};
+
+/**
+  Class Name: albaGUIViewAreaWX, the wx panel of albaGUIViewArea.
+  The area of the main frame that shows the views. It is split into at most four areas (at most one vertical and one
+  horizontal division), each one a notebook whose pages are the views (albaGUIViewPage). Views are moved between the areas
+  and new areas are created by dragging a tab; the drop zones and the layout are computed here, not by wx.
+  In maximized mode only the active view is shown, on the whole view area, without tab bar; a single view is always
+  shown this way.
+  The listener receives VIEW_AREA_CHANGED when the active view, the list of the views or the maximized mode change.
+*/
+class albaGUIViewAreaWX : public wxPanel
+{
+public:
+	albaGUIViewAreaWX(wxWindow *parent, albaGUIViewArea *wrapper);
+	~albaGUIViewAreaWX();
+
+	void SetListener(albaObserver *listener) { m_Listener = listener; }
+
+	/** Add a view to the active area and make it the active view */
+	void AddView(albaGUIViewPage *page);
+
+	/** Remove a view from its area and destroy it; an area left empty disappears. Called by the page when it is closed */
+	void RemoveView(albaGUIViewPage *page);
+
+	/** Show the view and make it the active one */
+	void ActivateView(albaGUIViewPage *page);
+
+	/** Return the view shown in the active area, NULL if there are no views */
+	albaGUIViewPage *GetActivePage();
+
+	/** Return all the views, area by area (left to right, top to bottom) */
+	std::vector<albaGUIViewPage *> GetPages();
+
+	/** Set the title of the view on its tab */
+	void SetViewCaption(albaGUIViewPage *page, wxString caption);
+
+	/** Return the title of the view */
+	wxString GetViewCaption(albaGUIViewPage *page);
+
+	/** Maximized mode: only the active view is shown, without tab bar */
+	void SetMaximized(bool maximize);
+	bool IsMaximized() { return m_Maximized; }
+
+	/** Return the notebook of the active area */
+	wxAuiNotebook *GetActiveNotebook() { return m_Active; }
+
+protected:
+	struct Sash
+	{
+		wxRect m_Rect;
+		std::vector<int> m_Path;
+		int m_Index;
+		bool m_Columns;
+		int m_Extent;
+		int m_Total;
+	};
+
+	wxAuiNotebook *CreateNotebook();
+	void SetActive(wxAuiNotebook *nb);
+	void RemoveIfEmpty(wxAuiNotebook *nb);
+	wxAuiNotebook *FindNotebook(albaGUIViewPage *page);
+	std::vector<wxAuiNotebook *> GetNotebooks();
+
+	/** Select the active view in the application if it changed, and notify the listener */
+	void ActivePageChanged();
+	void Notify();
+
+	void ComputeRects(albaGUIViewAreaNode &n, wxRect r, std::vector<int> &path, std::map<wxAuiNotebook *, wxRect> &rects, std::vector<Sash> *sashes);
+	void DoLayout();
+
+	int SashAt(wxPoint p);
+	void OnMouseDown(wxMouseEvent &e);
+	void OnMouseMove(wxMouseEvent &e);
+	void OnMouseUp(wxMouseEvent &e);
+	void OnCaptureLost(wxMouseCaptureLostEvent &e);
+	void OnLeave(wxMouseEvent &e);
+	void OnSize(wxSizeEvent &e);
+
+	int ComputeDrop(wxAuiNotebook *src, wxAuiNotebook *&target, albaGUIViewAreaNode &result, wxRect &hint);
+	void OnDragMotion(wxAuiNotebook *src);
+	void OnEndDrag(wxAuiNotebook *src, int page);
+	void HideHint();
+
+	albaGUIViewArea *m_Wrapper;
+	albaObserver *m_Listener;
+	albaGUIViewAreaNode m_Root;
+	wxAuiNotebook *m_Active;
+	albaGUIViewPage *m_SelectedPage;
+	bool m_Maximized;
+	bool m_NotifyPending;
+	int m_SashSize;
+	std::vector<Sash> m_Sashes;
+	int m_SashDrag;
+	Sash m_SashInfo;
+	wxPoint m_DragStart;
+	int m_SashExtent;
+	bool m_SashMoved;
+	albaGUIViewAreaHint *m_Hint;
+	albaGUIViewAreaHint *m_SashGhost;
+};
 
 typedef albaGUIViewAreaNode Node;
 
@@ -46,7 +164,7 @@ enum { DROP_NONE = 0, DROP_CENTER = 1 }; // other values: wxLEFT, wxRIGHT, wxTOP
 class albaGUIViewTabArt : public wxAuiMSWTabArt
 {
 public:
-	albaGUIViewTabArt(albaGUIViewArea *area) { m_Area = area; }
+	albaGUIViewTabArt(albaGUIViewAreaWX *area) { m_Area = area; }
 	wxAuiTabArt *Clone() override { return new albaGUIViewTabArt(*this); }
 
 	static bool IsSingle(wxWindow *wnd)
@@ -127,7 +245,7 @@ public:
 	}
 
 protected:
-	albaGUIViewArea *m_Area;
+	albaGUIViewAreaWX *m_Area;
 };
 
 //----------------------------------------------------------------------------
@@ -359,11 +477,12 @@ static void SplitLeaf(Node &root, wxAuiNotebook *target, int side, wxAuiNotebook
 }
 
 //----------------------------------------------------------------------------
-// albaGUIViewArea
+// albaGUIViewAreaWX
 //----------------------------------------------------------------------------
-albaGUIViewArea::albaGUIViewArea(wxWindow *parent)
+albaGUIViewAreaWX::albaGUIViewAreaWX(wxWindow *parent, albaGUIViewArea *wrapper)
 	: wxPanel(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER | wxFULL_REPAINT_ON_RESIZE | wxCLIP_CHILDREN)
 {
+	m_Wrapper = wrapper;
 	m_Listener = NULL;
 	m_SelectedPage = NULL;
 	m_Maximized = false;
@@ -378,21 +497,24 @@ albaGUIViewArea::albaGUIViewArea(wxWindow *parent)
 	m_Root.m_Notebook = CreateNotebook();
 	m_Active = m_Root.m_Notebook;
 
-	Bind(wxEVT_SIZE, &albaGUIViewArea::OnSize, this);
-	Bind(wxEVT_MOTION, &albaGUIViewArea::OnMouseMove, this);
-	Bind(wxEVT_LEFT_DOWN, &albaGUIViewArea::OnMouseDown, this);
-	Bind(wxEVT_LEFT_UP, &albaGUIViewArea::OnMouseUp, this);
-	Bind(wxEVT_MOUSE_CAPTURE_LOST, &albaGUIViewArea::OnCaptureLost, this);
-	Bind(wxEVT_LEAVE_WINDOW, &albaGUIViewArea::OnLeave, this);
+	Bind(wxEVT_SIZE, &albaGUIViewAreaWX::OnSize, this);
+	Bind(wxEVT_MOTION, &albaGUIViewAreaWX::OnMouseMove, this);
+	Bind(wxEVT_LEFT_DOWN, &albaGUIViewAreaWX::OnMouseDown, this);
+	Bind(wxEVT_LEFT_UP, &albaGUIViewAreaWX::OnMouseUp, this);
+	Bind(wxEVT_MOUSE_CAPTURE_LOST, &albaGUIViewAreaWX::OnCaptureLost, this);
+	Bind(wxEVT_LEAVE_WINDOW, &albaGUIViewAreaWX::OnLeave, this);
 }
 //----------------------------------------------------------------------------
-albaGUIViewArea::~albaGUIViewArea()
+albaGUIViewAreaWX::~albaGUIViewAreaWX()
 {
 	// The hints are children of the main frame, which destroys them
+	// destroyed by its parent window: the wrapper goes with it
+	m_Wrapper->m_Widget = NULL;
+	delete m_Wrapper;
 }
 
 //----------------------------------------------------------------------------
-wxAuiNotebook *albaGUIViewArea::CreateNotebook()
+wxAuiNotebook *albaGUIViewAreaWX::CreateNotebook()
 {
 	wxAuiNotebook *nb = new wxAuiNotebook(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxAUI_NB_TOP | wxAUI_NB_TAB_MOVE | wxAUI_NB_SCROLL_BUTTONS | wxAUI_NB_CLOSE_ON_ACTIVE_TAB | wxAUI_NB_MIDDLE_CLICK_CLOSE | wxNO_BORDER);
 	nb->SetArtProvider(new albaGUIViewTabArt(this));
@@ -414,14 +536,14 @@ wxAuiNotebook *albaGUIViewArea::CreateNotebook()
 	return nb;
 }
 //----------------------------------------------------------------------------
-std::vector<wxAuiNotebook *> albaGUIViewArea::GetNotebooks()
+std::vector<wxAuiNotebook *> albaGUIViewAreaWX::GetNotebooks()
 {
 	std::vector<wxAuiNotebook *> nbs;
 	Leaves(m_Root, nbs);
 	return nbs;
 }
 //----------------------------------------------------------------------------
-wxAuiNotebook *albaGUIViewArea::FindNotebook(albaGUIViewPage *page)
+wxAuiNotebook *albaGUIViewAreaWX::FindNotebook(albaGUIViewPage *page)
 {
 	for (wxAuiNotebook *nb : GetNotebooks())
 		if (nb->GetPageIndex(page) != wxNOT_FOUND)
@@ -429,7 +551,7 @@ wxAuiNotebook *albaGUIViewArea::FindNotebook(albaGUIViewPage *page)
 	return NULL;
 }
 //----------------------------------------------------------------------------
-std::vector<albaGUIViewPage *> albaGUIViewArea::GetPages()
+std::vector<albaGUIViewPage *> albaGUIViewAreaWX::GetPages()
 {
 	std::vector<albaGUIViewPage *> pages;
 	for (wxAuiNotebook *nb : GetNotebooks())
@@ -438,13 +560,13 @@ std::vector<albaGUIViewPage *> albaGUIViewArea::GetPages()
 	return pages;
 }
 //----------------------------------------------------------------------------
-albaGUIViewPage *albaGUIViewArea::GetActivePage()
+albaGUIViewPage *albaGUIViewAreaWX::GetActivePage()
 {
 	int sel = m_Active->GetSelection();
 	return sel == wxNOT_FOUND ? NULL : (albaGUIViewPage *)m_Active->GetPage(sel);
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::AddView(albaGUIViewPage *page)
+void albaGUIViewAreaWX::AddView(albaGUIViewPage *page)
 {
 	// The tab bar of a maximized or single view is removed before adding the page: wx draws the notebook while adding it
 	if (m_Maximized || GetPages().empty())
@@ -459,7 +581,7 @@ void albaGUIViewArea::AddView(albaGUIViewPage *page)
 	Notify();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::RemoveView(albaGUIViewPage *page)
+void albaGUIViewAreaWX::RemoveView(albaGUIViewPage *page)
 {
 	if (page == m_SelectedPage)
 		m_SelectedPage = NULL;
@@ -491,7 +613,7 @@ void albaGUIViewArea::RemoveView(albaGUIViewPage *page)
 	Notify();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::ActivateView(albaGUIViewPage *page)
+void albaGUIViewAreaWX::ActivateView(albaGUIViewPage *page)
 {
 	wxAuiNotebook *nb = FindNotebook(page);
 	if (!nb)
@@ -505,7 +627,7 @@ void albaGUIViewArea::ActivateView(albaGUIViewPage *page)
 	page->SetFocus();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::SetViewCaption(albaGUIViewPage *page, wxString caption)
+void albaGUIViewAreaWX::SetViewCaption(albaGUIViewPage *page, wxString caption)
 {
 	wxAuiNotebook *nb = FindNotebook(page);
 	if (!nb)
@@ -514,13 +636,13 @@ void albaGUIViewArea::SetViewCaption(albaGUIViewPage *page, wxString caption)
 	Notify();
 }
 //----------------------------------------------------------------------------
-wxString albaGUIViewArea::GetViewCaption(albaGUIViewPage *page)
+wxString albaGUIViewAreaWX::GetViewCaption(albaGUIViewPage *page)
 {
 	wxAuiNotebook *nb = FindNotebook(page);
 	return nb ? nb->GetPageText(nb->GetPageIndex(page)) : wxString();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::SetMaximized(bool maximize)
+void albaGUIViewAreaWX::SetMaximized(bool maximize)
 {
 	if (m_Maximized == maximize)
 		return;
@@ -529,7 +651,7 @@ void albaGUIViewArea::SetMaximized(bool maximize)
 	Notify();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::SetActive(wxAuiNotebook *nb)
+void albaGUIViewAreaWX::SetActive(wxAuiNotebook *nb)
 {
 	if (m_Active == nb)
 		return;
@@ -542,7 +664,7 @@ void albaGUIViewArea::SetActive(wxAuiNotebook *nb)
 	Notify();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::ActivePageChanged()
+void albaGUIViewAreaWX::ActivePageChanged()
 {
 	albaGUIViewPage *page = GetActivePage();
 	if (page == m_SelectedPage)
@@ -553,7 +675,7 @@ void albaGUIViewArea::ActivePageChanged()
 		albaServiceLocator::GetLogicManager()->SelectView(page->GetView());
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::Notify()
+void albaGUIViewAreaWX::Notify()
 {
 	// Several changes in a row are notified once
 	if (m_NotifyPending || !m_Listener)
@@ -564,13 +686,13 @@ void albaGUIViewArea::Notify()
 		m_NotifyPending = false;
 		if (!m_Listener || albaGUIViewPage::IsQuitting())
 			return;
-		albaEvent e(this, VIEW_AREA_CHANGED);
+		albaEvent e(m_Wrapper, VIEW_AREA_CHANGED);
 		m_Listener->OnEvent(&e);
 	});
 }
 //----------------------------------------------------------------------------
 // An area left without views disappears, unless it is the last one
-void albaGUIViewArea::RemoveIfEmpty(wxAuiNotebook *nb)
+void albaGUIViewAreaWX::RemoveIfEmpty(wxAuiNotebook *nb)
 {
 	std::vector<wxAuiNotebook *> nbs = GetNotebooks();
 	if (std::find(nbs.begin(), nbs.end(), nb) == nbs.end())
@@ -587,7 +709,7 @@ void albaGUIViewArea::RemoveIfEmpty(wxAuiNotebook *nb)
 }
 
 //----------------------------------------------------------------------------
-void albaGUIViewArea::ComputeRects(Node &n, wxRect r, std::vector<int> &path, std::map<wxAuiNotebook *, wxRect> &rects, std::vector<Sash> *sashes)
+void albaGUIViewAreaWX::ComputeRects(Node &n, wxRect r, std::vector<int> &path, std::map<wxAuiNotebook *, wxRect> &rects, std::vector<Sash> *sashes)
 {
 	if (n.IsLeaf())
 	{
@@ -629,7 +751,7 @@ void albaGUIViewArea::ComputeRects(Node &n, wxRect r, std::vector<int> &path, st
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::DoLayout()
+void albaGUIViewAreaWX::DoLayout()
 {
 	std::map<wxAuiNotebook *, wxRect> rects;
 	std::vector<int> path;
@@ -649,7 +771,7 @@ void albaGUIViewArea::DoLayout()
 		m_Sashes.clear();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnSize(wxSizeEvent &e)
+void albaGUIViewAreaWX::OnSize(wxSizeEvent &e)
 {
 	DoLayout();
 }
@@ -657,7 +779,7 @@ void albaGUIViewArea::OnSize(wxSizeEvent &e)
 //----------------------------------------------------------------------------
 // Dividers between the areas
 //----------------------------------------------------------------------------
-int albaGUIViewArea::SashAt(wxPoint p)
+int albaGUIViewAreaWX::SashAt(wxPoint p)
 {
 	for (int i = 0; i < (int)m_Sashes.size(); i++)
 		if (m_Sashes[i].m_Rect.Contains(p))
@@ -665,7 +787,7 @@ int albaGUIViewArea::SashAt(wxPoint p)
 	return -1;
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnMouseDown(wxMouseEvent &e)
+void albaGUIViewAreaWX::OnMouseDown(wxMouseEvent &e)
 {
 	m_SashDrag = SashAt(e.GetPosition());
 	if (m_SashDrag < 0)
@@ -676,7 +798,7 @@ void albaGUIViewArea::OnMouseDown(wxMouseEvent &e)
 	CaptureMouse();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnMouseMove(wxMouseEvent &e)
+void albaGUIViewAreaWX::OnMouseMove(wxMouseEvent &e)
 {
 	// While dragging a divider only a bar follows the mouse; the areas are resized on release, which avoids continuous rendering
 	if (m_SashDrag >= 0 && e.LeftIsDown())
@@ -707,7 +829,7 @@ void albaGUIViewArea::OnMouseMove(wxMouseEvent &e)
 	SetCursor(i < 0 ? wxNullCursor : wxCursor(m_Sashes[i].m_Columns ? wxCURSOR_SIZEWE : wxCURSOR_SIZENS));
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnMouseUp(wxMouseEvent &e)
+void albaGUIViewAreaWX::OnMouseUp(wxMouseEvent &e)
 {
 	if (HasCapture())
 		ReleaseMouse();
@@ -729,14 +851,14 @@ void albaGUIViewArea::OnMouseUp(wxMouseEvent &e)
 	m_SashDrag = -1;
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnCaptureLost(wxMouseCaptureLostEvent &e)
+void albaGUIViewAreaWX::OnCaptureLost(wxMouseCaptureLostEvent &e)
 {
 	m_SashDrag = -1;
 	if (m_SashGhost)
 		m_SashGhost->Hide();
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnLeave(wxMouseEvent &e)
+void albaGUIViewAreaWX::OnLeave(wxMouseEvent &e)
 {
 	if (m_SashDrag < 0)
 		SetCursor(wxNullCursor);
@@ -746,7 +868,7 @@ void albaGUIViewArea::OnLeave(wxMouseEvent &e)
 // Dragging a view
 //----------------------------------------------------------------------------
 // Where would the dragged view go: area under the pointer and side (or center: as a tab of that area)
-int albaGUIViewArea::ComputeDrop(wxAuiNotebook *src, wxAuiNotebook *&target, Node &result, wxRect &hint)
+int albaGUIViewAreaWX::ComputeDrop(wxAuiNotebook *src, wxAuiNotebook *&target, Node &result, wxRect &hint)
 {
 	target = NULL;
 	if (m_Maximized)
@@ -813,7 +935,7 @@ int albaGUIViewArea::ComputeDrop(wxAuiNotebook *src, wxAuiNotebook *&target, Nod
 	return DROP_CENTER;
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnDragMotion(wxAuiNotebook *src)
+void albaGUIViewAreaWX::OnDragMotion(wxAuiNotebook *src)
 {
 	wxAuiNotebook *target;
 	Node result;
@@ -828,7 +950,7 @@ void albaGUIViewArea::OnDragMotion(wxAuiNotebook *src)
 	m_Hint->ShowAt(hint);
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::OnEndDrag(wxAuiNotebook *src, int pageIndex)
+void albaGUIViewAreaWX::OnEndDrag(wxAuiNotebook *src, int pageIndex)
 {
 	HideHint();
 	wxAuiNotebook *target;
@@ -867,8 +989,120 @@ void albaGUIViewArea::OnEndDrag(wxAuiNotebook *src, int pageIndex)
 	});
 }
 //----------------------------------------------------------------------------
-void albaGUIViewArea::HideHint()
+void albaGUIViewAreaWX::HideHint()
 {
 	if (m_Hint && m_Hint->IsShown())
 		m_Hint->Hide();
+}
+
+//----------------------------------------------------------------------------
+// albaGUIViewArea
+//----------------------------------------------------------------------------
+albaGUIViewArea::albaGUIViewArea(wxWindow *parent)
+{
+	m_Widget = new albaGUIViewAreaWX(parent, this);
+}
+//----------------------------------------------------------------------------
+albaGUIViewArea::~albaGUIViewArea()
+{
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::SetListener(albaObserver *listener)
+{
+	m_Widget->SetListener(listener);
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::AddView(albaView *view)
+{
+	albaGUIViewPage *page = new albaGUIViewPage(this, view);
+	view->SetFrame(page);
+	m_Widget->AddView(page);
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::ActivateView(albaView *view)
+{
+	albaGUIViewPage *page = FindPage(view);
+	if (page)
+		m_Widget->ActivateView(page);
+}
+//----------------------------------------------------------------------------
+albaView *albaGUIViewArea::GetActiveView()
+{
+	albaGUIViewPage *page = m_Widget->GetActivePage();
+	return page ? page->GetView() : NULL;
+}
+//----------------------------------------------------------------------------
+std::vector<albaView *> albaGUIViewArea::GetViews()
+{
+	std::vector<albaView *> views;
+	for (albaGUIViewPage *page : m_Widget->GetPages())
+		views.push_back(page->GetView());
+	return views;
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::SetViewCaption(albaView *view, const char *caption)
+{
+	albaGUIViewPage *page = FindPage(view);
+	if (page)
+		m_Widget->SetViewCaption(page, caption);
+}
+//----------------------------------------------------------------------------
+albaString albaGUIViewArea::GetViewCaption(albaView *view)
+{
+	albaGUIViewPage *page = FindPage(view);
+	return page ? albaString(m_Widget->GetViewCaption(page).ToAscii()) : albaString();
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::SetMaximized(bool maximize)
+{
+	m_Widget->SetMaximized(maximize);
+}
+//----------------------------------------------------------------------------
+bool albaGUIViewArea::IsMaximized()
+{
+	return m_Widget->IsMaximized();
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::SetAllowCloseView(albaView *view, bool allowClose)
+{
+	albaGUIViewPage *page = FindPage(view);
+	if (page)
+		page->SetAllowCloseWindow(allowClose);
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::FocusView(albaView *view)
+{
+	albaGUIViewPage *page = FindPage(view);
+	if (page)
+		page->SetFocus();
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::RefreshView(albaView *view)
+{
+	albaGUIViewPage *page = FindPage(view);
+	if (page)
+		page->Refresh();
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::OnQuit()
+{
+	albaGUIViewPage::OnQuit();
+}
+//----------------------------------------------------------------------------
+wxWindow *albaGUIViewArea::GetWindow()
+{
+	return m_Widget;
+}
+//----------------------------------------------------------------------------
+albaGUIViewPage *albaGUIViewArea::FindPage(albaView *view)
+{
+	for (albaGUIViewPage *page : m_Widget->GetPages())
+		if (page->GetView() == view)
+			return page;
+	return NULL;
+}
+//----------------------------------------------------------------------------
+void albaGUIViewArea::RemovePage(albaGUIViewPage *page)
+{
+	m_Widget->RemoveView(page);
 }
