@@ -18,26 +18,16 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/notebook.h>
-#include <wx/splitter.h>
-#include <wx/utils.h>
-
-#include "albaEvent.h"
-#include "albaObserver.h"
-#include "albaGUIVMETree.h"
-#include "albaGUIVMEChooserTree.h"
+#include "albaDefines.h"
+#include "albaAbsLogicManager.h"
+#include "albaString.h"
+#include <vector>
 //----------------------------------------------------------------------------
 // forward reference
 //----------------------------------------------------------------------------
 class albaGUIHolder;
-class albaGUI;
-class albaGUIPanelStack;
-class albaGUIPanel;
 class albaVME;
 class albaView;
-class albaGUINamedPanel;
-class albaGUISplittedPanel;
-class albaGUIMainFrame;
 //----------------------------------------------------------------------------
 // albaSideBar :
 //----------------------------------------------------------------------------
@@ -46,6 +36,23 @@ class albaGUIMainFrame;
 class ALBA_EXPORT albaAbsSideBar
 {
 public:
+	/** Styles of the VME chooser dialog */
+	enum VME_CHOOSER_STYLES
+	{
+		REPRESENTATION_AS_TREE,
+		REPRESENTATION_AS_ACCEPTABLE_NODE_LIST
+	};
+
+	/** Items of the tree contextual menu that the tree executes itself (see albaAbsLogicManager::ShowTreeContextualMenu) */
+	enum TREE_MENU_COMMANDS
+	{
+		TREE_COMMAND_NONE = 0,
+		TREE_COMMAND_EXPAND_SUBTREE,
+		TREE_COMMAND_COLLAPSE_SUBTREE,
+		TREE_COMMAND_SORT_CHILDREN,
+		TREE_COMMAND_AUTO_SORT,
+	};
+
 	albaAbsSideBar() {};
 	virtual ~albaAbsSideBar() {};
 
@@ -74,7 +81,7 @@ public:
 	virtual void ExpandVME(albaVME *vme) = 0;
 
 	/** Show the operation's parameters gui on the tabbed panel. */
-	virtual void OpShowGui(albaGUIPanel *panel) = 0;
+	virtual void OpShowGui(albaGUIHolder *holder) = 0;
 
 	/** Hide the operation's gui from the tabbed panel. */
 	virtual void OpHideGui() = 0;

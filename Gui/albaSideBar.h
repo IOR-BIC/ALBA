@@ -18,26 +18,20 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-class wxNotebook;
-class wxSplitterWindow;
-
-#include "albaEvent.h"
-#include "albaObserver.h"
-#include "albaGUIVMETree.h"
-#include "albaGUIVMEChooserTree.h"
 #include "albaAbsSideBar.h"
 //----------------------------------------------------------------------------
 // forward reference
 //----------------------------------------------------------------------------
-class albaGUIHolder;
 class albaGUI;
+class albaGUIHolder;
+class albaGUIMainFrame;
 class albaGUIPanelStack;
-class albaGUIPanel;
+class albaGUIVMETree;
+class albaObserver;
 class albaVME;
 class albaView;
-class albaGUINamedPanel;
-class albaGUISplittedPanel;
-class albaGUIMainFrame;
+class wxNotebook;
+class wxSplitterWindow;
 //----------------------------------------------------------------------------
 // albaSideBar :
 //----------------------------------------------------------------------------
@@ -46,14 +40,17 @@ class albaGUIMainFrame;
 class ALBA_EXPORT albaSideBar: public albaAbsSideBar
 {
 public:
-	albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listener, long style = DOUBLE_NOTEBOOK);
-	~albaSideBar(); 
-
-  enum SIDEBAR_STYLE
+  /** Flags of the side bar, to be combined */
+  enum SIDEBAR_FLAGS
   {
-    SINGLE_NOTEBOOK,
-    DOUBLE_NOTEBOOK
+    SIDEBAR_SINGLE_NOTEBOOK = 0,          ///< the VME and visual pipe guis are in one page of the notebook
+    SIDEBAR_DOUBLE_NOTEBOOK = 1,          ///< the tree page is split with a notebook of the VME and visual pipe guis
+    SIDEBAR_VIEW_SETTINGS_LEFT_PANE = 2,  ///< the view settings are in a pane docked on the left instead of a page of the notebook
   };
+
+  /** Create the side bar in parent; viewSettingsTitle is the name of the view settings page (or pane) */
+	albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listener, long flags = SIDEBAR_DOUBLE_NOTEBOOK, const char *viewSettingsTitle = "View settings");
+	virtual ~albaSideBar(); 
 
 	/** Add a new vme into the tree. */
 	virtual void VmeAdd(albaVME *vme);
@@ -80,7 +77,7 @@ public:
 	virtual void ExpandVME(albaVME *vme);
 
 	/** Show the operation's parameters gui on the tabbed panel. */
-	virtual void OpShowGui(albaGUIPanel *panel);
+	virtual void OpShowGui(albaGUIHolder *holder);
 
 	/** Hide the operation's gui from the tabbed panel. */
 	virtual void OpHideGui();
@@ -109,10 +106,18 @@ public:
 	/** Open a Find VME dialog. */
 	virtual void FindVME();
 
+	/** Give the keyboard focus to the side bar */
+	virtual void SetFocus();
+
 protected:
+	/** Return true if the settings of view are shown in the view settings page; redefine it to show only some views */
+	virtual bool ShowViewSettings(albaView *view) { return true; };
+
   void UpdateVmePanel();  
 
 	wxNotebook        *m_Notebook;
+	wxNotebook        *m_LeftNotebook;
+	int               m_OpPage;
 	wxNotebook        *m_VmeNotebook;
 	wxSplitterWindow *m_SideSplittedPanel;
 
@@ -133,6 +138,6 @@ protected:
 	albaGUI *m_CurrentVmeOutputGui;
   albaGUI *m_CurrentPipeGui;
 
-  int m_Style;
+  long m_Flags;
 };
 #endif

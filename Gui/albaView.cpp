@@ -54,7 +54,6 @@ albaView::albaView(const albaString &label)
 	m_Win						= NULL;
   m_Frame					= NULL;
 	m_Next					= NULL;
-  m_Guih					= NULL;
 	m_Gui					 	= NULL;
 	m_Plugged				= false;
   m_Id            = 0;

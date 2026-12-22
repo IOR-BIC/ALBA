@@ -65,7 +65,6 @@ SET(PROJECT_SRCS
   albaGUISashPanel.h  				albaGUISashPanel.cpp
   albaGUIScrolledPanel.cpp  			albaGUIScrolledPanel.h
   albaGUISettingsDialog.cpp  		albaGUISettingsDialog.h
-  albaGUISplittedPanel.cpp  			albaGUISplittedPanel.h
   albaGUITimeBar.cpp  				albaGUITimeBar.h
   albaGUITree.cpp  					albaGUITree.h
   albaGUIValidator.cpp  				albaGUIValidator.h

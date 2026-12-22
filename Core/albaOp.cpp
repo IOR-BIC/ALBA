@@ -143,7 +143,7 @@ void albaOp::ShowGui()
 {
   assert(m_Gui); 
 
-  m_Guih = new albaGUIHolder(albaGetFrame(),-1);
+  m_Guih = new albaGUIHolder();
 	if (GetHelpManager() && GetHelpManager()->HasHelpEntry(GetTypeName()))
 		m_Guih->AddHelpButton(this, ID_HELP);
 

@@ -58,7 +58,7 @@ albaGUISettingsDialog::albaGUISettingsDialog(albaString dialog_title)
 
   m_Dialog = new albaGUIDialog(dialog_title.GetCStr());
 	m_Tree   = new albaGUITree(m_Dialog,ID_SELECT_PAGE,false,true);
-	m_Guih   = new albaGUIHolder(m_Dialog,-1,false,true);
+	m_Guih   = new albaGUIHolder(m_Dialog,false,true);
 
   m_Tree->SetListener(this);
 	//m_Tree->SetTreeStyle( wxSIMPLE_BORDER | wxTR_HAS_BUTTONS );//| wxTR_HIDE_ROOT );
@@ -66,11 +66,11 @@ albaGUISettingsDialog::albaGUISettingsDialog(albaString dialog_title)
 	m_Tree->SetMinSize(wxSize(270,400));
   m_Tree->SetImageList(tree_images);
 
-  m_Guih->SetSize(270,400);
-  m_Guih->SetMinSize(wxSize(270,400));
+  m_Guih->GetPanel()->SetSize(270,400);
+  m_Guih->GetPanel()->SetMinSize(wxSize(270,400));
 	
   wxBoxSizer *vsz = new wxBoxSizer(wxVERTICAL);
-  vsz->Add(m_Guih,1,wxEXPAND);
+  vsz->Add(m_Guih->GetPanel(),1,wxEXPAND);
 
 	wxBoxSizer *hsz = new wxBoxSizer(wxHORIZONTAL);
 	hsz->Add(m_Tree,1,wxEXPAND | wxALL, 6);
@@ -94,7 +94,7 @@ albaGUISettingsDialog::~albaGUISettingsDialog()
 bool albaGUISettingsDialog::ShowModal()
 //----------------------------------------------------------------------------
 {
-  m_Guih->Update();
+  m_Guih->GetPanel()->Update();
   return m_Dialog->ShowModal() != 0;
 }
 //----------------------------------------------------------------------------

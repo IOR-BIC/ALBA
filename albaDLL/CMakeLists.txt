@@ -232,7 +232,6 @@ SET(GUI_SRCS
   ../Gui/albaGUISashPanel.h  				../Gui/albaGUISashPanel.cpp
   ../Gui/albaGUIScrolledPanel.cpp  			../Gui/albaGUIScrolledPanel.h
   ../Gui/albaGUISettingsDialog.cpp  		../Gui/albaGUISettingsDialog.h
-  ../Gui/albaGUISplittedPanel.cpp  			../Gui/albaGUISplittedPanel.h
   ../Gui/albaGUITimeBar.cpp  				../Gui/albaGUITimeBar.h
   ../Gui/albaGUITree.cpp  					../Gui/albaGUITree.h
   ../Gui/albaGUIValidator.cpp  				../Gui/albaGUIValidator.h

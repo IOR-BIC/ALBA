@@ -19,7 +19,6 @@ SET(PROJECT_SRCS
 AlbaViewer.cpp	AlbaViewer.h
 appLogic.cpp		appLogic.h
 appUtils.cpp		appUtils.h
-appSideBar.cpp	appSideBar.h
 )
 
 IF (NOT EXECUTABLE_OUTPUT_PATH)

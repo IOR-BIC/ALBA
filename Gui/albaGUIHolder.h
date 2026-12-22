@@ -18,43 +18,51 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/scrolwin.h>
-#include "albaGUINamedPanel.h"
-#include "albaGUIScrolledPanel.h"
-#include "albaGUI.h"
+#include "albaDefines.h"
 
+//----------------------------------------------------------------------------
+// forward reference
+//----------------------------------------------------------------------------
+class albaGUI;
+class albaGUIHolderWX;
+class albaGUIPanel;
+class albaObserver;
+class wxWindow;
 
 /**
   class name: albaGUIHolder
-  Secialized panel in which a developer can put a albaGUI.
+  Panel with a title in which a developer can put a albaGUI, one at a time.
 */
-class ALBA_EXPORT albaGUIHolder: public albaGUINamedPanel
+class ALBA_EXPORT albaGUIHolder
 {
 public:
-  /** constructor */
-           albaGUIHolder(wxWindow* parent,wxWindowID id, bool CloseButton=false, bool HideTitle = false );
-  /** destructor */
+  /** Create the holder in the main frame, ready to be shown on the side bar */
+  albaGUIHolder(bool closeButton = false, bool hideTitle = false);
   virtual ~albaGUIHolder();
-  
-	/** Return the panel that held the gui. */
-	wxPanel* GetPanel() {return (wxPanel*)m_Panel;};
 
-	/** Put the gui onto the panel removing the previous gui. */
+  /** Put the gui inside the holder, removing the previous one. */
   bool Put(albaGUI *gui);
 
-	/** Remove the current gui. */
+  /** Remove the current gui from the holder. */
   bool RemoveCurrentGui();
 
-  /** retrieve the current gui */
-  wxWindow *GetCurrentGui();
+  /** Set the title shown on top of the holder */
+  void SetTitle(const char *title);
 
-  /** Add a help button at the right of the title: it sends the event id to the listener */
+  /** Add a help button on the title bar: it sends an event with id to the listener */
   void AddHelpButton(albaObserver *listener, int id);
 
 protected:
-  albaGUIScrolledPanel *m_Panel;
+  friend class albaGUIHolderWX;
+  friend class albaGUISettingsDialog;
+  friend class albaSideBar;
 
-/** Event table declaration macro  */
-DECLARE_EVENT_TABLE()
+  /** Create the holder as a child of parent */
+  albaGUIHolder(wxWindow *parent, bool closeButton, bool hideTitle);
+
+  /** Return the panel of the holder, to place it in the windows of Gui */
+  albaGUIPanel *GetPanel();
+
+  albaGUIHolderWX *m_Widget;
 };
 #endif

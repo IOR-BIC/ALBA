@@ -41,7 +41,7 @@ class ALBA_EXPORT albaGUIVMEChooser : public albaGUIDialog
 {
 
 public:
-	albaGUIVMEChooser(albaGUIVMETree *tree, albaString dialog_title = "Vme Chooser", albaVMEAcceptFunction vme_accept_function = NULL, long style = REPRESENTATION_AS_TREE, bool multiSelect = false, albaVME *subTree = NULL);
+	albaGUIVMEChooser(albaGUIVMETree *tree, albaString dialog_title = "Vme Chooser", albaVMEAcceptFunction vme_accept_function = NULL, long style = albaAbsSideBar::REPRESENTATION_AS_TREE, bool multiSelect = false, albaVME *subTree = NULL);
 
 	~albaGUIVMEChooser();
 

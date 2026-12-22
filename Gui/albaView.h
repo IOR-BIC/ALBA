@@ -30,7 +30,6 @@ class albaPipe;
 class albaSceneGraph;
 class albaVME;
 class albaGUI;
-class albaGUIHolder;
 class albaInteractionBehavior;
 
 class albaRWIBase;
@@ -217,7 +216,6 @@ protected:
   wxWindow			*m_Win;
   wxWindow			*m_Frame;
   albaGUI      	*m_Gui;
-  albaGUIHolder	*m_Guih;
 
   vtkCellPicker *m_Picker2D;  ///< the picker used to pick the in the render window
 

@@ -256,7 +256,7 @@ void albaGUIVMEChooserTree::CloneSubTree(albaGUIVMETree *source_tree, wxTreeItem
   }
   else
   {
-    if (m_ChooserTreeStyle == REPRESENTATION_AS_TREE)
+    if (m_ChooserTreeStyle == albaAbsSideBar::REPRESENTATION_AS_TREE)
     {
       current_item = m_NodeTree->AppendItem(*dest_parent_item,text,image,image, new albaGUITreeItemData(node,expanded));
     }
@@ -279,7 +279,7 @@ void albaGUIVMEChooserTree::CloneSubTree(albaGUIVMETree *source_tree, wxTreeItem
     child = source_tree->GetTree()->GetNextChild(*source_item, cookie); 
   }
 
-  if (m_ChooserTreeStyle == REPRESENTATION_AS_TREE)
+  if (m_ChooserTreeStyle == albaAbsSideBar::REPRESENTATION_AS_TREE)
   {
     if(expanded) 
       m_NodeTree->Expand(current_item); 

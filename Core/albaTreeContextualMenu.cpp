@@ -30,6 +30,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaTreeContextualMenu.h"
+#include "albaAbsSideBar.h"
 #include "albaGUIContextualMenu.h"
 
 
@@ -40,7 +41,6 @@
 #include "albaViewCompound.h"
 #include "albaSceneNode.h"
 #include "albaSceneGraph.h"
-#include "albaGUIVMETree.h"
 
 //#include "albaGUIBitmaps.h"
 #include "albaGUIPicButton.h"
@@ -77,6 +77,7 @@ albaTreeContextualMenu::albaTreeContextualMenu()
   m_NodeTree    = NULL;
   m_SceneGraph  = NULL;
 
+  m_NodeExpanded = false;
   m_Autosort    = false;
   m_CryptoCheck = false;
 
@@ -89,9 +90,11 @@ albaTreeContextualMenu::~albaTreeContextualMenu()
 	delete m_Menu;
 }
 //----------------------------------------------------------------------------
-void albaTreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaView *view, albaVME *vme, bool vme_menu)
+void albaTreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaView *view, albaVME *vme, bool vme_menu, bool nodeExpanded, bool autoSort)
 //----------------------------------------------------------------------------
 {
+  m_NodeExpanded = nodeExpanded;
+  m_Autosort    = autoSort;
   m_ViewActive  = view;
   m_NodeActive  = vme;
   m_VmeActive   = vme;
@@ -178,7 +181,7 @@ void albaTreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaView
 			}
 			else
 			{
-				if (m_NodeTree->IsNodeExpanded((long long)m_NodeActive))
+				if (m_NodeExpanded)
 					m_Menu->AddItem(RMENU_COLLAPSE_SUBTREE, "Collapse", EDIT_COLLAPSE_TREE_xpm);
 				else
 					m_Menu->AddItem(RMENU_EXPAND_SUBTREE, "Expand", EDIT_EXPAND_TREE_xpm);
@@ -206,8 +209,6 @@ void albaTreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaView
 		if (m_NodeTree != NULL)
 		{
 			// m_NodeTree == NULL should be only in test mode.
-			m_Autosort = m_NodeTree->GetAutoSort();
-
 			m_Menu->AddCheckItem(RMENU_AUTO_SORT, "Keep tree nodes sorted", m_Autosort);
 		}
 
@@ -229,19 +230,20 @@ void albaTreeContextualMenu::CreateContextualMenu(albaGUIVMETree *tree, albaView
 	}
 }
 //----------------------------------------------------------------------------
-void albaTreeContextualMenu::ShowContextualMenu()
+int albaTreeContextualMenu::ShowContextualMenu()
 //----------------------------------------------------------------------------
 {
 	if (m_NodeTree != NULL)
 	{
 		int id = m_Menu->Popup(m_NodeTree);
 		if (id >= 0)
-			OnContextualMenu(id);
+			return OnContextualMenu(id);
 	}
   else
   {
     albaLogMessage("Warning!! No tree setted to the contextual menu.");
   }
+	return albaAbsSideBar::TREE_COMMAND_NONE;
 }
 
 void albaTreeContextualMenu::SetOpManager(albaOpManager *opManager)
@@ -250,8 +252,10 @@ void albaTreeContextualMenu::SetOpManager(albaOpManager *opManager)
 }
 
 //----------------------------------------------------------------------------
-void albaTreeContextualMenu::OnContextualMenu(int id)
+int albaTreeContextualMenu::OnContextualMenu(int id)
 {
+	int treeCommand = albaAbsSideBar::TREE_COMMAND_NONE;
+
 	/*albaSceneGraph *sg = NULL;
   if(m_ViewActive != NULL && albaViewVTK::SafeDownCast(m_ViewActive))
 		sg = ((albaViewVTK *)m_ViewActive)->GetSceneGraph();*/
@@ -299,10 +303,10 @@ void albaTreeContextualMenu::OnContextualMenu(int id)
 		break;
 
 		case RMENU_EXPAND_SUBTREE:
-			ExpandSubTree(m_NodeActive);
+			treeCommand = albaAbsSideBar::TREE_COMMAND_EXPAND_SUBTREE;
 		break;
 		case RMENU_COLLAPSE_SUBTREE:
-			CollapseSubTree(m_NodeActive);
+			treeCommand = albaAbsSideBar::TREE_COMMAND_COLLAPSE_SUBTREE;
 		break;
 		
 		case RMENU_SHOW_SUBTREE:
@@ -330,13 +334,10 @@ void albaTreeContextualMenu::OnContextualMenu(int id)
       CryptSubTree(false);
     break;
 		case RMENU_SORT_TREE:
-      m_NodeTree->SortChildren((long long)m_NodeActive);
+			treeCommand = albaAbsSideBar::TREE_COMMAND_SORT_CHILDREN;
 		break;
 		case RMENU_AUTO_SORT:
- 			m_Autosort = !m_Autosort;
-      m_NodeTree->SetAutoSort(m_Autosort);
-			if(m_Autosort) 
-        m_NodeTree->SortChildren();
+			treeCommand = albaAbsSideBar::TREE_COMMAND_AUTO_SORT;
 		break;
 		default:
 			assert(false);
@@ -345,6 +346,8 @@ void albaTreeContextualMenu::OnContextualMenu(int id)
 
   if(m_ViewActive != NULL)
 		GetViewManager()->CameraUpdate();
+
+	return treeCommand;
 }
 //----------------------------------------------------------------------------
 void albaTreeContextualMenu::CryptSubTree(bool crypt)
@@ -359,29 +362,4 @@ void albaTreeContextualMenu::CryptSubTree(bool crypt)
     v->SetCrypting(crypt);
 	}
 	iter->Delete();
-}
-
-//----------------------------------------------------------------------------
-void albaTreeContextualMenu::ExpandSubTree(albaVME *node)
-{
-	m_NodeTree->ExpandNode((long long)node); // Expand first node
-
-	for (int i = 0; i < node->GetNumberOfChildren(); i++)
-	{
-		if (node->GetChild(i) && node->GetChild(i)->GetNumberOfChildren() > 0)
-			ExpandSubTree(node->GetChild(i));
-	}
-}
-
-//----------------------------------------------------------------------------
-void albaTreeContextualMenu::CollapseSubTree(albaVME *node)
-{
-	if(node != node->GetRoot())
-		m_NodeTree->CollapseNode((long long)node); // Collapse first node
-
-	for (int i = 0; i < node->GetNumberOfChildren(); i++)
-	{
-		if (node->GetChild(i) && node->GetChild(i)->GetNumberOfChildren() > 0)
-			CollapseSubTree(node->GetChild(i));
-	}
 }

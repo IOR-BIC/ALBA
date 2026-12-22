@@ -17,16 +17,11 @@
 #ifndef __albaGUIVMEChooserTree_H__
 #define __albaGUIVMEChooserTree_H__
 
-enum VME_CHOOSER_STYLES
-{
-  REPRESENTATION_AS_TREE,
-  REPRESENTATION_AS_ACCEPTABLE_NODE_LIST
-};
-
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
 #include "albaGUIVMETree.h"
+#include "albaAbsSideBar.h"
 #include "albaAbsLogicManager.h"
 
 //----------------------------------------------------------------------------
@@ -44,7 +39,7 @@ Another feature of the widget is to show also a checkbox near the VME's icon to 
 class albaGUIVMEChooserTree: public albaGUIVMETree
 {
 public:
-                 albaGUIVMEChooserTree (wxWindow *parent, albaGUIVMETree *tree, albaVMEAcceptFunction vme_accept_function = NULL, wxWindowID id=-1, bool CloseButton = false, bool HideTitle = false, long style = REPRESENTATION_AS_TREE, bool multiSelect = false, albaVME *subTree=NULL); 
+                 albaGUIVMEChooserTree (wxWindow *parent, albaGUIVMETree *tree, albaVMEAcceptFunction vme_accept_function = NULL, wxWindowID id=-1, bool CloseButton = false, bool HideTitle = false, long style = albaAbsSideBar::REPRESENTATION_AS_TREE, bool multiSelect = false, albaVME *subTree=NULL); 
   virtual       ~albaGUIVMEChooserTree();
 
   /** Return the choosed node*/

@@ -32,6 +32,7 @@
 
 #include "albaVME.h"
 #include "albaVMEIterator.h"
+#include "albaAbsSideBar.h"
 #include "albaAbsLogicManager.h"
 #include <vector>
 
@@ -125,7 +126,49 @@ void albaGUIVMETree::ShowContextualMenu(wxMouseEvent& event)
 #endif
 
   albaVME *vme = vmeMenu ? (albaVME *)NodeFromItem(i) : NULL;
-  GetLogicManager()->ShowTreeContextualMenu(this, vme, vmeMenu);
+  bool expanded = vme && IsNodeExpanded((long long)vme);
+  int command = GetLogicManager()->ShowTreeContextualMenu(this, vme, vmeMenu, expanded, GetAutoSort());
+  ExecuteMenuCommand(command, vme);
+}
+//----------------------------------------------------------------------------
+void albaGUIVMETree::ExecuteMenuCommand(int command, albaVME *vme)
+{
+	switch (command)
+	{
+		case albaAbsSideBar::TREE_COMMAND_EXPAND_SUBTREE:
+			ExpandSubTree(vme);
+			break;
+		case albaAbsSideBar::TREE_COMMAND_COLLAPSE_SUBTREE:
+			CollapseSubTree(vme);
+			break;
+		case albaAbsSideBar::TREE_COMMAND_SORT_CHILDREN:
+			SortChildren((long long)vme);
+			break;
+		case albaAbsSideBar::TREE_COMMAND_AUTO_SORT:
+			SetAutoSort(!GetAutoSort());
+			if (GetAutoSort())
+				SortChildren();
+			break;
+	}
+}
+//----------------------------------------------------------------------------
+void albaGUIVMETree::ExpandSubTree(albaVME *vme)
+{
+	ExpandNode((long long)vme);
+
+	for (int i = 0; i < vme->GetNumberOfChildren(); i++)
+		if (vme->GetChild(i) && vme->GetChild(i)->GetNumberOfChildren() > 0)
+			ExpandSubTree(vme->GetChild(i));
+}
+//----------------------------------------------------------------------------
+void albaGUIVMETree::CollapseSubTree(albaVME *vme)
+{
+	if (vme != vme->GetRoot())
+		CollapseNode((long long)vme);
+
+	for (int i = 0; i < vme->GetNumberOfChildren(); i++)
+		if (vme->GetChild(i) && vme->GetChild(i)->GetNumberOfChildren() > 0)
+			CollapseSubTree(vme->GetChild(i));
 }
 //----------------------------------------------------------------------------
 void albaGUIVMETree::EnableSelect(bool enable)

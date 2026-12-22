@@ -54,7 +54,6 @@
 #include "albaGUIMainFrame.h"
 #include "albaGUIViewArea.h"
 #include "albaGUIViewPage.h"
-#include "albaGUIVMETree.h"
 #include "albaGUITimeBar.h"
 #include "albaGUIViewFrame.h"
 #include "albaGUIApplicationSettings.h"
@@ -85,7 +84,6 @@
 #include "vtkDataSetAttributes.h"
 #include "albaSnapshotManager.h"
 #include "albaOpSelect.h"
-#include "albaGUIVMEChooserTree.h"
 #include "albaGUI.h"
 #include "albaProsthesesDBManager.h"
 #include "albaCursor.h"
@@ -124,7 +122,7 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_PlugMenu = true;
 	m_PlugToolbar = true;
 	m_PlugControlPanel = true;
-	m_SidebarStyle = albaSideBar::DOUBLE_NOTEBOOK;
+	m_SidebarFlags = albaSideBar::SIDEBAR_DOUBLE_NOTEBOOK;
 	m_PlugTimebar = false;
 	m_PlugLogPanel = true;
 
@@ -929,7 +927,7 @@ albaVME *albaLogicWithManagers::ChooseVME(albaString title, albaVMEAcceptFunctio
 	if (m_SideBar == NULL)
 		return NULL;
 
-	std::vector<albaVME*> chosen = m_SideBar->VmeChoose(acceptFunction, REPRESENTATION_AS_TREE, title, false, selected);
+	std::vector<albaVME*> chosen = m_SideBar->VmeChoose(acceptFunction, albaAbsSideBar::REPRESENTATION_AS_TREE, title, false, selected);
 	return chosen.empty() ? NULL : chosen[0];
 }
 //----------------------------------------------------------------------------
@@ -938,7 +936,7 @@ std::vector<albaVME*> albaLogicWithManagers::ChooseVMEs(albaString title, albaVM
 	if (m_SideBar == NULL)
 		return std::vector<albaVME*>();
 
-	return m_SideBar->VmeChoose(acceptFunction, REPRESENTATION_AS_TREE, title, true, selected);
+	return m_SideBar->VmeChoose(acceptFunction, albaAbsSideBar::REPRESENTATION_AS_TREE, title, true, selected);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::VmeSelect(albaVME *vme)
@@ -1134,10 +1132,10 @@ void albaLogicWithManagers::OpRunTerminated(bool runOk)
 		FileSave();
 }
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::OpShowGui(albaGUIPanel *panel)
+void albaLogicWithManagers::OpShowGui(albaGUIHolder *holder)
 {
 	if (m_SideBar)
-		m_SideBar->OpShowGui(panel);
+		m_SideBar->OpShowGui(holder);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::OpHideGui()
@@ -1540,7 +1538,7 @@ void albaLogicWithManagers::CreateTimeBar()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateControlPanel()
 {
-	m_SideBar = new albaSideBar(m_Win, MENU_VIEW_SIDEBAR, this, m_SidebarStyle);
+	m_SideBar = new albaSideBar(m_Win, MENU_VIEW_SIDEBAR, this, m_SidebarFlags);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::FillMenus()
@@ -1599,17 +1597,18 @@ void albaLogicWithManagers::EnableItem(int item, bool enable)
 }
 
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu)
+int albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu, bool nodeExpanded, bool autoSort)
 {
 	albaTreeContextualMenu *contextMenu = new albaTreeContextualMenu();
 	contextMenu->SetListener(this);
 	contextMenu->SetOpManager(m_OpManager);
 
 	albaView *v = m_ViewManager->GetSelectedView();
-	contextMenu->CreateContextualMenu(tree, v, vme, vmeMenu);
-	contextMenu->ShowContextualMenu();
+	contextMenu->CreateContextualMenu(tree, v, vme, vmeMenu, nodeExpanded, autoSort);
+	int treeCommand = contextMenu->ShowContextualMenu();
 
 	cppDEL(contextMenu);
+	return treeCommand;
 }
 
 // Splash Screen

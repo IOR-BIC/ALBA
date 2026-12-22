@@ -23,7 +23,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "appDecl.h"
 #include "appUtils.h"
 #include "appLogic.h"
-#include "appSideBar.h"
 
 #include "albaGUIAboutDialog.h"
 #include "albaGUIApplicationSettings.h"

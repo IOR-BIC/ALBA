@@ -33,8 +33,9 @@
 #include "albaGUIHolder.h"
 #include "albaGUIPanelStack.h"
 #include "albaGUIPanel.h"
-#include "albaGUISplittedPanel.h"
-#include "albaGUITree.h"
+#include "albaGUINamedPanel.h"
+#include "albaGUIVMETree.h"
+#include "albaGUIDecl.h"
 
 #include "albaVME.h"
 #include "albaVMEOutput.h"
@@ -46,8 +47,7 @@
 
 
 //----------------------------------------------------------------------------
-albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listener, long style)
-//----------------------------------------------------------------------------
+albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listener, long flags, const char *viewSettingsTitle)
 {
   m_SelectedVme  = NULL;
   m_SelectedView = NULL;
@@ -56,59 +56,76 @@ albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listene
   m_CurrentPipeGui = NULL;
 	m_AppendingGUI = NULL;
   m_Listener = Listener;
-  m_Style = style;
+  m_Flags = flags;
+	m_LeftNotebook = NULL;
+	m_VmeNotebook = NULL;
+	m_SideSplittedPanel = NULL;
+	m_VmePipePanel = NULL;
 
-  //splitted panel  
+	bool doubleNotebook = (flags & SIDEBAR_DOUBLE_NOTEBOOK) != 0;
+
   m_Notebook = new wxNotebook(parent,id);
   m_Notebook->SetFont(wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT)));
-	if(style == DOUBLE_NOTEBOOK)
+
+	// tree
+	if(doubleNotebook)
 	{
 		m_SideSplittedPanel = new wxSplitterWindow(m_Notebook, -1, wxDefaultPosition, wxSize(-1,-1), wxSP_3D | wxSP_LIVE_UPDATE);
-			m_Tree = new albaGUIVMETree(m_SideSplittedPanel,-1,false,true);
+		m_Tree = new albaGUIVMETree(m_SideSplittedPanel,-1,false,true);
+	}
+	else
+		m_Tree = new albaGUIVMETree(m_Notebook,-1,false,true);
+
+	m_Tree->SetListener(Listener);
+  m_Tree->SetSize(-1,300);
+	m_Tree->SetTitle(" vme hierarchy: ");
+	if(doubleNotebook)
+		m_Notebook->AddPage(m_SideSplittedPanel,"Data tree",true);
+	else 
+		m_Notebook->AddPage(m_Tree,"Data tree",true);
+
+  // view settings, in a page or in a pane on the left
+	if (flags & SIDEBAR_VIEW_SETTINGS_LEFT_PANE)
+	{
+		m_LeftNotebook = new wxNotebook(parent, -1);
+		m_LeftNotebook->SetFont(wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT)));
+		m_ViewPropertyPanel = new albaGUIHolder(m_LeftNotebook, false, true);
+		m_LeftNotebook->AddPage(m_ViewPropertyPanel->GetPanel(), viewSettingsTitle);
 	}
 	else
 	{
-  	m_Tree = new albaGUIVMETree(m_Notebook,-1,false,true);
+		m_ViewPropertyPanel = new albaGUIHolder(m_Notebook, false, true);
+		m_Notebook->AddPage(m_ViewPropertyPanel->GetPanel(), viewSettingsTitle);
 	}
+  m_ViewPropertyPanel->SetTitle("No view selected:");
 
-		m_Tree->SetListener(Listener);
-  m_Tree->SetSize(-1,300);
-		m_Tree->SetTitle(" vme hierarchy: ");
-	if(style == DOUBLE_NOTEBOOK)
-		m_Notebook->AddPage(m_SideSplittedPanel,_("Data tree"),true);
-	else 
-		m_Notebook->AddPage(m_Tree,_("Data tree"),true);
-
-  //view property panel
-  m_ViewPropertyPanel = new albaGUIHolder(m_Notebook,-1,false,true);
-  m_ViewPropertyPanel->SetTitle(_("No view selected:"));
-  m_Notebook->AddPage(m_ViewPropertyPanel,_("View settings"));
-
-  //op_panel ----------------------------
+  // operations
   m_OpPanel  = new albaGUIPanelStack(m_Notebook ,-1);
   albaGUINamedPanel *empty_op = new albaGUINamedPanel(m_OpPanel ,-1,false,true);
-  empty_op->SetTitle(_(" No operation running:"));
+  empty_op->SetTitle(" No operation running:");
   m_OpPanel->Push(empty_op);
-  m_Notebook->AddPage(m_OpPanel ,_("Operation"));
+	m_OpPage = m_Notebook->GetPageCount();
+  m_Notebook->AddPage(m_OpPanel ,"Operation");
 
-  if (style == DOUBLE_NOTEBOOK)
+	// VME and visual pipe
+  if (doubleNotebook)
   {
     m_VmeNotebook = new wxNotebook(m_SideSplittedPanel,-1);
     m_VmeNotebook->SetFont(wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT)));
 
-    m_VmePipePanel = new albaGUIHolder(m_VmeNotebook,-1,false,true);
-    m_VmeNotebook->AddPage(m_VmePipePanel,_(" Visual props "));
+    m_VmePipePanel = new albaGUIHolder(m_VmeNotebook,false,true);
+    m_VmeNotebook->AddPage(m_VmePipePanel->GetPanel()," Visual props ");
    
-		m_VmePanel = new albaGUIHolder(m_VmeNotebook,-1,false,true);
-    m_VmeNotebook->AddPage(m_VmePanel,_("VME"));
+		m_VmePanel = new albaGUIHolder(m_VmeNotebook,false,true);
+    m_VmeNotebook->AddPage(m_VmePanel->GetPanel(),"VME");
 
     m_SideSplittedPanel->SetMinimumPaneSize(50);
     m_SideSplittedPanel->SplitHorizontally(m_Tree,m_VmeNotebook);
   }
   else
   {
-    m_VmePanel = new albaGUIHolder(m_Notebook,-1,false,true);
-    m_Notebook->AddPage(m_VmePanel ,_("VME"));
+    m_VmePanel = new albaGUIHolder(m_Notebook,false,true);
+    m_Notebook->AddPage(m_VmePanel->GetPanel() ,"VME");
   }
 
 	parent->AddDockPane(m_Notebook, wxPaneInfo()
@@ -120,23 +137,31 @@ albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listene
 		.TopDockable(false)
 		.BottomDockable(false)
 	);
+
+	if (m_LeftNotebook)
+		parent->AddDockPane(m_LeftNotebook, wxPaneInfo()
+			.Name("sidebarLeft")
+			.Caption(viewSettingsTitle)
+			.Left()
+			.Layer(2)
+			.MinSize(240, 450)
+			.TopDockable(false)
+			.BottomDockable(false)
+		);
 }
 //----------------------------------------------------------------------------
 albaSideBar::~albaSideBar() 
-//----------------------------------------------------------------------------
 {
 }
 //----------------------------------------------------------------------------
-void albaSideBar::OpShowGui(albaGUIPanel *panel)
-//----------------------------------------------------------------------------
+void albaSideBar::OpShowGui(albaGUIHolder *holder)
 {
 	m_Notebook->Show(true);
-	m_Notebook->SetSelection(2);
-	m_OpPanel->Push(panel);
+	m_Notebook->SetSelection(m_OpPage);
+	m_OpPanel->Push(holder->GetPanel());
 }
 //----------------------------------------------------------------------------
 void albaSideBar::OpHideGui()
-//----------------------------------------------------------------------------
 {
 	m_OpPanel->Pop();
 	m_Notebook->SetSelection(0);
@@ -146,12 +171,11 @@ void albaSideBar::ViewSelect(albaView *view)
 //----------------------------------------------------------------------------
 {
 	m_Tree->ViewSelected(view);
-	if(view)
+	if(view && ShowViewSettings(view))
 	{
-		wxString s = " ";
-		s += wxStripMenuCodes(view->GetLabel().GetCStr());
-		s += " props:";
-		m_ViewPropertyPanel->SetTitle(s);
+		albaString s = " ";
+		s << albaStripMenuCodes(view->GetLabel()) << " props:";
+		m_ViewPropertyPanel->SetTitle(s.GetCStr());
 		albaGUI *gui = view->GetGui();
 		if(gui) 
 			m_ViewPropertyPanel->Put(gui);
@@ -160,7 +184,7 @@ void albaSideBar::ViewSelect(albaView *view)
 	}
 	else
 	{
-    m_ViewPropertyPanel->SetTitle(_("No view selected:"));
+    m_ViewPropertyPanel->SetTitle("No view selected:");
 		m_ViewPropertyPanel->RemoveCurrentGui();
 	}
   m_SelectedView = view;
@@ -313,16 +337,16 @@ void albaSideBar::UpdateVmePanel()
 	    m_AppendingGUI->AddGui(vme_gui);
 	  }
 
-	  if (m_Style== SINGLE_NOTEBOOK && vme_pipe_gui)
+	  if (!(m_Flags & SIDEBAR_DOUBLE_NOTEBOOK) && vme_pipe_gui)
 	  {
-	    m_AppendingGUI->Label(_("GUI Visual Pipes"),true);
+	    m_AppendingGUI->Label("GUI Visual Pipes",true);
 	    m_AppendingGUI->AddGui(vme_pipe_gui);
 	  }
 
 		if (vme_out_gui)
 		{
 			m_AppendingGUI->Divider(1);
-			m_AppendingGUI->Label(_("Output"),true);
+			m_AppendingGUI->Label("Output",true);
 			m_AppendingGUI->AddGui(vme_out_gui);
 		}
 
@@ -330,7 +354,7 @@ void albaSideBar::UpdateVmePanel()
 		m_AppendingGUI->Update();
   }
 
-	if (m_Style== DOUBLE_NOTEBOOK)
+	if (m_Flags & SIDEBAR_DOUBLE_NOTEBOOK)
 	{
 		m_VmePipePanel->Put(vme_pipe_gui);
 	}
@@ -351,7 +375,12 @@ std::vector<albaVME*> albaSideBar::VmeChoose(albaVMEAcceptFunction vme_accept_fu
 void albaSideBar::FindVME()
 {
 	albaGUIVMETree *tree = m_Tree;
-	albaGUIDialogFindVme fd(_("Find VME"));
+	albaGUIDialogFindVme fd("Find VME");
 	fd.SetTree(tree);
 	fd.ShowModal();
+}
+//----------------------------------------------------------------------------
+void albaSideBar::SetFocus()
+{
+	m_Notebook->SetFocus();
 }
