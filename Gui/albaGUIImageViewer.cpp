@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIImageViewer.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -228,7 +229,7 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 
 		m_Rwi->m_RenFront->AddActor(m_Actor);
 
-		m_RwiSizer->Add(m_Rwi->m_RwiBase, 1, wxEXPAND);
+		m_RwiSizer->Add(albaGUIWindow(m_Rwi->m_RwiBase), 1, wxEXPAND);
 
 		//////////////////////////////////////////////////////////////////////////
 
@@ -304,7 +305,7 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 		m_Dialog->Fit();
 
 		// the dialog opens at the default size and can then be made smaller, but not narrower than the buttons row
-		m_Rwi->m_RwiBase->SetMinSize(wxSize(530, DIALOG_H / 2));
+		albaGUIWindow(m_Rwi->m_RwiBase)->SetMinSize(wxSize(530, DIALOG_H / 2));
 		m_Dialog->SetMinClientSize(m_Dialog->GetSizer()->GetMinSize());
 
 		// fit the image again when the dialog is resized

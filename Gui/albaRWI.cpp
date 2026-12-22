@@ -160,7 +160,7 @@ void albaRWI::CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers, bool use
 	m_RenFront->BackingStoreOff();
 	m_RenFront->LightFollowCameraOn(); 
 
-	m_RwiBase = new albaRWIBase(parent, -1);
+	m_RwiBase = albaGUINewRWIBase(parent);
 	m_RenderWindow = vtkRenderWindow::New();
 	m_RenderWindow->GlobalWarningDisplayOff();
 
@@ -403,14 +403,14 @@ void albaRWI::CameraSet( double pos[3],double viewUp[3], double zoom /*= 1.*/, b
 void albaRWI::SetSize(int x, int y, int w,int h)
 //----------------------------------------------------------------------------
 {
-	((wxWindow*)m_RwiBase)->SetSize(x,y,w,h);
-	((wxWindow*)m_RwiBase)->SetMinSize(wxSize(w,h));
+	albaGUIWindow(m_RwiBase)->SetSize(x,y,w,h);
+	albaGUIWindow(m_RwiBase)->SetMinSize(wxSize(w,h));
 }
 //----------------------------------------------------------------------------
 void albaRWI::Show(bool show)
 //----------------------------------------------------------------------------
 {
-	m_RwiBase->Show(show);
+	albaGUIWindow(m_RwiBase)->Show(show);
 }
 //----------------------------------------------------------------------------
 void albaRWI::SetGridNormal(int normal_id)

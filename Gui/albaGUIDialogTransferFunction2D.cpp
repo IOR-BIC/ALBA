@@ -477,9 +477,9 @@ void albaGUIDialogTransferFunction2DWX::ShowModal(albaVME *vme)
   m_Rwi3D->SetRenderWindow(NULL);
   m_GraphRwi->SetRenderWindow(NULL);
 
-  cppDEL(this->m_SliceRwi); 
-  cppDEL(this->m_Rwi3D);
-  cppDEL(this->m_GraphRwi);
+  vtkDEL(this->m_SliceRwi); 
+  vtkDEL(this->m_Rwi3D);
+  vtkDEL(this->m_GraphRwi);
 
   threader->Delete();
 }
@@ -534,7 +534,7 @@ void albaGUIDialogTransferFunction2DWX::CreateGUI()
   c->SetValue(0.35, 0.5f);
   this->m_SliceRenderer->AddActor(this->m_WaitActor);
 
-  this->m_SliceRwi = new albaRWIBase(previewPage, -1);
+  this->m_SliceRwi = albaGUINewRWIBase(previewPage);
 	this->m_SliceRwi->SetRenderWindow(m_SliceWindow);
   vtkInteractorStylePreviewImage *pstyle = vtkInteractorStylePreviewImage::New();
   pstyle->SetDialog(this);
@@ -542,9 +542,9 @@ void albaGUIDialogTransferFunction2DWX::CreateGUI()
   pstyle->Delete();
   m_SliceWindow->SetInteractor(NULL);
   vtkDEL(m_SliceWindow);
-  this->m_SliceRwi->Show(true);
-	((wxWindow *)this->m_SliceRwi)->SetSize(0, 0, 350, 320);
-  gridSizer->Add(this->m_SliceRwi, 1, wxEXPAND, 0);
+  albaGUIWindow(this->m_SliceRwi)->Show(true);
+	albaGUIWindow(this->m_SliceRwi)->SetSize(0, 0, 350, 320);
+  gridSizer->Add(albaGUIWindow(this->m_SliceRwi), 1, wxEXPAND, 0);
 
   // slice slider
   this->m_SliceNumber = 0;
@@ -569,13 +569,13 @@ void albaGUIDialogTransferFunction2DWX::CreateGUI()
   this->m_Renderer3D	= vtkRenderer::New();
   m_Window3D->AddRenderer(this->m_Renderer3D);
   this->m_Renderer3D->SetBackground(0.f,0.f,0.f);
-  this->m_Rwi3D = new albaRWIBase(previewPage, -1);
+  this->m_Rwi3D = albaGUINewRWIBase(previewPage);
 	this->m_Rwi3D->SetRenderWindow(m_Window3D);
   m_Window3D->SetInteractor(NULL);
   vtkDEL(m_Window3D);
-  this->m_Rwi3D->Show(true);
-	((wxWindow *)this->m_Rwi3D)->SetSize(0, 0, 350, 350);
-  tabSizer->Add(this->m_Rwi3D, 1, wxEXPAND, 0);
+  albaGUIWindow(this->m_Rwi3D)->Show(true);
+	albaGUIWindow(this->m_Rwi3D)->SetSize(0, 0, 350, 350);
+  tabSizer->Add(albaGUIWindow(this->m_Rwi3D), 1, wxEXPAND, 0);
 
   // graph window
  	m_GraphWindow = vtkRenderWindow::New();
@@ -584,7 +584,7 @@ void albaGUIDialogTransferFunction2DWX::CreateGUI()
   this->m_GraphRenderer->SetBackground(0.f,0.f,0.f);
   this->m_GraphRenderer->LightFollowCameraOff();
   this->m_GraphRenderer->GetActiveCamera()->ParallelProjectionOn();
-  this->m_GraphRwi = new albaRWIBase(this, -1);
+  this->m_GraphRwi = albaGUINewRWIBase(this);
 	this->m_GraphRwi->SetRenderWindow(m_GraphWindow);
   vtkInteractorStyleWidget *wstyle = vtkInteractorStyleWidget::New();
   wstyle->SetDialog(this);
@@ -592,10 +592,10 @@ void albaGUIDialogTransferFunction2DWX::CreateGUI()
   wstyle->Delete();
   m_GraphWindow->SetInteractor(NULL);
   vtkDEL(m_GraphWindow);
-  this->m_GraphRwi->Show(true);
-	((wxWindow *)this->m_GraphRwi)->SetSize(0, 0, 350, 180);
+  albaGUIWindow(this->m_GraphRwi)->Show(true);
+	albaGUIWindow(this->m_GraphRwi)->SetSize(0, 0, 350, 180);
   wxStaticBoxSizer *tmpSizer = new wxStaticBoxSizer(new wxStaticBox(this, -1, "Value / Gradient graph"), wxVERTICAL);
-  tmpSizer->Add(this->m_GraphRwi, 1, wxEXPAND, 0);
+  tmpSizer->Add(albaGUIWindow(this->m_GraphRwi), 1, wxEXPAND, 0);
   leftPane->Add(tmpSizer, 1, wxEXPAND, 0);
 
   // create right pane
@@ -1286,7 +1286,7 @@ void albaGUIDialogTransferFunction2DWX::ResizePreviewWindow()
 		else if(id)
 			id->GetExtent(extent);
 		
-		double zoom = MIN(m_SliceRwi->GetClientSize().x / double(extent[1] - extent[0]), m_SliceRwi->GetClientSize().y / double(extent[3] - extent[2]));
+		double zoom = MIN(albaGUIWindow(m_SliceRwi)->GetClientSize().x / double(extent[1] - extent[0]), albaGUIWindow(m_SliceRwi)->GetClientSize().y / double(extent[3] - extent[2]));
     this->m_SliceResampler->SetAxisMagnificationFactor(0, zoom);
     this->m_SliceResampler->SetAxisMagnificationFactor(1, zoom);
 

@@ -114,7 +114,7 @@ albaGUIWizardPage::albaGUIWizardPage(albaGUIWizard *wizardParent, long style, bo
     }
     albaGUIReparent(m_GuiView, page);
    
-    rwiSizer->Add(m_Rwi->m_RwiBase,1,wxEXPAND);
+    rwiSizer->Add(albaGUIWindow(m_Rwi->m_RwiBase),1,wxEXPAND);
     sizerAll->Add(rwiSizer,0,wxEXPAND);
 
     lutSizer->Add(albaGUIWindow(m_GuiView),1, wxEXPAND);

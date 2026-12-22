@@ -142,10 +142,9 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(albaGUI *parent, int id, int widt
   //m_HistogramRWI->m_RenFront->AddActor2D(actor);
   m_HistogramRWI->m_RenFront->SetBackground(0.28,0.28,0.28);
   m_HistogramRWI->SetSize(pos.x,pos.y,size.GetWidth(),size.GetHeight());
-  ((wxWindow *)m_HistogramRWI->m_RwiBase)->SetSize(size.GetWidth(),size.GetHeight());
-  ((wxWindow *)m_HistogramRWI->m_RwiBase)->SetMinSize(wxSize(size.GetWidth(),size.GetHeight()));
-  //m_HistogramRWI->m_RwiBase->SetMinSize(wxSize(size.GetWidth(),size.GetHeight()));
-  m_HistogramRWI->m_RwiBase->Reparent(m_Panel);
+  albaGUIWindow(m_HistogramRWI->m_RwiBase)->SetSize(size.GetWidth(),size.GetHeight());
+  albaGUIWindow(m_HistogramRWI->m_RwiBase)->SetMinSize(wxSize(size.GetWidth(),size.GetHeight()));
+  albaGUIWindow(m_HistogramRWI->m_RwiBase)->Reparent(m_Panel);
   albaGUIHistogramWidgetTool *tool;
   albaNEW(tool);
   tool->m_Widget = this;
@@ -155,7 +154,7 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(albaGUI *parent, int id, int widt
 
   // the histogram does not move its camera
   m_HistogramRWI->m_RwiBase->EnableCameraInteraction(false);
-  m_HistogramRWI->m_RwiBase->Show(true);
+  albaGUIWindow(m_HistogramRWI->m_RwiBase)->Show(true);
 
   if (showThresholds)
   {
@@ -178,7 +177,7 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(albaGUI *parent, int id, int widt
 
   wxBoxSizer *sizerH2 = new wxBoxSizer(wxHORIZONTAL);
   sizerH2->Add(foo_l, 0, wxLEFT, 0);
-  sizerH2->Add(m_HistogramRWI->m_RwiBase, 1, wxEXPAND, 0);
+  sizerH2->Add(albaGUIWindow(m_HistogramRWI->m_RwiBase), 1, wxEXPAND, 0);
   sizerH2->Add(foo_r, 0, wxLEFT, 0);
   sizerV->Add(sizerH2, 1,wxEXPAND);
 

@@ -21,7 +21,6 @@
 #include "albaObserver.h"
 #include <vector>
 
-class wxFrame;
 class albaRWIBase;
 class albaRoutingTestView;
 class albaPositionalEventRouter;
@@ -107,7 +106,6 @@ protected:
   /** Use a parallel camera and disable the spin, as the 2D views do */
   void Set2DCamera();
 
-  wxFrame                   *m_Frame;
   albaRWIBase               *m_Rwi;
   albaRoutingTestView       *m_View;
   albaRoutingTestListener    m_Listener;

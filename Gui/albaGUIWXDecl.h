@@ -52,6 +52,7 @@ class wxSizer;
 class albaGUI;
 class albaGUIFloatSlider;
 class albaGUILutSlider;
+class albaRWIBase;
 
 // The wx part of the wrappers of albaGui, for the classes of albaGui: each wrapper declares these functions as friends
 
@@ -59,6 +60,10 @@ class albaGUILutSlider;
 ALBA_EXPORT wxWindow *albaGUIWindow(albaGUI *gui);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaGUIFloatSlider *slider);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaGUILutSlider *slider);
+ALBA_EXPORT wxWindow *albaGUIWindow(albaRWIBase *rwi);
+
+/** Create a render window interactor with its window, child of parent; destroy it with Delete() */
+ALBA_EXPORT albaRWIBase *albaGUINewRWIBase(wxWindow *parent);
 
 /** Add a wx window to the current row or line of a gui: it is reparented on the gui and shown */
 ALBA_EXPORT void albaGUIAddWindow(albaGUI *gui, wxWindow *window, int proportion = 0, int flag = wxEXPAND, int border = 0);

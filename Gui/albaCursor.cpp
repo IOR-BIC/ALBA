@@ -15,6 +15,7 @@
 
 #include "albaDefines.h" // must be first in ALBA source files
 #include "albaCursor.h"
+#include "albaGUIWXDecl.h"
 #include "wx/cursor.h"
 #include "wx/app.h"
 #include "wx/image.h"
@@ -25,8 +26,9 @@ std::vector<wxCursor *> GLO_Cursors; // Store custom cursor instances.
 std::map<const char *const *, wxCursor *> GLO_ImageCursors; // cursors made from xpm images, by image
 
 
-void albaCursor::SetCursor(wxWindow *window, albaCursorType cursor)
+void albaCursor::SetCursor(albaRWIBase *rwi, albaCursorType cursor)
 {
+	wxWindow *window = albaGUIWindow(rwi);
 	if (!GLO_cursorIniialized)
     InitCursors();
 
@@ -38,8 +40,9 @@ void albaCursor::SetCursor(wxWindow *window, albaCursorType cursor)
 }
 
 //----------------------------------------------------------------------------
-void albaCursor::SetCursor(wxWindow *window, const char *const *xpm, int hotSpotX, int hotSpotY)
+void albaCursor::SetCursor(albaRWIBase *rwi, const char *const *xpm, int hotSpotX, int hotSpotY)
 {
+	wxWindow *window = albaGUIWindow(rwi);
 	if (!window || !xpm)
 		return;
 

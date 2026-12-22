@@ -268,3 +268,8 @@ void albaView::PlaceGuiOnWindow(albaGUI *gui)
 {
 	albaGUIReparent(gui, m_Win);
 }
+//----------------------------------------------------------------------------
+void albaView::SetWindow(albaRWIBase *rwi)
+{
+	m_Win = albaGUIWindow(rwi);
+}

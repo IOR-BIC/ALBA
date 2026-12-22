@@ -2176,9 +2176,9 @@ void albaOpSegmentation::SetCursor(int cursorId)
 {
 	m_CursorId = cursorId;
 	if (cursorId < 0)
-		albaCursor::SetCursor(m_View->GetWindow(), ALBA_CURSOR_ARROW);
+		albaCursor::SetCursor(m_View->GetRWI(), ALBA_CURSOR_ARROW);
 	else
-		albaCursor::SetCursor(m_View->GetWindow(), m_CursorImages[cursorId], 0, 63); // hot spot at the bottom left
+		albaCursor::SetCursor(m_View->GetRWI(), m_CursorImages[cursorId], 0, 63); // hot spot at the bottom left
 }
 
 //----------------------------------------------------------------------------

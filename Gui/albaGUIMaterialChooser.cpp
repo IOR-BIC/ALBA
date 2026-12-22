@@ -213,7 +213,7 @@ void albaGUIMaterialChooser::CreateGUI()
 	// RWI ============================
 	m_RWI = new albaRWI(m_Dialog,ONE_LAYER);
 	m_RWI->SetSize(0,0,50,50);
-  m_RWI->m_RwiBase->Show(true);
+  albaGUIWindow(m_RWI->m_RwiBase)->Show(true);
 	// GUI ============================
 	m_Gui = new albaGUI(this);
   
@@ -274,13 +274,13 @@ void albaGUIMaterialChooser::CreateGUI()
 	v1_sizer->Add(m_ListCtrlMaterial,1,wxEXPAND | wxALL, 6);
 
 	wxBoxSizer *v2_sizer = new wxBoxSizer(wxVERTICAL);
-  v2_sizer->Add(m_RWI->m_RwiBase,0,wxALIGN_CENTRE);
+  v2_sizer->Add(albaGUIWindow(m_RWI->m_RwiBase),0,wxALIGN_CENTRE);
   v2_sizer->Add(albaGUIWindow(m_Gui),0,wxALL, 6);
 
 	wxBoxSizer *main_sizer = new wxBoxSizer(wxHORIZONTAL);
 	main_sizer->Add(v1_sizer,1,wxEXPAND | wxALIGN_LEFT);
 	main_sizer->Add(v2_sizer,0,wxALIGN_LEFT);
-  m_RWI->m_RwiBase->Show(true);
+  albaGUIWindow(m_RWI->m_RwiBase)->Show(true);
 
 	// ATTACH SIZER TO DIALOG
   m_Dialog->SetSizer( main_sizer );

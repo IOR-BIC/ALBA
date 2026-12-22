@@ -147,8 +147,7 @@ void albaInteractionRoutingTest::BeforeTest()
   InitializeRenderWindow();
   m_Renderer->ResetCamera();
 
-  m_Frame = new wxFrame(NULL, -1, "Routing test");
-  m_Rwi = new albaRWIBase(m_Frame, -1);
+  m_Rwi = albaRWIBase::New();
   m_Rwi->SetRenderWindow(m_RenderWindow);
 
   m_View = new albaRoutingTestView();
@@ -172,7 +171,6 @@ void albaInteractionRoutingTest::AfterTest()
   m_RenderWindow->SetInteractor(m_RenderWindowInteractor);
   m_Rwi->SetRenderWindow(NULL);
   vtkDEL(m_Rwi);
-  delete m_Frame;
 }
 
 //----------------------------------------------------------------------------
@@ -774,34 +772,30 @@ void albaInteractionRoutingTest::TestCaptureLostReleasesButtons()
   albaToolCamera *mouseTool = per->GetCameraTool();
 
   // the right button starts the interaction: losing the capture releases it, not the left one
-  wxMouseEvent rightDown(wxEVT_RIGHT_DOWN);
-  m_Rwi->OnRightMouseButtonDown(rightDown);
+  m_Rwi->MouseButtonDown(ALBA_RIGHT_BUTTON, 0, 0);
   CPPUNIT_ASSERT(per->IsInteracting() && mouseTool->IsInteracting());
-  wxMouseCaptureLostEvent lost;
-  m_Rwi->OnMouseCaptureLost(lost);
+  CPPUNIT_ASSERT(m_Rwi->HasMouseCapture());
+  m_Rwi->MouseCaptureLost();
   CPPUNIT_ASSERT(!per->IsInteracting() && !mouseTool->IsInteracting());
 
   // with two buttons pressed, both are released and the capture is given back
-  wxMouseEvent leftDown(wxEVT_LEFT_DOWN);
-  m_Rwi->OnLeftMouseButtonDown(leftDown);
-  m_Rwi->OnRightMouseButtonDown(rightDown);
+  m_Rwi->MouseButtonDown(ALBA_LEFT_BUTTON, 0, 0);
+  m_Rwi->MouseButtonDown(ALBA_RIGHT_BUTTON, 0, 0);
   CPPUNIT_ASSERT(per->IsInteracting());
-  m_Rwi->OnMouseCaptureLost(lost);
+  m_Rwi->MouseCaptureLost();
   CPPUNIT_ASSERT(!per->IsInteracting() && !mouseTool->IsInteracting());
-  CPPUNIT_ASSERT(wxWindow::GetCapture() != m_Rwi);
+  CPPUNIT_ASSERT(!m_Rwi->HasMouseCapture());
 
   // the left button pressed while the right one is down does not capture the mouse again: releasing both gives it back
-  wxMouseEvent leftUp(wxEVT_LEFT_UP);
-  wxMouseEvent rightUp(wxEVT_RIGHT_UP);
-  m_Rwi->OnRightMouseButtonDown(rightDown);
-  m_Rwi->OnLeftMouseButtonDown(leftDown);
-  m_Rwi->OnLeftMouseButtonUp(leftUp);
-  m_Rwi->OnRightMouseButtonUp(rightUp);
+  m_Rwi->MouseButtonDown(ALBA_RIGHT_BUTTON, 0, 0);
+  m_Rwi->MouseButtonDown(ALBA_LEFT_BUTTON, 0, 0);
+  m_Rwi->MouseButtonUp(ALBA_LEFT_BUTTON, 0, 0);
+  m_Rwi->MouseButtonUp(ALBA_RIGHT_BUTTON, 0, 0);
   CPPUNIT_ASSERT(!per->IsInteracting());
-  CPPUNIT_ASSERT(wxWindow::GetCapture() != m_Rwi);
+  CPPUNIT_ASSERT(!m_Rwi->HasMouseCapture());
 
   // a capture lost without buttons pressed does nothing
-  m_Rwi->OnMouseCaptureLost(lost);
+  m_Rwi->MouseCaptureLost();
   CPPUNIT_ASSERT(!per->IsInteracting());
 
   albaServiceLocator::SetPositionalEventRouter(m_OldPER);
@@ -815,29 +809,26 @@ void albaInteractionRoutingTest::TestDisableAndDeleteReleaseButtons()
   albaServiceLocator::SetPositionalEventRouter(per);
   m_Rwi->vtkRenderWindowInteractor::Enable();
   albaToolCamera *mouseTool = per->GetCameraTool();
-  wxMouseEvent leftDown(wxEVT_LEFT_DOWN);
-  wxMouseEvent leftUp(wxEVT_LEFT_UP);
 
   // the render window disabled during an interaction ends it and gives back the capture
-  m_Rwi->OnLeftMouseButtonDown(leftDown);
+  m_Rwi->MouseButtonDown(ALBA_LEFT_BUTTON, 0, 0);
   CPPUNIT_ASSERT(per->IsInteracting() && mouseTool->IsInteracting());
   m_Rwi->Disable();
   CPPUNIT_ASSERT(!per->IsInteracting() && !mouseTool->IsInteracting());
-  CPPUNIT_ASSERT(wxWindow::GetCapture() != m_Rwi);
+  CPPUNIT_ASSERT(!m_Rwi->HasMouseCapture());
   m_Rwi->vtkRenderWindowInteractor::Enable();
 
   // the render window destroyed during an interaction ends it: the other render windows can interact
-  albaRWIBase *other = new albaRWIBase(m_Frame, -1);
+  albaRWIBase *other = albaRWIBase::New();
   other->vtkRenderWindowInteractor::Enable();
-  other->OnLeftMouseButtonDown(leftDown);
+  other->MouseButtonDown(ALBA_LEFT_BUTTON, 0, 0);
   CPPUNIT_ASSERT(per->IsInteracting());
   vtkDEL(other);
   CPPUNIT_ASSERT(!per->IsInteracting() && !mouseTool->IsInteracting());
-  CPPUNIT_ASSERT(wxWindow::GetCapture() == NULL);
 
-  m_Rwi->OnLeftMouseButtonDown(leftDown);
+  m_Rwi->MouseButtonDown(ALBA_LEFT_BUTTON, 0, 0);
   CPPUNIT_ASSERT(per->IsInteracting());
-  m_Rwi->OnLeftMouseButtonUp(leftUp);
+  m_Rwi->MouseButtonUp(ALBA_LEFT_BUTTON, 0, 0);
   CPPUNIT_ASSERT(!per->IsInteracting());
 
   albaServiceLocator::SetPositionalEventRouter(m_OldPER);
