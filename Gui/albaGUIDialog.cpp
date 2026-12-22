@@ -22,6 +22,7 @@
 // Failing in doing this will result in a run-time error saying:
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
+#include <wx/dialog.h>
 #include <wx/statline.h>
 #include <wx/msw/wrapwin.h>
 
@@ -33,297 +34,380 @@
 #include "albaView.h"
 
 //----------------------------------------------------------------------------
-// Event Table:
-BEGIN_EVENT_TABLE(albaGUIDialog, wxDialog)
-	EVT_CLOSE(albaGUIDialog::nvOnCloseWindow)
+/** The wx dialog of an albaGUIDialog: it lays out the contents and calls the virtual functions of the owner */
+class albaGUIDialogWX : public wxDialog
+{
+public:
+	albaGUIDialogWX(albaGUIDialog *owner, const albaString &title, long style);
 
-  EVT_BUTTON(wxID_OK, albaGUIDialog::nvOnOK)
-  EVT_BUTTON(wxID_CANCEL, albaGUIDialog::nvOnCancel)
-	EVT_BUTTON(wxID_CLOSE, albaGUIDialog::nvOnClose)
+	/** Compare client sizes: the window size includes borders and caption */
+	virtual void WXSetInitialFittingClientSize(int flags, wxSizer *sizer = NULL) override;
 
-  EVT_BUTTON(ID_GUI_OK, albaGUIDialog::nvOnOK)
-  EVT_BUTTON(ID_GUI_CANCEL, albaGUIDialog::nvOnCancel)
-  EVT_SIZE(albaGUIDialog::OnSize)
+	albaGUIDialog *m_Owner;
+	wxBoxSizer *m_GuiSizer;      ///< sizer of the contents
+	wxBoxSizer *m_ButtonsSizer;  ///< sizer of the ok, cancel and close buttons, if any
+	wxBoxSizer *m_DialogSizer;   ///< contents and buttons
+	wxBoxSizer *m_RwiSizer;      ///< sizer of the last view or render window added, with the guis under it
+	wxButton *m_OkButton;
+	wxButton *m_CancelButton;
+	wxButton *m_CloseButton;
+	bool m_DialogInitialized;
+	bool m_GripSpaceReserved;    ///< the space for the size grip has been left at the end of the last gui line
 
-/* todo: discover if the following syntax is valid -- if yes I can have the redefined handler called (if handler are virtual)
-  EVT_CLOSE(OnCloseWindow)
-  EVT_BUTTON(wxID_OK, OnOK)
-  EVT_BUTTON(wxID_CANCEL, OnCancel)
-  EVT_BUTTON(wxID_CLOSE, OnClose)
-  EVT_BUTTON(ID_GUI_OK, OnOK)
-  EVT_BUTTON(ID_GUI_CANCEL, OnCancel)
-*/
+protected:
+	void OnOKButton(wxCommandEvent &event) { if (m_Owner) m_Owner->OnOK(); };
+	void OnCancelButton(wxCommandEvent &event) { if (m_Owner) m_Owner->OnCancel(); };
+	void OnCloseButton(wxCommandEvent &event) { Close(); }; // calls OnCloseWindow
+	void OnCloseWindow(wxCloseEvent &event) { if (m_Owner) m_Owner->OnClose(); };
+	void OnSize(wxSizeEvent &event);
+
+	DECLARE_EVENT_TABLE()
+};
+
+BEGIN_EVENT_TABLE(albaGUIDialogWX, wxDialog)
+	EVT_CLOSE(albaGUIDialogWX::OnCloseWindow)
+	EVT_BUTTON(wxID_OK, albaGUIDialogWX::OnOKButton)
+	EVT_BUTTON(wxID_CANCEL, albaGUIDialogWX::OnCancelButton)
+	EVT_BUTTON(wxID_CLOSE, albaGUIDialogWX::OnCloseButton)
+	EVT_BUTTON(ID_GUI_OK, albaGUIDialogWX::OnOKButton)
+	EVT_BUTTON(ID_GUI_CANCEL, albaGUIDialogWX::OnCancelButton)
+	EVT_SIZE(albaGUIDialogWX::OnSize)
 END_EVENT_TABLE()
 
 //----------------------------------------------------------------------------
-albaGUIDialog::albaGUIDialog(const wxString& title,long style, albaObserver *listener)
+albaGUIDialogWX::albaGUIDialogWX(albaGUIDialog *owner, const albaString &title, long style)
 : wxDialog()
 {
-  m_Listener = listener;
-  m_DialogInitialized = false;
-  m_GripSpaceReserved = false;
-  
-  long s = wxCAPTION;
-  if(style & albaRESIZABLE) 
-    s |= wxRESIZE_BORDER;
-  if(style & albaCLOSEWINDOW) 
-  {
-    s |= wxSYSTEM_MENU;
-    s |= wxCLOSE_BOX;
-  }
+	m_Owner = owner;
+	m_DialogInitialized = false;
+	m_GripSpaceReserved = false;
+	m_RwiSizer = NULL;
 
-  Create(albaGetFrame(),-1,title,wxDefaultPosition,wxDefaultSize,s); 
+	long s = wxCAPTION;
+	if (style & albaRESIZABLE)
+		s |= wxRESIZE_BORDER;
+	if (style & albaCLOSEWINDOW)
+		s |= wxSYSTEM_MENU | wxCLOSE_BOX;
 
-  m_DialogSizer  =  new wxBoxSizer( wxVERTICAL );
-  m_GuiSizer     =  new wxBoxSizer( wxVERTICAL );
-  m_DialogSizer->Add(m_GuiSizer,1,wxEXPAND);
+	Create(albaGetFrame(), -1, title.GetCStr(), wxDefaultPosition, wxDefaultSize, s);
 
-  m_ButtonsSizer =  NULL;
-  m_OkButton     = NULL;
-  m_CancelButton = NULL;
-  m_CloseButton  = NULL;
+	m_DialogSizer = new wxBoxSizer(wxVERTICAL);
+	m_GuiSizer = new wxBoxSizer(wxVERTICAL);
+	m_DialogSizer->Add(m_GuiSizer, 1, wxEXPAND);
 
-  if(style & albaOK || style & albaCANCEL || style & albaCLOSE )
-  {
-    m_ButtonsSizer =  new wxBoxSizer( wxHORIZONTAL );
+	m_ButtonsSizer = NULL;
+	m_OkButton = NULL;
+	m_CancelButton = NULL;
+	m_CloseButton = NULL;
 
-    wxBoxSizer *vsz = new wxBoxSizer(wxVERTICAL);
-    vsz->Add(new wxStaticLine(this,-1),0,wxEXPAND | wxALL, 3);
-    vsz->Add(m_ButtonsSizer,0,wxALIGN_CENTRE);
-
-    m_DialogSizer->Add(vsz,0,wxEXPAND);
-  }
-  if( style & albaOK )
-  {
-    m_OkButton = new wxButton(this,wxID_OK,"ok");
-    m_ButtonsSizer->Add(m_OkButton);
-  }
-  if( style & albaCANCEL )
-  {
-    m_CancelButton = new wxButton(this,wxID_CANCEL,"cancel");
-    m_ButtonsSizer->Add(m_CancelButton);
-  }
-  if( (style & albaCLOSE) )
-  {
-    m_CloseButton = new wxButton(this,wxID_CLOSE,"close");
-    m_ButtonsSizer->Add(m_CloseButton);
-  }
-  this->SetSizer( m_DialogSizer );
-  SetMinSize(wxSize(200,100));
-  SetSize(wxSize(200,100));
-  m_DialogSizer->Fit(this);
+	if (style & albaOK || style & albaCANCEL || style & albaCLOSE)
+	{
+		m_ButtonsSizer = new wxBoxSizer(wxHORIZONTAL);
+		wxBoxSizer *vsz = new wxBoxSizer(wxVERTICAL);
+		vsz->Add(new wxStaticLine(this, -1), 0, wxEXPAND | wxALL, 3);
+		vsz->Add(m_ButtonsSizer, 0, wxALIGN_CENTRE);
+		m_DialogSizer->Add(vsz, 0, wxEXPAND);
+	}
+	if (style & albaOK)
+	{
+		m_OkButton = new wxButton(this, wxID_OK, "ok");
+		m_ButtonsSizer->Add(m_OkButton);
+	}
+	if (style & albaCANCEL)
+	{
+		m_CancelButton = new wxButton(this, wxID_CANCEL, "cancel");
+		m_ButtonsSizer->Add(m_CancelButton);
+	}
+	if (style & albaCLOSE)
+	{
+		m_CloseButton = new wxButton(this, wxID_CLOSE, "close");
+		m_ButtonsSizer->Add(m_CloseButton);
+	}
+	SetSizer(m_DialogSizer);
+	SetMinSize(wxSize(200, 100));
+	SetSize(wxSize(200, 100));
+	m_DialogSizer->Fit(this);
 }
 //----------------------------------------------------------------------------
-void albaGUIDialog::Add(albaGUI* window, int option, int flag, int border)
+void albaGUIDialogWX::OnSize(wxSizeEvent &event)
 {
-	albaGUIReparent(window, this);
-	window->FitGui();
-	m_GuiSizer->Add(albaGUIWindow(window), option, flag, border);
+	DoLayout();
+	// wx puts the size grip under the other windows at every resize: the widgets of the dialog would
+	// cover it, so it is brought on top (the last gui line leaves it an empty space, see ShowModal)
+	if (HasFlag(wxRESIZE_BORDER))
+	{
+		HWND grip = NULL;
+		while ((grip = ::FindWindowEx((HWND)GetHWND(), grip, wxT("SCROLLBAR"), NULL)) != NULL)
+			if (::GetWindowLong(grip, GWL_STYLE) & SBS_SIZEGRIP)
+				::SetWindowPos(grip, HWND_TOP, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+	}
+	if (m_Owner)
+		m_Owner->OnSize(event.GetSize().GetWidth(), event.GetSize().GetHeight());
+}
+//----------------------------------------------------------------------------
+void albaGUIDialogWX::WXSetInitialFittingClientSize(int flags, wxSizer *sizer)
+{
+	wxSize curSize = GetClientSize();
+	wxSize minSize = GetMinClientSize();
+
+	// Use the window sizer by default; if there is none, we can't compute the fitting size.
+	if (!sizer)
+		sizer = GetSizer();
+	if (!sizer)
+		return;
+
+	wxSize size = sizer->ComputeFittingClientSize(static_cast<wxWindow *>(this));
+	size.Set(MAX(size.x, curSize.x), MAX(size.y, curSize.y));
+
+	// It is important to set the min client size before changing the size itself
+	// as the existing size hints could prevent SetClientSize() from working otherwise.
+	if (flags & wxSIZE_SET_MIN)
+		SetMinClientSize(minSize);
+	if (flags & wxSIZE_SET_CURRENT)
+		SetClientSize(size);
+}
+
+//----------------------------------------------------------------------------
+wxDialog *albaGUIWindow(albaGUIDialog *dialog)
+{
+	return dialog ? dialog->m_Window : NULL;
+}
+//----------------------------------------------------------------------------
+void albaGUIAddWindow(albaGUIDialog *dialog, wxWindow *window, int proportion, int flag, int border)
+{
+	window->Reparent(dialog->m_Window);
+	dialog->m_Window->m_GuiSizer->Add(window, proportion, flag, border);
+}
+//----------------------------------------------------------------------------
+void albaGUIAddSizer(albaGUIDialog *dialog, wxSizer *sizer, int proportion, int flag, int border)
+{
+	dialog->m_Window->m_GuiSizer->Add(sizer, proportion, flag, border);
+}
+
+//----------------------------------------------------------------------------
+albaGUIDialog::albaGUIDialog(const albaString &title, long style, albaObserver *listener)
+{
+	m_Listener = listener;
+	m_Window = new albaGUIDialogWX(this, title, style);
 }
 //----------------------------------------------------------------------------
 albaGUIDialog::~albaGUIDialog()
 {
-  m_DialogInitialized = false;
+	// the guis on the dialog are deleted with their wx panels
+	m_Window->m_Owner = NULL;
+	delete m_Window;
 }
 //----------------------------------------------------------------------------
-int albaGUIDialog::ShowModal()
+void albaGUIDialog::Add(albaGUI *gui, int proportion)
 {
-  albaGUIBusyInfo::HideAll(); 
-  // the size grip of a resizable dialog lies under the other windows: without the centered
-  // buttons row, the last line of a gui at the bottom leaves it an empty space at its end
-  if (HasFlag(wxRESIZE_BORDER) && m_ButtonsSizer == NULL && !m_GripSpaceReserved && m_GuiSizer->GetItemCount() > 0)
-  {
-    albaGUI *gui = dynamic_cast<albaGUI *>(m_GuiSizer->GetItem(m_GuiSizer->GetItemCount() - 1)->GetWindow());
-    if (gui)
-      gui->ReserveLastLineEnd(wxSystemSettings::GetMetric(wxSYS_VSCROLL_X));
-    m_GripSpaceReserved = true;
-  }
-  if(! m_DialogInitialized )
-  {
-    // these operations are delayed from the Ctor,
-    // to allow the user to Add other gui in the meanwhile
-    
-    m_DialogSizer->Layout();           // resize & fit the contents
-		m_DialogSizer->SetSizeHints(this); // resize the dialog accordingly
-    }
-  CentreOnParent(); // dialogs are always shown at the center of the main frame
-  int retValue = wxDialog::ShowModal();
-  albaGUIBusyInfo::ShowAll();
-  return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
+	albaGUIReparent(gui, m_Window);
+	gui->FitGui();
+	m_Window->m_GuiSizer->Add(albaGUIWindow(gui), proportion, wxEXPAND);
 }
-//--------------------------------------------------------------------------------
-bool albaGUIDialog::Show(bool show)
+//----------------------------------------------------------------------------
+void albaGUIAddRenderWindow(albaGUIDialog *dialog, wxWindow *window, albaGUI *under, albaGUI *sidePanel)
 {
-  if (show)
-    CentreOnParent(); // dialogs are always shown at the center of the main frame
-  return wxDialog::Show(show);
+	albaGUIDialogWX *dlg = dialog->m_Window;
+	wxBoxSizer *windowSizer = new wxBoxSizer(wxVERTICAL);
+	windowSizer->Add(window, 1, wxEXPAND);
+	dlg->m_RwiSizer = windowSizer;
+	if (under)
+		dialog->AddUnderRWI(under);
+
+	if (sidePanel == NULL)
+	{
+		dlg->m_GuiSizer->Add(windowSizer, 1, wxEXPAND);
+		return;
+	}
+	albaGUIReparent(sidePanel, dlg);
+	sidePanel->FitGui();
+	wxBoxSizer *panelSizer = new wxBoxSizer(wxHORIZONTAL);
+	panelSizer->Add(windowSizer, 1, wxEXPAND);
+	panelSizer->Add(albaGUIWindow(sidePanel), 0, wxEXPAND);
+	dlg->m_GuiSizer->Add(panelSizer, 1, wxEXPAND);
 }
-//--------------------------------------------------------------------------------
-void albaGUIDialog::SetIcon(const char *const *xpm)
-{
-  wxDialog::SetIcon(wxIcon(xpm));
-}
-//--------------------------------------------------------------------------------
-void albaGUIDialog::OnSize(wxSizeEvent &event)
-{
-  DoLayout();
-  // wx puts the size grip under the other windows at every resize: the widgets of the dialog would
-  // cover it, so it is brought on top (the last gui line leaves it an empty space, see ShowModal)
-  if (HasFlag(wxRESIZE_BORDER))
-  {
-    HWND grip = NULL;
-    while ((grip = ::FindWindowEx((HWND)GetHWND(), grip, wxT("SCROLLBAR"), NULL)) != NULL)
-      if (::GetWindowLong(grip, GWL_STYLE) & SBS_SIZEGRIP)
-        ::SetWindowPos(grip, HWND_TOP, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
-  }
-}
-//--------------------------------------------------------------------------------
+//----------------------------------------------------------------------------
 void albaGUIDialog::AddView(albaView *view, albaGUI *underView, albaGUI *sidePanel)
 {
 	// the view creates its window as a child of the frame: the dialog is the frame meanwhile
 	wxWindow *oldFrame = albaGetFrame();
-	albaSetFrame(this);
+	albaSetFrame(m_Window);
 	view->Create();
 	albaSetFrame(oldFrame);
 	albaGUIWindow(view)->Show(true); // the render window is created hidden
-
-	wxBoxSizer *viewSizer = new wxBoxSizer(wxVERTICAL);
-	viewSizer->Add(albaGUIWindow(view), 1, wxEXPAND);
-	if (underView)
+	albaGUIAddRenderWindow(this, albaGUIWindow(view), underView, sidePanel);
+}
+// albaGUIDialog::AddRWI is in albaRWI.cpp: here it would make albaRWI a dependency of every user of the dialogs
+//----------------------------------------------------------------------------
+void albaGUIDialog::AddUnderRWI(albaGUI *gui)
+{
+	if (m_Window->m_RwiSizer == NULL)
 	{
-		albaGUIReparent(underView, this);
-		underView->FitGui();
-		viewSizer->Add(albaGUIWindow(underView), 0, wxEXPAND);
-	}
-
-	if (sidePanel == NULL)
-	{
-		m_GuiSizer->Add(viewSizer, 1, wxEXPAND);
+		Add(gui);
 		return;
 	}
-	albaGUIReparent(sidePanel, this);
-	sidePanel->FitGui();
-	wxBoxSizer *panelSizer = new wxBoxSizer(wxHORIZONTAL);
-	panelSizer->Add(viewSizer, 1, wxEXPAND);
-	panelSizer->Add(albaGUIWindow(sidePanel), 0, wxEXPAND);
-	m_GuiSizer->Add(panelSizer, 1, wxEXPAND);
+	albaGUIReparent(gui, m_Window);
+	gui->FitGui();
+	m_Window->m_RwiSizer->Add(albaGUIWindow(gui), 0, wxEXPAND);
 }
-//--------------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+void albaGUIDialog::SetTitle(const albaString &title)
+{
+	m_Window->SetTitle(title.GetCStr());
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::SetIcon(const char *const *xpm)
+{
+	m_Window->SetIcon(wxIcon(xpm));
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::SetDialogSize(int width, int height)
+{
+	m_Window->SetMinSize(wxSize(width, height));
+	m_Window->SetSize(wxSize(width, height));
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::SetMinSize(int width, int height)
+{
+	m_Window->SetMinSize(wxSize(width, height));
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::SetSize(int width, int height)
+{
+	m_Window->SetSize(wxSize(width, height));
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::GetSize(int *width, int *height)
+{
+	m_Window->GetSize(width, height);
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::Fit()
+{
+	m_Window->Fit();
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::Update()
+{
+	m_Window->Refresh();
+	m_Window->Update();
+}
+//----------------------------------------------------------------------------
+int albaGUIDialog::ShowModal()
+{
+	albaGUIBusyInfo::HideAll();
+	wxBoxSizer *guiSizer = m_Window->m_GuiSizer;
+	// the size grip of a resizable dialog lies under the other windows: without the centered
+	// buttons row, the last line of a gui at the bottom leaves it an empty space at its end
+	if (m_Window->HasFlag(wxRESIZE_BORDER) && m_Window->m_ButtonsSizer == NULL && !m_Window->m_GripSpaceReserved && guiSizer->GetItemCount() > 0)
+	{
+		albaGUI *gui = albaGUIFromWindow(guiSizer->GetItem(guiSizer->GetItemCount() - 1)->GetWindow());
+		if (gui)
+			gui->ReserveLastLineEnd(wxSystemSettings::GetMetric(wxSYS_VSCROLL_X));
+		m_Window->m_GripSpaceReserved = true;
+	}
+	if (!m_Window->m_DialogInitialized)
+	{
+		// delayed from the constructor, to allow adding the contents meanwhile
+		m_Window->m_DialogSizer->Layout();
+		m_Window->m_DialogSizer->SetSizeHints(m_Window);
+	}
+	m_Window->CentreOnParent(); // dialogs are always shown at the center of the main frame
+	int retValue = m_Window->ShowModal();
+	albaGUIBusyInfo::ShowAll();
+	return (retValue == wxID_OK || retValue == wxOK) ? albaDIALOG_OK : albaDIALOG_CANCEL;
+}
+//----------------------------------------------------------------------------
+bool albaGUIDialog::Show(bool show)
+{
+	if (show)
+		m_Window->CentreOnParent(); // dialogs are always shown at the center of the main frame
+	return m_Window->Show(show);
+}
+//----------------------------------------------------------------------------
+bool albaGUIDialog::IsShown()
+{
+	return m_Window->IsShown();
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::Close()
+{
+	m_Window->Close();
+}
+//----------------------------------------------------------------------------
 void albaGUIDialog::EndModal(DIALOG_RESULTS result)
 {
-	wxDialog::EndModal(result == albaDIALOG_OK ? wxID_OK : wxID_CANCEL);
+	m_Window->EndModal(result == albaDIALOG_OK ? wxID_OK : wxID_CANCEL);
 }
-//--------------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+void albaGUIDialog::EnableOk(bool enable)
+{
+	if (m_Window->m_OkButton)
+		m_Window->m_OkButton->Enable(enable);
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::EnableCancel(bool enable)
+{
+	if (m_Window->m_CancelButton)
+		m_Window->m_CancelButton->Enable(enable);
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::EnableClose(bool enable)
+{
+	if (m_Window->m_CloseButton)
+		m_Window->m_CloseButton->Enable(enable);
+}
+//----------------------------------------------------------------------------
 void albaGUIDialog::OnEvent(albaEventBase *alba_event)
 {
-  // POURPOSE:
-  // allow ID_GUI_OK and ID_GUI_CANCEL generated by a albaGUI to be considered 
-  // like the corresponding events generated by normal buttons.
-  if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
-  {
-    switch(e->GetId())
-    {
-      case wxID_OK:
-      case ID_GUI_OK:
-      {
-        wxCommandEvent c(0, wxID_OK);
-        OnOK(c);
-      }
-      break;
-      case wxID_CANCEL:
-      case ID_GUI_CANCEL:
-      {
-        wxCommandEvent c(0, wxID_CANCEL);
-        OnCancel(c);  
-      }
-      break;
-      case wxID_CLOSE:
-        wxDialog::Close(); // will call OnCloseWindow -- which will call OnCancel
-      break;
-      default:
-        albaEventMacro(*e);
-    }
-  }
-}
-
-//----------------------------------------------------------------------------
-void albaGUIDialog::WXSetInitialFittingClientSize(int flags, wxSizer* sizer /*= NULL*/)
-{
-	// compare client sizes: the window size includes borders and caption
-	wxSize curSize = GetClientSize();
-	wxSize minSize = GetMinClientSize();
-	
-
-	// Use the window sizer by default.
-	if (!sizer)
+	// the ID_GUI_OK and ID_GUI_CANCEL of a gui on the dialog work like its ok and cancel buttons
+	if (albaEvent *e = albaEvent::SafeDownCast(alba_event))
 	{
-		sizer = GetSizer();
-
-		// If there is none, we can't compute the fitting size.
-		if (!sizer)
-			return;
+		switch (e->GetId())
+		{
+			case wxID_OK:
+			case ID_GUI_OK:
+				OnOK();
+			break;
+			case wxID_CANCEL:
+			case ID_GUI_CANCEL:
+				OnCancel();
+			break;
+			case wxID_CLOSE:
+			case ID_GUI_CLOSE:
+				Close(); // calls OnClose
+			break;
+			default:
+				albaEventMacro(*e);
+		}
 	}
-
-	wxSize size = sizer->ComputeFittingClientSize(static_cast<wxWindow *>(this));
-
-	size.Set(MAX(size.x, curSize.x), MAX(size.y, curSize.y));
-
-	// It is important to set the min client size before changing the size
-	// itself as the existing size hints could prevent SetClientSize() from
-	// working otherwise.
-	if (flags & wxSIZE_SET_MIN)
-		SetMinClientSize(minSize);
-
-	if (flags & wxSIZE_SET_CURRENT)
-			SetClientSize(size);
 }
-
 //----------------------------------------------------------------------------
-void albaGUIDialog::OnOK(wxCommandEvent &event)
+void albaGUIDialog::OnOK()
 {
-  //wxDialog::OnOK(event);
-  /* --- this is what wxDialog::OnOK does
-  // this is what is done 
-  if ( Validate() && TransferDataFromWindow() )
-  {
-    SetReturnCode(wxID_OK);  
-    Show(false);
-  }
-  Note that the Window just hidden, is not destroyed.  
-  */
-
-  //SIL 12-07-05
-  // redefined because our TransferDataFromWindow
-  // use a different semantic for the return value :
-  //     wxWin - return false mean problem
-  //     alba   - return false mean value not changed 
-  if ( Validate()  )
-  {
-    TransferDataFromWindow();
-    SetReturnCode(wxID_OK);
-    Show(false);
-
+	// not wxDialog::OnOK: the alba validators return false from TransferDataFromWindow when a value did not change
+	if (m_Window->Validate())
+	{
+		m_Window->TransferDataFromWindow();
+		m_Window->SetReturnCode(wxID_OK);
+		m_Window->Show(false);
 		if (m_Listener)
-			albaEventMacro(albaEvent(this, wxID_OK));
-  }
+			albaEventMacro(albaEvent(this, ID_GUI_OK));
+	}
 }
 //----------------------------------------------------------------------------
-void albaGUIDialog::OnCancel(wxCommandEvent &event)
+void albaGUIDialog::OnCancel()
 {
-  SetReturnCode(wxID_CANCEL);
-  Show(false);
-
+	m_Window->SetReturnCode(wxID_CANCEL);
+	m_Window->Show(false);
 	if (m_Listener)
-		albaEventMacro(albaEvent(this, wxID_CANCEL));
-
+		albaEventMacro(albaEvent(this, ID_GUI_CANCEL));
 }
-
 //----------------------------------------------------------------------------
-void albaGUIDialog::OnCloseWindow(wxCloseEvent &event)
+void albaGUIDialog::OnClose()
 {
-	SetReturnCode(wxID_CLOSE);
-	Show(false);
-
+	m_Window->SetReturnCode(wxID_CLOSE);
+	m_Window->Show(false);
 	if (m_Listener)
-		albaEventMacro(albaEvent(this, wxID_CLOSE));
+		albaEventMacro(albaEvent(this, ID_GUI_CLOSE));
 }

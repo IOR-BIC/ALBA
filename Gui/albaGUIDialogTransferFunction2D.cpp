@@ -70,7 +70,7 @@ class vtkInteractorStylePreviewImage;
 // albaGUIDialogTransferFunction2DWX :
 //----------------------------------------------------------------------------
 /** This dialog is used to define a 2D transfer function to make a volume Ray Cast.*/
-class albaGUIDialogTransferFunction2DWX : public albaGUIDialog
+class albaGUIDialogTransferFunction2DWX : public wxDialog, public albaObserver
 {
   friend class vtkInteractorStylePreviewImage;
   friend class vtkInteractorStyleWidget;
@@ -366,7 +366,7 @@ enum TRANSFER_FUNCTION_DIALOG_ID
 
 //----------------------------------------------------------------------------
 albaGUIDialogTransferFunction2DWX::albaGUIDialogTransferFunction2DWX() :
-  albaGUIDialog("Choose Transfer Function", wxDEFAULT_DIALOG_STYLE  | wxCAPTION | wxRESIZE_BORDER)
+  wxDialog(albaGetFrame(), -1, "Choose Transfer Function", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxCAPTION | wxRESIZE_BORDER)
 //----------------------------------------------------------------------------
 {
 }
@@ -1069,10 +1069,10 @@ void albaGUIDialogTransferFunction2DWX::OnEvent(albaEventBase *alba_event)
       this->m_Material->m_VolumeProperty2->DeepCopy(this->m_VolumeProperty);
 // 			this->m_Material->StoreToVme();
 			SaveTransferFunction();
-      this->EndModal(albaDIALOG_OK); 
+      this->EndModal(wxID_OK); 
     break;
     case ID_GUI_CANCEL:
-      this->EndModal(albaDIALOG_CANCEL); 
+      this->EndModal(wxID_CANCEL); 
     break;
     case ID_TF_SAVE:
 /*      if (this->m_TransferFunction->GetNumberOfWidgets() > 0) 

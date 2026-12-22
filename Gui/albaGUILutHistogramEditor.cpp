@@ -63,7 +63,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   SetDataSet(dataSet);
   SetMaterial(material);
   SetListener(Listener);
-  SetId(id);
+  m_Id = id;
   
   m_FullSampling=0;
   m_LogScale=0;
@@ -117,9 +117,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
 
   gui->Button(ID_RESET_LUT,"Reset Lut");
 
-  wxStaticText *label = new wxStaticText(this, -1, " Right click + Up/Down in the histogram to zoom In/Out", wxDefaultPosition, wxSize(500,18), wxALIGN_LEFT | wxST_NO_AUTORESIZE );
-
-  albaGUIAddWindow(gui, label, 0, wxEXPAND | wxALL);
+  gui->Label(" Right click + Up/Down in the histogram to zoom In/Out");
 
   gui->FitGui();
   gui->Update();
@@ -131,9 +129,9 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   material->m_ColorLut->GetTableRange(ranges);
   m_Windowing->SetSubRange(ranges[0],ranges[1]);
   m_Histogram->Refresh();
-  this->Fit();
-  this->SetMinSize(wxSize(620,410));
-  this->Update();
+  Fit();
+  SetMinSize(620,410);
+  Update();
 }
 
 //----------------------------------------------------------------------------
@@ -166,7 +164,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           UpdateVolumeLut();
           m_LutSwatch->Modified();
           //Generating Event to update other views
-          albaEventMacro(albaEvent(this,GetId()));
+          albaEventMacro(albaEvent(this,m_Id));
         }
         break;
       case ID_GAMMA_CORRETION:
@@ -174,7 +172,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           UpdateVolumeLut();
           m_LutSwatch->Modified();
           //Generating Event to update other views
-          albaEventMacro(albaEvent(this,GetId()));
+          albaEventMacro(albaEvent(this,m_Id));
         }
         break;
       case ID_RESET_LUT:
@@ -185,7 +183,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           UpdateVolumeLut();
           m_LutSwatch->Modified();
           //Generating Event to update other views
-          albaEventMacro(albaEvent(this,GetId()));
+          albaEventMacro(albaEvent(this,m_Id));
         }
         break;
       case ID_FULL_SAMPLING:
@@ -208,16 +206,14 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           //Enable disable log scale
           m_Histogram->LogarithmicScale(m_LogScale);
           m_Histogram->UpdateLines(m_LowRange, m_HiRange);
-          this->Refresh();
-          this->Update();
+          Update();
         }
         break;
 
       default:
         {
          //forward up events, needed for showing highlight in other views  
-         this->Update();
-         this->Refresh();
+         Update();
          albaEventMacro(*e);
         }
       break;
@@ -253,7 +249,6 @@ void albaGUILutHistogramEditor::SetMaterial(mmaVolumeMaterial *material)
   if (m_LutSwatch)
     m_LutSwatch->SetMaterial(m_Material);
 
-  TransferDataToWindow();
 }
 
 
@@ -283,7 +278,6 @@ void albaGUILutHistogramEditor::ShowLutHistogramDialog(vtkDataSet *dataSet,mmaVo
 {
   //Call the default constructor to show the Dialog
   albaGUILutHistogramEditor *led = new albaGUILutHistogramEditor(dataSet,material,name,listener,id);
-  led->CentreOnScreen();
   led->ShowModal();
 }
 
@@ -373,9 +367,7 @@ void albaGUILutHistogramEditor::UpdateVolumeLut(bool reset)
 }
 
 //----------------------------------------------------------------------------
-void albaGUILutHistogramEditor::OnSize(wxSizeEvent &event)
-//----------------------------------------------------------------------------
+void albaGUILutHistogramEditor::OnSize(int width, int height)
 {
-  albaGUIDialog::OnSize(event);
 	GetViewManager()->CameraUpdate();
 }

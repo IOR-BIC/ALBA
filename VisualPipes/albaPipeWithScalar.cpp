@@ -422,7 +422,6 @@ void albaPipeWithScalar::CreateHistogramDialog()
 	m_Dialog->SetDialogSize(630, 660);
 	m_Dialog->Show();
 	m_Dialog->Fit();
-	m_Dialog->FitInside();
 
 	UpdateVisualizationWithNewSelectedScalars();
 }

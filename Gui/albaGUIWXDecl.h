@@ -54,6 +54,8 @@ class albaGUIFloatSlider;
 class albaGUILutSlider;
 class albaRWIBase;
 class albaView;
+class albaGUIDialog;
+class wxDialog;
 
 // The wx part of the wrappers of albaGui, for the classes of albaGui: each wrapper declares these functions as friends
 
@@ -63,6 +65,7 @@ ALBA_EXPORT wxWindow *albaGUIWindow(albaGUIFloatSlider *slider);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaGUILutSlider *slider);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaRWIBase *rwi);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaView *view);
+ALBA_EXPORT wxDialog *albaGUIWindow(albaGUIDialog *dialog);
 
 /** Set the page that shows the view in the view area (albaGUIViewPage) */
 ALBA_EXPORT void albaGUISetViewFrame(albaView *view, wxWindow *frame);
@@ -83,6 +86,13 @@ ALBA_EXPORT void albaGUIAddWindow(albaGUI *gui, wxWindow *window, int proportion
 
 /** Add a wx sizer to the current row or line of a gui */
 ALBA_EXPORT void albaGUIAddSizer(albaGUI *gui, wxSizer *sizer, int proportion = 0, int flag = wxEXPAND, int border = 0);
+
+/** Add a wx window or sizer to the contents of a dialog, under the contents already added */
+ALBA_EXPORT void albaGUIAddWindow(albaGUIDialog *dialog, wxWindow *window, int proportion = 0, int flag = wxEXPAND, int border = 0);
+ALBA_EXPORT void albaGUIAddSizer(albaGUIDialog *dialog, wxSizer *sizer, int proportion = 0, int flag = wxEXPAND, int border = 0);
+
+/** Add the window of a view or render window to a dialog, taking the free space, with the guis under it and at its right */
+ALBA_EXPORT void albaGUIAddRenderWindow(albaGUIDialog *dialog, wxWindow *window, albaGUI *under, albaGUI *sidePanel);
 
 /** Remove a wx window from a gui: it is hidden, not deleted. Return false if it was not in the gui. */
 ALBA_EXPORT bool albaGUIRemoveWindow(albaGUI *gui, wxWindow *window);

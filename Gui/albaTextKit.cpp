@@ -26,6 +26,7 @@
 
 #include "albaDecl.h"
 #include "albaGUIDialog.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaRWI.h"
 
@@ -124,8 +125,8 @@ void albaTextKit::OnEvent(albaEventBase *alba_event)
 		case ID_NLINE_TEXT_IN_VIEW:
 		{
 			albaGUIDialog dlg("Edit text", albaCLOSEWINDOW | albaRESIZABLE | albaOK | albaCANCEL);
-			wxTextCtrl *text = new wxTextCtrl(&dlg, -1, wxString(m_TextInView.GetCStr()), wxDefaultPosition, wxSize(200, 200), wxTE_MULTILINE);
-			dlg.Add(text, 1);
+			wxTextCtrl *text = new wxTextCtrl(albaGUIWindow(&dlg), -1, wxString(m_TextInView.GetCStr()), wxDefaultPosition, wxSize(200, 200), wxTE_MULTILINE);
+			albaGUIAddWindow(&dlg, text, 1);
 			if (dlg.ShowModal() == albaDIALOG_OK)
 			{
 				m_TextInView = text->GetValue();

@@ -30,6 +30,7 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaGUIVMEChooser.h"
+#include "albaGUIWXDecl.h"
 #include "albaDecl.h"
 
 #include "albaVME.h"
@@ -37,17 +38,17 @@
 
 //----------------------------------------------------------------------------
 albaGUIVMEChooser::albaGUIVMEChooser(albaGUIVMETree *tree, albaString dialog_title, albaVMEAcceptFunction vme_accept_function, long style, bool multiSelect, albaVME *subTree)
-: albaGUIDialog(dialog_title.GetCStr(),albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE | albaOK )
+: albaGUIDialog(dialog_title,albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE | albaOK )
 //----------------------------------------------------------------------------
 {
-  m_ChooserTree = new albaGUIVMEChooserTree(this,tree,vme_accept_function,-1,false,true,style, multiSelect,subTree);
+  m_ChooserTree = new albaGUIVMEChooserTree(albaGUIWindow(this),tree,vme_accept_function,-1,false,true,style, multiSelect,subTree);
   m_ChooserTree->SetListener(this);
   m_ChooserTree->SetTitle("");
 	m_ChooserTree->SetMinSize(wxSize(100, 200));
 
 
-  Add(m_ChooserTree,1,wxEXPAND);
-  m_OkButton->Enable(false);
+  albaGUIAddWindow(this, m_ChooserTree, 1, wxEXPAND);
+  EnableOk(false);
 
 	LoadLayout();
 }
@@ -84,7 +85,7 @@ void albaGUIVMEChooser::OnEvent(albaEventBase *alba_event)
     switch(e->GetId())
     {
       case VME_SELECTED:
-				m_OkButton->Enable(e->GetBool());
+				EnableOk(e->GetBool());
       break;
       default:
         e->Log();
@@ -102,8 +103,8 @@ void albaGUIVMEChooser::LoadLayout()
 	int height = MAX(250, config.ReadLong("VMEChooserHeight", 450));
 
 	m_ChooserTree->SetSize(wxSize(width, height));
-	SetSize(wxSize(width, height));
-	SetMinSize(wxSize(150, 250));
+	SetSize(width, height);
+	SetMinSize(150, 250);
 }
 //----------------------------------------------------------------------------
 void albaGUIVMEChooser::SaveLayout()

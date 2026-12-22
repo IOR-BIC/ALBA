@@ -57,9 +57,9 @@ albaGUISettingsDialog::albaGUISettingsDialog(albaString dialog_title)
   wxImageList *tree_images = new wxImageList(20,20,false,1);
   tree_images->Add(albaGetBitmap("FOLDER"));
 
-  m_Dialog = new albaGUIDialog(dialog_title.GetCStr());
-	m_Tree   = new albaGUITree(m_Dialog,ID_SELECT_PAGE,false,true);
-	m_Guih   = new albaGUIHolder(m_Dialog,false,true);
+  m_Dialog = new albaGUIDialog(dialog_title);
+	m_Tree   = new albaGUITree(albaGUIWindow(m_Dialog),ID_SELECT_PAGE,false,true);
+	m_Guih   = new albaGUIHolder(albaGUIWindow(m_Dialog),false,true);
 
   m_Tree->SetListener(this);
 	//m_Tree->SetTreeStyle( wxSIMPLE_BORDER | wxTR_HAS_BUTTONS );//| wxTR_HIDE_ROOT );
@@ -77,7 +77,7 @@ albaGUISettingsDialog::albaGUISettingsDialog(albaString dialog_title)
 	hsz->Add(m_Tree,1,wxEXPAND | wxALL, 6);
 	hsz->Add(vsz,0,wxEXPAND | wxALL, 6);
 
-  m_Dialog->Add(hsz,1,wxEXPAND);
+  albaGUIAddSizer(m_Dialog, hsz, 1, wxEXPAND);
 
   AddRoot();
 }

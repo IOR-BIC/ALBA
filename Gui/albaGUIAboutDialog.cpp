@@ -39,6 +39,7 @@
 #include "albaGUIHolder.h"
 #include "albaPics.h"
 #include "albaGUIDialog.h"
+#include "albaGUIWXDecl.h"
 #include "wx/msw/registry.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIButton.h"
@@ -206,7 +207,7 @@ void albaGUIAboutDialog::CreateDialog()
 			m_PreviewImage->LoadFile(m_ImagePath.GetCStr(), wxBITMAP_TYPE_ANY);
 
 			previewBitmap = new wxBitmap(*m_PreviewImage);
-			previewImageButton = new albaGUIPicButton(m_AboutDialog, previewBitmap, -1);
+			previewImageButton = new albaGUIPicButton(albaGUIWindow(m_AboutDialog), previewBitmap, -1);
 
 			panelWidth = m_PreviewImage->GetWidth();
 
@@ -233,7 +234,7 @@ void albaGUIAboutDialog::CreateDialog()
 
 			licenseTextSizer->Add(AddText(m_AboutDialog, copyright, 85, wxALIGN_LEFT), 0, wxALL | wxALIGN_CENTER, 0);
 
-			albaGUIButton *licenseButton = new albaGUIButton(m_AboutDialog, ID_SHOW_LICENSE, "license", wxPoint(-1, -1), wxSize(40, 20));
+			albaGUIButton *licenseButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_SHOW_LICENSE, "license", wxPoint(-1, -1), wxSize(40, 20));
 			licenseButton->SetBackgroundStyle(wxBG_STYLE_COLOUR);
 			licenseButton->SetForegroundColour(wxColour(0, 0, 255));
 			licenseTextSizer->Add(licenseButton, 0, wxEXPAND | wxLEFT, 0);
@@ -254,13 +255,13 @@ void albaGUIAboutDialog::CreateDialog()
 
 			wxBoxSizer *citationButtonSizer = new wxBoxSizer(wxHORIZONTAL);
 				
-			albaGUIButton *citationLinkButton = new albaGUIButton(m_AboutDialog, ID_SHOW_CITATION, "Show Paper", wxPoint(-1, -1), wxSize(90, 25));
+			albaGUIButton *citationLinkButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_SHOW_CITATION, "Show Paper", wxPoint(-1, -1), wxSize(90, 25));
 			citationLinkButton->SetBackgroundStyle(wxBG_STYLE_COLOUR);
 			citationLinkButton->SetForegroundColour(wxColour(0, 0, 255));
 			citationButtonSizer->Add(citationLinkButton, 0, wxEXPAND | wxLEFT, 5);
 			citationLinkButton->SetListener(this);
 
-			albaGUIButton *citationCopyButton = new albaGUIButton(m_AboutDialog, ID_COPY_CITATION, "Copy DOI", wxPoint(-1, -1), wxSize(80, 25));
+			albaGUIButton *citationCopyButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_COPY_CITATION, "Copy DOI", wxPoint(-1, -1), wxSize(80, 25));
 			citationCopyButton->SetBackgroundStyle(wxBG_STYLE_COLOUR);
 			citationCopyButton->SetForegroundColour(wxColour(0, 0, 255));
 			citationButtonSizer->Add(citationCopyButton, 0, wxEXPAND | wxLEFT, 5);
@@ -276,14 +277,14 @@ void albaGUIAboutDialog::CreateDialog()
 
 		if (m_WebSiteURL != "")
 		{
-			albaGUIButton *siteButton = new albaGUIButton(m_AboutDialog, ID_SHOW_WEBSITE, "Web Site", wxPoint(-1, -1));
+			albaGUIButton *siteButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_SHOW_WEBSITE, "Web Site", wxPoint(-1, -1));
 			siteButton->SetListener(this);
 			buttonSizer->Add(siteButton, 0, wxALIGN_LEFT, 0);
 		}
 
 		int buttonWidth = 75;
 
-		wxButton *okButton = new wxButton(m_AboutDialog, wxID_OK, "Ok");
+		wxButton *okButton = new wxButton(albaGUIWindow(m_AboutDialog), wxID_OK, "Ok");
 
 		wxString spacing = " ";
 		mainSizer->Add(AddText(m_AboutDialog, spacing, panelWidth - (buttonWidth * 2) - borderSize, wxALIGN_RIGHT), 0, wxALL | wxALIGN_LEFT, 0);
@@ -292,8 +293,7 @@ void albaGUIAboutDialog::CreateDialog()
 		buttonSizer->Add(okButton, 0, wxALIGN_BOTTOM, 0);
 		mainSizer->Add(buttonSizer, 0, wxALL, 5);
 
-		m_AboutDialog->Add(mainSizer, 0, wxALL);	
-		m_AboutDialog->FitInside();
+		albaGUIAddSizer(m_AboutDialog, mainSizer, 0, wxALL);
 		m_AboutDialog->Fit();
 
 	}
@@ -302,7 +302,7 @@ void albaGUIAboutDialog::CreateDialog()
 wxStaticText* albaGUIAboutDialog::AddText(albaGUIDialog * dialog, const wxString &text, int Width, int align)
 {
 	// Creating the static text area
-	wxStaticText* guiLabel = new wxStaticText(dialog, -1, text, wxPoint(-1, -1), wxSize(Width, -1), align | wxST_NO_AUTORESIZE);
+	wxStaticText* guiLabel = new wxStaticText(albaGUIWindow(dialog), -1, text, wxPoint(-1, -1), wxSize(Width, -1), align | wxST_NO_AUTORESIZE);
 	wxFont fixedFont = guiLabel->GetFont();
 
 	// Setting font to fixed size to avoid wx non-sense 

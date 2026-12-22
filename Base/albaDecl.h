@@ -125,6 +125,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	ID_HELP, // help button of ops, VMEs and views: shows the help entry of the type; global, so it never collides with the MINID-based GUI ids
 	ID_GUI_OK,     // ok button of albaGUI::OkCancel and of the dialogs: global, so it never collides with the MINID-based GUI ids
 	ID_GUI_CANCEL, // cancel button of albaGUI::OkCancel and of the dialogs
+	ID_GUI_CLOSE,  // close button of the dialogs, or the dialog closed from its window frame
 
 	// events about vme
 	VME_SELECTED,  // from albaGUIVMEChooserTree

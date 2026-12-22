@@ -21,7 +21,6 @@ class albaRWI;
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include "wx/dialog.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 #include "albaGUIDialog.h"
@@ -41,7 +40,7 @@ albaGUIDialogPreview can be used inside operations to make a preview window.
 class ALBA_EXPORT albaGUIDialogPreview : public albaGUIDialog
 {
 public:
-	albaGUIDialogPreview (const wxString& title,	long style = albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE | albaUSEGUI | albaUSERWI );
+	albaGUIDialogPreview (const albaString &title,	long style = albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE | albaUSEGUI | albaUSERWI );
 	virtual ~albaGUIDialogPreview (); 
    
   /** Return the dialog's render window.*/
@@ -49,13 +48,7 @@ public:
   /** Return the dialog's gui.*/
   albaGUI *GetGui() {return m_Gui;};
 
-  /** Add a gui below the render window */
-  void AddUnderRWI(albaGUI *gui);
-
-  wxBoxSizer *m_RwiSizer; ///< Sizer used for the vtk render window and if you want to plug any gui on bottom of the RWI
-
 protected:
-  wxBoxSizer *m_PreviewSizer; ///< Sizer used for the preview render window
   albaRWI     *m_Rwi; ///< Render window
   albaGUI     *m_Gui; ///< Gui variable used to plug custom widgets
 };

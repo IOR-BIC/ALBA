@@ -24,7 +24,6 @@
 
 #include "albaGUIDialogFindVme.h"
 #include "albaDecl.h"
-#include "albaGUIValidator.h"
 #include "albaGUIVMETree.h"
 
 #include "albaVMERoot.h"
@@ -38,7 +37,7 @@ enum FIND_VME_ID
 };
 //----------------------------------------------------------------------------
 albaGUIDialogFindVme::albaGUIDialogFindVme(const albaString& title, long style)
-: albaGUIDialog(title.GetCStr(), style)
+: albaGUIDialog(title, style)
 //----------------------------------------------------------------------------
 {
   m_SearchString = "";
@@ -53,15 +52,9 @@ albaGUIDialogFindVme::albaGUIDialogFindVme(const albaString& title, long style)
   m_Gui->Bool(MATCH_CASE_ID, _("Match case"), &m_MatchCase, 1);
   m_Gui->Bool(WHOLE_WORD_ID, _("Match whole word"), &m_WholeWord, 1);
 
-  wxBoxSizer *buttons_sizer = new wxBoxSizer(wxHORIZONTAL);
-  wxButton *findNextButton = new wxButton(this,FIND_NEXT,_("Find next"));
-  findNextButton->SetValidator(albaGUIValidator(this, FIND_NEXT, findNextButton));
-  wxButton *cancelButton = new wxButton(this,wxID_CANCEL,_("Cancel"));
-  buttons_sizer->Add(findNextButton);
-  buttons_sizer->Add(cancelButton);
-  
+  m_Gui->TwoButtons(FIND_NEXT, ID_GUI_CANCEL, "Find next", "Cancel");
+
   Add(m_Gui,1);
-  Add(buttons_sizer,0);
 }
 //----------------------------------------------------------------------------
 albaGUIDialogFindVme::~albaGUIDialogFindVme()

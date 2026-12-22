@@ -41,7 +41,7 @@ class albaGUIPicButton;
 class albaGUIHyperLink;
 class albaProsthesesDBManager;
 
-class albaGUIDialogProsthesisSelectionWX : public albaGUIDialog
+class albaGUIDialogProsthesisSelectionWX : public wxDialog, public albaObserver, public albaServiceClient
 {
 public:
 
@@ -130,7 +130,7 @@ enum PRODUCER_DIALOG_ID
 
 //----------------------------------------------------------------------------
 albaGUIDialogProsthesisSelectionWX::albaGUIDialogProsthesisSelectionWX(const wxString& title, long style)
-	: albaGUIDialog(title, style)
+	: wxDialog(albaGetFrame(), -1, title, wxDefaultPosition, wxDefaultSize, wxCAPTION | wxSYSTEM_MENU | wxCLOSE_BOX)
 {
 	m_Gui = NULL;
 
@@ -201,7 +201,7 @@ void albaGUIDialogProsthesisSelectionWX::OnEvent(albaEventBase *alba_event)
 		break;
 
 	default:
-		albaGUIDialog::OnEvent(alba_event);
+		break;
 	}
 }
 
@@ -209,6 +209,7 @@ void albaGUIDialogProsthesisSelectionWX::OnEvent(albaEventBase *alba_event)
 void albaGUIDialogProsthesisSelectionWX::Show()
 {
 	CreateDialog();
+	CentreOnParent();
 	ShowModal();
 }
 
@@ -338,8 +339,11 @@ void albaGUIDialogProsthesisSelectionWX::CreateDialog()
 
 		SetSize(430, 355);
 
-		Add(m_Gui, 1);
-		Add(m_MainBoxSizer, 0);
+		albaGUIReparent(m_Gui, this);
+		wxBoxSizer *dialogSizer = new wxBoxSizer(wxVERTICAL);
+		dialogSizer->Add(albaGUIWindow(m_Gui), 1, wxEXPAND);
+		dialogSizer->Add(m_MainBoxSizer, 0, wxEXPAND);
+		SetSizer(dialogSizer);
 	}
 
 	UpdateDialog();

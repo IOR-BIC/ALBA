@@ -514,17 +514,16 @@ void albaGUILutEditor::ShowLutDialog(vtkLookupTable *lut, albaObserver *listener
   x_init = albaGetFrame()->GetPosition().x;
   y_init = albaGetFrame()->GetPosition().y;
 
-  albaGUILutEditor *led = new albaGUILutEditor(&dlg, id);
+  albaGUILutEditor *led = new albaGUILutEditor(albaGUIWindow(&dlg), id);
   led->SetListener(listener);
   led->SetLut(lut);
-  dlg.Add(led,1,wxEXPAND);
+  albaGUIAddWindow(&dlg, led, 1, wxEXPAND);
 
   wxSize editorSize = led->GetSizer()->CalcMin();
   editorSize.Set(editorSize.GetX() - 25, editorSize.GetY() - 42);
   led->SetSize(editorSize);
-  dlg.SetClientSize(editorSize);
-  dlg.Layout();
-  dlg.CentreOnScreen();
+  albaGUIWindow(&dlg)->SetClientSize(editorSize);
+  albaGUIWindow(&dlg)->Layout();
   dlg.ShowModal();
 }
 

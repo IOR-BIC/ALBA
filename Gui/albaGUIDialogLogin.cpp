@@ -39,7 +39,7 @@ enum LOGIN_ID
 };
 //----------------------------------------------------------------------------
 albaGUIDialogLogin::albaGUIDialogLogin(const albaString& title, long style)
-: albaGUIDialog(title.GetCStr(), style)
+: albaGUIDialog(title, style)
 //----------------------------------------------------------------------------
 {
   m_RememberMe = 0;
@@ -83,7 +83,6 @@ void albaGUIDialogLogin::OnEvent(albaEventBase *alba_event)
     break;
     case REMEMBER_ME_ID:
     break;
-    case wxID_CANCEL:
     case ID_GUI_CANCEL:
       if (m_InformationsInserted)
       {

@@ -34,7 +34,7 @@ enum LOGIN_ID
 };
 //----------------------------------------------------------------------------
 albaGUIDialogWarnAndSkipOthers::albaGUIDialogWarnAndSkipOthers(const albaString title,const albaString message, int* remember)
-: albaGUIDialog(title.GetCStr(), albaOK)
+: albaGUIDialog(title, albaOK)
 {
   m_Gui = new albaGUI(this);
 	m_Gui->Label("");
@@ -44,9 +44,7 @@ albaGUIDialogWarnAndSkipOthers::albaGUIDialogWarnAndSkipOthers(const albaString 
   m_Gui->Bool(ID_REMEMBER, "Don't show this message again", remember, 1);
   Add(m_Gui,1);
 
-	SetMinSize(wxSize(500, 120));
-	SetSize(wxSize(500, 120));
-	m_DialogSizer->Fit(this);
+	SetDialogSize(500, 120);
  }
 //----------------------------------------------------------------------------
 albaGUIDialogWarnAndSkipOthers::~albaGUIDialogWarnAndSkipOthers()

@@ -222,7 +222,7 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 		m_RwiSizer = new wxBoxSizer(wxHORIZONTAL);
 
 		m_Rwi = new albaRWI(ONE_LAYER);
-		albaGUIWindow(m_Rwi->m_RwiBase)->Reparent(m_Dialog);
+		albaGUIWindow(m_Rwi->m_RwiBase)->Reparent(albaGUIWindow(m_Dialog));
 		m_Rwi->SetSize(0, 0, DIALOG_W, DIALOG_H);
 		m_Rwi->Show(true);
 		m_Rwi->CameraSet(CAMERA_CT);
@@ -238,82 +238,82 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 		wxBoxSizer *buttonBoxSizer = new wxBoxSizer(wxHORIZONTAL);
 
 		// PREV
-		m_PrevBtn = new albaGUIButton(m_Dialog, ID_IMAGE_PREV, "Prev", wxPoint(-1, -1));
+		m_PrevBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_PREV, "Prev", wxPoint(-1, -1));
 		m_PrevBtn->SetListener(this);
 		buttonBoxSizer->Add(m_PrevBtn, 0, wxALIGN_CENTER, 0);
 
 		// NEXT
-		m_NextBtn = new albaGUIButton(m_Dialog, ID_IMAGE_NEXT, "Next", wxPoint(-1, -1));
+		m_NextBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_NEXT, "Next", wxPoint(-1, -1));
 		m_NextBtn->SetListener(this);
 		buttonBoxSizer->Add(m_NextBtn, 0, wxALIGN_CENTER, 0);
 
 		if (m_EnableDeleteButton) // DELETE IMAGE Button
 		{
-			albaGUILab *lab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *lab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(lab, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *delBtn = new albaGUIButton(m_Dialog, ID_IMAGE_DELETE, "Delete Image", wxPoint(-1, -1));
+			albaGUIButton *delBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_DELETE, "Delete Image", wxPoint(-1, -1));
 			delBtn->SetListener(this);
 			buttonBoxSizer->Add(delBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnableSaveImageButton) // SAVE AS.. Button
 		{
-			albaGUILab *lab2 = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *lab2 = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(lab2, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *saveBtn = new albaGUIButton(m_Dialog, ID_IMAGE_SAVE, "Save Image As...", wxPoint(-1, -1));
+			albaGUIButton *saveBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_SAVE, "Save Image As...", wxPoint(-1, -1));
 			saveBtn->SetListener(this);
 			buttonBoxSizer->Add(saveBtn, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *saveAllBtn = new albaGUIButton(m_Dialog, ID_SAVE_ALL, "Save All", wxPoint(-1, -1));
+			albaGUIButton *saveAllBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_SAVE_ALL, "Save All", wxPoint(-1, -1));
 			saveAllBtn->SetListener(this);
 			buttonBoxSizer->Add(saveAllBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnablePrintButton)
 		{
-			albaGUILab *printLab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *printLab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(printLab, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *printBtn = new albaGUIButton(m_Dialog, ID_IMAGE_PRINT, "Print...", wxPoint(-1, -1));
+			albaGUIButton *printBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_PRINT, "Print...", wxPoint(-1, -1));
 			printBtn->SetListener(this);
 			buttonBoxSizer->Add(printBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnableImageCheckButton)
 		{
-			albaGUILab *lab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *lab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(lab, 0, wxALIGN_CENTER, 0);
 
-			m_CheckBtn = new wxCheckBox(m_Dialog, ID_IMAGE_SELECT, "Select", wxPoint(-1, -1));
+			m_CheckBtn = new wxCheckBox(albaGUIWindow(m_Dialog), ID_IMAGE_SELECT, "Select", wxPoint(-1, -1));
 			m_CheckBtn->SetValidator(albaGUIValidator(this, ID_IMAGE_SELECT, m_CheckBtn, &m_ImageCheck));
 			buttonBoxSizer->Add(m_CheckBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnableOkButton)
 		{
-			albaGUILab *okLab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *okLab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(okLab, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *okBtn = new albaGUIButton(m_Dialog, ID_OK, "OK", wxPoint(-1, -1));
+			albaGUIButton *okBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_OK, "OK", wxPoint(-1, -1));
 			okBtn->SetListener(this);
 			buttonBoxSizer->Add(okBtn, 0, wxALIGN_RIGHT, 0);
 		}
 
-		m_Dialog->Add(m_RwiSizer, 1, wxEXPAND);
-		m_Dialog->Add(buttonBoxSizer, 0, wxALL, 5);
+		albaGUIAddSizer(m_Dialog, m_RwiSizer, 1, wxEXPAND);
+		albaGUIAddSizer(m_Dialog, buttonBoxSizer, 0, wxALL, 5);
 		m_Dialog->Fit();
 
 		// the dialog opens at the default size and can then be made smaller, but not narrower than the buttons row
 		albaGUIWindow(m_Rwi->m_RwiBase)->SetMinSize(wxSize(530, DIALOG_H / 2));
-		m_Dialog->SetMinClientSize(m_Dialog->GetSizer()->GetMinSize());
+		albaGUIWindow(m_Dialog)->SetMinClientSize(albaGUIWindow(m_Dialog)->GetSizer()->GetMinSize());
 
 		// fit the image again when the dialog is resized
-		m_Dialog->Bind(wxEVT_SIZE, [this](wxSizeEvent &event)
+		albaGUIWindow(m_Dialog)->Bind(wxEVT_SIZE, [this](wxSizeEvent &event)
 		{
 			event.Skip();
-			m_Dialog->CallAfter([this]() { ResetImageCamera(); });
+			albaGUIWindow(m_Dialog)->CallAfter([this]() { ResetImageCamera(); });
 		});
 	}
 
@@ -409,7 +409,7 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 		sprintf(tmp, "[%d/%d]", selection + 1, nImages);
 
 		wxString title = m_TitleDialog + " - " + imageName + " " + tmp;
-		m_Dialog->SetTitle(title);
+		m_Dialog->SetTitle(title.c_str().AsChar());
 
 		// Load and show the image		
 		albaVMEImage*vmeImage = albaVMEImage::SafeDownCast(m_ImagesGroup->FindInTreeByName(imageName));
@@ -433,7 +433,7 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 		if (m_CheckBtn)
 			m_CheckBtn->SetValue(m_ImageCheck);
 
-		m_Dialog->Layout();
+		albaGUIWindow(m_Dialog)->Layout();
 		m_Dialog->Update();
 	}
 }
@@ -706,7 +706,7 @@ void albaGUIImageViewer::DeleteSelectedImage()
 		if (m_ImagesGroup->GetNumberOfChildren() == 0)
 		{
 			m_Rwi->Show(false);
-			m_Dialog->SetTitle(m_TitleDialog.GetCStr());
+			m_Dialog->SetTitle(m_TitleDialog);
 		}
 	}
 }

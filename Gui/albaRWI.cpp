@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaRWI.h"
+#include "albaGUIDialog.h"
 #include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"  // per CAMERA_POSITIONS
@@ -969,4 +970,12 @@ void albaRWI::SetOrientatorSingleActorText(const char* textLeft, const char* tex
 		m_Orientator->SetTextRight(textRight);
 		m_Orientator->SetTextUp(textUp);
 	}
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::AddRWI(albaRWI *rwi, albaGUI *underRWI, albaGUI *sidePanel)
+{
+	wxWindow *rwiWindow = albaGUIWindow(rwi->m_RwiBase);
+	rwiWindow->Reparent(albaGUIWindow(this));
+	rwiWindow->Show(true);
+	albaGUIAddRenderWindow(this, rwiWindow, underRWI, sidePanel);
 }
