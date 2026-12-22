@@ -48,7 +48,7 @@ enum albaGUISettingsDialog_IDS
   ID_ROOT,
 };
 //----------------------------------------------------------------------------
-albaGUISettingsDialog::albaGUISettingsDialog(wxString dialog_title)
+albaGUISettingsDialog::albaGUISettingsDialog(albaString dialog_title)
 //----------------------------------------------------------------------------
 {  
   #include <pic/FOLDER.xpm>
@@ -56,7 +56,7 @@ albaGUISettingsDialog::albaGUISettingsDialog(wxString dialog_title)
   wxImageList *tree_images = new wxImageList(20,20,false,1);
   tree_images->Add(albaPictureFactory::GetPictureFactory()->GetBmp("FOLDER"));
 
-  m_Dialog = new albaGUIDialog(dialog_title);
+  m_Dialog = new albaGUIDialog(dialog_title.GetCStr());
 	m_Tree   = new albaGUITree(m_Dialog,ID_SELECT_PAGE,false,true);
 	m_Guih   = new albaGUIHolder(m_Dialog,-1,false,true);
 
@@ -131,10 +131,10 @@ void albaGUISettingsDialog::AddRoot()
   m_List.push_back(page);
 
 	//Root should be expanded
-  m_Tree->AddNode((long long)page,0,page->label,true,0);
+  m_Tree->AddNode((long long)page,0,page->label.GetCStr(),true,0);
 }
 //----------------------------------------------------------------------------
-void albaGUISettingsDialog::AddPage(albaGUI *ui, wxString label, wxString parent_label)
+void albaGUISettingsDialog::AddPage(albaGUI *ui, albaString label, albaString parent_label)
 //----------------------------------------------------------------------------
 {
   if(GetPageByName(label)) return; // page already exist
@@ -149,10 +149,10 @@ void albaGUISettingsDialog::AddPage(albaGUI *ui, wxString label, wxString parent
   m_List.push_back(page);
   
 	//pages should be expanded
-  m_Tree->AddNode((long long)page,(long long)parent,label,true,0);
+  m_Tree->AddNode((long long)page,(long long)parent,label.GetCStr(),true,0);
 }
 //----------------------------------------------------------------------------
-void albaGUISettingsDialog::RemovePage(wxString label)
+void albaGUISettingsDialog::RemovePage(albaString label)
 //----------------------------------------------------------------------------
 {
   if(label == "General") return; // prevent removing the Root
@@ -176,7 +176,7 @@ void albaGUISettingsDialog::RemovePage(wxString label)
   
 }
 //----------------------------------------------------------------------------
-albaGUISettingsDialog::Page* albaGUISettingsDialog::GetPageByName(wxString name)
+albaGUISettingsDialog::Page* albaGUISettingsDialog::GetPageByName(albaString name)
 //----------------------------------------------------------------------------
 {
   for(int i=0 ; i < m_List.size(); i++)

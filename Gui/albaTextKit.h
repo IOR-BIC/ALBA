@@ -44,7 +44,7 @@ albaTextKit is tool to visualize text into a given albaRWI.
 class ALBA_EXPORT albaTextKit : public albaObserver, public albaServiceClient
 {
 public:
-	albaTextKit(wxWindow* parent, vtkRenderer *renderer);
+	albaTextKit(albaGUI *parent, vtkRenderer *renderer);
 	~albaTextKit(); 
 	
 	void OnEvent(albaEventBase *alba_event);
@@ -98,6 +98,6 @@ protected:
 
 	albaGUI			*m_Gui;
 	vtkRenderer *m_TextRenderer;
-	wxWindow	  *m_ParentPanel;
+	albaGUI	  *m_ParentPanel;
 };
 #endif

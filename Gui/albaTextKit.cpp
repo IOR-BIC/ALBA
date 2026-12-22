@@ -36,7 +36,7 @@
 #include "vtkRenderer.h"
 
 //----------------------------------------------------------------------------
-albaTextKit::albaTextKit(wxWindow* parent, vtkRenderer *renderer)
+albaTextKit::albaTextKit(albaGUI *parent, vtkRenderer *renderer)
 //----------------------------------------------------------------------------
 {
 	m_TextRenderer = renderer;

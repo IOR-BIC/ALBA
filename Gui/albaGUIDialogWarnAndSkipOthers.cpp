@@ -33,8 +33,8 @@ enum LOGIN_ID
   ID_REMEMBER = MINID,
 };
 //----------------------------------------------------------------------------
-albaGUIDialogWarnAndSkipOthers::albaGUIDialogWarnAndSkipOthers(const wxString title,const wxString message, int* remember)
-: albaGUIDialog(title, albaOK)
+albaGUIDialogWarnAndSkipOthers::albaGUIDialogWarnAndSkipOthers(const albaString title,const albaString message, int* remember)
+: albaGUIDialog(title.GetCStr(), albaOK)
 {
   m_Gui = new albaGUI(this);
 	m_Gui->Label("");

@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIDictionaryWidget.h"
+#include "albaGUI.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/laywin.h>
@@ -52,7 +53,7 @@ enum DICTIONARY_WIDGET_ID
 	LOAD_DICT = MINID,
 };
 //----------------------------------------------------------------------------
-albaGUIDictionaryWidget::albaGUIDictionaryWidget(wxWindow *parent, int id)
+albaGUIDictionaryWidget::albaGUIDictionaryWidget(albaGUI *parent, int id)
 //----------------------------------------------------------------------------
 {  
   m_Vme   = NULL;
@@ -60,6 +61,7 @@ albaGUIDictionaryWidget::albaGUIDictionaryWidget(wxWindow *parent, int id)
 
   m_List = new albaGUIListCtrl(parent,id,false,true);
   m_List->Show(false);
+  parent->Add(m_List);
   m_List->SetListener(this);
   m_List->SetSize(wxSize(100,100));
 
@@ -99,7 +101,7 @@ void albaGUIDictionaryWidget::LoadDictionary()
 	if(file != "") LoadDictionary(file);
 }
 //----------------------------------------------------------------------------
-void albaGUIDictionaryWidget::LoadDictionary(wxString file)
+void albaGUIDictionaryWidget::LoadDictionary(albaString file)
 //----------------------------------------------------------------------------
 {
   m_File = file;
@@ -133,7 +135,12 @@ void albaGUIDictionaryWidget::LoadDictionary(wxString file)
   ValidateAllItem();
 }
 //----------------------------------------------------------------------------
-void albaGUIDictionaryWidget::InitDictionary(std::vector<wxString> *strVect)
+void albaGUIDictionaryWidget::SetTitle(albaString title)
+{
+	m_List->SetColumnLabel(0, title.GetCStr());
+}
+//----------------------------------------------------------------------------
+void albaGUIDictionaryWidget::InitDictionary(std::vector<albaString> *strVect)
 //----------------------------------------------------------------------------
 {
 	m_Items.clear();

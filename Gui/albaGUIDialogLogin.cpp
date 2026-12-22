@@ -38,8 +38,8 @@ enum LOGIN_ID
   PROXY_PORT_ID,
 };
 //----------------------------------------------------------------------------
-albaGUIDialogLogin::albaGUIDialogLogin(const wxString& title, long style)
-: albaGUIDialog(title, style)
+albaGUIDialogLogin::albaGUIDialogLogin(const albaString& title, long style)
+: albaGUIDialog(title.GetCStr(), style)
 //----------------------------------------------------------------------------
 {
   m_RememberMe = 0;

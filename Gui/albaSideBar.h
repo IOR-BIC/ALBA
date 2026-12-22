@@ -18,9 +18,8 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/notebook.h>
-#include <wx/splitter.h>
-#include <wx/utils.h>
+class wxNotebook;
+class wxSplitterWindow;
 
 #include "albaEvent.h"
 #include "albaObserver.h"

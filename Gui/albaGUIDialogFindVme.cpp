@@ -37,8 +37,8 @@ enum FIND_VME_ID
   FIND_NEXT
 };
 //----------------------------------------------------------------------------
-albaGUIDialogFindVme::albaGUIDialogFindVme(const wxString& title, long style)
-: albaGUIDialog(title, style)
+albaGUIDialogFindVme::albaGUIDialogFindVme(const albaString& title, long style)
+: albaGUIDialog(title.GetCStr(), style)
 //----------------------------------------------------------------------------
 {
   m_SearchString = "";

@@ -339,7 +339,7 @@ void albaGUIImageViewer::HideImageDialog()
 }
 
 //----------------------------------------------------------------------------
-wxString albaGUIImageViewer::GetSelectedImageName()
+albaString albaGUIImageViewer::GetSelectedImageName()
 {
 	if (m_ImagesList.size() > 0 && m_ImageSelection >= 0)
 		return m_ImagesList[m_ImageSelection];
@@ -452,14 +452,14 @@ void albaGUIImageViewer::ResetImageCamera()
 }
 
 //----------------------------------------------------------------------------
-int albaGUIImageViewer::SaveVMEImage(albaVMEImage *image, wxString imageFileName, bool scale)
+int albaGUIImageViewer::SaveVMEImage(albaVMEImage *image, albaString imageFileName, bool scale)
 {
 	int result = ALBA_ERROR;
 
 	if (image && imageFileName != "")
 	{
 		wxString pathName, fileName, extension;
-		wxFileName::SplitPath(imageFileName, &pathName, &fileName, &extension);
+		wxFileName::SplitPath(imageFileName.GetCStr(), &pathName, &fileName, &extension);
 
 		// Flip y axis
 		vtkALBASmartPointer<vtkImageFlip> imageFlipFilter;
@@ -615,7 +615,7 @@ void albaGUIImageViewer::SaveAllImages()
 }
 
 //----------------------------------------------------------------------------
-void albaGUIImageViewer::AddImage(wxBitmap &bitmap, wxString name = "")
+void albaGUIImageViewer::AddImage(wxBitmap &bitmap, albaString name)
 {
 	if (m_ImagesGroup == NULL)
 	{
@@ -705,7 +705,7 @@ void albaGUIImageViewer::DeleteSelectedImage()
 		if (m_ImagesGroup->GetNumberOfChildren() == 0)
 		{
 			m_Rwi->Show(false);
-			m_Dialog->SetTitle(m_TitleDialog);
+			m_Dialog->SetTitle(m_TitleDialog.GetCStr());
 		}
 	}
 }

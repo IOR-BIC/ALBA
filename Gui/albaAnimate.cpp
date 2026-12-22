@@ -300,7 +300,7 @@ void albaAnimate::FlyTo()
   wxString flyto_tagName = "FLY_TO_" + m_SelectedPosition;
   albaTagItem *item = m_Tags->GetTag(flyto_tagName.ToAscii());
   if(item == NULL)
-    item = m_Tags->GetTag(m_SelectedPosition.ToAscii()); // support old style
+    item = m_Tags->GetTag(m_SelectedPosition.GetCStr()); // support old style
 
   vtkCamera *camera = m_Renderer->GetActiveCamera();
 
@@ -431,7 +431,7 @@ void albaAnimate::RenameViewPoint()
 	assert(m_SelectedPosition != "");
 
 	// prompt user for the new name -----------------------
-	wxTextEntryDialog *dlg = new wxTextEntryDialog(NULL,"please enter a name", "Rename Camera Position",m_SelectedPosition );
+	wxTextEntryDialog *dlg = new wxTextEntryDialog(NULL,"please enter a name", "Rename Camera Position",m_SelectedPosition.GetCStr() );
   int result = dlg->ShowModal(); 
   wxString name = dlg->GetValue();
   cppDEL(dlg);

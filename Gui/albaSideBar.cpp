@@ -24,6 +24,8 @@
 //----------------------------------------------------------------------------
 
 #include "albaSideBar.h"
+#include <wx/notebook.h>
+#include <wx/splitter.h>
 #include "albaView.h"
 #include "albaViewVTK.h"
 #include "albaPipe.h"

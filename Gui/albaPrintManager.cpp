@@ -36,6 +36,7 @@
 #define wxTEST_POSTSCRIPT_IN_MSW 0
 
 #include "albaPrintManager.h"
+#include <wx/print.h>
 
 #include <ctype.h>
 #include "wx/metafile.h"

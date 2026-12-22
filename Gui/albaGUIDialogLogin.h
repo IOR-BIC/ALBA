@@ -31,7 +31,7 @@
 class albaGUIDialogLogin : public albaGUIDialog
 {
 public:
-	albaGUIDialogLogin(const wxString& title, long style = albaCLOSEWINDOW | albaOK | albaCANCEL);
+	albaGUIDialogLogin(const albaString& title, long style = albaCLOSEWINDOW | albaOK | albaCANCEL);
 	virtual ~albaGUIDialogLogin();
 
   void OnEvent(albaEventBase *alba_event);

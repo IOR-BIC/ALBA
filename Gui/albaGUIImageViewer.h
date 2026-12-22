@@ -24,6 +24,9 @@
 // forward reference
 //----------------------------------------------------------------------------
 class albaGUIButton;
+class wxBitmap;
+class wxBoxSizer;
+class wxCheckBox;
 class albaGUIDialog;
 class albaRWI;
 class albaVME;
@@ -78,12 +81,12 @@ public:
 
 	void Reset();
 
-	wxString GetSelectedImageName();
+	albaString GetSelectedImageName();
 	int GetSelection() { return m_ImageSelection; };
 
 	void UpdateSelectionDialog(int selection);
 
-	void SetTitle(wxString title) { m_TitleDialog = title; };
+	void SetTitle(albaString title) { m_TitleDialog = title; };
 	void EnableOkButton(bool enable) { m_EnableOkButton = enable; };
 	void EnablePrintButton(bool enable) { m_EnablePrintButton = enable; };
 	void EnableDeleteButton(bool enable) { m_EnableDeleteButton = enable; };
@@ -93,7 +96,7 @@ public:
 	void SetCheck(int check) { m_ImageCheck = check; };
 	int GetCheck() { return m_ImageCheck; };
 	
-	void AddImage(wxBitmap &bitmap, wxString name);
+	void AddImage(wxBitmap &bitmap, albaString name);
 	void DeleteImage(int index);
 	void DeleteSelectedImage();
 
@@ -107,7 +110,7 @@ protected:
 	void FillImageList();
 	
 	/** Save the image to file; return ALBA_OK or ALBA_ERROR */
-	int SaveVMEImage(albaVMEImage *image, wxString imageFileName, bool scale = false);
+	int SaveVMEImage(albaVMEImage *image, albaString imageFileName, bool scale = false);
 	void SaveImageAs();
 	void SaveAllImages();
 
@@ -115,7 +118,7 @@ protected:
 
 	albaVMEGroup *m_ImagesGroup;
 
-	std::vector<wxString> m_ImagesList;
+	std::vector<albaString> m_ImagesList;
 
 	int m_ImageSelection;
 	int m_ImageCheck;
@@ -127,7 +130,7 @@ protected:
 	albaGUIButton			*m_NextBtn;
 	wxCheckBox				*m_CheckBtn;
 	
-	wxString m_TitleDialog;
+	albaString m_TitleDialog;
 
 	bool m_EnableOkButton;
 	bool m_EnablePrintButton;

@@ -34,7 +34,7 @@
 #include "vtkRenderer.h"
 
 //----------------------------------------------------------------------------
-albaLightKit::albaLightKit(wxWindow* parent, vtkRenderer *r)
+albaLightKit::albaLightKit(albaGUI *parent, vtkRenderer *r)
 //----------------------------------------------------------------------------
 {
 	m_LightRenderer = r;
@@ -208,7 +208,7 @@ void albaLightKit::OnEvent(albaEventBase *alba_event)
         if(m_SelectedLight)
         {
           m_SelectedLight->m_Light->SetColor(m_LightColor.GetRed()/255.0,m_LightColor.GetGreen()/255.0,m_LightColor.GetBlue()/255.0);
-          m_SelectedLight->m_Colour = m_LightColor.Get();
+          m_SelectedLight->m_Colour = m_LightColor;
         }
       break;
     }
@@ -236,7 +236,7 @@ void albaLightKit::AddLight()
 	wxString light_name = "light " + albaString::Format("%d",m_LightCounter);
 	
 	//build LightItem and add it to the list
-	m_SelectedLight = new LightItem(light_name,m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor.Get(),Light);
+	m_SelectedLight = new LightItem(light_name,m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor,Light);
 	m_LightItemList[m_LightCounter] = m_SelectedLight;
 	m_LightList->Append(light_name,m_SelectedLight);  
   //m_LightList->SetSelection(m_LightList->Number() - 1,true);
