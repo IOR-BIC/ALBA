@@ -31,7 +31,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpImporterDicom.h"
 #include "albaGUIListBox.h"
 #include "albaGUIWizardPage.h"
-#include "albaGUIValidator.h"
 #include "albaToolDICOMImporter.h"
 #include "albaViewVTK.h"
 #include "albaTagArray.h"

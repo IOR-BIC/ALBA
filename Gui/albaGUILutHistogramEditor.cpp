@@ -85,13 +85,12 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   tag_name = "HISTOGRAM_VOLUME";
 
   //Setting up the histogram
-  m_Histogram = new albaGUIHistogramWidget(gui,-1,wxPoint(0,0),wxSize(500,100),wxTAB_TRAVERSAL);
+  m_Histogram = new albaGUIHistogramWidget(gui,-1,500,100);
   m_Histogram->SetListener(this);
   m_Histogram->SetData(m_ResampledData);
   m_Histogram->SetLut(  material->m_ColorLut );
 	m_Histogram->ShowLines();
   m_Histogram->ShowText(false);
-  gui->Add(m_Histogram,1);
 
   m_LutSwatch = new albaGUILutHistogramSwatch(gui ,-1,"", dataSet, material, wxSize(482,18),false);
   m_LutSwatch->ShowThreshold(true);

@@ -160,8 +160,8 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
   /** Stop sending the log messages to the log of the frame and delete it */
   void DeleteLog();
 
-  /** Dock the time bar at the bottom of the frame */
-  void AddTimeBar(albaGUITimeBar *timeBar);
+  /** Create the time bar and dock it at the bottom of the frame */
+  albaGUITimeBar *CreateTimeBar(int id);
 
   /** Dock an empty toolbar at the top of the frame, separating the wizard progress from the toolbar */
   void AddWizardSeparator();

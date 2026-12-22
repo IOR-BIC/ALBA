@@ -28,6 +28,7 @@
 #include "albaGUIDecl.h"
 #include "albaRWI.h"
 #include "albaGUI.h"
+#include "albaGUIPanel.h"
 #include "albaVME.h"
 #include "albaGUIRangeSlider.h"
 #include "albaGUILutSlider.h"
@@ -64,6 +65,28 @@ protected:
   }
 };
 
+//----------------------------------------------------------------------------
+class albaGUIHistogramPanel : public albaGUIPanel // panel of the widget: the widget is deleted with it
+//----------------------------------------------------------------------------
+{
+public:
+  albaGUIHistogramPanel(wxWindow *parent, int id, const wxSize &size, albaGUIHistogramWidget *widget)
+    : albaGUIPanel(parent, id, wxDefaultPosition, size, wxTAB_TRAVERSAL) {m_Widget = widget;}
+
+  ~albaGUIHistogramPanel()
+  {
+    if (m_Widget)
+    {
+      albaGUIHistogramWidget *widget = m_Widget;
+      m_Widget = NULL;
+      widget->m_Panel = NULL;
+      delete widget;
+    }
+  }
+
+  albaGUIHistogramWidget *m_Widget;
+};
+
 albaCxxTypeMacro(albaGUIHistogramWidgetTool);
 
 #include "vtkDataSet.h"
@@ -77,9 +100,12 @@ albaCxxTypeMacro(albaGUIHistogramWidgetTool);
 #include "vtkPolyDataMapper.h"
 
 //----------------------------------------------------------------------------
-albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /* = -1 */, const wxPoint& pos /* = wxDefaultPosition */, const wxSize& size /* = wxSize */,long style /* = wxTAB_TRAVERSAL */, bool showThresholds /* = false */)
-:albaGUIPanel(parent,id,pos,size,style)
+albaGUIHistogramWidget::albaGUIHistogramWidget(albaGUI *parent, int id, int width, int height, bool showThresholds)
 {
+  wxPoint pos = wxDefaultPosition;
+  wxSize size(width, height);
+  m_Panel = new albaGUIHistogramPanel(parent, id, size, this);
+
 	m_Listener    = NULL;
   m_Histogram   = NULL;
 	m_HistogramData = NULL;
@@ -118,7 +144,7 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /
   ((wxWindow *)m_HistogramRWI->m_RwiBase)->SetSize(size.GetWidth(),size.GetHeight());
   ((wxWindow *)m_HistogramRWI->m_RwiBase)->SetMinSize(wxSize(size.GetWidth(),size.GetHeight()));
   //m_HistogramRWI->m_RwiBase->SetMinSize(wxSize(size.GetWidth(),size.GetHeight()));
-  m_HistogramRWI->m_RwiBase->Reparent(this);
+  m_HistogramRWI->m_RwiBase->Reparent(m_Panel);
   albaGUIHistogramWidgetTool *tool;
   albaNEW(tool);
   tool->m_Widget = this;
@@ -133,7 +159,7 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /
   if (showThresholds)
   {
 	  wxBoxSizer *sizerH1 = new wxBoxSizer(wxHORIZONTAL);
-	  m_SliderThresholds = new albaGUILutSlider(this,ID_SLIDER_THRESHOLD ,wxPoint(0,0),wxSize(10,24), 0, "Thresholds");
+	  m_SliderThresholds = new albaGUILutSlider(m_Panel,ID_SLIDER_THRESHOLD ,wxPoint(0,0),wxSize(10,24), 0, "Thresholds");
 		m_SliderThresholds->SetFloatingPointTextOn();
 	  m_SliderThresholds->SetListener(this);
 	  m_SliderThresholds->SetSize(5,24);
@@ -146,8 +172,8 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /
     m_Histogram->ShowLinesOn();
   }
 
-  wxStaticText *foo_l = new wxStaticText(this,-1, "");
-  wxStaticText *foo_r = new wxStaticText(this,-1, "");
+  wxStaticText *foo_l = new wxStaticText(m_Panel,-1, "");
+  wxStaticText *foo_r = new wxStaticText(m_Panel,-1, "");
 
   wxBoxSizer *sizerH2 = new wxBoxSizer(wxHORIZONTAL);
   sizerH2->Add(foo_l, 0, wxLEFT, 0);
@@ -155,22 +181,16 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, wxWindowID id /
   sizerH2->Add(foo_r, 0, wxLEFT, 0);
   sizerV->Add(sizerH2, 1,wxEXPAND);
 
-  SetSizer(sizerV);
+  m_Panel->SetSizer(sizerV);
 
   sizerV->Layout();           // resize & fit the contents
-  sizerV->SetSizeHints(this); // resize the dialog accordingly 
+  sizerV->SetSizeHints(m_Panel); // resize the dialog accordingly 
 
-  SetAutoLayout(true);
-  sizerV->Fit(this);
+  m_Panel->SetAutoLayout(true);
+  sizerV->Fit(m_Panel);
 
-//  CreateGui();
-
-  SetMinSize(size);
-}
-//----------------------------------------------------------------------------
-albaGUIHistogramWidget::albaGUIHistogramWidget(wxWindow* parent, int id, int width, int height, bool showThresholds)
-:albaGUIHistogramWidget(parent, id, wxDefaultPosition, wxSize(width, height), wxTAB_TRAVERSAL, showThresholds)
-{
+  m_Panel->SetMinSize(size);
+  parent->Add(m_Panel, 1);
 }
 //----------------------------------------------------------------------------
 albaGUIHistogramWidget::~albaGUIHistogramWidget() 
@@ -181,6 +201,14 @@ albaGUIHistogramWidget::~albaGUIHistogramWidget()
   albaServiceLocator::GetPositionalEventRouter()->PopTool(m_Tool);
   cppDEL(m_HistogramRWI);
   albaDEL(m_Tool);
+
+  // deleted by its owner: the panel goes with it
+  if (m_Panel)
+  {
+    albaGUIHistogramPanel *panel = (albaGUIHistogramPanel *)m_Panel;
+    panel->m_Widget = NULL;
+    delete panel;
+  }
 }
 
 //----------------------------------------------------------------------------
@@ -228,7 +256,7 @@ void albaGUIHistogramWidget::CreateGui()
 
   if (m_Lut != NULL)
   {
-    m_Slider = new albaGUIRangeSlider(this, ID_RANGE_SLICER, wxDefaultPosition, wxSize(m_Gui->GetMetrics(GUI_FULL_WIDTH), 30), wxNO_BORDER);
+    m_Slider = new albaGUIRangeSlider(m_Panel, ID_RANGE_SLICER, wxDefaultPosition, wxSize(m_Gui->GetMetrics(GUI_FULL_WIDTH), 30), wxNO_BORDER);
     m_Slider->SetListener(this);
     m_Slider->EnableCenterWidget(false);
     m_Slider->EnableBoundaryHandles(false);
@@ -381,7 +409,7 @@ void albaGUIHistogramWidget::EnableWidgets(bool enable)
 //----------------------------------------------------------------------------
 void albaGUIHistogramWidget::ExportData()
 {
-	wxString proposed = GetProposedCSVNane();
+	albaString proposed = GetProposedCSVNane();
 
 	wxString wildc = "ASCII CSV file (*.csv)|*.csv";
 	wxString f = albaGetSaveFile(proposed, wildc).GetCStr();
@@ -414,7 +442,7 @@ void albaGUIHistogramWidget::ExportData()
 //----------------------------------------------------------------------------
 void albaGUIHistogramWidget::ExportStats()
 {
-	wxString proposed=GetProposedCSVNane();
+	albaString proposed=GetProposedCSVNane();
 
 	wxString wildc = "ASCII CSV file (*.csv)|*.csv";
 	wxString f = albaGetSaveFile(proposed, wildc).GetCStr();
@@ -471,7 +499,7 @@ void albaGUIHistogramWidget::ExportStats()
 	}
 }
 
-wxString albaGUIHistogramWidget::GetProposedCSVNane()
+albaString albaGUIHistogramWidget::GetProposedCSVNane()
 {
 	wxString proposed = albaGetLastUserFolder().GetCStr();
 	proposed += m_Data->GetName();
@@ -508,4 +536,10 @@ double albaGUIHistogramWidget::GetHistogramScalarValue(int x, int y)
 long int albaGUIHistogramWidget::GetHistogramValue(int x, int y)
 {
   return m_Histogram->GetHistogramValue(x,y);
+}
+
+//----------------------------------------------------------------------------
+void albaGUIHistogramWidget::Refresh()
+{
+  m_Panel->Refresh();
 }

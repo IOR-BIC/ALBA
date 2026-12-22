@@ -335,13 +335,12 @@ void albaOpSegmentationRegionGrowingLocalAndGlobalThreshold::CreateHistogramDial
 {
   m_Dialog = new albaGUIDialog("Histogram", albaCLOSEWINDOW | albaRESIZABLE);
 
-  m_Histogram = new albaGUIHistogramWidget(m_Gui, -1, 400, 500, false);
+  albaGUI *gui = new albaGUI(this);
+  m_Histogram = new albaGUIHistogramWidget(gui, -1, 400, 500, false);
   m_Histogram->SetListener(this);
   vtkImageData *hd = vtkImageData::SafeDownCast(m_VolumeInput->GetOutput()->GetVTKData());
   m_Histogram->SetData(hd->GetPointData()->GetScalars());
 
-  albaGUI *gui = new albaGUI(this);
-  gui->Add(m_Histogram,1);
   gui->AddGui(m_Histogram->GetGui());
   gui->Button(ID_DIALOG_OK,"OK");
   gui->FitGui();

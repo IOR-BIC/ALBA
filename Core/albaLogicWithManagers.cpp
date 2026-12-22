@@ -1530,14 +1530,12 @@ void albaLogicWithManagers::CreateAndPlugToolbar()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateTimeBar()
 {
-	m_TimePanel = new albaGUITimeBar(m_Win,MENU_VIEW_TIMEBAR,true);
+	m_TimePanel = m_Win->CreateTimeBar(MENU_VIEW_TIMEBAR);
 	m_TimePanel->SetListener(this);
 
 	// Events coming from settings are forwarded to the time bar.
 	m_TimePanel->SetTimeSettings(m_TimeBarSettings);
 	m_TimeBarSettings->SetListener(m_TimePanel);
-
-	m_Win->AddTimeBar(m_TimePanel);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateControlPanel()

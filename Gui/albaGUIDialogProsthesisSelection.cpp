@@ -1,6 +1,6 @@
 /*=========================================================================
 Program:   AssemblerPro
-Module:    albaGUIDialogProsthesisSelection.cpp
+Module:    albaGUIDialogProsthesisSelectionWX.cpp
 Language:  C++
 Date:      $Date: 2021-01-01 12:00:00 $
 Version:   $Revision: 1.0.0.0 $
@@ -20,6 +20,84 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaGUIDialogProsthesisSelection.h"
+
+//----------------------------------------------------------------------------
+// Private classes of the dialog
+//----------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+// Include:
+//----------------------------------------------------------------------------
+#include "albaGUIDialog.h"
+//#include "appOpCreateProsthesis.h"
+#include "albaProsthesesDBManager.h"
+
+//----------------------------------------------------------------------------
+// forward declarations
+//----------------------------------------------------------------------------
+class albaGUIButton;
+class albaGUILab;
+class albaGUIPicButton;
+class albaGUIHyperLink;
+class albaProsthesesDBManager;
+
+class albaGUIDialogProsthesisSelectionWX : public albaGUIDialog
+{
+public:
+
+	albaGUIDialogProsthesisSelectionWX(const wxString& title, long style = albaCLOSEWINDOW);
+	virtual ~albaGUIDialogProsthesisSelectionWX();
+
+	void OnEvent(albaEventBase *alba_event);
+
+	void SetProducer(albaProDBProducer *producer);
+	void SetProducer(albaString producerName);
+
+	void SetProsthesis(albaProDBProsthesis *prosthesis);
+	albaProDBProsthesis * GetProsthesis() {	return m_CurrentProsthesis; };
+
+	bool OkClosed() { return m_IsChanged; };
+
+	void Show();
+
+protected:
+
+	void CreateDialog();
+	void UpdateDialog();
+	
+	bool m_IsChanged;
+
+	albaProsthesesDBManager *m_DBManager;
+
+	albaProDBProducer  *m_CurrentProducer;
+	albaProDBProsthesis *m_CurrentProsthesis;
+
+	int m_SelectedProducer;
+	int m_SelectedProsthesis;
+
+	wxString m_ProducerName;
+	wxString m_ProducerWebSite;
+	wxString m_ProducerImageName;
+	wxString m_ProducerImageFullName;
+
+	wxString m_ProsthesisName;
+	wxString m_ProsthesisImageName;
+	wxString m_ProsthesisImageFullName;
+
+	albaGUI *m_Gui; ///< Gui variable used to plug custom widgets
+	
+	wxBoxSizer *m_MainBoxSizer;
+	wxBoxSizer *m_ProducerImageSizer;
+	albaGUIPicButton *m_ProducerImageButton;
+
+	wxComboBox *m_ProducerComboBox;
+	wxTextCtrl *m_ProducerName_textCtrl;
+	albaGUIHyperLink *m_ProducerName_Link;
+
+	wxStaticBoxSizer *m_ProsthesisBoxSizer;
+	wxComboBox *m_ProsthesisComboBox;
+
+	albaGUIButton *m_OkBtn;
+};
 #include "albaLogicWithManagers.h"
 
 #include "albaDecl.h"
@@ -50,7 +128,7 @@ enum PRODUCER_DIALOG_ID
 };
 
 //----------------------------------------------------------------------------
-albaGUIDialogProsthesisSelection::albaGUIDialogProsthesisSelection(const wxString& title, long style)
+albaGUIDialogProsthesisSelectionWX::albaGUIDialogProsthesisSelectionWX(const wxString& title, long style)
 	: albaGUIDialog(title, style)
 {
 	m_Gui = NULL;
@@ -86,12 +164,12 @@ albaGUIDialogProsthesisSelection::albaGUIDialogProsthesisSelection(const wxStrin
 	CreateDialog();
 }
 //----------------------------------------------------------------------------
-albaGUIDialogProsthesisSelection::~albaGUIDialogProsthesisSelection()
+albaGUIDialogProsthesisSelectionWX::~albaGUIDialogProsthesisSelectionWX()
 {
 }
 
 //----------------------------------------------------------------------------
-void albaGUIDialogProsthesisSelection::OnEvent(albaEventBase *alba_event)
+void albaGUIDialogProsthesisSelectionWX::OnEvent(albaEventBase *alba_event)
 {
 	switch (alba_event->GetId())
 	{
@@ -127,14 +205,14 @@ void albaGUIDialogProsthesisSelection::OnEvent(albaEventBase *alba_event)
 }
 
 //----------------------------------------------------------------------------
-void albaGUIDialogProsthesisSelection::Show()
+void albaGUIDialogProsthesisSelectionWX::Show()
 {
 	CreateDialog();
 	ShowModal();
 }
 
 //----------------------------------------------------------------------------
-void albaGUIDialogProsthesisSelection::CreateDialog()
+void albaGUIDialogProsthesisSelectionWX::CreateDialog()
 {
 	if (m_Gui == NULL)
 	{
@@ -267,7 +345,7 @@ void albaGUIDialogProsthesisSelection::CreateDialog()
 }
 
 //----------------------------------------------------------------------------
-void albaGUIDialogProsthesisSelection::UpdateDialog()
+void albaGUIDialogProsthesisSelectionWX::UpdateDialog()
 {
 	if (m_Gui)
 	{
@@ -343,7 +421,7 @@ void albaGUIDialogProsthesisSelection::UpdateDialog()
 }
 
 //----------------------------------------------------------------------------
-void albaGUIDialogProsthesisSelection::SetProducer(albaString producerName)
+void albaGUIDialogProsthesisSelectionWX::SetProducer(albaString producerName)
 {
 	std::vector<albaProDBProducer *> DBproducers = m_DBManager->GetProducers();
 	
@@ -357,7 +435,7 @@ void albaGUIDialogProsthesisSelection::SetProducer(albaString producerName)
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogProsthesisSelection::SetProducer(albaProDBProducer *producer)
+void albaGUIDialogProsthesisSelectionWX::SetProducer(albaProDBProducer *producer)
 {
 	if (producer)
 	{
@@ -416,9 +494,52 @@ void albaGUIDialogProsthesisSelection::SetProducer(albaProDBProducer *producer)
 	UpdateDialog();
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogProsthesisSelection::SetProsthesis(albaProDBProsthesis *prosthesis)
+void albaGUIDialogProsthesisSelectionWX::SetProsthesis(albaProDBProsthesis *prosthesis)
 {
 	m_CurrentProsthesis = prosthesis;
 
 	UpdateDialog();
+}
+
+//----------------------------------------------------------------------------
+// albaGUIDialogProsthesisSelection
+//----------------------------------------------------------------------------
+albaGUIDialogProsthesisSelection::albaGUIDialogProsthesisSelection(const char *title)
+{
+	m_Dialog = new albaGUIDialogProsthesisSelectionWX(title);
+}
+//----------------------------------------------------------------------------
+albaGUIDialogProsthesisSelection::~albaGUIDialogProsthesisSelection()
+{
+	delete m_Dialog;
+}
+//----------------------------------------------------------------------------
+void albaGUIDialogProsthesisSelection::SetProducer(albaProDBProducer *producer)
+{
+	m_Dialog->SetProducer(producer);
+}
+//----------------------------------------------------------------------------
+void albaGUIDialogProsthesisSelection::SetProducer(albaString producerName)
+{
+	m_Dialog->SetProducer(producerName);
+}
+//----------------------------------------------------------------------------
+void albaGUIDialogProsthesisSelection::SetProsthesis(albaProDBProsthesis *prosthesis)
+{
+	m_Dialog->SetProsthesis(prosthesis);
+}
+//----------------------------------------------------------------------------
+albaProDBProsthesis *albaGUIDialogProsthesisSelection::GetProsthesis()
+{
+	return m_Dialog->GetProsthesis();
+}
+//----------------------------------------------------------------------------
+bool albaGUIDialogProsthesisSelection::OkClosed()
+{
+	return m_Dialog->OkClosed();
+}
+//----------------------------------------------------------------------------
+void albaGUIDialogProsthesisSelection::Show()
+{
+	m_Dialog->Show();
 }

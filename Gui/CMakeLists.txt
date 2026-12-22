@@ -13,7 +13,6 @@ SET(PROJECT_SRCS
   albaGUIDialogLogin.cpp  albaGUIDialogLogin.h
   
   albaGUIDialogTransferFunction2D.cpp  albaGUIDialogTransferFunction2D.h
-  albaTransferFunction2DInteractors.cpp
   
   albaGUISettings.cpp  albaGUISettings.h
   albaGUISettingsTimeBar.cpp  albaGUISettingsTimeBar.h

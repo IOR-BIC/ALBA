@@ -29,7 +29,6 @@
 #include "albaGUIDialog.h"
 #include "albaGUIDockManager.h"
 #include "albaGUIHolder.h"
-#include "albaGUILutHistogramSwatch.h"
 #include "albaGUILutPreset.h"
 #include "albaGUILutSlider.h"
 #include "albaGUISlider.h"
@@ -143,7 +142,6 @@ albaOpSegmentation::albaOpSegmentation(const albaString &label, int disableInit)
   m_LutGui = NULL;
   m_SnippetsGui = NULL;
 
-  m_LutWidget = NULL;
   m_LutSlider = NULL;
   m_ColorLUT  = NULL;
 
@@ -850,7 +848,6 @@ void albaOpSegmentation::DeleteOpDialog()
 	vtkDEL(m_AutomaticSliceTextMapper);
 
 	//cppDEL(m_View);      
-	cppDEL(m_LutWidget);
 
 	cppDEL(m_SegmentationOperationsGui[INIT_SEGMENTATION]);
 	cppDEL(m_SegmentationOperationsGui[EDIT_SEGMENTATION]);

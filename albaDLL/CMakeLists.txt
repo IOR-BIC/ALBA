@@ -180,7 +180,6 @@ SET(GUI_SRCS
   ../Gui/albaGUIDialogLogin.cpp  ../Gui/albaGUIDialogLogin.h
   
   ../Gui/albaGUIDialogTransferFunction2D.cpp  ../Gui/albaGUIDialogTransferFunction2D.h
-  ../Gui/albaTransferFunction2DInteractors.cpp
   
   ../Gui/albaGUISettings.cpp  ../Gui/albaGUISettings.h
   ../Gui/albaGUISettingsTimeBar.cpp  ../Gui/albaGUISettingsTimeBar.h

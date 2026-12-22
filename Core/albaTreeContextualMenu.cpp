@@ -43,7 +43,6 @@
 #include "albaGUIVMETree.h"
 
 //#include "albaGUIBitmaps.h"
-#include "albaGUILab.h"
 #include "albaGUIPicButton.h"
 //#include "albaPipe.h"
 

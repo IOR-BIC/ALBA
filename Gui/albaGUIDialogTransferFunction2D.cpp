@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUIDialogTransferFunction2D
+ Module: albaGUIDialogTransferFunction2DWX
  Authors: Alexander Savenko
  
  Copyright (c) BIC
@@ -24,10 +24,262 @@
 
 #include "albaGUIDialogTransferFunction2D.h"
 
+//----------------------------------------------------------------------------
+// Private classes of the dialog
+//----------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+// Include :
+//----------------------------------------------------------------------------
+#include "albaGUIDialog.h"
+#include "albaColor.h"
+
+#include "vtkProp.h"
+#include "vtkALBATransferFunction2D.h"
+#include <mutex>
+
+//----------------------------------------------------------------------------
+// forward refs :
+//----------------------------------------------------------------------------
+class wxNotebook;
+
+class albaVME;
+class mmaVolumeMaterial;
+class albaRWIBase;
+class albaGUI;
+class albaGUIRangeSlider;
+
+class vtkViewport;
+class vtkRenderWindow;
+class vtkRenderer;
+class vtkVolumeProperty2;
+class vtkALBATransferFunction2D;
+class vtkSmartVolumeMapper;
+class vtkImageMapper;
+class vtkALBAImageMapToWidgetColors;
+class vtkImageResample;
+class vtkActor;
+class vtkActor2D;
+class vtkVolume;
+class vtkTextActor;
+class vtkWidgetActor;
+class vtkInteractorStyleWidget;
+class vtkInteractorStylePreviewImage;
+
+
+//----------------------------------------------------------------------------
+// albaGUIDialogTransferFunction2DWX :
+//----------------------------------------------------------------------------
+/** This dialog is used to define a 2D transfer function to make a volume Ray Cast.*/
+class albaGUIDialogTransferFunction2DWX : public albaGUIDialog
+{
+  friend class vtkInteractorStylePreviewImage;
+  friend class vtkInteractorStyleWidget;
+
+public:
+								albaGUIDialogTransferFunction2DWX();  // reads materials from file
+               ~albaGUIDialogTransferFunction2DWX();  // store materials to file
+	void ShowModal(albaVME *vme);
+  void OnEvent(albaEventBase *alba_event);
+	
+protected:
+  void CreateGUI();
+  void ResizePreviewWindow();
+  void InitializeControls();
+  void SetControlsRange();
+  void CreateWidgetList();
+  void UpdatePreview();  
+
+	/** Load volume transfer function from vme tag. */
+	void LoadTransferFunction();
+	
+	/** Save volume transfer function to vme tag. */
+	void SaveTransferFunction();
+
+  // create/update widgets
+  void UpdateWidgets();
+
+  void OnIdle(wxIdleEvent& event);
+  void OnSize(wxSizeEvent& event) { this->ResizePreviewWindow(); event.Skip(); }
+  void OnCommand(wxCommandEvent &event) { this->OnEvent(&albaEvent(this, event.GetId())); }
+  void OnMotion(wxMouseEvent &event) { m_StatusBar->SetStatusText("", 0); m_StatusBar->SetStatusText("", 1); }
+  void SetWidget(const tfWidget &widget);
+
+  // vme  
+  albaVME                *m_Vme;
+  mmaVolumeMaterial     *m_Material;
+	vtkVolumeProperty2  	*m_VolumeProperty;
+  vtkALBATransferFunction2D *m_TransferFunction;
+  
+  // slice preview
+  wxNotebook            *m_PreviewBook;
+  albaRWIBase    				*m_SliceRwi;
+  vtkRenderWindow       *m_SliceWindow;
+  vtkTextActor          *m_WaitActor;
+  vtkRenderer           *m_SliceRenderer;
+  vtkImageResample      *m_SliceResampler;
+  vtkImageMapper        *m_SliceMapper;
+  vtkALBAImageMapToWidgetColors *m_SliceFilter;
+  vtkActor2D            *m_SliceActor;
+
+  // 3d preview
+  albaRWIBase    				  *m_Rwi3D;
+  vtkRenderer             *m_Renderer3D;
+  vtkRenderWindow         *m_Window3D;
+  vtkSmartVolumeMapper*   m_Mapper3D;
+  vtkVolume               *m_Volume3D;
+
+  // graph/widget window
+  albaRWIBase  		*m_GraphRwi;
+  vtkRenderer     *m_GraphRenderer;
+  vtkRenderWindow *m_GraphWindow;
+  vtkWidgetActor  *m_WidgetActor;
+
+  std::mutex m_CriticalSection;
+
+  tfWidget   m_Widget;
+  wxListBox *m_WidgetList;
+  int        m_CurrentWidget;
+  
+  int             m_SliceNumber;
+  albaGUIRangeSlider *m_WindowingSlider;
+  double          m_SliceLevel;
+  double          m_SliceWinowing;
+  wxString        m_WidgetName;
+  albaColor        m_WidgetColor;
+  wxString        m_Filename;
+  albaGUIRangeSlider *m_ValueSlider;
+  albaGUIRangeSlider *m_GradientSlider;
+
+  wxStatusBar *m_StatusBar;
+
+  double m_DataRange[2];
+  double m_GradientRange[2];
+
+  // pipeline status
+  enum { PipeNotReady, PipeReady, PipePlugged};
+  
+	bool m_DataReady;
+  int  m_SlicePipeStatus;
+  int  m_PipeStatus3D;
+
+  static VTK_THREAD_RETURN_TYPE CreatePipe(void *ptr);
+
+DECLARE_EVENT_TABLE()
+};
+
+//----------------------------------------------------------------------------
+// vtkWidgetActor :
+//----------------------------------------------------------------------------
+class vtkWidgetActor : public vtkProp 
+{
+public:
+  static vtkWidgetActor *New() { return new vtkWidgetActor(); }
+  vtkTypeMacro(vtkWidgetActor, vtkProp);
+
+  int RenderOverlay (vtkViewport *);
+
+  void SetTransferFunction(vtkALBATransferFunction2D *tf);
+  void SetViewportRange(double xmin, double xmax, double ymin, double ymax) { ViewportRange[0] = xmin; ViewportRange[1] = xmax; ViewportRange[2] = ymin; ViewportRange[3] = ymax; }
+  const double *GetViewportRange() const { return this->ViewportRange; }
+
+  void SetSelection(int index) { this->SelectedWidget = index; }
+  void HighlightPoint(int widget, int point) { this->HighlightedWidget = widget; this->HighlightedPoint = point; }
+
+  void SetCurrentPosition(double value, double gradient) { this->CurrentPoint[0] = value; this->CurrentPoint[1] = gradient; }
+
+  int Pick(vtkViewport *viewport, int x, int y, int &pickedPoint);
+
+protected:
+  vtkWidgetActor();
+ ~vtkWidgetActor();
+
+  vtkWidgetActor(const vtkWidgetActor&); // no implementation
+  void operator=(const vtkWidgetActor&); // no implementation
+
+  vtkALBATransferFunction2D *TransferFunction;
+  double                 ViewportRange[4]; // xmin, xmax, ymin, ymax
+  int                    SelectedWidget;
+  int                    HighlightedWidget;
+  int                    HighlightedPoint;
+
+  double                  CurrentPoint[2];
+};
+
+//////////////// interactor styles //////////////////
+
+#include "vtkInteractorStyleImage.h"
+
+//----------------------------------------------------------------------------
+// vtkInteractorStylePreviewImage :
+//----------------------------------------------------------------------------
+class vtkInteractorStylePreviewImage : public vtkInteractorStyleImage 
+{
+public:
+  static vtkInteractorStylePreviewImage *New() { return new vtkInteractorStylePreviewImage(); }
+  vtkTypeMacro(vtkInteractorStylePreviewImage, vtkInteractorStyleImage);
+
+	vtkInteractorStylePreviewImage() { this->m_Dialog = NULL; this->m_ActiveButton[0] = this->m_ActiveButton[1] = this->m_ActiveButton[2] = false; }
+
+  void SetDialog(albaGUIDialogTransferFunction2DWX *dialog) { this->m_Dialog = dialog;  }
+
+  void OnMouseMove();
+  void OnLeftButtonUp() { this->m_ActiveButton[0] = false; }
+  void OnMiddleButtonUp() { this->m_ActiveButton[1] = false; }
+  void OnRightButtonUp() { this->m_ActiveButton[2] = false; }
+
+  void OnLeftButtonDown();
+  void OnMiddleButtonDown();
+  void OnRightButtonDown();
+
+protected:
+  vtkInteractorStylePreviewImage(const vtkInteractorStylePreviewImage&);
+  void operator=(const vtkInteractorStylePreviewImage&);
+
+  bool m_ActiveButton[3];
+  int  m_StartPosition[3][2];
+
+  tfWidget m_Widget;
+
+  albaGUIDialogTransferFunction2DWX *m_Dialog;
+    
+  bool FindValueAndGradient(int x, int y, double &value, double &gradient);
+};
+
+//----------------------------------------------------------------------------
+// vtkInteractorStyleWidget :
+//----------------------------------------------------------------------------
+class vtkInteractorStyleWidget : public vtkInteractorStylePreviewImage 
+{
+public:
+  static vtkInteractorStyleWidget *New() { return new vtkInteractorStyleWidget(); }
+  vtkTypeMacro(vtkInteractorStyleWidget, vtkInteractorStylePreviewImage);
+
+  vtkInteractorStyleWidget() { ; }
+ ~vtkInteractorStyleWidget() { ; }
+
+  void OnMouseMove();
+  void OnLeftButtonDown();
+
+protected:
+  int m_SelectedPoint;
+
+  vtkInteractorStyleWidget(const vtkInteractorStyleWidget&);
+  void operator=(const vtkInteractorStyleWidget&);
+};
+
 #include <wx/event.h>
 #include <wx/notebook.h>
 
 #include <fstream>
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
+#include "vtkDoubleArray.h"
+#include "vtkCellPicker.h"
+#include "vtkPointPicker.h"
+#include "vtkTexture.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -75,13 +327,13 @@
 
 template<typename type> static inline type clip(type x, type xmin, type xmax) { if (x < xmin) return xmin; if (x > xmax) return xmax; return x; }
 
-BEGIN_EVENT_TABLE(albaGUIDialogTransferFunction2D, wxDialog)
-  EVT_IDLE(albaGUIDialogTransferFunction2D::OnIdle)
-  EVT_MOTION(albaGUIDialogTransferFunction2D::OnMotion)
-  EVT_SIZE(albaGUIDialogTransferFunction2D::OnSize)
-  EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_LISTBOX_SELECTED, albaGUIDialogTransferFunction2D::OnCommand)
-  EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_SLIDER_UPDATED,   albaGUIDialogTransferFunction2D::OnCommand)
-  EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_CHOICE_SELECTED,  albaGUIDialogTransferFunction2D::OnCommand)
+BEGIN_EVENT_TABLE(albaGUIDialogTransferFunction2DWX, wxDialog)
+  EVT_IDLE(albaGUIDialogTransferFunction2DWX::OnIdle)
+  EVT_MOTION(albaGUIDialogTransferFunction2DWX::OnMotion)
+  EVT_SIZE(albaGUIDialogTransferFunction2DWX::OnSize)
+  EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_LISTBOX_SELECTED, albaGUIDialogTransferFunction2DWX::OnCommand)
+  EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_SLIDER_UPDATED,   albaGUIDialogTransferFunction2DWX::OnCommand)
+  EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_CHOICE_SELECTED,  albaGUIDialogTransferFunction2DWX::OnCommand)
 END_EVENT_TABLE()
 
 //----------------------------------------------------------------------------
@@ -112,20 +364,20 @@ enum TRANSFER_FUNCTION_DIALOG_ID
 };
 
 //----------------------------------------------------------------------------
-albaGUIDialogTransferFunction2D::albaGUIDialogTransferFunction2D() :
+albaGUIDialogTransferFunction2DWX::albaGUIDialogTransferFunction2DWX() :
   albaGUIDialog("Choose Transfer Function", wxDEFAULT_DIALOG_STYLE  | wxCAPTION | wxRESIZE_BORDER)
 //----------------------------------------------------------------------------
 {
 }
 
 //----------------------------------------------------------------------------
-albaGUIDialogTransferFunction2D::~albaGUIDialogTransferFunction2D() 
+albaGUIDialogTransferFunction2DWX::~albaGUIDialogTransferFunction2DWX() 
 //----------------------------------------------------------------------------
 {
 }
 
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::ShowModal(albaVME *vme)
+void albaGUIDialogTransferFunction2DWX::ShowModal(albaVME *vme)
 //----------------------------------------------------------------------------
 {
   this->m_Vme = vme;
@@ -231,7 +483,7 @@ void albaGUIDialogTransferFunction2D::ShowModal(albaVME *vme)
   threader->Delete();
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::CreateGUI() 
+void albaGUIDialogTransferFunction2DWX::CreateGUI() 
 //----------------------------------------------------------------------------
 {
   static const wxSize controlTextSize(40, 16);
@@ -491,7 +743,7 @@ void albaGUIDialogTransferFunction2D::CreateGUI()
   this->Enable(false);
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::InitializeControls() 
+void albaGUIDialogTransferFunction2DWX::InitializeControls() 
 //----------------------------------------------------------------------------
 {
   // get data from widget
@@ -560,7 +812,7 @@ void albaGUIDialogTransferFunction2D::InitializeControls()
     this->m_SliceFilter->SetWidgetIndex(this->m_CurrentWidget);
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::SetWidget(const tfWidget &widget) 
+void albaGUIDialogTransferFunction2DWX::SetWidget(const tfWidget &widget) 
 //----------------------------------------------------------------------------
 {
   this->m_Widget = widget;
@@ -572,7 +824,7 @@ void albaGUIDialogTransferFunction2D::SetWidget(const tfWidget &widget)
   }
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::CreateWidgetList() 
+void albaGUIDialogTransferFunction2DWX::CreateWidgetList() 
 //----------------------------------------------------------------------------
 {
   if (this->m_TransferFunction == NULL)
@@ -593,7 +845,7 @@ void albaGUIDialogTransferFunction2D::CreateWidgetList()
   this->UpdateWidgets();
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::SetControlsRange() 
+void albaGUIDialogTransferFunction2DWX::SetControlsRange() 
 //----------------------------------------------------------------------------
 {
   assert(this->m_DataReady);
@@ -639,7 +891,7 @@ void albaGUIDialogTransferFunction2D::SetControlsRange()
 static const int WidgetTextureResolution = 256;
 
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::UpdateWidgets() 
+void albaGUIDialogTransferFunction2DWX::UpdateWidgets() 
 //----------------------------------------------------------------------------
 {
   if (this->m_TransferFunction == NULL || !this->m_DataReady)
@@ -660,10 +912,10 @@ void albaGUIDialogTransferFunction2D::UpdateWidgets()
   this->m_WidgetActor->SetSelection(this->m_CurrentWidget);
 }
 //----------------------------------------------------------------------------
-VTK_THREAD_RETURN_TYPE albaGUIDialogTransferFunction2D::CreatePipe(void *argDialog) 
+VTK_THREAD_RETURN_TYPE albaGUIDialogTransferFunction2DWX::CreatePipe(void *argDialog) 
 //----------------------------------------------------------------------------
 {
-  albaGUIDialogTransferFunction2D *dialog = (albaGUIDialogTransferFunction2D*)(((ThreadInfoStruct *)argDialog)->UserData);
+  albaGUIDialogTransferFunction2DWX *dialog = (albaGUIDialogTransferFunction2DWX*)(((ThreadInfoStruct *)argDialog)->UserData);
 
   dialog->m_CriticalSection.lock();
 
@@ -801,7 +1053,7 @@ VTK_THREAD_RETURN_TYPE albaGUIDialogTransferFunction2D::CreatePipe(void *argDial
   return VTK_THREAD_RETURN_VALUE;
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::OnEvent(albaEventBase *alba_event) 
+void albaGUIDialogTransferFunction2DWX::OnEvent(albaEventBase *alba_event) 
 //----------------------------------------------------------------------------
 {
   if (this->m_SlicePipeStatus < PipeReady)
@@ -984,7 +1236,7 @@ void albaGUIDialogTransferFunction2D::OnEvent(albaEventBase *alba_event)
   }
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::OnIdle(wxIdleEvent& event) 
+void albaGUIDialogTransferFunction2DWX::OnIdle(wxIdleEvent& event) 
 //----------------------------------------------------------------------------
 {
   if (this->m_SlicePipeStatus == PipeReady) 
@@ -1004,7 +1256,7 @@ void albaGUIDialogTransferFunction2D::OnIdle(wxIdleEvent& event)
   }
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::UpdatePreview() 
+void albaGUIDialogTransferFunction2DWX::UpdatePreview() 
 //----------------------------------------------------------------------------
 {
   if (!this->m_Vme)
@@ -1019,7 +1271,7 @@ void albaGUIDialogTransferFunction2D::UpdatePreview()
   this->m_GraphRenderer->GetRenderWindow()->Render();
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::ResizePreviewWindow() 
+void albaGUIDialogTransferFunction2DWX::ResizePreviewWindow() 
 //----------------------------------------------------------------------------
 {
   if (this->m_Vme && this->m_SlicePipeStatus >= PipeReady) 
@@ -1048,7 +1300,7 @@ void albaGUIDialogTransferFunction2D::ResizePreviewWindow()
   }
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::LoadTransferFunction()
+void albaGUIDialogTransferFunction2DWX::LoadTransferFunction()
 //----------------------------------------------------------------------------
 {
 	wxString string =	m_Vme->GetTagArray()->GetTag("VOLUME_TRANSFER_FUNCTION")->GetValue();
@@ -1061,7 +1313,7 @@ void albaGUIDialogTransferFunction2D::LoadTransferFunction()
   this->m_CurrentWidget = 0;
 }
 //----------------------------------------------------------------------------
-void albaGUIDialogTransferFunction2D::SaveTransferFunction()
+void albaGUIDialogTransferFunction2DWX::SaveTransferFunction()
 //----------------------------------------------------------------------------
 {
 	if (this->m_TransferFunction->GetNumberOfWidgets() > 0) 
@@ -1073,4 +1325,509 @@ void albaGUIDialogTransferFunction2D::SaveTransferFunction()
 		tfTAG.SetValue(this->m_TransferFunction->SaveToString());
 		m_Vme->GetTagArray()->SetTag(tfTAG);
   }
+}
+
+//----------------------------------------------------------------------------
+// Interactors of the dialog
+///////////////////////////////////////////////////////////////////////////////
+//------------------------------------------------------------------------
+void vtkInteractorStylePreviewImage::OnLeftButtonDown()
+//------------------------------------------------------------------------
+{
+  if (m_Dialog->m_SlicePipeStatus != albaGUIDialogTransferFunction2DWX::PipePlugged)
+    return;
+
+  int x = this->Interactor->GetEventPosition()[0];
+  int y = this->Interactor->GetEventPosition()[1];
+
+  double value = 0, gradientNorm = 0;
+  if (!this->FindValueAndGradient(this->Interactor->GetEventPosition()[0], this->Interactor->GetEventPosition()[1], value, gradientNorm))
+    return; // image was not picked
+
+  this->m_ActiveButton[0] = true; 
+  this->m_StartPosition[0][0] = x; 
+  this->m_StartPosition[0][1] = y; 
+  
+  // position widgets
+  this->m_Widget = this->m_Dialog->m_Widget;
+  double range = (m_Dialog->m_DataRange[1] - m_Dialog->m_DataRange[0]) * 0.04f;
+  this->m_Widget.Range[0][0] = value - range;
+  this->m_Widget.Range[0][1] = value + range;
+  this->m_Widget.Range[0][2] = value;
+  range = (m_Dialog->m_GradientRange[1] - m_Dialog->m_GradientRange[0]) * 0.04f;
+  this->m_Widget.Range[1][0] = gradientNorm - range;
+  this->m_Widget.Range[1][1] = gradientNorm + range;
+  this->m_Widget.Range[1][2] = gradientNorm;
+  this->m_Dialog->SetWidget(this->m_Widget);
+}
+
+//------------------------------------------------------------------------
+void vtkInteractorStylePreviewImage::OnMiddleButtonDown()
+//------------------------------------------------------------------------
+{
+  if (m_Dialog->m_SlicePipeStatus != albaGUIDialogTransferFunction2DWX::PipePlugged)
+    return;
+
+  int x = this->Interactor->GetEventPosition()[0];
+  int y = this->Interactor->GetEventPosition()[1];
+
+  this->m_ActiveButton[1] = true; 
+  this->m_StartPosition[1][0] = x; 
+  this->m_StartPosition[1][1] = y; 
+}
+
+//------------------------------------------------------------------------
+void vtkInteractorStylePreviewImage::OnRightButtonDown()  
+//------------------------------------------------------------------------
+{
+  if (m_Dialog->m_SlicePipeStatus != albaGUIDialogTransferFunction2DWX::PipePlugged)
+    return;
+
+  int x = this->Interactor->GetEventPosition()[0];
+  int y = this->Interactor->GetEventPosition()[1];
+
+  this->m_ActiveButton[2] = true; 
+  this->m_StartPosition[2][0] = x; 
+  this->m_StartPosition[2][1] = y; 
+}
+
+//------------------------------------------------------------------------
+void vtkInteractorStylePreviewImage::OnMouseMove()
+//------------------------------------------------------------------------
+{
+  if (m_Dialog->m_SlicePipeStatus != albaGUIDialogTransferFunction2DWX::PipePlugged)
+    return;
+
+  int x = this->Interactor->GetEventPosition()[0], y = this->Interactor->GetEventPosition()[1];
+
+  // print current value and gradient
+  double value = 0, gradientNorm = 0;
+  if (this->FindValueAndGradient(x, y, value, gradientNorm)) 
+  {
+    wxString label;
+    label.Printf("%.0f %.0f", value, gradientNorm);
+    m_Dialog->m_StatusBar->SetStatusText(label, 0);
+
+    m_Dialog->m_WidgetActor->SetCurrentPosition(value, gradientNorm);
+    m_Dialog->m_GraphRenderer->GetRenderWindow()->Render();
+  }
+  else 
+  {
+    m_Dialog->m_StatusBar->SetStatusText("", 0);
+  }
+
+  // handle dragging 
+  if (this->m_ActiveButton[0]) 
+  {
+    double drange = (m_Dialog->m_DataRange[1] - m_Dialog->m_DataRange[0]);
+    double grange = (m_Dialog->m_GradientRange[1] - m_Dialog->m_GradientRange[0]);
+
+    double dx = 0.5f * drange * double(x - this->m_StartPosition[0][0]) / m_Dialog->m_SliceRenderer->GetSize()[0];
+    double dy = 0.5f * grange * double(y - this->m_StartPosition[0][1]) / m_Dialog->m_SliceRenderer->GetSize()[1];
+
+    // modify range
+    tfWidget widget = this->m_Dialog->m_Widget;
+    widget.Range[0][0] = clip(this->m_Widget.Range[0][0] - dx, m_Dialog->m_DataRange[0] - (double)0.04 * drange, this->m_Widget.Range[0][2]);
+    widget.Range[0][1] = clip(this->m_Widget.Range[0][1] + dx, this->m_Widget.Range[0][2], m_Dialog->m_DataRange[1] + (double)0.04 * drange);
+    
+    widget.Range[1][0] = clip(this->m_Widget.Range[1][0] - dy, m_Dialog->m_GradientRange[0] - (double)0.04 * grange, this->m_Widget.Range[1][2]);
+    widget.Range[1][1] = clip(this->m_Widget.Range[1][1] + dy, this->m_Widget.Range[1][2], m_Dialog->m_GradientRange[1] + (double)0.04 * grange);
+    this->m_Dialog->SetWidget(widget);
+  }
+}
+
+//------------------------------------------------------------------------
+bool vtkInteractorStylePreviewImage::FindValueAndGradient(int x, int y, double &value, double &gradientNorm) 
+//------------------------------------------------------------------------
+{
+  const int *actorCoordinates = m_Dialog->m_SliceActor->GetActualPositionCoordinate()->GetComputedDisplayValue(this->m_Dialog->m_SliceRenderer);
+  const int *imageSize = m_Dialog->m_SliceMapper->GetInput()->GetDimensions();
+  x -= actorCoordinates[0];
+  y -= actorCoordinates[1];
+  if (x >= 0 && y >= 0 && x < imageSize[0] && y < imageSize[1]) 
+  {
+    vtkImageData *data = vtkImageData::SafeDownCast(m_Dialog->m_SliceFilter->GetInput());
+    const int *origImageSize = data->GetDimensions();
+    x = int(double(x) / imageSize[0] * origImageSize[0] + 0.5f);
+    y = int(double(y) / imageSize[1] * origImageSize[1] + 0.5f);
+    int z = m_Dialog->m_SliceMapper->GetZSlice();
+    value = data->GetScalarComponentAsDouble(x, y, z, 0);
+    double gradient[3];
+    data->GetPointGradient(x, y, z, data->GetPointData()->GetScalars(), gradient);
+    gradientNorm =  sqrt(gradient[0] * gradient[0] + gradient[1] * gradient[1] + gradient[2] * gradient[2]);
+    return true;
+  }
+  else 
+  {
+    return false;
+  }
+}
+
+//------------------------------------------------------------------------
+void vtkInteractorStyleWidget::OnMouseMove() 
+//------------------------------------------------------------------------
+{
+  if (this->m_Dialog->m_SlicePipeStatus != albaGUIDialogTransferFunction2DWX::PipePlugged)
+    return;
+
+  int x = this->Interactor->GetEventPosition()[0], y = this->Interactor->GetEventPosition()[1];
+  
+  // no dragging
+  if (!this->m_ActiveButton[0] && !this->m_ActiveButton[1] && !this->m_ActiveButton[2]) 
+  {
+    int widgetIndex, pointIndex;
+    widgetIndex = this->m_Dialog->m_WidgetActor->Pick(this->m_Dialog->m_GraphRenderer, x, y, pointIndex);
+    m_Dialog->m_StatusBar->SetStatusText(widgetIndex >= 0 ? "Click to select the widget" : "", 1);
+    this->m_Dialog->m_WidgetActor->HighlightPoint(widgetIndex, pointIndex);
+    m_Dialog->m_GraphRenderer->GetRenderWindow()->Render();
+  }
+  else if (this->m_ActiveButton[0]) 
+  { // dragging
+    const double sx = this->m_Dialog->m_GraphRenderer->GetSize()[0], sy = this->m_Dialog->m_GraphRenderer->GetSize()[1];
+    const double *viewportRange = this->m_Dialog->m_WidgetActor->GetViewportRange();
+
+    double drange[3], grange[3];
+    memcpy(drange, this->m_Widget.Range[0], sizeof(drange));
+    memcpy(grange, this->m_Widget.Range[1], sizeof(grange));
+
+    if (this->m_SelectedPoint != -1) 
+    {
+      const double fx = x / sx * (viewportRange[1] - viewportRange[0]) + viewportRange[0];
+      const double fy = y / sy * (viewportRange[3] - viewportRange[2]) + viewportRange[2];
+      
+      if (this->m_SelectedPoint == 0) 
+      {
+        drange[0] = clip(fx, viewportRange[0], drange[2]);
+        m_Dialog->m_TransferFunction->SetWidgetValueRange(m_Dialog->m_CurrentWidget, drange);
+        grange[1] = clip(fy, grange[2], viewportRange[3]);
+        m_Dialog->m_TransferFunction->SetWidgetGradientRange(m_Dialog->m_CurrentWidget, grange);
+      }
+      else if (this->m_SelectedPoint == 1) 
+      {
+        drange[1] = clip(fx, drange[2], viewportRange[1]);
+        m_Dialog->m_TransferFunction->SetWidgetValueRange(m_Dialog->m_CurrentWidget, drange);
+        grange[1] = clip(fy, grange[2], viewportRange[3]);
+        m_Dialog->m_TransferFunction->SetWidgetGradientRange(m_Dialog->m_CurrentWidget, grange);
+      }
+      else if (this->m_SelectedPoint == 2) 
+      {
+        double ratio = clip((fx - drange[2]) / (drange[1] - drange[2]), (double)0.f, (double)1.f);
+        m_Dialog->m_TransferFunction->SetWidgetValueRatio(m_Dialog->m_CurrentWidget, ratio);
+        grange[0] = clip(fy, (double)0.0, grange[2]);
+        m_Dialog->m_TransferFunction->SetWidgetGradientRange(m_Dialog->m_CurrentWidget, grange);
+      }
+      else if (this->m_SelectedPoint == 3) 
+      {
+        double ratio = clip((fx - drange[2]) / (drange[0] - drange[2]), (double)0.f, (double)1.f);
+        m_Dialog->m_TransferFunction->SetWidgetValueRatio(m_Dialog->m_CurrentWidget, ratio);
+        grange[0] = clip(fy, (double)0.f, grange[2]);
+        m_Dialog->m_TransferFunction->SetWidgetGradientRange(m_Dialog->m_CurrentWidget, grange);
+      }
+      else if (this->m_SelectedPoint == 4) 
+      { // center
+        drange[2] = clip(fx, drange[0], drange[1]);
+        m_Dialog->m_TransferFunction->SetWidgetValueRange(m_Dialog->m_CurrentWidget, drange);
+        grange[2] = clip(fy, grange[0], grange[1]);
+        m_Dialog->m_TransferFunction->SetWidgetGradientRange(m_Dialog->m_CurrentWidget, grange);
+      }
+
+      m_Dialog->InitializeControls();
+      m_Dialog->UpdatePreview();
+    }
+    else 
+    { // the whole widget
+      const double dx = (x - this->m_StartPosition[0][0]) / sx * (viewportRange[1] - viewportRange[0]);
+      const double dy = (y - this->m_StartPosition[0][1]) / sy * (viewportRange[3] - viewportRange[2]);
+      drange[0] = clip(drange[0] + dx, viewportRange[0], viewportRange[1]);
+      drange[1] = clip(drange[1] + dx, viewportRange[0], viewportRange[1]);
+      drange[2] = clip(drange[2] + dx, viewportRange[0], viewportRange[1]);
+      m_Dialog->m_TransferFunction->SetWidgetValueRange(m_Dialog->m_CurrentWidget, drange);
+      grange[0] = clip(grange[0] + dy, viewportRange[2], viewportRange[3]);
+      grange[1] = clip(grange[1] + dy, viewportRange[2], viewportRange[3]);
+      grange[2] = clip(grange[2] + dy, viewportRange[2], viewportRange[3]);
+      m_Dialog->m_TransferFunction->SetWidgetGradientRange(m_Dialog->m_CurrentWidget, grange);
+
+      m_Dialog->InitializeControls();
+      m_Dialog->UpdatePreview();
+    }
+  }
+}
+
+//------------------------------------------------------------------------
+void vtkInteractorStyleWidget::OnLeftButtonDown() 
+//------------------------------------------------------------------------
+{
+  if (m_Dialog->m_SlicePipeStatus != albaGUIDialogTransferFunction2DWX::PipePlugged)
+    return;
+
+  int x = this->Interactor->GetEventPosition()[0], y = this->Interactor->GetEventPosition()[1];
+  int widgetIndex = this->m_Dialog->m_WidgetActor->Pick(this->m_Dialog->m_GraphRenderer, x, y, this->m_SelectedPoint);
+  if (widgetIndex >= 0) 
+  {
+    if (widgetIndex != m_Dialog->m_CurrentWidget && widgetIndex < m_Dialog->m_TransferFunction->GetNumberOfWidgets()) 
+    {
+      m_Dialog->m_CurrentWidget = widgetIndex;
+      m_Dialog->CreateWidgetList();
+      m_Dialog->InitializeControls();
+      m_Dialog->UpdatePreview();
+    }
+    m_Dialog->m_StatusBar->SetStatusText(_("Drag to change widget range"), 1);
+    this->m_Widget = m_Dialog->m_TransferFunction->GetWidget(widgetIndex);
+    this->m_ActiveButton[0] = true; 
+    this->m_StartPosition[0][0] = x; 
+    this->m_StartPosition[0][1] = y; 
+  }
+}
+
+///////////////////////////////////////////////////////////////////////////////////
+//-----------------------------------------------------------
+vtkWidgetActor::vtkWidgetActor() 
+//------------------------------------------------------------------------
+{
+  this->TransferFunction = NULL;
+  this->SelectedWidget = -1;
+  this->HighlightedWidget = -1;
+  this->HighlightedPoint  = -1;
+
+  this->CurrentPoint[0] = this->CurrentPoint[1] = VTK_DOUBLE_MIN;
+}
+
+//------------------------------------------------------------------------
+vtkWidgetActor::~vtkWidgetActor() 
+//------------------------------------------------------------------------
+{
+  if (this->TransferFunction)
+    this->TransferFunction->Delete();
+}
+
+//------------------------------------------------------------------------
+void vtkWidgetActor::SetTransferFunction(vtkALBATransferFunction2D *tf) 
+//------------------------------------------------------------------------
+{
+  if (this->TransferFunction == tf)
+    return;
+  if (this->TransferFunction)
+    this->TransferFunction->Delete();
+  this->TransferFunction = tf;
+  this->TransferFunction->Register(this);
+}
+
+//------------------------------------------------------------------------
+int vtkWidgetActor::RenderOverlay (vtkViewport *viewport) 
+//------------------------------------------------------------------------
+{
+  if (this->TransferFunction == NULL)
+    return 0;
+
+  // init GL
+  glPushAttrib(GL_ALL_ATTRIB_BITS);
+  glDisable(GL_POINT_SMOOTH);
+  glDisable(GL_BLEND);
+  glDisable(GL_LIGHTING);
+  glDisable(GL_TEXTURE_2D);
+  glPixelStorei(GL_PACK_ALIGNMENT, 1);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glMatrixMode(GL_MODELVIEW);
+  glPushMatrix();
+  glLoadIdentity();
+  glMatrixMode(GL_PROJECTION);
+  glPushMatrix();
+  glLoadIdentity();
+
+  const double sx = viewport->GetSize()[0], sy = viewport->GetSize()[1];
+  const int  isx = viewport->GetSize()[0], isy = viewport->GetSize()[1];
+
+  glViewport(0, 0, isx, isy);
+
+  // draw background
+  const int numPixels = isx * isy;
+  double *opacityTable = new double [numPixels + isx + isy];
+  unsigned char *rgbdTable = new unsigned char[4 * numPixels];
+  double *vTable = opacityTable + numPixels;
+  double *gTable = vTable + isx;
+  const double kx = (this->ViewportRange[1] - this->ViewportRange[0]) / sx;
+  for (int x = 0; x < isx; x++)
+    vTable[x] = double(x) * kx + this->ViewportRange[0];
+  const double ky = (this->ViewportRange[3] - this->ViewportRange[2]) / sy;
+  for (int y = 0; y < isy; y++)
+    gTable[y] = double(y) * ky + this->ViewportRange[2];
+  this->TransferFunction->GetTable(isx, vTable, isy, gTable, opacityTable, rgbdTable, false);
+  unsigned char *background = (unsigned char *)rgbdTable;
+  for (int pos = 0; pos < numPixels; pos++) 
+  {
+    double a = opacityTable[pos];
+    unsigned char *rgb = rgbdTable + (pos << 2);
+    *(background++) = (unsigned char)(rgb[0] * a);
+    *(background++) = (unsigned char)(rgb[1] * a);
+    *(background++) = (unsigned char)(rgb[2] * a);
+  }
+
+  glRasterPos3i(-1, -1, 0);
+  glDisable(GL_DEPTH_TEST);
+  glDrawPixels(isx, isy, GL_RGB, GL_UNSIGNED_BYTE, rgbdTable);
+  delete [] opacityTable;
+  delete [] rgbdTable;
+
+  glOrtho(this->ViewportRange[0], this->ViewportRange[1], this->ViewportRange[2], this->ViewportRange[3], 0, 2);
+  for (int iteration = 0; iteration < 2; iteration++) 
+  {
+    for (int index = 0; index < this->TransferFunction->GetNumberOfWidgets(); index++) 
+    {
+      if (iteration == 0 && index != this->SelectedWidget || iteration != 0 && index == this->SelectedWidget)
+        continue;
+
+      // define points
+      const double (&range)[2][3] = this->TransferFunction->GetWidget(index).Range;
+      const double   origRatio = this->TransferFunction->GetWidget(index).Ratio;
+      const double   z = this->SelectedWidget == index ? 0.f : -1.f;
+      const double   ratio = origRatio + (1.f - origRatio) * (range[1][2] - range[1][0]) / (range[1][1] - range[1][0]);
+      
+      double points[5][3] = { {range[0][0], range[1][1], z},
+        {range[0][1], range[1][1], z},
+        {range[0][2] + origRatio * (range[0][1] - range[0][2]), range[1][0], z},
+        {range[0][2] + origRatio * (range[0][0] - range[0][2]), range[1][0], z},
+        {range[0][2], range[1][2], z}};
+
+      // draw frame: stippled
+      if (this->SelectedWidget != index) 
+      {
+        glEnable(GL_LINE_STIPPLE);
+        glLineStipple(1, 0xf0f0);
+        glDisable(GL_DEPTH_TEST);
+        glColor3d(0.2, 0.2, 0.2);
+        glBegin(GL_LINE_LOOP);
+        glVertex3dv(points[0]);
+        glVertex3dv(points[1]);
+        glVertex3dv(points[2]);
+        glVertex3dv(points[3]);
+        glEnd();
+      }
+      
+      // draw frame: solid
+      glDisable(GL_LINE_STIPPLE);
+      glEnable(GL_DEPTH_TEST);
+      glColor3d(this->SelectedWidget == index ? 1.0: 0.3, 0.3, 0.3);
+      glBegin(GL_LINE_LOOP);
+      glVertex3dv(points[0]);
+      glVertex3dv(points[1]);
+      glVertex3dv(points[2]);
+      glVertex3dv(points[3]);
+      glEnd();
+      
+      // draw markers
+      for (int i = 0; i < 5; i++) 
+      {
+        glPointSize((index == this->HighlightedWidget && this->HighlightedPoint == i) ? 9.f : 3.f);
+        glBegin(GL_POINTS);
+        glVertex3dv(points[i]);
+        glEnd();
+      }
+
+      // modify z-buffer to hide other lines
+      glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+      glBegin(GL_QUADS);
+      glVertex3dv(points[0]);
+      glVertex3dv(points[1]);
+      glVertex3dv(points[2]);
+      glVertex3dv(points[3]);
+      glEnd();
+      glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    }
+  }
+
+  // draw current point
+  if (this->CurrentPoint[0] != VTK_DOUBLE_MIN) 
+  {
+    glColor3d(0.2, 1.0, 0.2);
+    glDisable(GL_DEPTH_TEST);
+    glPointSize(3.f);
+    glBegin(GL_POINTS);
+    glVertex2d(this->CurrentPoint[0], this->CurrentPoint[1]);
+    glEnd();
+    glColor3d(0.2, 0.2, 0.2);
+    glPointSize(1.0);
+    glBegin(GL_POINTS);
+    glVertex2d(this->CurrentPoint[0], this->CurrentPoint[1]);
+    glEnd();
+    this->CurrentPoint[0] = VTK_DOUBLE_MIN;
+  }
+
+  // restore gl state
+  glMatrixMode(GL_MODELVIEW);
+  glPopMatrix();
+  glMatrixMode(GL_PROJECTION);
+  glPopMatrix();
+
+  glPopAttrib();
+
+  return 1;
+}
+
+//------------------------------------------------------------------------
+int vtkWidgetActor::Pick(vtkViewport *viewport, int x, int y, int &pickedPoint) 
+//------------------------------------------------------------------------
+{
+  const double sx = viewport->GetSize()[0], sy = viewport->GetSize()[1];
+  const double fx = x / sx * (this->ViewportRange[1] - this->ViewportRange[0]) + this->ViewportRange[0];
+  const double fy = y / sy * (this->ViewportRange[3] - this->ViewportRange[2]) + this->ViewportRange[2];
+
+  const double dx = 7.f * (this->ViewportRange[1] - this->ViewportRange[0]) / sx;
+  const double dy = 7.f * (this->ViewportRange[3] - this->ViewportRange[2]) / sy;
+
+  pickedPoint = -1;
+  for (int iteration = 0; iteration < 2; iteration++) 
+  {
+    for (int index = 0; index < this->TransferFunction->GetNumberOfWidgets(); index++) 
+    {
+      if (iteration == 0 && index != this->SelectedWidget || iteration != 0 && index == this->SelectedWidget)
+        continue;
+
+      // intersect with widget
+      const tfWidget &widget = this->TransferFunction->GetWidget(index);
+
+      // test points
+      const double (&range)[2][3] = this->TransferFunction->GetWidget(index).Range;
+      const double origRatio = this->TransferFunction->GetWidget(index).Ratio;
+      const double z = this->SelectedWidget == index ? 0.f : -1.f;
+      const double ratio = origRatio + (1.f - origRatio) * (range[1][2] - range[1][0]) / (range[1][1] - range[1][0]);
+      
+      double points[5][3] = { {range[0][0], range[1][1], z},
+        {range[0][1], range[1][1], z},
+        {range[0][2] + origRatio * (range[0][1] - range[0][2]), range[1][0], z},
+        {range[0][2] + origRatio * (range[0][0] - range[0][2]), range[1][0], z},
+        {range[0][2], range[1][2], z}};
+
+      // test intersection
+      for(pickedPoint = 4; pickedPoint >= 0; pickedPoint--) 
+      {
+        if (fabs(points[pickedPoint][0] - fx) < dx && fabs(points[pickedPoint][1] - fy) < dy)
+          break;
+      }
+
+      if (widget.Attenuation(fx, fy) == 0.0 && pickedPoint == -1)
+         continue;
+
+      return index;
+    }
+  }
+
+  return -1;      
+}
+
+//----------------------------------------------------------------------------
+// albaGUIDialogTransferFunction2D
+//----------------------------------------------------------------------------
+albaGUIDialogTransferFunction2D::albaGUIDialogTransferFunction2D()
+{
+	m_Dialog = new albaGUIDialogTransferFunction2DWX();
+}
+//----------------------------------------------------------------------------
+albaGUIDialogTransferFunction2D::~albaGUIDialogTransferFunction2D()
+{
+	delete m_Dialog;
+}
+//----------------------------------------------------------------------------
+void albaGUIDialogTransferFunction2D::ShowModal(albaVME *vme)
+{
+	m_Dialog->ShowModal(vme);
 }

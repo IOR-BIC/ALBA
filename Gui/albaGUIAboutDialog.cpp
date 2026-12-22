@@ -58,7 +58,7 @@ enum albaGUIAboutDialog_IDS
 };
 
 //----------------------------------------------------------------------------
-albaGUIAboutDialog::albaGUIAboutDialog(wxString dialog_title)
+albaGUIAboutDialog::albaGUIAboutDialog(albaString dialog_title)
 {  
 	m_Title = "";
 	m_AppBuildNum = "";
@@ -97,24 +97,24 @@ void albaGUIAboutDialog::OnEvent(albaEventBase *alba_event)
     {
       case ID_SHOW_WEBSITE:
       {
-				albaShowWebSite(m_WebSiteURL.ToAscii());
+				albaShowWebSite(m_WebSiteURL.GetCStr());
 			}
       break; 
 			case ID_SHOW_LICENSE:
 			{
-				albaShowWebSite(m_LicenseURL.ToAscii());
+				albaShowWebSite(m_LicenseURL.GetCStr());
 			}
 			break;
       case ID_SHOW_CITATION:
       {
-        albaShowWebSite(m_CitationPaper.ToAscii());
+        albaShowWebSite(m_CitationPaper.GetCStr());
       }
       break;
       case ID_COPY_CITATION:
       {
         if (wxTheClipboard->Open())
         {
-          wxTheClipboard->SetData(new wxTextDataObject(m_CitationPaper));
+          wxTheClipboard->SetData(new wxTextDataObject(m_CitationPaper.GetCStr()));
           wxTheClipboard->Close();
         }
       }
@@ -126,14 +126,14 @@ void albaGUIAboutDialog::OnEvent(albaEventBase *alba_event)
   }
 }
 
-void albaGUIAboutDialog::SetAppBuildNum(wxString revision)
+void albaGUIAboutDialog::SetAppBuildNum(albaString revision)
 {
 	albaString tmp = revision;
 	tmp.Replace('_', ' ');
 	m_AppBuildNum = tmp.GetCStr();
 }
 
-void albaGUIAboutDialog::SetAlbaBuildNum(wxString revision)
+void albaGUIAboutDialog::SetAlbaBuildNum(albaString revision)
 {
 	albaString tmp = revision;
 	tmp.Replace('_', ' ');
@@ -141,18 +141,18 @@ void albaGUIAboutDialog::SetAlbaBuildNum(wxString revision)
 }
 
 //----------------------------------------------------------------------------
-void albaGUIAboutDialog::SetWebSite(wxString webSite)
+void albaGUIAboutDialog::SetWebSite(albaString webSite)
 {
 	m_WebSiteURL = webSite;
 }
 //----------------------------------------------------------------------------
-void albaGUIAboutDialog::SetLicenseURL(wxString licenseURL)
+void albaGUIAboutDialog::SetLicenseURL(albaString licenseURL)
 {
 	m_LicenseURL = licenseURL;
 }
 
 //----------------------------------------------------------------------------
-void albaGUIAboutDialog::SetExtraMessage(wxString message)
+void albaGUIAboutDialog::SetExtraMessage(albaString message)
 {
 	m_ExtraMessage = "\n" + message;
 }
@@ -161,18 +161,20 @@ void albaGUIAboutDialog::SetExtraMessage(wxString message)
 //----------------------------------------------------------------------------
 void albaGUIAboutDialog::CreateDialog()
 {
-	wxString title = m_Title;
+	wxString title = m_Title.GetCStr();
 	title += " About";
 
-	wxString description = m_Title;
+	wxString description = m_Title.GetCStr();
 	
 	// Build number
-	description += _(" Build ") + m_AppBuildNum;
+	description += " Build ";
+	description += m_AppBuildNum.GetCStr();
 
 	// Build Date
-	description += m_BuildDate;
+	description += m_BuildDate.GetCStr();
 
-	description += _("\n Based on ALBA Build ") + m_AlbaBuildNum;
+	description += "\n Based on ALBA Build ";
+	description += m_AlbaBuildNum.GetCStr();
 
 	// Copyright
 	wxString copyright;
@@ -180,7 +182,7 @@ void albaGUIAboutDialog::CreateDialog()
 	description += copyright;
 
 	// Extra
-	description += m_ExtraMessage;
+	description += m_ExtraMessage.GetCStr();
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -195,13 +197,13 @@ void albaGUIAboutDialog::CreateDialog()
 
 		int panelWidth = 560;
 
-		if (wxFileExists(m_ImagePath))
+		if (wxFileExists(m_ImagePath.GetCStr()))
 		{
 			wxBitmap *previewBitmap;
 
 			// Load and show the image
 			m_PreviewImage = new wxImage();
-			m_PreviewImage->LoadFile(m_ImagePath.ToAscii(), wxBITMAP_TYPE_ANY);
+			m_PreviewImage->LoadFile(m_ImagePath.GetCStr(), wxBITMAP_TYPE_ANY);
 
 			previewBitmap = new wxBitmap(*m_PreviewImage);
 			previewImageButton = new albaGUIPicButton(m_AboutDialog, previewBitmap, -1);
@@ -297,7 +299,7 @@ void albaGUIAboutDialog::CreateDialog()
 	}
 }
 //----------------------------------------------------------------------------
-wxStaticText* albaGUIAboutDialog::AddText(albaGUIDialog * dialog, wxString &text, int Width, int align)
+wxStaticText* albaGUIAboutDialog::AddText(albaGUIDialog * dialog, const wxString &text, int Width, int align)
 {
 	// Creating the static text area
 	wxStaticText* guiLabel = new wxStaticText(dialog, -1, text, wxPoint(-1, -1), wxSize(Width, -1), align | wxST_NO_AUTORESIZE);
@@ -311,7 +313,7 @@ wxStaticText* albaGUIAboutDialog::AddText(albaGUIDialog * dialog, wxString &text
 }
 
 //----------------------------------------------------------------------------
-wxString albaGUIAboutDialog::GetBuildDate()
+albaString albaGUIAboutDialog::GetBuildDate()
 {
 	unsigned int month, day, year;
 
@@ -331,7 +333,7 @@ wxString albaGUIAboutDialog::GetBuildDate()
 		if (!strcmp(temp, months[i]))
 		{
 			month = i + 1;
-			wxString date = albaString::Format(" %d/%d/%d ", day, month, year);
+			albaString date = albaString::Format(" %d/%d/%d ", day, month, year);
 			return date;
 		}
 	}

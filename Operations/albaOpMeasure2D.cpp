@@ -37,7 +37,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaEvent.h"
 #include "albaGUI.h"
 #include "albaGUIListBox.h"
-#include "albaGUIValidator.h"
 #include "albaTagArray.h"
 #include "albaVME.h"
 #include "albaServiceClient.h"

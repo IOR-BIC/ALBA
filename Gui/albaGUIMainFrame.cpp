@@ -781,9 +781,10 @@ void albaGUIMainFrame::DeleteLog()
 	m_Logger = NULL;
 }
 //----------------------------------------------------------------------------
-void albaGUIMainFrame::AddTimeBar(albaGUITimeBar *timeBar)
+albaGUITimeBar *albaGUIMainFrame::CreateTimeBar(int id)
 {
-	AddDockPane(timeBar, wxPaneInfo()
+	albaGUITimeBar *timeBar = new albaGUITimeBar(this, id);
+	AddDockPane(timeBar->GetWindow(), wxPaneInfo()
 		.Name("timebar")
 		.Caption(wxT("Time Bar"))
 		.Bottom()
@@ -798,6 +799,7 @@ void albaGUIMainFrame::AddTimeBar(albaGUITimeBar *timeBar)
 		.Resizable(false)
 		.Movable(false)
 	);
+	return timeBar;
 }
 //----------------------------------------------------------------------------
 void albaGUIMainFrame::AddWizardSeparator()

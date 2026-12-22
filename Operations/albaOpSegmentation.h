@@ -29,7 +29,6 @@ class albaEvent;
 class albaGUIListBox;
 class albaGUI;
 class albaGUIDialog;
-class albaGUILutHistogramSwatch;
 class albaGUILutSlider;
 class albaGUIRollOut;
 class albaToolSegmentationEdit;
@@ -286,7 +285,6 @@ protected:
   albaGUI* m_LutGui;                     //<Gui of the LUT slider, under the view
   albaGUI* m_SnippetsGui;                //<Gui of the suggestions and of the Ok and Cancel buttons, under the view
   albaString m_SnippetsText;             //<Suggestions shown under the view
-  albaGUILutHistogramSwatch	*m_LutWidget; //<LUT widget
   albaGUILutSlider *m_LutSlider;         //<LUT Slider
   vtkLookupTable *m_ColorLUT;           //<Lookup table for LUT widget
   albaGUISlider *m_SliceSlider;         //<Slice slider - GUI

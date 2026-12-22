@@ -37,6 +37,79 @@
 #include "albaGUISettingsTimeBar.h"
 #include "albaServiceLocator.h"
 #include "albaAbsLogicManager.h"
+#include "albaGUIPanel.h"
+#include "albaEvent.h"
+#include <wx/datetime.h>
+
+//----------------------------------------------------------------------------
+// Constants :
+//----------------------------------------------------------------------------
+# define ID_TITLE  700
+# define ID_CLOSE  701
+# define ID_TIMER  702
+
+//----------------------------------------------------------------------------
+/** Panel of the time bar */
+class albaGUITimeBarWX: public albaGUIPanel , public albaObserver
+{
+public:
+  albaGUITimeBarWX(wxWindow* parent, wxWindowID id, albaGUITimeBar *wrapper);
+  virtual ~albaGUITimeBarWX();
+  void SetListener(albaObserver *Listener) {m_Listener = Listener;};
+
+  void OnEvent(albaEventBase *alba_event);
+  
+	/** Set the time bounds for the time bar.
+  Time bar manage time expressed in milliseconds.*/
+	void SetBounds(double min, double max);
+
+  /** Set the multiplier for timer. Default value is to show time data represented in seconds.*/
+  void SetMultiplier(double mult = 1000.0);
+
+  /** Set the reference to the time setting panel.*/
+  void SetTimeSettings(albaGUISettingsTimeBar *settings);
+
+  /** Set the number of subdivisions for the slider.*/
+  void SetNumberOfIntervals(int intervals);
+
+protected:
+  double m_Time; 
+  double m_TimeMin; 
+  double m_TimeMax; 
+  double m_TimeStep;
+  double m_TimeStart; ///< ALBA time when the play button was pressed.
+
+  int m_NumberOfIntervals; ///< Number of subdivision intervals for the time bar.
+
+  albaString m_TimeMinString;
+  albaString m_TimeMaxString;
+
+  wxDateTime       m_WorldTimeStart; ///< World time when the play button was pressed.
+
+  wxBoxSizer		  *m_Sizer;
+  albaGUIPicButton		*m_TimeBarButtons[5];
+  wxTextCtrl		  *m_TimeBarEntry;
+  albaGUIFloatSlider	*m_TimeBarSlider; 
+  wxTimer          m_Timer;
+
+  albaObserver     *m_Listener;
+  albaGUISettingsTimeBar *m_TimeBarSettings; ///< Settings panel for the time bar.
+  albaGUITimeBar   *m_Wrapper; ///< wx-free class of the time bar, deleted with this panel
+
+  /** Set the current time to the logic manager, to synchronize all the application */
+  void SetLogicTime();
+
+  /** Update the time and set it to the logic manager to synchronize all the application. */
+	void OnTimer(wxTimerEvent &event);
+  
+	/** Update the time bar interface. */
+	void Update();
+
+  /** Calculate the Time step according to the number of intervals.*/
+  void UpdateTimeStep();
+
+DECLARE_EVENT_TABLE()
+};
 
 //----------------------------------------------------------------------------
 // constant
@@ -52,20 +125,21 @@ enum TIMEBAR_CONSTANTS
 //----------------------------------------------------------------------------
 // albaGUITimeBar
 //----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaGUITimeBar,albaGUIPanel)
-  EVT_TIMER(ID_TIMER, albaGUITimeBar::OnTimer)
+BEGIN_EVENT_TABLE(albaGUITimeBarWX,albaGUIPanel)
+  EVT_TIMER(ID_TIMER, albaGUITimeBarWX::OnTimer)
 END_EVENT_TABLE()
 //----------------------------------------------------------------------------
 #define albaGUITimeBarStyle wxNO_BORDER | wxWANTS_CHARS | wxTAB_TRAVERSAL
 
 //----------------------------------------------------------------------------
-albaGUITimeBar::albaGUITimeBar( wxWindow* parent,wxWindowID id,bool CloseButton)
+albaGUITimeBarWX::albaGUITimeBarWX(wxWindow* parent, wxWindowID id, albaGUITimeBar *wrapper)
 :albaGUIPanel(parent,id,wxDefaultPosition,wxDefaultSize,albaGUITimeBarStyle), 
 m_Timer(NULL, ID_TIMER)
 //----------------------------------------------------------------------------
 {
   m_Listener = NULL;
   m_TimeBarSettings = NULL;
+  m_Wrapper = wrapper;
   m_Timer.SetOwner(this, ID_TIMER);
   
   m_Sizer =  new wxBoxSizer( wxHORIZONTAL );
@@ -116,12 +190,14 @@ m_Timer(NULL, ID_TIMER)
   SetNumberOfIntervals(500);
 }
 //----------------------------------------------------------------------------
-albaGUITimeBar::~albaGUITimeBar()
+albaGUITimeBarWX::~albaGUITimeBarWX()
 //----------------------------------------------------------------------------
 {
+  m_Wrapper->m_Widget = NULL;
+  delete m_Wrapper;
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::SetNumberOfIntervals(int intervals)
+void albaGUITimeBarWX::SetNumberOfIntervals(int intervals)
 //----------------------------------------------------------------------------
 {
   m_NumberOfIntervals = intervals < 1 ? 1 : intervals;
@@ -136,7 +212,7 @@ void albaGUITimeBar::SetNumberOfIntervals(int intervals)
   }
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::UpdateTimeStep()
+void albaGUITimeBarWX::UpdateTimeStep()
 //----------------------------------------------------------------------------
 {
   if (m_NumberOfIntervals == 1)
@@ -153,7 +229,7 @@ void albaGUITimeBar::UpdateTimeStep()
   }
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::OnEvent(albaEventBase *alba_event)
+void albaGUITimeBarWX::OnEvent(albaEventBase *alba_event)
 //----------------------------------------------------------------------------
 {
   if (alba_event->GetSender() == m_TimeBarSettings)
@@ -246,7 +322,7 @@ void albaGUITimeBar::OnEvent(albaEventBase *alba_event)
   }
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::OnTimer(wxTimerEvent &event)
+void albaGUITimeBarWX::OnTimer(wxTimerEvent &event)
 //----------------------------------------------------------------------------
 {
   // Check for sub-range animation
@@ -285,21 +361,21 @@ void albaGUITimeBar::OnTimer(wxTimerEvent &event)
   Update();
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::SetLogicTime()
+void albaGUITimeBarWX::SetLogicTime()
 //----------------------------------------------------------------------------
 {
   if (albaServiceLocator::GetLogicManager())
     albaServiceLocator::GetLogicManager()->TimeSet(m_Time);
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::Update()
+void albaGUITimeBarWX::Update()
 //----------------------------------------------------------------------------
 {
   TransferDataToWindow();
   albaYield();
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::SetBounds(double min, double max)
+void albaGUITimeBarWX::SetBounds(double min, double max)
 //----------------------------------------------------------------------------
 {
   if(max <= min) 
@@ -341,16 +417,63 @@ void albaGUITimeBar::SetBounds(double min, double max)
   Update();
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::SetMultiplier(double mult)
+void albaGUITimeBarWX::SetMultiplier(double mult)
 //----------------------------------------------------------------------------
 {
   m_TimeBarSettings->SetTimeMultiplier(mult);
 }
 //----------------------------------------------------------------------------
-void albaGUITimeBar::SetTimeSettings(albaGUISettingsTimeBar *settings)
+void albaGUITimeBarWX::SetTimeSettings(albaGUISettingsTimeBar *settings)
 //----------------------------------------------------------------------------
 {
   m_TimeBarSettings = settings;
   m_TimeBarSettings->SetTimeBounds(m_TimeMin, m_TimeMax);
   m_TimeBarSettings->SetNumberOfFrames(m_NumberOfIntervals);
+}
+
+//----------------------------------------------------------------------------
+// albaGUITimeBar
+//----------------------------------------------------------------------------
+albaGUITimeBar::albaGUITimeBar(wxWindow *parent, int id)
+{
+  m_Widget = new albaGUITimeBarWX(parent, id, this);
+}
+//----------------------------------------------------------------------------
+albaGUITimeBar::~albaGUITimeBar()
+{
+}
+//----------------------------------------------------------------------------
+wxWindow *albaGUITimeBar::GetWindow()
+{
+  return m_Widget;
+}
+//----------------------------------------------------------------------------
+void albaGUITimeBar::SetListener(albaObserver *Listener)
+{
+  m_Widget->SetListener(Listener);
+}
+//----------------------------------------------------------------------------
+void albaGUITimeBar::OnEvent(albaEventBase *alba_event)
+{
+  m_Widget->OnEvent(alba_event);
+}
+//----------------------------------------------------------------------------
+void albaGUITimeBar::SetBounds(double min, double max)
+{
+  m_Widget->SetBounds(min, max);
+}
+//----------------------------------------------------------------------------
+void albaGUITimeBar::SetMultiplier(double mult)
+{
+  m_Widget->SetMultiplier(mult);
+}
+//----------------------------------------------------------------------------
+void albaGUITimeBar::SetTimeSettings(albaGUISettingsTimeBar *settings)
+{
+  m_Widget->SetTimeSettings(settings);
+}
+//----------------------------------------------------------------------------
+void albaGUITimeBar::SetNumberOfIntervals(int intervals)
+{
+  m_Widget->SetNumberOfIntervals(intervals);
 }
