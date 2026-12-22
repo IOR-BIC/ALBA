@@ -46,4 +46,40 @@ ALBA_EXPORT wxIcon albaGetIcon(const char *id);
 /** Return the picture of the VME type (its class name), a null bitmap if not found */
 ALBA_EXPORT wxBitmap albaGetVmeBitmap(const char *vmeType);
 
+class wxMenu;
+class wxFont;
+class wxSizer;
+class albaGUI;
+class albaGUIFloatSlider;
+class albaGUILutSlider;
+
+// The wx part of the wrappers of albaGui, for the classes of albaGui: each wrapper declares these functions as friends
+
+/** The wx window of a wrapper, to place it in a sizer or use it as a parent; NULL for a NULL wrapper */
+ALBA_EXPORT wxWindow *albaGUIWindow(albaGUI *gui);
+ALBA_EXPORT wxWindow *albaGUIWindow(albaGUIFloatSlider *slider);
+ALBA_EXPORT wxWindow *albaGUIWindow(albaGUILutSlider *slider);
+
+/** Add a wx window to the current row or line of a gui: it is reparented on the gui and shown */
+ALBA_EXPORT void albaGUIAddWindow(albaGUI *gui, wxWindow *window, int proportion = 0, int flag = wxEXPAND, int border = 0);
+
+/** Add a wx sizer to the current row or line of a gui */
+ALBA_EXPORT void albaGUIAddSizer(albaGUI *gui, wxSizer *sizer, int proportion = 0, int flag = wxEXPAND, int border = 0);
+
+/** Remove a wx window from a gui: it is hidden, not deleted. Return false if it was not in the gui. */
+ALBA_EXPORT bool albaGUIRemoveWindow(albaGUI *gui, wxWindow *window);
+
+/** Place a gui on a parent window, fit and show it */
+ALBA_EXPORT void albaGUIReparent(albaGUI *gui, wxWindow *parent);
+
+/** The fonts of the labels of a gui */
+ALBA_EXPORT wxFont &albaGUIFont(albaGUI *gui);
+ALBA_EXPORT wxFont &albaGUIBoldFont(albaGUI *gui);
+
+/** The gui whose wx panel is the given window, NULL for other windows */
+ALBA_EXPORT albaGUI *albaGUIFromWindow(wxWindow *window);
+
+/** Append to a menu an item with an optional icon */
+ALBA_EXPORT void albaAddMenuItem(wxMenu *menu, int id, const char *label, char **icon = NULL);
+
 #endif

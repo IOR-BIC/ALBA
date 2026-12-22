@@ -878,7 +878,6 @@ void albaViewRXCT::CreateGuiView()
   m_GuiView->EndRow();
 	m_GuiView->FitGui();
 	m_GuiView->Update();
-  m_GuiView->Reparent(m_Win);
 }
 //----------------------------------------------------------------------------
 void albaViewRXCT::EnableWidgets(bool enable)

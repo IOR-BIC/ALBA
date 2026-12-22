@@ -208,6 +208,9 @@ public:
 	void SetCanSpin(bool canSpin) { m_CanSpin = canSpin; }
 
 protected:
+  /** Place a gui on the window of the view (e.g. the gui under the sub views of a compound view) */
+  void PlaceGuiOnWindow(albaGUI *gui);
+
   /** Create the view window as an empty container with the given background, hidden */
   void CreateContainerWindow(const albaColor &background);
 

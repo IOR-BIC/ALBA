@@ -26,6 +26,7 @@
 #include <math.h>
 
 #include "albaGUILutHistogramEditor.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaGUIFloatSlider.h"
 #include "albaGUILutPreset.h"
@@ -98,7 +99,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   m_LutSwatch->SetListener(this);
 
 
-  m_Windowing = new albaGUILutSlider(gui,-1,wxPoint(0,0),wxSize(500,24));
+  m_Windowing = new albaGUILutSlider(gui, -1, 500, 24, true);
   m_Windowing->SetListener(gui);
   gui->Add(m_Windowing,0);
 
@@ -106,7 +107,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   //gamma correction slider 
   m_Gamma = material->m_GammaCorrection;
   m_GammaSlider = gui->FloatSlider(ID_GAMMA_CORRETION,_("Gamma: "), &m_Gamma,0,5, "", false);
-  m_GammaSlider->SetInitialSize(wxSize(300,30));
+  albaGUIWindow(m_GammaSlider)->SetInitialSize(wxSize(300,30));
 
   //Activate only if required
   if (m_DataSet->GetPointData()->GetScalars()->GetNumberOfTuples()>SUB_SAMPLED_SIZE)
@@ -118,7 +119,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
 
   wxStaticText *label = new wxStaticText(this, -1, " Right click + Up/Down in the histogram to zoom In/Out", wxDefaultPosition, wxSize(500,18), wxALIGN_LEFT | wxST_NO_AUTORESIZE );
 
-  gui->Add(label,0,wxEXPAND | wxALL);
+  albaGUIAddWindow(gui, label, 0, wxEXPAND | wxALL);
 
   gui->FitGui();
   gui->Update();
@@ -333,7 +334,6 @@ void albaGUILutHistogramEditor::ResetLutDialog(double gamma, double low, double 
   m_GammaSlider->Update();
   m_GammaSlider->SetValue(m_Gamma); 
   m_GammaSlider->Update();
-  m_GammaSlider->Refresh();
 
   m_GuiDialog->Update();
 

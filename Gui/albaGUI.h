@@ -19,11 +19,9 @@
 // Include:
 //----------------------------------------------------------------------------
 
-#include "wx/grid.h"
-#include "wx/listctrl.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
-#include "albaGUIPanel.h"
+#include "albaColor.h"
 #include "albaEvent.h"
 #include "albaObserver.h"
 #include <map>
@@ -42,8 +40,13 @@ class albaGUITable;
 class albaGUIImage;
 class albaGUICrossIncremental;
 class albaGUILutSwatch;
-class albaColor;
+class albaGUILutSlider;
 class albaGUIRollOut;
+class albaGUIWX;
+class wxWindow;
+class wxSizer;
+class wxBoxSizer;
+class wxFont;
 
 
 #ifdef ALBA_USE_VTK //:::::::::::::::::::::::::::::::::
@@ -121,7 +124,7 @@ two member functions : GetModuleID and GetWidgetId. GetWidgetId increments an in
 \sa GetWidgetId GetModuleId ALBAWidgetId m_WidgetTableID
 */
 //----------------------------------------------------------------------------
-class ALBA_EXPORT albaGUI: public albaGUIPanel, public albaObserver
+class ALBA_EXPORT albaGUI: public albaObserver
 {
 public:
            albaGUI(albaObserver *listener);
@@ -182,10 +185,7 @@ public:
   void Label(int id, const char *label1, albaString *var, bool bold_label = false, bool bold_var = false, bool multiline = false, double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
 	/** Hint Box widget. */
-	void HintBox(int id, wxString label, wxString title = "Hint", int mode = 0 /*0=Hint (default), 1=Info, 2=Warning*/, bool showIcon = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
-
-	/** String entry widget. */
-	void String(int id, wxString label, wxString *var, wxString tooltip = "", bool multiline = false, bool password = false, bool interactive = false, double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+	void HintBox(int id, albaString label, albaString title = "Hint", int mode = 0 /*0=Hint (default), 1=Info, 2=Warning*/, bool showIcon = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** String entry widget. */
   void String(int id,albaString label,albaString *var, albaString tooltip = "", bool multiline = false, bool password = false, bool interactive = false, double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -203,28 +203,28 @@ public:
   void Double(int id,albaString label,double *var, double	min = MINDOUBLE, double max = MAXDOUBLE, int decimal_digit = -1, albaString tooltip = "", bool labelAlwaysEnable = false, double customSizer = 1.0, albaColor *fontColor = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Integer vector3 entry widget. */
-  void Vector(int id,wxString label, int var[3], int min = MININT, int max = MAXINT, wxString tooltip = "", wxColour *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Vector(int id,albaString label, int var[3], int min = MININT, int max = MAXINT, albaString tooltip = "", albaColor *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Integer vector3 entry widget. */
-  void Vector(int id,wxString label, int var[3], int minx, int maxx, int miny, int maxy, int minz, int maxz, wxString tooltip = "", wxColour *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Vector(int id,albaString label, int var[3], int minx, int maxx, int miny, int maxy, int minz, int maxz, albaString tooltip = "", albaColor *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Float vector3 entry widget. */
-  void Vector(int id,wxString label, float var[3], float min = MINFLOAT, float max = MAXFLOAT, int decimal_digit = -1, wxString tooltip = "", wxColour *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Vector(int id,albaString label, float var[3], float min = MINFLOAT, float max = MAXFLOAT, int decimal_digit = -1, albaString tooltip = "", albaColor *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Float vector3 entry widget. */
-  void Vector(int id,wxString label, float var[3], float minx, float maxx, float miny, float maxy, float minz, float maxz, int decimal_digit = -1, wxString tooltip = "", wxColour *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Vector(int id,albaString label, float var[3], float minx, float maxx, float miny, float maxy, float minz, float maxz, int decimal_digit = -1, albaString tooltip = "", albaColor *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Double vector3 entry widget. */
-  void Vector(int id,wxString label, double var[3], double min = MINFLOAT, double max = MAXFLOAT, int decimal_digit = -1, wxString tooltip = "", wxColour *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Vector(int id,albaString label, double var[3], double min = MINFLOAT, double max = MAXFLOAT, int decimal_digit = -1, albaString tooltip = "", albaColor *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Double vector3 entry widget. */
-  void Vector(int id,wxString label, double var[3], double minx, double maxx, double miny, double maxy, double minz, double maxz, int decimal_digit = -1, wxString tooltip = "", wxColour *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Vector(int id,albaString label, double var[3], double minx, double maxx, double miny, double maxy, double minz, double maxz, int decimal_digit = -1, albaString tooltip = "", albaColor *bg_colour = NULL, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Double vectorN entry widget. */
-  void VectorN(int id,wxString label, double *var, int num_elem = 3, double min = MINFLOAT, double max = MAXFLOAT, int decimal_digit = -1, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void VectorN(int id,albaString label, double *var, int num_elem = 3, double min = MINFLOAT, double max = MAXFLOAT, int decimal_digit = -1, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
   
   /** Int vectorN entry widget. */
-  void VectorN(int id,wxString label, int *var,int num_elem = 3,int min = MININT, int max = MAXINT, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void VectorN(int id,albaString label, int *var,int num_elem = 3,int min = MININT, int max = MAXINT, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Checkbutton widget. */
   void Bool(int id, albaString label, int *var, int flag = 0, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -232,11 +232,11 @@ public:
   /** Checkbutton grid widget. */
   void BoolGrid(int numRows, int numColumns, std::vector<int> &ids, std::vector<const char*> &labelsRows,std::vector<const char*> &labelsColumns, int *var, albaString tooltip = ""	);
 
-  /** RadioBox widget. */
-  void Radio(int id,wxString label, int *var, int numchoices = 0, const albaString choices[] = NULL, int dim = 1, wxString tooltip = "", int style = wxRA_SPECIFY_COLS, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  /** RadioBox widget: the choices are placed in dim columns. */
+  void Radio(int id,albaString label, int *var, int numchoices = 0, const albaString choices[] = NULL, int dim = 1, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
 	/** Radiobutton widget. */
-	void RadioButton(int id, wxString label, int selected=true, wxString tooltip = "");
+	void RadioButton(int id, albaString label, int selected=true, albaString tooltip = "");
 
   /** Combo widget. */
   albaGUIComboBox *Combo(int id,albaString label, int *var, int numchoices = 0, const albaString choices[] = NULL, albaString tooltip = "", double customSizer = 1.0, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -251,11 +251,11 @@ public:
   void DirOpen(int id,albaString label,albaString *var, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Color dialog widget. */
-  void Color(int id,wxString label,albaColor *var, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Color(int id,albaString label,albaColor *var, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   #ifdef ALBA_USE_VTK //:::::::::::::::::::::::::::::::::
   /** LookupTable dialog widget. */
-  albaGUILutSwatch *Lut(int id,wxString label,vtkLookupTable *lut, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  albaGUILutSwatch *Lut(int id,albaString label,vtkLookupTable *lut, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
   #endif //:::::::::::::::::::::::::::::::::
 
   /** Button widget. */
@@ -265,7 +265,7 @@ public:
   void Button(int id,albaString *label,albaString button_text, albaString tooltip="", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH); 
 
 	/** Widget with 4 buttons and a text array disposed like a cross.*/
-  albaGUICrossIncremental *CrossIncremental(int id,const char* label, double *stepVariable, double *topBottomVariable, double *leftRightVariable, int modality ,wxString tooltip ="", bool boldLabel = true, bool comboStep = false, int digits = -1, albaString *buttonUpDown_text = NULL, albaString *buttonLeftRight_text = NULL);
+  albaGUICrossIncremental *CrossIncremental(int id,const char* label, double *stepVariable, double *topBottomVariable, double *leftRightVariable, int modality ,albaString tooltip ="", bool boldLabel = true, bool comboStep = false, int digits = -1, albaString *buttonUpDown_text = NULL, albaString *buttonLeftRight_text = NULL);
 
   /** two generic Buttons widget. */
   void TwoButtons(int firstID, int secondID, const char* label1, const char* label2, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -273,8 +273,14 @@ public:
 	/** Double entry widget and two generic Buttons widget. */
 	void DoubleUpDown(int labelID, int firstID, int secondID, albaString label, double *var, double	min = MINDOUBLE, double max = MAXDOUBLE, int decimal_digit = -1, albaString tooltip = "", bool labelAlwaysEnable = false, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 	
-	/*Image Button widget*/
-	void ImageButton(int id, const char* label, wxBitmap bitmap, albaString tooltip);
+	/** Button showing a picture of the picture factory (see albaPics.h), followed by a label */
+	void ImageButton(int id, const char* label, const char *pictureId, albaString tooltip);
+
+	/** Button showing a picture of the picture factory (see albaPics.h), without label: inside a row it takes the size of the picture */
+	void PicButton(int id, const char *pictureId, albaString tooltip = "");
+
+	/** Change the picture of the buttons created by PicButton with the given id */
+	void SetPicButtonPicture(int id, const char *pictureId);
 
 	/** two generic Buttons widget. */
 	void ButtonAndHelp(int firstID, int secondID, const char* label1, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -289,16 +295,16 @@ public:
   void OkCancel();
 
   /** Integer slider widget. With stepButtons a "<" and a ">" button move the slider by one step. */
-	albaGUISlider *Slider(int id, wxString label, int *var,int min = MININT, int max = MAXINT, wxString tooltip = "",bool showText=true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH, bool stepButtons = false);
+	albaGUISlider *Slider(int id, albaString label, int *var,int min = MININT, int max = MAXINT, albaString tooltip = "",bool showText=true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH, bool stepButtons = false);
 
   /** Float slider widget. With stepButtons a "<" and a ">" button move the slider by one step. */
-  albaGUIFloatSlider *FloatSlider(int id, wxString label, double *var,double min, double max, wxString tooltip = "", bool textBoxEnable = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH, bool stepButtons = false);
+  albaGUIFloatSlider *FloatSlider(int id, albaString label, double *var,double min, double max, albaString tooltip = "", bool textBoxEnable = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH, bool stepButtons = false);
 
   /** Float slider widget.*/
-  albaGUIFloatSlider *FloatSlider(int id, double *var, double min, double max, wxString minLab, wxString maxLab, wxString tooltip = "", bool textBoxEnable = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  albaGUIFloatSlider *FloatSlider(int id, double *var, double min, double max, albaString minLab, albaString maxLab, albaString tooltip = "", bool textBoxEnable = true, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Checked listbox widget. */
-  albaGUICheckListBox *CheckList(int id, wxString label = "", int height = 60, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  albaGUICheckListBox *CheckList(int id, albaString label = "", int height = 60, albaString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
 
   /** Listbox widget. */
 	albaGUIListBox *ListBox(int id, albaString label = "", int height = 60, albaString tooltip = "", bool horizontalScroll = false, int width = -1, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
@@ -307,26 +313,20 @@ public:
     With fillHeight the table takes the free height of the gui (add the gui to its parent with a proportion). */
 	albaGUITable *Table(int id, int numColumns, const albaString columns[], int height = 200, bool fillHeight = false);
 
-  /** Grid widget. */
-	wxGrid *Grid(int id, wxString label = "", int height = 60, int row = 2,int cols = 2, wxString tooltip = "", GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
-
   /** Create a roll out gui.*/
   albaGUIRollOut *RollOut(int id, albaString title, albaGUI *roll_gui, bool rollOutOpen = true);
 
-  /** Add window to gui sizer. */
-  void Add(wxWindow* window,int option = 0, int flag = wxEXPAND, int border = 0)  {window->Reparent(this); window->Show(true); CurrentSizer()->Add(window,option,flag,border);};
-  
-  /** Add sizer to gui sizer. */
-  void Add(wxSizer*  sizer, int option = 0, int flag = wxEXPAND, int border = 0)  {CurrentSizer()->Add(sizer, option,flag,border);};
+  /** Add a gui to the current row or line of this gui; with a proportion it takes the free space of a row */
+  void AddGui(albaGUI *gui, int proportion = 0);
 
-  /** Add gui to gui sizer. */
-  void AddGui(albaGUI*  gui, int option = 0, int flag = wxEXPAND, int border = 0);
+  /** Add a lut slider to the current row or line of this gui; with a proportion it takes the free space of a row */
+  void Add(albaGUILutSlider *slider, int proportion = 0);
 
-  /** Remove window from gui sizer. */
-  bool Remove(wxWindow* window);
+  /** Remove a gui added with AddGui: it is hidden, not deleted. Return false if it was not in this gui. */
+  bool Remove(albaGUI *gui);
 
-  /** Remove sizer from gui sizer. */
-  bool Remove(wxSizer*  sizer ) {return m_Sizer->Detach(sizer);};
+  /** Remove a lut slider added with Add: it is hidden, not deleted. Return false if it was not in this gui. */
+  bool Remove(albaGUILutSlider *slider);
 
   /** Recalculate 'this' Gui Size and MinSize considering the space required by the children widgets.
       FitGui is called implicitly when a gui is inserted in a albaGUIHolder or albaGUIPanel.
@@ -337,14 +337,24 @@ public:
       AddGui and Remove call it, Show fits the parents: call it explicitly only when the widgets of the gui change in another way. */
   void FitGuiAndParents();
 
-  /** Show or hide the gui, then fit the guis containing it, so that a sub gui shown or hidden (e.g. by a roll out) resizes them */
-  virtual bool Show(bool show = true) override;
+  /** Show or hide the gui, then fit the guis containing it, so that a sub gui shown or hidden (e.g. by a roll out) resizes them.
+    Return true if the gui was shown or hidden, false if it already was. */
+  bool Show(bool show = true);
+
+  /** Return true if the gui is shown */
+  bool IsShown();
+
+  /** Give the keyboard focus to the gui itself, not to one of its widgets */
+  void SetFocus();
 
 	/** Update gui widget. */
   void Update();
   
 	/** Enable/Disable gui widget. */
   void Enable(int mod_id, bool enable);
+
+  /** Set the tooltip of the widgets with the given id */
+  void SetToolTip(int mod_id, albaString tooltip);
 
   /** Return true if the Ok button of the gui exists and is enabled */
   bool IsOkEnabled();
@@ -354,11 +364,6 @@ public:
 
   /** Place the gui at the given position and size inside its parent; the size becomes its minimum size */
   void PlaceAt(int x, int y, int width, int height);
-  
-	/** Return the font used for bold label. */
-  wxFont GetBoldFont() {return m_BoldFont;}; 
-
-  wxFont GetGuiFont() {return m_Font;}; 
 
   /** Return the measure used to layout the widgets - pass one of the GUI_xxx constants. */
   int GetMetrics( int id); 
@@ -378,14 +383,35 @@ public:
 
   void SetWidgetValue(int id, WidgetDataType &widget_data);
 
-  /** place the GUI on a different parent, and perform the required Resize/Stretch/ and Show */
-  void Reparent(wxWindow *parent);
-
-	static void AddMenuItem(wxMenu *menu,int id, wxString label, char **icon=NULL);
-
 	void DisableRecursive();
 
 protected:
+  friend class albaGUIWX;
+  friend ALBA_EXPORT wxWindow *albaGUIWindow(albaGUI *gui);
+  friend ALBA_EXPORT void albaGUIAddWindow(albaGUI *gui, wxWindow *window, int proportion, int flag, int border);
+  friend ALBA_EXPORT void albaGUIAddSizer(albaGUI *gui, wxSizer *sizer, int proportion, int flag, int border);
+  friend ALBA_EXPORT bool albaGUIRemoveWindow(albaGUI *gui, wxWindow *window);
+  friend ALBA_EXPORT void albaGUIReparent(albaGUI *gui, wxWindow *parent);
+  friend ALBA_EXPORT wxFont &albaGUIFont(albaGUI *gui);
+  friend ALBA_EXPORT wxFont &albaGUIBoldFont(albaGUI *gui);
+
+
+  /** Add a wx window to the current row or line: it is reparented on the gui and shown */
+  void AddWindow(wxWindow *window, int proportion, int flag, int border);
+
+  /** Add a wx sizer to the current row or line */
+  void AddSizer(wxSizer *sizer, int proportion, int flag, int border);
+
+  /** Remove a wx window from the gui: it is hidden and moved to the frame */
+  bool RemoveWindow(wxWindow *window);
+
+  /** Place the gui on a different parent window, and perform the required Resize/Stretch/ and Show */
+  void Reparent(wxWindow *parent);
+
+  /** The fonts of the labels */
+  wxFont &GetBoldFont();
+  wxFont &GetGuiFont();
+
   /** Fit the guis containing this gui and the scrollbar of the first scrolled panel holding them */
   void FitParents();
 
@@ -398,20 +424,23 @@ protected:
   std::vector<wxSizer *> m_GroupSizers; ///< open groups, the innermost last
   std::vector<wxBoxSizer *> m_GroupRowSizers; ///< row open when each group began
 
+  albaGUIWX     *m_Widget; ///< the wx panel, destroyed with its parent window: it deletes this gui
   albaObserver  *m_Listener;     
   wxBoxSizer   *m_Sizer;
   wxBoxSizer   *m_RowSizer; ///< sizer of the row between BeginRow and EndRow, NULL outside a row
 
   /** Sizer that receives the next line: the innermost open group, or the gui */
-  wxSizer *LineSizer() { return m_GroupSizers.empty() ? (wxSizer *)m_Sizer : m_GroupSizers.back(); }
+  wxSizer *LineSizer();
 
   /** Sizer that receives the next widget: the row, if one is open */
-  wxSizer *CurrentSizer() { return m_RowSizer ? (wxSizer *)m_RowSizer : LineSizer(); }
+  wxSizer *CurrentSizer();
 
-  /** Add the line of a widget, expanding it in GUI_EXPAND_WIDTH */
-  /** Add a line of controls to the current row or to the gui: in GUI_EXPAND_WIDTH its controls grow. A border of -1 is the standard margin. */
-  void AddLine(wxSizer *line, GUI_WIDTH_MODE widthMode, int flag = wxALL, int border = -1);
-  void AddLine(wxWindow *window, GUI_WIDTH_MODE widthMode, int flag = wxALL, int border = -1);
+  /** Add a line of controls to the current row or to the gui: in GUI_EXPAND_WIDTH its controls grow.
+    Without flag the line has the standard margin all around; a border of -1 is the standard margin. */
+  void AddLine(wxSizer *line, GUI_WIDTH_MODE widthMode);
+  void AddLine(wxSizer *line, GUI_WIDTH_MODE widthMode, int flag, int border = -1);
+  void AddLine(wxWindow *window, GUI_WIDTH_MODE widthMode);
+  void AddLine(wxWindow *window, GUI_WIDTH_MODE widthMode, int flag, int border = -1);
 
   /** Width of a label: natural inside a row (-1), else the given one */
   int LabelWidth(int width) { return m_RowSizer ? -1 : width; }
@@ -419,14 +448,14 @@ protected:
   /** Width of the data part of a widget: the minimum inside a row, else the given one */
   int DataWidth(int width, int rowWidth) { return m_RowSizer ? rowWidth : width; }
 
-  wxColour      m_BackgroundColor;
+  albaColor     m_BackgroundColor;
   bool          m_UseBackgroundColor;
   long          m_EntryStyle;
 
   /**  \par implementation details:
   m_BoldFont is the font used for the Bold labels*/
-  wxFont m_BoldFont;
-  wxFont m_Font;
+  wxFont *m_BoldFont;
+  wxFont *m_Font;
 
   /**  \par implementation details:
   m_WidgetTableID is an std::map holding a table of conversion widget_id -> user_id.
@@ -443,14 +472,6 @@ protected:
   */
   int GetModuleId(int w_id)   {assert(w_id > 0 && w_id <= (*GetALBAWidgetId())); return  m_WidgetTableID[w_id - MINID];};
 
-  void OnSlider			  (wxCommandEvent &event) { }//@@@ this->OnEvent(albaEvent(this, GetModuleId(event.GetWidgetId()))); }
-  void OnListBox      (wxCommandEvent &event);
-  void OnListCtrl      (wxCommandEvent &event);
-  void OnCheckListBox (wxCommandEvent &event);
-	void OnRadioButton	(wxCommandEvent &event);
-
 	void DisableRecursive(wxWindow* parent);
-
-DECLARE_EVENT_TABLE()
 };
 #endif

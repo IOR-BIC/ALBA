@@ -255,7 +255,6 @@ void albaViewRXCompound::CreateGuiView()
   }
 
   m_GuiView->EndRow();
-  m_GuiView->Reparent(m_Win);
   m_GuiView->FitGui();
   m_GuiView->Update();
 }

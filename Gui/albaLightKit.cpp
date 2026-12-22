@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaLightKit.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"
 #include "albaGUI.h"
@@ -95,10 +96,10 @@ void albaLightKit::CreateGui()
   wxSize ls(lw,bh);
 	wxPoint dp = wxDefaultPosition;
 	
-  wxStaticText *lab = new wxStaticText(m_Gui,-1,"Lights",dp,ls, wxALIGN_RIGHT);
+  wxStaticText *lab = new wxStaticText(albaGUIWindow(m_Gui),-1,"Lights",dp,ls, wxALIGN_RIGHT);
 	
-	m_ButtonAdd = new albaGUIButton (m_Gui,ID_ADD_LIGHT,"Add",dp,bs);
-  m_ButtonRemove = new albaGUIButton (m_Gui,ID_REMOVE_LIGHT,"Remove",dp,bs);
+	m_ButtonAdd = new albaGUIButton (albaGUIWindow(m_Gui),ID_ADD_LIGHT,"Add",dp,bs);
+  m_ButtonRemove = new albaGUIButton (albaGUIWindow(m_Gui),ID_REMOVE_LIGHT,"Remove",dp,bs);
 	m_ButtonAdd->SetListener(this);
 	m_ButtonRemove->SetListener(this);
 
@@ -106,7 +107,7 @@ void albaLightKit::CreateGui()
 	sizer->Add( lab,        0, wxALIGN_CENTRE|wxRIGHT, lm);
 	sizer->Add( m_ButtonAdd, 0, wxRIGHT, wm);
 	sizer->Add( m_ButtonRemove, 0, wxRIGHT, wm);
-  m_Gui->Add(sizer,0,wxALL,rm); 
+  albaGUIAddSizer(m_Gui, sizer,0,wxALL,rm); 
 	
 	m_LightList = m_Gui->ListBox(ID_LIGHT_LIST, " ");
 

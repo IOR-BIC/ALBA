@@ -880,7 +880,6 @@ void albaOpRegisterClusters::OnEvent(albaEventBase *alba_event)
 					OpStop(OP_RUN_OK);
 				else
 				{
-					m_GuiSetWeights->Close();
 					m_Dialog->Close();
 					m_SettingsGuiFlag = false;
 				}
@@ -891,7 +890,6 @@ void albaOpRegisterClusters::OnEvent(albaEventBase *alba_event)
 					OpStop(OP_RUN_CANCEL);
 				else
 				{
-					m_GuiSetWeights->Close();
 					m_Dialog->Close();
 
 					delete[] m_Weights;
@@ -998,10 +996,6 @@ void albaOpRegisterClusters::OnChooseVme(albaVME *vme)
 		}		
 	}
 
-	m_GuiSetWeights->Show(true);
-	m_GuiSetWeights->Reparent(m_Dialog);
-	m_GuiSetWeights->FitGui();
-	m_GuiSetWeights->SetSize(200, 220);
 	m_GuiSetWeights->OkCancel();
 	m_GuiSetWeights->Divider();
 	m_GuiSetWeights->Update();

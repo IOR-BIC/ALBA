@@ -288,6 +288,7 @@ protected:
 #include "albaGUIButton.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIFloatSlider.h"
+#include "albaGUIWXDecl.h"
 #include "albaRWIBase.h"
 #include "albaRWI.h"
 #include "mmaVolumeMaterial.h"
@@ -642,26 +643,26 @@ void albaGUIDialogTransferFunction2DWX::CreateGUI()
   wxBoxSizer *opacitySizer = new wxBoxSizer(wxHORIZONTAL);
 
 	text = new wxTextCtrl  (this, ID_TF_OPACITY, ""   , wxDefaultPosition, wxSize(35, 20), 0);
-  albaGUIFloatSlider *slider = new albaGUIFloatSlider(this, ID_TF_OPACITY, 0, 0, 1, wxDefaultPosition, wxSize(40, 20));
+  albaGUIFloatSlider *slider = new albaGUIFloatSlider(this, ID_TF_OPACITY, 0, 0, 1, 40, 20);
   text->SetValidator(albaGUIValidator(this, ID_TF_OPACITY, text, &this->m_Widget.Opacity, slider, 0.f, 1.f));
-	slider->SetValidator(albaGUIValidator(this, ID_TF_OPACITY, slider, &this->m_Widget.Opacity, text));
+	albaGUIWindow(slider)->SetValidator(albaGUIValidator(this, ID_TF_OPACITY, slider, &this->m_Widget.Opacity, text));
 
   opacitySizer->Add(new wxStaticText(this, -1, "Opacity: ", wxDefaultPosition, controlTextSize), 0, wxALIGN_LEFT | wxRIGHT, 5);
   opacitySizer->Add(text, 0, wxALIGN_CENTRE, 0);
-  opacitySizer->Add(slider,  1, wxEXPAND | wxLEFT, 5);
+  opacitySizer->Add(albaGUIWindow(slider),  1, wxEXPAND | wxLEFT, 5);
   rightPaneU->Add(opacitySizer, 0, wxEXPAND | wxALIGN_LEFT | wxALL, 5);
 
   // Diffuse
   wxBoxSizer *diffuseSizer = new wxBoxSizer(wxHORIZONTAL);
 
 	text = new wxTextCtrl  (this, ID_TF_DIFFUSE, ""   , wxDefaultPosition, wxSize(35, 20), 0);
-  slider = new albaGUIFloatSlider(this, ID_TF_DIFFUSE, 0, 0, 1, wxDefaultPosition, wxSize(40, 20));
+  slider = new albaGUIFloatSlider(this, ID_TF_DIFFUSE, 0, 0, 1, 40, 20);
   text->SetValidator(albaGUIValidator(this, ID_TF_DIFFUSE, text, &this->m_Widget.Diffuse, slider, 0.f, 1.f));
-	slider->SetValidator(albaGUIValidator(this, ID_TF_DIFFUSE, slider, &this->m_Widget.Diffuse, text));
+	albaGUIWindow(slider)->SetValidator(albaGUIValidator(this, ID_TF_DIFFUSE, slider, &this->m_Widget.Diffuse, text));
 
   diffuseSizer->Add(new wxStaticText(this, -1, "Diffuse: ", wxDefaultPosition, controlTextSize), 0, wxALIGN_LEFT | wxRIGHT, 5);
   diffuseSizer->Add(text, 0, wxALIGN_CENTRE, 0);
-  diffuseSizer->Add(slider,  1, wxEXPAND | wxLEFT, 5);
+  diffuseSizer->Add(albaGUIWindow(slider),  1, wxEXPAND | wxLEFT, 5);
   rightPaneU->Add(diffuseSizer, 0, wxEXPAND | wxALIGN_LEFT | wxALL, 5);
 
   // value

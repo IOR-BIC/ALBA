@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaRWI.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"  // per CAMERA_POSITIONS
 #include "albaEvent.h"
@@ -809,12 +810,12 @@ albaGUI *albaRWI::CreateGui()
 	if (m_Camera->GetParallelProjection() == 0)
 	{
 		m_Sizer =  new wxBoxSizer( wxHORIZONTAL );
-		m_CameraButtons[0] = new albaGUIPicButton(m_Gui, "PIC_BOTTOM",ID_CAMERA_BOTTOM, this);
-		m_CameraButtons[1] = new albaGUIPicButton(m_Gui, "PIC_TOP",   ID_CAMERA_TOP,    this);
-		m_CameraButtons[2] = new albaGUIPicButton(m_Gui, "PIC_BACK",  ID_CAMERA_BACK,   this);
-		m_CameraButtons[3] = new albaGUIPicButton(m_Gui, "PIC_FRONT", ID_CAMERA_FRONT,  this);
-		m_CameraButtons[4] = new albaGUIPicButton(m_Gui, "PIC_LEFT",  ID_CAMERA_LEFT,   this);
-		m_CameraButtons[5] = new albaGUIPicButton(m_Gui, "PIC_RIGHT", ID_CAMERA_RIGHT,  this);
+		m_CameraButtons[0] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_BOTTOM",ID_CAMERA_BOTTOM, this);
+		m_CameraButtons[1] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_TOP",   ID_CAMERA_TOP,    this);
+		m_CameraButtons[2] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_BACK",  ID_CAMERA_BACK,   this);
+		m_CameraButtons[3] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_FRONT", ID_CAMERA_FRONT,  this);
+		m_CameraButtons[4] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_LEFT",  ID_CAMERA_LEFT,   this);
+		m_CameraButtons[5] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_RIGHT", ID_CAMERA_RIGHT,  this);
 
 		m_CameraButtons[0]->SetToolTip("Bottom");
 		m_CameraButtons[1]->SetToolTip("Top");
@@ -828,7 +829,7 @@ albaGUI *albaRWI::CreateGui()
 			m_Sizer->Add(m_CameraButtons[i], 0, 0);		
 		}		
 
-		m_Gui->Add(m_Sizer);
+		albaGUIAddSizer(m_Gui, m_Sizer);
 		m_Gui->Bool(ID_CAMERA_ORTHO, "Orthographic Projection", &m_ParallelView, 1);
 		m_Gui->Divider(1);
 

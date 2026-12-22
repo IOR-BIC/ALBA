@@ -16,6 +16,7 @@
 #include "albaDefines.h"
 
 #include "albaGUIComboBox.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 
 #include <wx/combobox.h>
@@ -24,7 +25,7 @@
 // The wx combo of the gui with the given widget id
 static wxComboBox *albaGUIGetComboBox(albaGUI *gui, int widgetId)
 {
-	return (wxComboBox *)wxWindow::FindWindowById(widgetId, gui);
+	return (wxComboBox *)wxWindow::FindWindowById(widgetId, albaGUIWindow(gui));
 }
 
 //----------------------------------------------------------------------------

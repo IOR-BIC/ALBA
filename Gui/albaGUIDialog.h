@@ -91,7 +91,7 @@ public:
   void Add(wxWindow* window,int option = 0, int flag = wxEXPAND, int border = 0)  {window->Reparent(this); m_GuiSizer->Add(window,option,flag,border);};
 
   /** Add a albaGUI to the dialog. TECH: this is to force the calling of the correct reparent, is not virtual in wxWindow */
-  void Add(albaGUI* window,int option = 0, int flag = wxEXPAND, int border = 0)  {window->Reparent(this); window->FitGui(); m_GuiSizer->Add(window,option,flag,border);};
+  void Add(albaGUI* window,int option = 0, int flag = wxEXPAND, int border = 0);
 
   /** Create the window of a view inside the dialog and add it, taking the free space.
     The gui underView, if given, goes under the view; the gui sidePanel, if given, at its right */

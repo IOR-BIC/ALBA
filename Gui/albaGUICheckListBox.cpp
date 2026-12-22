@@ -25,6 +25,7 @@
 #include <wx/checklst.h>
 
 #include "albaGUICheckListBox.h"
+#include "albaGUIWXDecl.h"
 #include "albaEvent.h"
 #include "albaGUI.h"
 #include "albaGUIPanel.h"
@@ -363,7 +364,7 @@ void albaGUICheckListBoxWX::HighlightItem(int index, int rgbText[3], int rgbBack
 //----------------------------------------------------------------------------
 albaGUICheckListBox::albaGUICheckListBox(albaGUI *gui, int widgetId, int width, int height)
 {
-	m_Widget = new albaGUICheckListBoxWX(gui, widgetId, wxDefaultPosition, wxSize(width, height));
+	m_Widget = new albaGUICheckListBoxWX(albaGUIWindow(gui), widgetId, wxDefaultPosition, wxSize(width, height));
 	m_Widget->SetListener(gui);
 }
 

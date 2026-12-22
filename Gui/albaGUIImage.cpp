@@ -16,6 +16,7 @@
 
 #include "albaDefines.h"
 #include "albaGUIImage.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "wx/statbmp.h"
 #include "wx/image.h"
@@ -39,7 +40,7 @@ bool albaGUIImage::SetImage(const char *fileName, bool mirror)
 
 	m_StaticBitmap->SetBitmap(wxBitmap(image));
 	m_StaticBitmap->SetMinSize(wxSize(image.GetWidth(), image.GetHeight()));
-	m_Gui->Layout();
+	albaGUIWindow(m_Gui)->Layout();
 	return true;
 }
 
@@ -47,5 +48,5 @@ bool albaGUIImage::SetImage(const char *fileName, bool mirror)
 void albaGUIImage::Show(bool show)
 {
 	m_StaticBitmap->Show(show);
-	m_Gui->Layout();
+	albaGUIWindow(m_Gui)->Layout();
 }

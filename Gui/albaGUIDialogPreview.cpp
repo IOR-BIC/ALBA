@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIDialogPreview.h"
+#include "albaGUIWXDecl.h"
 #include "albaDecl.h"
 #include "albaRWI.h"
 
@@ -48,8 +49,8 @@ albaGUIDialogPreview::albaGUIDialogPreview(const wxString& title,long style)
   {
     m_Gui = new albaGUI(NULL);
     m_Gui->SetListener(this);
-    m_Gui->Reparent(this);
-    m_PreviewSizer->Add(m_Gui,0,wxEXPAND);
+    albaGUIReparent(m_Gui, this);
+    m_PreviewSizer->Add(albaGUIWindow(m_Gui),0,wxEXPAND);
   }
   Add(m_PreviewSizer,1);
 }
@@ -66,6 +67,6 @@ albaGUIDialogPreview::~albaGUIDialogPreview()
 void albaGUIDialogPreview::AddUnderRWI(albaGUI *gui)
 {
 	gui->Show(true);
-	gui->Reparent(this);
-	m_RwiSizer->Add(gui, 0, wxEXPAND);
+	albaGUIReparent(gui, this);
+	m_RwiSizer->Add(albaGUIWindow(gui), 0, wxEXPAND);
 }

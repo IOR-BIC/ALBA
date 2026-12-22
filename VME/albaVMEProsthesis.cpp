@@ -255,11 +255,13 @@ void albaVMEProsthesis::ClearComponentGroups()
 	m_ComponentGui.clear();
 
 
-	// Rebuild Gui
-	m_GroupGui = NULL;
+	// Rebuild Gui: a new group gui replaces the old one
+	if (m_GroupGui)
+	{
+		m_ContentGui->Remove(m_GroupGui);
+		delete m_GroupGui;
+	}
 	m_GroupGui = new albaGUI(this);
-
-	m_ContentGui->DestroyChildren();
 	m_ContentGui->AddGui(m_GroupGui);
 
 	UpdateGui();

@@ -344,12 +344,12 @@ bool albaAskText(const char *message, const char *title, albaString &value)
 void albaShowGuiDialog(albaGUI *gui, const char *title)
 {
 	albaGUIDialog dlg(title, albaCLOSEWINDOW);
-	wxWindow *oldParent = gui->GetParent();
+	wxWindow *oldParent = albaGUIWindow(gui)->GetParent();
 	dlg.Add(gui, 1, wxEXPAND);
 	dlg.ShowModal();
 	if (oldParent == albaGetFrame())
 		gui->Show(false); // hidden before going back to the frame, not to appear on it
-	gui->Reparent(oldParent);
+	albaGUIReparent(gui, oldParent);
 }
 
 //----------------------------------------------------------------------------

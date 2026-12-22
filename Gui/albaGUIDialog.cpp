@@ -26,6 +26,7 @@
 #include <wx/msw/wrapwin.h>
 
 #include "albaGUIDialog.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIBusyInfo.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -113,6 +114,13 @@ albaGUIDialog::albaGUIDialog(const wxString& title,long style, albaObserver *lis
   m_DialogSizer->Fit(this);
 }
 //----------------------------------------------------------------------------
+void albaGUIDialog::Add(albaGUI* window, int option, int flag, int border)
+{
+	albaGUIReparent(window, this);
+	window->FitGui();
+	m_GuiSizer->Add(albaGUIWindow(window), option, flag, border);
+}
+//----------------------------------------------------------------------------
 albaGUIDialog::~albaGUIDialog()
 {
   m_DialogInitialized = false;
@@ -183,9 +191,9 @@ void albaGUIDialog::AddView(albaView *view, albaGUI *underView, albaGUI *sidePan
 	viewSizer->Add(view->GetWindow(), 1, wxEXPAND);
 	if (underView)
 	{
-		underView->Reparent(this);
+		albaGUIReparent(underView, this);
 		underView->FitGui();
-		viewSizer->Add(underView, 0, wxEXPAND);
+		viewSizer->Add(albaGUIWindow(underView), 0, wxEXPAND);
 	}
 
 	if (sidePanel == NULL)
@@ -193,11 +201,11 @@ void albaGUIDialog::AddView(albaView *view, albaGUI *underView, albaGUI *sidePan
 		m_GuiSizer->Add(viewSizer, 1, wxEXPAND);
 		return;
 	}
-	sidePanel->Reparent(this);
+	albaGUIReparent(sidePanel, this);
 	sidePanel->FitGui();
 	wxBoxSizer *panelSizer = new wxBoxSizer(wxHORIZONTAL);
 	panelSizer->Add(viewSizer, 1, wxEXPAND);
-	panelSizer->Add(sidePanel, 0, wxEXPAND);
+	panelSizer->Add(albaGUIWindow(sidePanel), 0, wxEXPAND);
 	m_GuiSizer->Add(panelSizer, 1, wxEXPAND);
 }
 //--------------------------------------------------------------------------------

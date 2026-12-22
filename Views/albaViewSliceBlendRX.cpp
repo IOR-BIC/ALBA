@@ -277,7 +277,7 @@ albaGUI* albaViewSliceBlendRX::CreateGui()
 	m_Gui->Double(ID_SLICE_POSITION, "Caudal:", m_SliceBottom_Position+2);
 	m_Gui->Divider(1);
 
-	m_Gui->FitInside();
+	m_Gui->FitGui();
   m_Gui->Update();
 		  
   //Enable/disable Gui components depending from volume
@@ -298,7 +298,6 @@ void albaViewSliceBlendRX::CreateGuiView()
   m_GuiView->BeginRow();
   m_GuiView->Add(m_LutSliders, 1);
   m_GuiView->EndRow();
-  m_GuiView->Reparent(m_Win);
   m_GuiView->FitGui();
   m_GuiView->Update();
 }

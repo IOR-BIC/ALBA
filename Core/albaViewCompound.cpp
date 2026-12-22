@@ -122,14 +122,13 @@ void albaViewCompound::Create()
   SetRWIView(this);
 
   CreateGuiView();
+  if (m_GuiView)
+    PlaceGuiOnWindow(m_GuiView);
 }
 //----------------------------------------------------------------------------
 void albaViewCompound::CreateGuiView()
 //----------------------------------------------------------------------------
 {
-  /*m_GuiView = new albaGUI(this);
-  m_GuiView->Label("Compound View's GUI",true);
-  m_GuiView->Reparent(m_Win);*/
 }
 //----------------------------------------------------------------------------
 void albaViewCompound::VmeAdd(albaVME *vme)

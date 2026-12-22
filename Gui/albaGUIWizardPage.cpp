@@ -26,6 +26,7 @@
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaGUIWizardPage.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIWizard.h"
 #include "albaGUI.h"
 #include "albaRWI.h"
@@ -100,49 +101,49 @@ albaGUIWizardPage::albaGUIWizardPage(albaGUIWizard *wizardParent, long style, bo
     m_Rwi->CameraUpdate();
 
     
-    m_LutSlider = new albaGUILutSlider(page,-1,wxPoint(0,0),wxSize(300,24));
+    m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 300, 24, true);
     m_LutSlider->SetListener(this);
 
     m_GuiView->Add(m_LutSlider);
     if (ZCrop)
     {
-      m_ZCropSlider = new albaGUILutSlider(page,-1,wxPoint(0,0),wxSize(300,24),0,"Z crop");
+      m_ZCropSlider = new albaGUILutSlider(m_GuiView, -1, 300, 24, false, "Z crop");
       m_ZCropSlider->SetListener(this);
       m_GuiView->Add(m_ZCropSlider);
       m_ZCropOn = true;
     }
-    m_GuiView->Reparent(page);
+    albaGUIReparent(m_GuiView, page);
    
     rwiSizer->Add(m_Rwi->m_RwiBase,1,wxEXPAND);
     sizerAll->Add(rwiSizer,0,wxEXPAND);
 
-    lutSizer->Add(m_GuiView,1, wxEXPAND);
+    lutSizer->Add(albaGUIWindow(m_GuiView),1, wxEXPAND);
     sizerAll->Add(lutSizer,0,wxEXPAND|wxALL);
 	}
 	if(style & albaWIZARDUSEGUI)
 	{
 		m_GuiLowerLeft = new albaGUI(this);
     m_GuiLowerLeft->FitGui();
-		m_GuiLowerLeft->Reparent(page);
+		albaGUIReparent(m_GuiLowerLeft, page);
 
     m_GuiLowerCenter = new albaGUI(this);
     m_GuiLowerCenter->FitGui();
-    m_GuiLowerCenter->Reparent(page);
+    albaGUIReparent(m_GuiLowerCenter, page);
 
     m_GuiLowerUnderLeft = new albaGUI(this);
     m_GuiLowerUnderLeft->FitGui();
-    m_GuiLowerUnderLeft->Reparent(page);
+    albaGUIReparent(m_GuiLowerUnderLeft, page);
 
     m_GuiLowerUnderCenter = new albaGUI(this);
     m_GuiLowerUnderCenter->FitGui();
-    m_GuiLowerUnderCenter->Reparent(page);
+    albaGUIReparent(m_GuiLowerUnderCenter, page);
 
-		guiSizer->Add(m_GuiLowerLeft,0,wxEXPAND);
+		guiSizer->Add(albaGUIWindow(m_GuiLowerLeft),0,wxEXPAND);
 		guiSizer->AddSpacer(82);
-		guiSizer->Add(m_GuiLowerCenter, 0, wxEXPAND);
+		guiSizer->Add(albaGUIWindow(m_GuiLowerCenter), 0, wxEXPAND);
 
-    guiUnderSizer->Add(m_GuiLowerUnderLeft,1,wxALL);
-    guiUnderSizer->Add(m_GuiLowerUnderCenter,1,wxALL);
+    guiUnderSizer->Add(albaGUIWindow(m_GuiLowerUnderLeft),1,wxALL);
+    guiUnderSizer->Add(albaGUIWindow(m_GuiLowerUnderCenter),1,wxALL);
   
     sizerAll->Add(guiSizer,0,wxEXPAND|wxALL);
     sizerAll->Add(guiUnderSizer,0,wxEXPAND|wxALL);

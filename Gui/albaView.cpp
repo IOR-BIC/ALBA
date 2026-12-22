@@ -28,6 +28,7 @@
 #include "albaMatrix.h"
 #include "albaVME.h"
 #include "albaGUI.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIViewWin.h"
 #include "albaGUIViewPage.h"
 #include "albaGUIViewArea.h"
@@ -261,4 +262,9 @@ char ** albaView::GetIcon()
 {
 #include "pic/VIEW.xpm"
 		return VIEW_xpm;
+}
+//----------------------------------------------------------------------------
+void albaView::PlaceGuiOnWindow(albaGUI *gui)
+{
+	albaGUIReparent(gui, m_Win);
 }

@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIDictionaryWidget.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
@@ -59,9 +60,9 @@ albaGUIDictionaryWidget::albaGUIDictionaryWidget(albaGUI *parent, int id)
   m_Vme   = NULL;
   m_File = "";
 
-  m_List = new albaGUIListCtrl(parent,id,false,true);
+  m_List = new albaGUIListCtrl(albaGUIWindow(parent),id,false,true);
   m_List->Show(false);
-  parent->Add(m_List);
+  albaGUIAddWindow(parent, m_List);
   m_List->SetListener(this);
   m_List->SetSize(wxSize(100,100));
 

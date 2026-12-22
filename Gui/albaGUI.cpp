@@ -125,13 +125,17 @@ static void albaGUISliderMoved(wxControl *slider)
 static double albaGUISliderStep(wxSlider *slider) { return 1; }
 static double albaGUISliderStep(albaGUIFloatSlider *slider) { return slider->GetStep(); }
 
+// wx window of a slider
+static wxWindow *albaGUISliderWindow(wxSlider *slider) { return slider; }
+static wxWindow *albaGUISliderWindow(albaGUIFloatSlider *slider) { return albaGUIWindow(slider); }
+
 //----------------------------------------------------------------------------
 // Add a slider to the line of its widget, between a "<" and a ">" button that move it by one step if stepButtons is true
 template <class SLIDER> static void albaGUIAddSlider(albaGUI *gui, int id, wxSizer *sizer, SLIDER *slider, int proportion, bool stepButtons)
 {
 	if (!stepButtons)
 	{
-		sizer->Add(slider, proportion);
+		sizer->Add(albaGUISliderWindow(slider), proportion);
 		return;
 	}
 
@@ -140,8 +144,8 @@ template <class SLIDER> static void albaGUIAddSlider(albaGUI *gui, int id, wxSiz
 	wxButton *buttons[2];
 	for (int i = 0; i < 2; i++)
 	{
-		buttons[i] = new wxButton(gui, gui->GetWidgetId(id), labels[i], dp, wxDefaultSize, wxBU_EXACTFIT);
-		buttons[i]->SetFont(gui->GetGuiFont());
+		buttons[i] = new wxButton(albaGUIWindow(gui), gui->GetWidgetId(id), labels[i], dp, wxDefaultSize, wxBU_EXACTFIT);
+		buttons[i]->SetFont(albaGUIFont(gui));
 		double direction = directions[i];
 		buttons[i]->Bind(wxEVT_BUTTON, [slider, direction](wxCommandEvent &)
 		{
@@ -151,12 +155,12 @@ template <class SLIDER> static void albaGUIAddSlider(albaGUI *gui, int id, wxSiz
 			if (value > slider->GetMax())
 				value = slider->GetMax();
 			slider->SetValue(value);
-			albaGUISliderMoved(slider);
+			albaGUISliderMoved((wxControl *)albaGUISliderWindow(slider));
 		});
 	}
 
 	sizer->Add(buttons[0], 0, wxRIGHT, HM);
-	sizer->Add(slider, proportion);
+	sizer->Add(albaGUISliderWindow(slider), proportion);
 	sizer->Add(buttons[1], 0, wxLEFT, HM);
 }
 
@@ -165,49 +169,133 @@ template <class SLIDER> static void albaGUIAddSlider(albaGUI *gui, int id, wxSiz
 //----------------------------------------------------------------------------
 // albaGUI
 //----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaGUI,albaGUIPanel)
-    EVT_COMMAND_RANGE( MINID,MAXID,wxEVT_COMMAND_LISTBOX_SELECTED,      albaGUI::OnListBox)
-		EVT_COMMAND_RANGE( MINID,MAXID,wxEVT_COMMAND_LIST_ITEM_SELECTED,    albaGUI::OnListCtrl)
-    EVT_COMMAND_RANGE( MINID,MAXID,wxEVT_COMMAND_CHECKLISTBOX_TOGGLED , albaGUI::OnCheckListBox)
-		EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_RADIOBUTTON_SELECTED, albaGUI::OnRadioButton)
-	  EVT_COMMAND_RANGE( MINID,MAXID,wxEVT_COMMAND_SLIDER_UPDATED,				albaGUI::OnSlider)
+//----------------------------------------------------------------------------
+// albaGUIWX: the wx panel of an albaGUI, that holds its widgets
+//----------------------------------------------------------------------------
+class albaGUIWX : public albaGUIPanel
+{
+public:
+	albaGUIWX(albaGUI *gui) : albaGUIPanel(), m_Gui(NULL)
+	{
+		// the gui waits hidden on the frame until it is placed: created hidden, not to appear on it
+		Hide();
+		Create(albaGetFrame(), -1, dp, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN | wxTAB_TRAVERSAL);
+		// set only now: hiding the panel above must not fit the guis containing it, the gui does not know its panel yet
+		m_Gui = gui;
+	}
+
+	/** Destroyed with its parent window: delete the gui too */
+	~albaGUIWX()
+	{
+		if (m_Gui)
+		{
+			m_Gui->m_Widget = NULL;
+			delete m_Gui;
+		}
+	}
+
+	/** Show or hide the panel, then fit the guis containing it */
+	virtual bool Show(bool show = true) override
+	{
+		bool changed = albaGUIPanel::Show(show);
+		if (changed && m_Gui && !IsBeingDeleted())
+			m_Gui->FitParents();
+		return changed;
+	}
+
+	void OnListBox(wxCommandEvent &event)
+	{
+		wxListBox *lb = (wxListBox *)event.GetEventObject();
+		((albaGUIValidator *)lb->GetValidator())->TransferFromWindow();
+		m_Gui->OnEvent(&albaEvent(m_Gui, event.GetId(), (long)event.GetInt()));
+	}
+
+	void OnListCtrl(wxCommandEvent &event)
+	{
+		wxListCtrl *lb = (wxListCtrl *)event.GetEventObject();
+		((albaGUIValidator *)lb->GetValidator())->TransferFromWindow();
+		long index = ((wxListEvent *)&event)->GetIndex();
+		m_Gui->OnEvent(&albaEvent(m_Gui, event.GetId(), index));
+	}
+
+	void OnCheckListBox(wxCommandEvent &event)
+	{
+		m_Gui->OnEvent(&albaEvent(m_Gui, event.GetId(), (long)event.GetInt()));
+	}
+
+	void OnRadioButton(wxCommandEvent &event)
+	{
+		m_Gui->OnEvent(&albaEvent(m_Gui, event.GetId()));
+	}
+
+	albaGUI *m_Gui;
+
+	DECLARE_EVENT_TABLE()
+};
+
+BEGIN_EVENT_TABLE(albaGUIWX, albaGUIPanel)
+	EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_LISTBOX_SELECTED, albaGUIWX::OnListBox)
+	EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_LIST_ITEM_SELECTED, albaGUIWX::OnListCtrl)
+	EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_CHECKLISTBOX_TOGGLED, albaGUIWX::OnCheckListBox)
+	EVT_COMMAND_RANGE(MINID, MAXID, wxEVT_COMMAND_RADIOBUTTON_SELECTED, albaGUIWX::OnRadioButton)
 END_EVENT_TABLE()
 
 //----------------------------------------------------------------------------
-albaGUI::albaGUI(albaObserver *listener) : albaGUIPanel()
+wxWindow *albaGUIWindow(albaGUI *gui) { return gui ? gui->m_Widget : NULL; }
+void albaGUIAddWindow(albaGUI *gui, wxWindow *window, int proportion, int flag, int border) { gui->AddWindow(window, proportion, flag, border); }
+void albaGUIAddSizer(albaGUI *gui, wxSizer *sizer, int proportion, int flag, int border) { gui->AddSizer(sizer, proportion, flag, border); }
+bool albaGUIRemoveWindow(albaGUI *gui, wxWindow *window) { return gui->RemoveWindow(window); }
+void albaGUIReparent(albaGUI *gui, wxWindow *parent) { gui->Reparent(parent); }
+wxFont &albaGUIFont(albaGUI *gui) { return *gui->m_Font; }
+wxFont &albaGUIBoldFont(albaGUI *gui) { return *gui->m_BoldFont; }
+
+//----------------------------------------------------------------------------
+albaGUI *albaGUIFromWindow(wxWindow *window)
 {
-	// the gui waits hidden on the frame until it is placed: created hidden, not to appear on it
-	Hide();
-	Create(albaGetFrame(), -1, dp, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN | wxTAB_TRAVERSAL);
+	albaGUIWX *panel = dynamic_cast<albaGUIWX *>(window);
+	return panel ? panel->m_Gui : NULL;
+}
+
+//----------------------------------------------------------------------------
+// albaGUI
+//----------------------------------------------------------------------------
+albaGUI::albaGUI(albaObserver *listener)
+{
+	m_Widget = new albaGUIWX(this);
 
 	m_Listener = listener;
 
 	m_UseBackgroundColor = false;
-	m_BackgroundColor = wxColour(251, 251, 253);
-	if (m_UseBackgroundColor) this->SetBackgroundColour(m_BackgroundColor);
+	m_BackgroundColor = albaColor(251, 251, 253);
 
 	m_EntryStyle = wxBORDER_SIMPLE;
 
 	m_Sizer = new wxBoxSizer(wxVERTICAL);
 	m_RowSizer = NULL;
-	this->SetAutoLayout(true);
-	this->SetSizer(m_Sizer);
-	m_Sizer->Fit(this);
-	m_Sizer->SetSizeHints(this);
+	m_Widget->SetAutoLayout(true);
+	m_Widget->SetSizer(m_Sizer);
+	m_Sizer->Fit(m_Widget);
+	m_Sizer->SetSizeHints(m_Widget);
 
-	m_BoldFont = wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT));
-	m_Font = wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT));
+	m_BoldFont = new wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT));
+	m_Font = new wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT));
 #if WIN32   
-	m_BoldFont.SetPointSize(9);
+	m_BoldFont->SetPointSize(9);
 #endif
-	m_BoldFont.SetWeight(wxBOLD);
+	m_BoldFont->SetWeight(wxBOLD);
 
 	m_WidgetTableID.clear();
 }
 //----------------------------------------------------------------------------
 albaGUI::~albaGUI()
-//----------------------------------------------------------------------------
 {
+	// deleted by the code that created it: destroy the panel with its widgets
+	if (m_Widget)
+	{
+		m_Widget->m_Gui = NULL;
+		m_Widget->Destroy();
+	}
+
 	for (int i = 0; i < m_ListBoxes.size(); i++)
 		delete m_ListBoxes[i];
 	for (int i = 0; i < m_ComboBoxes.size(); i++)
@@ -220,6 +308,28 @@ albaGUI::~albaGUI()
 		delete m_Tables[i];
 	for (int i = 0; i < m_Images.size(); i++)
 		delete m_Images[i];
+	delete m_Font;
+	delete m_BoldFont;
+}
+//----------------------------------------------------------------------------
+wxFont &albaGUI::GetGuiFont()
+{
+	return *m_Font;
+}
+//----------------------------------------------------------------------------
+wxFont &albaGUI::GetBoldFont()
+{
+	return *m_BoldFont;
+}
+//----------------------------------------------------------------------------
+wxSizer *albaGUI::LineSizer()
+{
+	return m_GroupSizers.empty() ? (wxSizer *)m_Sizer : m_GroupSizers.back();
+}
+//----------------------------------------------------------------------------
+wxSizer *albaGUI::CurrentSizer()
+{
+	return m_RowSizer ? (wxSizer *)m_RowSizer : LineSizer();
 }
 //----------------------------------------------------------------------------
 void albaGUI::FitGui()
@@ -227,8 +337,8 @@ void albaGUI::FitGui()
 	// the standard width, or more if the contents need it (e.g. an image beside a group)
 	wxSize minSize = m_Sizer->GetMinSize();
 	int width = MAX(FW + M + M, minSize.GetWidth());
-	this->SetMinSize(wxSize(width, minSize.GetHeight()));
-	this->SetSize(wxSize(width, minSize.GetHeight()));
+	m_Widget->SetMinSize(wxSize(width, minSize.GetHeight()));
+	m_Widget->SetSize(wxSize(width, minSize.GetHeight()));
 }
 //----------------------------------------------------------------------------
 void albaGUI::FitGuiAndParents()
@@ -240,9 +350,9 @@ void albaGUI::FitGuiAndParents()
 void albaGUI::FitParents()
 {
 	// the guis containing this one take its new size, up to the scrolled panel that updates its scrollbar
-	for (wxWindow *parent = GetParent(); parent && !parent->IsTopLevel() && !parent->IsBeingDeleted(); parent = parent->GetParent())
+	for (wxWindow *parent = m_Widget->GetParent(); parent && !parent->IsTopLevel() && !parent->IsBeingDeleted(); parent = parent->GetParent())
 	{
-		if (albaGUI *gui = dynamic_cast<albaGUI *>(parent))
+		if (albaGUI *gui = albaGUIFromWindow(parent))
 			gui->FitGui();
 		else if (albaGUIScrolledPanel *panel = dynamic_cast<albaGUIScrolledPanel *>(parent))
 		{
@@ -254,19 +364,53 @@ void albaGUI::FitParents()
 //----------------------------------------------------------------------------
 bool albaGUI::Show(bool show)
 {
-	bool changed = albaGUIPanel::Show(show);
-	if (changed && !IsBeingDeleted())
-		FitParents();
-	return changed;
+	return m_Widget->Show(show);
 }
 //----------------------------------------------------------------------------
-bool albaGUI::Remove(wxWindow* window)
+bool albaGUI::IsShown()
+{
+	return m_Widget->IsShown();
+}
+//----------------------------------------------------------------------------
+void albaGUI::SetFocus()
+{
+	m_Widget->SetFocusIgnoringChildren();
+}
+//----------------------------------------------------------------------------
+void albaGUI::AddWindow(wxWindow *window, int proportion, int flag, int border)
+{
+	window->Reparent(m_Widget);
+	window->Show(true);
+	CurrentSizer()->Add(window, proportion, flag, border);
+}
+//----------------------------------------------------------------------------
+void albaGUI::AddSizer(wxSizer *sizer, int proportion, int flag, int border)
+{
+	CurrentSizer()->Add(sizer, proportion, flag, border);
+}
+//----------------------------------------------------------------------------
+bool albaGUI::RemoveWindow(wxWindow *window)
 {
 	window->Show(false);
 	window->Reparent(albaGetFrame());
 	bool detached = m_Sizer->Detach(window);
 	FitGuiAndParents();
 	return detached;
+}
+//----------------------------------------------------------------------------
+bool albaGUI::Remove(albaGUI *gui)
+{
+	return RemoveWindow(gui->m_Widget);
+}
+//----------------------------------------------------------------------------
+void albaGUI::Add(albaGUILutSlider *slider, int proportion)
+{
+	AddWindow(albaGUIWindow(slider), proportion, wxEXPAND, 0);
+}
+//----------------------------------------------------------------------------
+bool albaGUI::Remove(albaGUILutSlider *slider)
+{
+	return RemoveWindow(albaGUIWindow(slider));
 }
 //----------------------------------------------------------------------------
 int albaGUI::GetMetrics(int id)
@@ -327,43 +471,42 @@ void albaGUI::OnEvent(albaEventBase *alba_event)
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUI::AddGui(albaGUI*  gui, int option, int flag, int border)
+void albaGUI::AddGui(albaGUI *gui, int proportion)
 {
-	gui->Reparent(this);
+	gui->Reparent(m_Widget);
 	gui->FitGui();
 	gui->Show(true);
 
-	Add(gui, option, flag, border);
+	AddWindow(gui->m_Widget, proportion, wxEXPAND, 0);
 	FitGuiAndParents();
-}
-//----------------------------------------------------------------------------
+}//----------------------------------------------------------------------------
 void albaGUI::Update()
 {
-  TransferDataToWindow();
+  m_Widget->TransferDataToWindow();
 }
 //----------------------------------------------------------------------------
 bool albaGUI::IsOkEnabled()
 {
-	wxWindow *win = FindWindow(ID_GUI_OK);
+	wxWindow *win = m_Widget->FindWindow(ID_GUI_OK);
 	return win && win->IsEnabled();
 }
 //----------------------------------------------------------------------------
 int albaGUI::GetBestHeight()
 {
-  return GetBestSize().GetHeight();
+  return m_Widget->GetBestSize().GetHeight();
 }
 //----------------------------------------------------------------------------
 void albaGUI::PlaceAt(int x, int y, int width, int height)
 {
-  SetMinSize(wxSize(width, height));
-  SetSize(x, y, width, height);
+  m_Widget->SetMinSize(wxSize(width, height));
+  m_Widget->SetSize(x, y, width, height);
 }
 //----------------------------------------------------------------------------
 void albaGUI::Enable(int mod_id, bool enable)
 {
 	if (mod_id == ID_GUI_OK || mod_id == ID_GUI_CANCEL)
 	{
-		wxWindow* win = FindWindow(mod_id);
+		wxWindow* win = m_Widget->FindWindow(mod_id);
 		if (win)
 			win->Enable(enable);
 	}
@@ -373,10 +516,23 @@ void albaGUI::Enable(int mod_id, bool enable)
 		{
 			if (m_WidgetTableID[i - MINID] == mod_id)
 			{
-				wxWindow* win = FindWindow(i);
+				wxWindow* win = m_Widget->FindWindow(i);
 				if (win)
 					win->Enable(enable);
 			}
+		}
+	}
+}
+//----------------------------------------------------------------------------
+void albaGUI::SetToolTip(int mod_id, albaString tooltip)
+{
+	for (int i = MINID; i <= (*GetALBAWidgetId()); i++)
+	{
+		if (m_WidgetTableID[i - MINID] == mod_id)
+		{
+			wxWindow* win = m_Widget->FindWindow(i);
+			if (win)
+				win->SetToolTip(tooltip.GetCStr());
 		}
 	}
 }
@@ -426,7 +582,7 @@ void albaGUI::ReserveLastLineEnd(int width)
 //----------------------------------------------------------------------------
 void albaGUI::SetBackgroundColor(const albaColor &color)
 {
-	m_BackgroundColor = wxColour(color.GetRed(), color.GetGreen(), color.GetBlue());
+	m_BackgroundColor = color;
 	m_UseBackgroundColor = true;
 }
 //----------------------------------------------------------------------------
@@ -457,7 +613,7 @@ static void albaGUIShareWidth(wxSizer *line)
 //----------------------------------------------------------------------------
 void albaGUI::BeginGroup(albaString title, int id)
 {
-	wxStaticBox *box = new wxStaticBox(this, id == -1 ? -1 : GetWidgetId(id), title.GetCStr());
+	wxStaticBox *box = new wxStaticBox(m_Widget, id == -1 ? -1 : GetWidgetId(id), title.GetCStr());
 	m_GroupRowSizers.push_back(m_RowSizer);
 	m_GroupSizers.push_back(new wxStaticBoxSizer(box, wxVERTICAL));
 	m_RowSizer = NULL;
@@ -479,7 +635,7 @@ void albaGUI::EndGroup()
 //----------------------------------------------------------------------------
 void albaGUI::SetGroupTitle(int id, albaString title)
 {
-	wxWindow *box = FindWindow(GetWidgetId(id));
+	wxWindow *box = m_Widget->FindWindow(GetWidgetId(id));
 	if (box)
 		box->SetLabel(title.GetCStr());
 }
@@ -487,7 +643,7 @@ void albaGUI::SetGroupTitle(int id, albaString title)
 //----------------------------------------------------------------------------
 albaGUIImage *albaGUI::Image(albaString fileName, bool mirror)
 {
-	wxStaticBitmap *bitmap = new wxStaticBitmap(this, -1, wxNullBitmap);
+	wxStaticBitmap *bitmap = new wxStaticBitmap(m_Widget, -1, wxNullBitmap);
 	albaGUIImage *image = new albaGUIImage(this, bitmap);
 	m_Images.push_back(image);
 	image->SetImage(fileName, mirror);
@@ -495,6 +651,16 @@ albaGUIImage *albaGUI::Image(albaString fileName, bool mirror)
 	return image;
 }
 
+//----------------------------------------------------------------------------
+void albaGUI::AddLine(wxSizer *line, GUI_WIDTH_MODE widthMode)
+{
+	AddLine(line, widthMode, wxALL);
+}
+//----------------------------------------------------------------------------
+void albaGUI::AddLine(wxWindow *window, GUI_WIDTH_MODE widthMode)
+{
+	AddLine(window, widthMode, wxALL);
+}
 //----------------------------------------------------------------------------
 void albaGUI::AddLine(wxSizer *line, GUI_WIDTH_MODE widthMode, int flag, int border)
 {
@@ -520,13 +686,13 @@ void albaGUI::Divider(bool showLine)
 {
 	if (showLine) 
 	{
-		wxStaticLine *div = new wxStaticLine(this, -1, dp, wxSize(FW, 1));
-		Add(div, 0, wxALL, 2 * M);
+		wxStaticLine *div = new wxStaticLine(m_Widget, -1, dp, wxSize(FW, 1));
+		AddWindow(div, 0, wxALL, 2 * M);
 	}
 	else //simple empty space
 	{
-		wxStaticText *div = new wxStaticText(this, -1, "", dp, wxSize(FW, 2), 0);
-		Add(div, 0, wxALL, M);
+		wxStaticText *div = new wxStaticText(m_Widget, -1, "", dp, wxSize(FW, 2), 0);
+		AddWindow(div, 0, wxALL, M);
 	}
 	
 }
@@ -536,29 +702,29 @@ void albaGUI::Divider(bool showLine)
 void albaGUI::Label(albaString label, bool bold, bool multiline)
 {
 	int h = (multiline) ? -1 : LH;
-	wxStaticText* lab = new wxStaticText(this, -1, label.GetCStr(), dp, wxSize(-1, h), wxALIGN_LEFT);
+	wxStaticText* lab = new wxStaticText(m_Widget, -1, label.GetCStr(), dp, wxSize(-1, h), wxALIGN_LEFT);
 	
-	if (m_UseBackgroundColor) lab->SetBackgroundColour(m_BackgroundColor);
+	if (m_UseBackgroundColor) lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 	
 	if (bold)
-		lab->SetFont(m_BoldFont);
+		lab->SetFont(*m_BoldFont);
 	else
-		lab->SetFont(m_Font);
+		lab->SetFont(*m_Font);
 	
-	Add(lab, 0, wxEXPAND | wxALL, M);
+	AddWindow(lab, 0, wxEXPAND | wxALL, M);
 }
 //----------------------------------------------------------------------------
 void albaGUI::Label(albaString *var, bool bold, bool multiline)
 {
 	int h = (multiline) ? -1 : LH;
-	wxStaticText* lab = new wxStaticText(this, -1, var->GetCStr(), dp, wxSize(-1, h), wxALIGN_LEFT);
+	wxStaticText* lab = new wxStaticText(m_Widget, -1, var->GetCStr(), dp, wxSize(-1, h), wxALIGN_LEFT);
 	
-	if (m_UseBackgroundColor) lab->SetBackgroundColour(m_BackgroundColor);
+	if (m_UseBackgroundColor) lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 	
 	if (bold)
-		lab->SetFont(m_BoldFont);
+		lab->SetFont(*m_BoldFont);
 	else
-		lab->SetFont(m_Font);
+		lab->SetFont(*m_Font);
 
 	lab->SetValidator(albaGUIValidator(this, -1, lab, var));
 	
@@ -566,7 +732,7 @@ void albaGUI::Label(albaString *var, bool bold, bool multiline)
 	if (m_RowSizer)
 		AddLine(lab, GUI_EXPAND_WIDTH);
 	else
-		Add(lab, 0, wxEXPAND | wxALL, M);
+		AddWindow(lab, 0, wxEXPAND | wxALL, M);
 }
 //----------------------------------------------------------------------------
 void albaGUI::Label(albaString label1, albaString label2, bool bold_label, bool bold_var, double customSizer, GUI_WIDTH_MODE widthMode)
@@ -584,23 +750,23 @@ void albaGUI::Label(albaString label1, albaString label2, bool bold_label, bool 
 		labStyle = wxALIGN_LEFT | wxST_NO_AUTORESIZE;
 	}
 
-	wxStaticText* lab1 = new wxStaticText(this, -1, label1.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
-	wxStaticText* lab2 = new wxStaticText(this, -1, label2.GetCStr(), dp, wxSize(dw, LH), wxALIGN_LEFT);
+	wxStaticText* lab1 = new wxStaticText(m_Widget, -1, label1.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
+	wxStaticText* lab2 = new wxStaticText(m_Widget, -1, label2.GetCStr(), dp, wxSize(dw, LH), wxALIGN_LEFT);
 	
 	if (bold_label)
-		lab1->SetFont(m_BoldFont);
+		lab1->SetFont(*m_BoldFont);
 	else
-		lab1->SetFont(m_Font);
+		lab1->SetFont(*m_Font);
 	
 	if (bold_var)
-		lab2->SetFont(m_BoldFont);
+		lab2->SetFont(*m_BoldFont);
 	else
-		lab2->SetFont(m_Font);
+		lab2->SetFont(*m_Font);
 
 	if (m_UseBackgroundColor) 
 	{
-		lab1->SetBackgroundColour(m_BackgroundColor);
-		lab2->SetBackgroundColour(m_BackgroundColor);
+		lab1->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab2->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 	}
 
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
@@ -634,25 +800,25 @@ void albaGUI::Label(int id, const char *label1, albaString *var, bool bold_label
 	}
 
 	// each label gets its own widget id, since Enable() finds one window for each id
-	wxStaticText* lab1 = new wxStaticText(this, (id == -1) ? -1 : GetWidgetId(id), label1, dp, wxSize(LabelWidth(lw), h), labStyle);
+	wxStaticText* lab1 = new wxStaticText(m_Widget, (id == -1) ? -1 : GetWidgetId(id), label1, dp, wxSize(LabelWidth(lw), h), labStyle);
 	int w_id = (id == -1) ? -1 : GetWidgetId(id);
-	wxStaticText* lab2 = new wxStaticText(this, w_id, var->GetCStr(), dp, wxSize(dw, h), wxALIGN_LEFT);
+	wxStaticText* lab2 = new wxStaticText(m_Widget, w_id, var->GetCStr(), dp, wxSize(dw, h), wxALIGN_LEFT);
 
 	if (m_UseBackgroundColor)
 	{
-		lab1->SetBackgroundColour(m_BackgroundColor);
-		lab2->SetBackgroundColour(m_BackgroundColor);
+		lab1->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab2->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 	}
 
 	if (bold_label)
-		lab1->SetFont(m_BoldFont);
+		lab1->SetFont(*m_BoldFont);
 	else
-		lab1->SetFont(m_Font);
+		lab1->SetFont(*m_Font);
 
 	if (bold_var)
-		lab2->SetFont(m_BoldFont);
+		lab2->SetFont(*m_BoldFont);
 	else
-		lab2->SetFont(m_Font);
+		lab2->SetFont(*m_Font);
 
 	lab2->SetValidator(albaGUIValidator(this, w_id, lab2, var));
 
@@ -664,9 +830,11 @@ void albaGUI::Label(int id, const char *label1, albaString *var, bool bold_label
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::HintBox(int id, wxString label, wxString title, int mode, bool showIcon, GUI_WIDTH_MODE widthMode)
+void albaGUI::HintBox(int id, albaString labelText, albaString titleText, int mode, bool showIcon, GUI_WIDTH_MODE widthMode)
 {
-	wxStaticBoxSizer *boxSizer = new wxStaticBoxSizer(wxHORIZONTAL, this, title);
+	wxString label = labelText.GetCStr();
+	wxString title = titleText.GetCStr();
+	wxStaticBoxSizer *boxSizer = new wxStaticBoxSizer(wxHORIZONTAL, m_Widget, title);
 
 	if (showIcon)
 	{
@@ -676,15 +844,15 @@ void albaGUI::HintBox(int id, wxString label, wxString title, int mode, bool sho
 
 		int w_id = GetWidgetId(id);
 		wxBitmap bitmap = albaGetBitmap(iconName.ToAscii());
-		wxBitmapButton *bmpButton = new wxBitmapButton(this, w_id, bitmap, wxPoint(0, 0), wxSize(19, 20));
+		wxBitmapButton *bmpButton = new wxBitmapButton(m_Widget, w_id, bitmap, wxPoint(0, 0), wxSize(19, 20));
 		bmpButton->SetValidator(albaGUIValidator(this, w_id, bmpButton));
 
 		boxSizer->GetStaticBox()->SetBackgroundColour(wxColor(255, 255, 224));
 		boxSizer->Add(bmpButton);
-		boxSizer->Add(new wxStaticText(this, NULL, " ")); // Separator
+		boxSizer->Add(new wxStaticText(m_Widget, NULL, " ")); // Separator
 	}
 
-	boxSizer->Add(new wxStaticText(this, NULL, label), widthMode == GUI_EXPAND_WIDTH ? 1 : 0);
+	boxSizer->Add(new wxStaticText(m_Widget, NULL, label), widthMode == GUI_EXPAND_WIDTH ? 1 : 0);
 
 	AddLine(boxSizer, widthMode);
 }
@@ -695,12 +863,12 @@ void albaGUI::Button(int id, albaString button_text, albaString label, albaStrin
 	if (label.IsEmpty())
 	{
 		int w_id = GetWidgetId(id);
-		albaGUIButton *butt = new albaGUIButton(this, w_id, button_text.GetCStr(), dp, wxSize(DataWidth(FW, -1), BH), m_RowSizer ? wxBU_EXACTFIT : 0);
+		albaGUIButton *butt = new albaGUIButton(m_Widget, w_id, button_text.GetCStr(), dp, wxSize(DataWidth(FW, -1), BH), m_RowSizer ? wxBU_EXACTFIT : 0);
 		// in a row a button fits its text, but it is never narrower than a standard button
 		if (m_RowSizer && widthMode == GUI_FIXED_WIDTH)
 			butt->SetMinSize(wxSize(wxMax(butt->GetBestSize().GetWidth(), wxButton::GetDefaultSize().GetWidth()), -1));
 		butt->SetValidator(albaGUIValidator(this, w_id, butt));
-		butt->SetFont(m_Font);
+		butt->SetFont(*m_Font);
 		if (!tooltip.IsEmpty())
 			butt->SetToolTip(tooltip.GetCStr());
 
@@ -708,15 +876,15 @@ void albaGUI::Button(int id, albaString button_text, albaString label, albaStrin
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 		int w_id = GetWidgetId(id);
 
-		albaGUIButton *butt = new albaGUIButton(this, w_id, button_text.GetCStr(), dp, wxSize(DataWidth(DW, -1), BH));
+		albaGUIButton *butt = new albaGUIButton(m_Widget, w_id, button_text.GetCStr(), dp, wxSize(DataWidth(DW, -1), BH));
 		butt->SetValidator(albaGUIValidator(this, w_id, butt));
-		butt->SetFont(m_Font);
+		butt->SetFont(*m_Font);
 		if (!tooltip.IsEmpty())
 			butt->SetToolTip(tooltip.GetCStr());
 
@@ -730,16 +898,16 @@ void albaGUI::Button(int id, albaString button_text, albaString label, albaStrin
 void albaGUI::Button(int id, albaString *label, albaString button_text, albaString tooltip, GUI_WIDTH_MODE widthMode)
 {
 	int w_id = GetWidgetId(id);
-	wxStaticText *lab = new wxStaticText(this, w_id, label->GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, w_id, label->GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	lab->SetValidator(albaGUIValidator(this, w_id, lab, label));
-	lab->SetFont(m_Font);
+	lab->SetFont(*m_Font);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 	w_id = GetWidgetId(id);
-	albaGUIButton    *butt = new albaGUIButton(this, w_id, button_text.GetCStr(), dp, wxSize(DW, BH));
+	albaGUIButton    *butt = new albaGUIButton(m_Widget, w_id, button_text.GetCStr(), dp, wxSize(DW, BH));
 	butt->SetValidator(albaGUIValidator(this, w_id, butt));
-	butt->SetFont(m_Font);
+	butt->SetFont(*m_Font);
 	if (!tooltip.IsEmpty())
 		butt->SetToolTip(tooltip.GetCStr());
 
@@ -750,42 +918,47 @@ void albaGUI::Button(int id, albaString *label, albaString button_text, albaStri
 }
 
 //----------------------------------------------------------------------------
-albaGUICrossIncremental *albaGUI::CrossIncremental(int id, const char* label, double *stepVariable, double *topBottomVariable, double *leftRightVariable, int modality, wxString tooltip /* ="" */, bool boldLabel /* = true */, bool comboStep /* = false */, int digits /* = -1 */, albaString *buttonUpDown_text /* = NULL */, albaString *buttonLeftRight_text /* = NULL */)
+albaGUICrossIncremental *albaGUI::CrossIncremental(int id, const char* label, double *stepVariable, double *topBottomVariable, double *leftRightVariable, int modality, albaString tooltipText /* ="" */, bool boldLabel /* = true */, bool comboStep /* = false */, int digits /* = -1 */, albaString *buttonUpDown_text /* = NULL */, albaString *buttonLeftRight_text /* = NULL */)
 {
+	wxString tooltip = tooltipText.GetCStr();
 	int width = (label == "") ? FW : DW;
 
-	albaGUICrossIncremental *cI = new albaGUICrossIncremental(this, GetWidgetId(id), label, stepVariable, topBottomVariable, leftRightVariable, boldLabel, modality, dp, wxDefaultSize, MINFLOAT, MAXFLOAT, digits, wxTAB_TRAVERSAL | wxCLIP_CHILDREN, comboStep, buttonUpDown_text, buttonLeftRight_text);
+	albaGUICrossIncremental *cI = new albaGUICrossIncremental(m_Widget, GetWidgetId(id), label, stepVariable, topBottomVariable, leftRightVariable, boldLabel, modality, dp, wxDefaultSize, MINFLOAT, MAXFLOAT, digits, wxTAB_TRAVERSAL | wxCLIP_CHILDREN, comboStep, buttonUpDown_text, buttonLeftRight_text);
 	cI->SetListener(this);
 
-	Add(cI, 0, wxALL, M);
+	AddWindow(cI, 0, wxALL, M);
 
 	return cI;
 }
 
 // integer vector form 1
 //----------------------------------------------------------------------------
-void albaGUI::Vector(int id, wxString label, int var[3], int min, int max, wxString tooltip, wxColour *bg_colour, GUI_WIDTH_MODE widthMode)
+void albaGUI::Vector(int id, albaString labelText, int var[3], int min, int max, albaString tooltipText, albaColor *bgColor, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	wxColour bgColour;
+	wxColour *bg_colour = bgColor ? &(bgColour = albaToWxColour(*bgColor)) : NULL;
 	int w_id;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text1 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text1 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text1->SetValidator(albaGUIValidator(this, w_id, text1, var, min, max));
-	text1->SetFont(m_Font);
+	text1->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text2 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text2 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text2->SetValidator(albaGUIValidator(this, w_id, text2, &(var[1]), min, max));
-	text2->SetFont(m_Font);
+	text2->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text3 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text3 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text3->SetValidator(albaGUIValidator(this, w_id, text3, &(var[2]), min, max));
-	text3->SetFont(m_Font);
+	text3->SetFont(*m_Font);
 
 	if (tooltip != "")
 	{
@@ -809,27 +982,31 @@ void albaGUI::Vector(int id, wxString label, int var[3], int min, int max, wxStr
 }
 // integer vector form 2
 //----------------------------------------------------------------------------
-void albaGUI::Vector(int id, wxString label, int var[3], int minx, int maxx, int miny, int maxy, int minz, int maxz, wxString tooltip, wxColour *bg_colour, GUI_WIDTH_MODE widthMode)
+void albaGUI::Vector(int id, albaString labelText, int var[3], int minx, int maxx, int miny, int maxy, int minz, int maxz, albaString tooltipText, albaColor *bgColor, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	wxColour bgColour;
+	wxColour *bg_colour = bgColor ? &(bgColour = albaToWxColour(*bgColor)) : NULL;
 	int w_id;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text1 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text1 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text1->SetValidator(albaGUIValidator(this, w_id, text1, var, minx, maxx));
-	text1->SetFont(m_Font);
+	text1->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text2 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text2 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text2->SetValidator(albaGUIValidator(this, w_id, text2, &(var[1]), miny, maxy));
-	text2->SetFont(m_Font);
+	text2->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text3 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text3 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text3->SetValidator(albaGUIValidator(this, w_id, text3, &(var[2]), minz, maxz));
-	text3->SetFont(m_Font);
+	text3->SetFont(*m_Font);
 
 	if (tooltip != "")
 	{
@@ -853,26 +1030,30 @@ void albaGUI::Vector(int id, wxString label, int var[3], int minx, int maxx, int
 }
 // float vector form 1
 //----------------------------------------------------------------------------
-void albaGUI::Vector(int id, wxString label, float var[3], float min, float max, int decimal_digit, wxString tooltip, wxColour *bg_colour, GUI_WIDTH_MODE widthMode) // <*> togliere la seconda forma
+void albaGUI::Vector(int id, albaString labelText, float var[3], float min, float max, int decimal_digit, albaString tooltipText, albaColor *bgColor, GUI_WIDTH_MODE widthMode) // <*> togliere la seconda forma
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	wxColour bgColour;
+	wxColour *bg_colour = bgColor ? &(bgColour = albaToWxColour(*bgColor)) : NULL;
 	int w_id;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-	if (m_UseBackgroundColor) lab->SetBackgroundColour(m_BackgroundColor);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	if (m_UseBackgroundColor) lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text1 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text1 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text1->SetValidator(albaGUIValidator(this, w_id, text1, var, min, max, decimal_digit));
-	text1->SetFont(m_Font);
+	text1->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text2 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text2 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text2->SetValidator(albaGUIValidator(this, w_id, text2, &(var[1]), min, max, decimal_digit));
-	text2->SetFont(m_Font);
+	text2->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text3 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text3 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text3->SetValidator(albaGUIValidator(this, w_id, text3, &(var[2]), min, max, decimal_digit));
-	text3->SetFont(m_Font);
+	text3->SetFont(*m_Font);
 
 	if (tooltip != "")
 	{
@@ -896,28 +1077,32 @@ void albaGUI::Vector(int id, wxString label, float var[3], float min, float max,
 }
 // float vector form 2
 //----------------------------------------------------------------------------
-void albaGUI::Vector(int id, wxString label, float var[3], float minx, float maxx, float miny, float maxy, float minz, float maxz, int decimal_digit, wxString tooltip, wxColour *bg_colour, GUI_WIDTH_MODE widthMode)
+void albaGUI::Vector(int id, albaString labelText, float var[3], float minx, float maxx, float miny, float maxy, float minz, float maxz, int decimal_digit, albaString tooltipText, albaColor *bgColor, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	wxColour bgColour;
+	wxColour *bg_colour = bgColor ? &(bgColour = albaToWxColour(*bgColor)) : NULL;
 	int w_id;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text1 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text1 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text1->SetValidator(albaGUIValidator(this, w_id, text1, var, minx, maxx, decimal_digit));
-	text1->SetFont(m_Font);
+	text1->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text2 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text2 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text2->SetValidator(albaGUIValidator(this, w_id, text2, &(var[1]), miny, maxy, decimal_digit));
-	text2->SetFont(m_Font);
+	text2->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text3 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text3 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text3->SetValidator(albaGUIValidator(this, w_id, text3, &(var[2]), minz, maxz, decimal_digit));
-	text3->SetFont(m_Font);
+	text3->SetFont(*m_Font);
 
 	if (tooltip != "")
 	{
@@ -941,28 +1126,32 @@ void albaGUI::Vector(int id, wxString label, float var[3], float minx, float max
 }
 // double vector form 1
 //----------------------------------------------------------------------------
-void albaGUI::Vector(int id, wxString label, double var[3], double min, double max, int decimal_digit, wxString tooltip, wxColour *bg_colour, GUI_WIDTH_MODE widthMode)
+void albaGUI::Vector(int id, albaString labelText, double var[3], double min, double max, int decimal_digit, albaString tooltipText, albaColor *bgColor, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	wxColour bgColour;
+	wxColour *bg_colour = bgColor ? &(bgColour = albaToWxColour(*bgColor)) : NULL;
 	int w_id;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text1 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text1 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text1->SetValidator(albaGUIValidator(this, w_id, text1, var, min, max, decimal_digit));
-	text1->SetFont(m_Font);
+	text1->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text2 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text2 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text2->SetValidator(albaGUIValidator(this, w_id, text2, &(var[1]), min, max, decimal_digit));
-	text2->SetFont(m_Font);
+	text2->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text3 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text3 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text3->SetValidator(albaGUIValidator(this, w_id, text3, &(var[2]), min, max, decimal_digit));
-	text3->SetFont(m_Font);
+	text3->SetFont(*m_Font);
 
 	if (tooltip != "")
 	{
@@ -986,28 +1175,32 @@ void albaGUI::Vector(int id, wxString label, double var[3], double min, double m
 }
 // double vector form 2
 //----------------------------------------------------------------------------
-void albaGUI::Vector(int id, wxString label, double var[3], double minx, double maxx, double miny, double maxy, double minz, double maxz, int decimal_digit, wxString tooltip, wxColour *bg_colour, GUI_WIDTH_MODE widthMode)
+void albaGUI::Vector(int id, albaString labelText, double var[3], double minx, double maxx, double miny, double maxy, double minz, double maxz, int decimal_digit, albaString tooltipText, albaColor *bgColor, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	wxColour bgColour;
+	wxColour *bg_colour = bgColor ? &(bgColour = albaToWxColour(*bgColor)) : NULL;
 	int w_id;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text1 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text1 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text1->SetValidator(albaGUIValidator(this, w_id, text1, var, minx, maxx, decimal_digit));
-	text1->SetFont(m_Font);
+	text1->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text2 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text2 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text2->SetValidator(albaGUIValidator(this, w_id, text2, &(var[1]), miny, maxy, decimal_digit));
-	text2->SetFont(m_Font);
+	text2->SetFont(*m_Font);
 
 	w_id = GetWidgetId(id);
-	wxTextCtrl  *text3 = new wxTextCtrl(this, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
+	wxTextCtrl  *text3 = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(EW, LH), m_EntryStyle);
 	text3->SetValidator(albaGUIValidator(this, w_id, text3, &(var[2]), minz, maxz, decimal_digit));
-	text3->SetFont(m_Font);
+	text3->SetFont(*m_Font);
 
 	if (tooltip != "")
 	{
@@ -1030,68 +1223,6 @@ void albaGUI::Vector(int id, wxString label, double var[3], double minx, double 
 	AddLine(sizer, widthMode);
 }
 
-//----------------------------------------------------------------------------
-void albaGUI::String(int id, wxString label, wxString* var, wxString tooltip, bool multiline, bool password, bool interactive, double customSizer, GUI_WIDTH_MODE widthMode)
-{
-	int lh = LH;
-	int fw = FW;
-	int lw = LW;
-	int dw = DW;
-
-	long e_style = m_EntryStyle;
-	if (multiline)
-	{
-		lh *= 5;
-		e_style |= wxTE_MULTILINE | wxTE_WORDWRAP;
-	}
-	if (password)
-		e_style |= wxTE_PASSWORD;
-
-	long labStyle = wxALIGN_RIGHT | wxST_NO_AUTORESIZE;
-
-	if (customSizer <1.0 && customSizer > 0.0)
-	{
-		lw = (fw * customSizer) - (2 * LM);
-		dw = (fw - lw) - LM;
-		fw *= customSizer;
-		labStyle = wxALIGN_LEFT | wxST_NO_AUTORESIZE;
-	}
-
-	if (label == "")
-	{
-		int w_id = GetWidgetId(id);
-		wxTextCtrl *text = NULL;
-
-		text = new wxTextCtrl(this, w_id, "", dp, wxSize(fw, lh), e_style);
-		text->SetValidator(albaGUIValidator(this, w_id, text, var,interactive,multiline));
-		text->SetFont(m_Font);
-
-		if (tooltip != "")
-			text->SetToolTip(tooltip);
-		AddLine(text, widthMode);
-	}
-	else
-	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(lw), lh), labStyle);
-		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
-
-		int w_id = GetWidgetId(id);
-		wxTextCtrl *text = NULL;
-		text = new wxTextCtrl(this, w_id, "", dp, wxSize(dw, lh), e_style);
-		text->SetValidator(albaGUIValidator(this, w_id, text, var, interactive,multiline));
-		text->SetFont(m_Font);
-
-		if (tooltip != "")
-			text->SetToolTip(tooltip);
-
-		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
-		sizer->Add(lab, 0, wxRIGHT, LM);
-		sizer->Add(text, 0, wxRIGHT, HM);
-		AddLine(sizer, widthMode);
-	}
-}
 //----------------------------------------------------------------------------
 void albaGUI::ReadOnlyString(int id, albaString label, albaString *var, bool multiline, GUI_WIDTH_MODE widthMode)
 {
@@ -1133,9 +1264,9 @@ void albaGUI::String(int id, albaString label, albaString *var, albaString toolt
 	{
 		int w_id = GetWidgetId(id);
 		wxTextCtrl  *text = NULL;
-		text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(FW, DW / 2), lh), e_style);
+		text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(FW, DW / 2), lh), e_style);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, interactive, multiline));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
@@ -1146,16 +1277,16 @@ void albaGUI::String(int id, albaString label, albaString *var, albaString toolt
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), lh), labStyle);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), lh), labStyle);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		int w_id = GetWidgetId(id);
 		wxTextCtrl  *text = NULL;
-		text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(dw, DW / 2), lh), e_style);
+		text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(dw, DW / 2), lh), e_style);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var,interactive,multiline));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
@@ -1187,9 +1318,9 @@ void albaGUI::Integer(int id,albaString label,int* var,int min, int max, albaStr
 	if (label.IsEmpty())
 	{
 		w_id = GetWidgetId(id);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(fw, EW), LH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(fw, EW), LH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
@@ -1198,15 +1329,15 @@ void albaGUI::Integer(int id,albaString label,int* var,int min, int max, albaStr
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, labelAlwaysEnable ? -1 : GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
+		wxStaticText *lab = new wxStaticText(m_Widget, labelAlwaysEnable ? -1 : GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id = GetWidgetId(id);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(dw, EW), LH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(dw, EW), LH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
 
@@ -1237,9 +1368,9 @@ void albaGUI::Float(int id, albaString label, float* var, float min, float max, 
 	if (label.IsEmpty())
 	{
 		w_id = GetWidgetId(id);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(fw, EW), LH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(fw, EW), LH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max, decimal_digit));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 
 		if (!tooltip.IsEmpty()) text->SetToolTip(tooltip.GetCStr());
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
@@ -1248,15 +1379,15 @@ void albaGUI::Float(int id, albaString label, float* var, float min, float max, 
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id = GetWidgetId(id);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(dw, EW), LH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(dw, EW), LH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max, decimal_digit));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
@@ -1288,9 +1419,9 @@ void albaGUI::Double(int id, albaString label, double* var, double min, double m
 	if (label.IsEmpty())
 	{
 		w_id = GetWidgetId(id);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(lw, EW), LH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(lw, EW), LH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max, decimal_digit));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 		text->SetForegroundColour(textColor);
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
@@ -1300,16 +1431,16 @@ void albaGUI::Double(int id, albaString label, double* var, double min, double m
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, labelAlwaysEnable ? -1 : GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
+		wxStaticText *lab = new wxStaticText(m_Widget, labelAlwaysEnable ? -1 : GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), LH), labStyle);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 		lab->SetForegroundColour(textColor);
-		lab->SetFont(m_Font);
+		lab->SetFont(*m_Font);
 		
 		w_id = GetWidgetId(id);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(DataWidth(dw, EW), LH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DataWidth(dw, EW), LH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max, decimal_digit));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 		text->SetForegroundColour(textColor);
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
@@ -1330,28 +1461,28 @@ void albaGUI::Bool(int id, albaString label, int* var, int flag, albaString tool
 	if (flag != 0) // text on left
 	{
 		w_id = GetWidgetId(id);
-		wxCheckBox *check = new wxCheckBox(this, w_id, label.GetCStr(), dp, wxSize(-1, BH), 0);
+		wxCheckBox *check = new wxCheckBox(m_Widget, w_id, label.GetCStr(), dp, wxSize(-1, BH), 0);
 		check->SetValidator(albaGUIValidator(this, w_id, check, var));
-		check->SetFont(m_Font);
+		check->SetFont(*m_Font);
 		if (m_UseBackgroundColor)
-			check->SetBackgroundColour(m_BackgroundColor);
+			check->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 		if (!tooltip.IsEmpty())
 			check->SetToolTip(tooltip.GetCStr());
 		AddLine(check, widthMode);
 	}
 	else      // text on right
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id = GetWidgetId(id);
-		wxCheckBox *check = new wxCheckBox(this, w_id, "", dp, wxSize(DataWidth(DW, -1), LH), m_EntryStyle);
+		wxCheckBox *check = new wxCheckBox(m_Widget, w_id, "", dp, wxSize(DataWidth(DW, -1), LH), m_EntryStyle);
 		check->SetValidator(albaGUIValidator(this, w_id, check, var));
-		check->SetFont(m_Font);
+		check->SetFont(*m_Font);
 		if (m_UseBackgroundColor)
-			check->SetBackgroundColour(m_BackgroundColor);
+			check->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 		if (!tooltip.IsEmpty())
 			check->SetToolTip(tooltip.GetCStr());
 
@@ -1363,8 +1494,10 @@ void albaGUI::Bool(int id, albaString label, int* var, int flag, albaString tool
 }
 
 //----------------------------------------------------------------------------
-albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int max, wxString tooltip, bool showText, GUI_WIDTH_MODE widthMode, bool stepButtons)
+albaGUISlider *albaGUI::Slider(int id, albaString labelText, int* var, int min, int max, albaString tooltipText, bool showText, GUI_WIDTH_MODE widthMode, bool stepButtons)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
 	wxTextCtrl   *text = NULL;
 	wxSlider     *sli = NULL;
 	wxStaticText *lab = NULL;
@@ -1376,13 +1509,13 @@ albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int ma
 		int text_w = EW*0.8;
 		int slider_w = DataWidth(FW - text_w, DW - text_w);
 		w_id_text = GetWidgetId(id);
-		text = new wxTextCtrl(this, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
-		text->SetFont(m_Font);
+		text = new wxTextCtrl(m_Widget, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
+		text->SetFont(*m_Font);
 
 		w_id_sli = GetWidgetId(id);
-		sli = new wxSlider(this, w_id_sli, min, min, max, dp, wxSize(slider_w, LH));
+		sli = new wxSlider(m_Widget, w_id_sli, min, min, max, dp, wxSize(slider_w, LH));
 		if (m_UseBackgroundColor)
-			sli->SetBackgroundColour(m_BackgroundColor);
+			sli->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 		sizer->Add(text, 0);
@@ -1393,19 +1526,19 @@ albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int ma
 	{
 		int text_w = EW*0.8;
 		int slider_w = DataWidth(DW - text_w, EW);
-		lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id_text = GetWidgetId(id);
-		text = new wxTextCtrl(this, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
-		text->SetFont(m_Font);
+		text = new wxTextCtrl(m_Widget, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
+		text->SetFont(*m_Font);
 
 		w_id_sli = GetWidgetId(id);
-		sli = new wxSlider(this, w_id_sli, min, min, max, dp, wxSize(slider_w, LH));
+		sli = new wxSlider(m_Widget, w_id_sli, min, min, max, dp, wxSize(slider_w, LH));
 		if (m_UseBackgroundColor)
-			sli->SetBackgroundColour(m_BackgroundColor);
+			sli->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 		sizer->Add(lab, 0, wxRIGHT, LM);
@@ -1418,13 +1551,13 @@ albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int ma
 		int text_w = EW*0.8;
 		int slider_w = FW;
 		w_id_text = GetWidgetId(id);
-		text = new wxTextCtrl(this, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
-		text->SetFont(m_Font);
+		text = new wxTextCtrl(m_Widget, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
+		text->SetFont(*m_Font);
 
 		w_id_sli = GetWidgetId(id);
-		sli = new wxSlider(this, w_id_sli, min, min, max, dp, wxSize(slider_w, LH));
+		sli = new wxSlider(m_Widget, w_id_sli, min, min, max, dp, wxSize(slider_w, LH));
 		if (m_UseBackgroundColor)
-			sli->SetBackgroundColour(m_BackgroundColor);
+			sli->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 		sizer->Add(text, 0);
@@ -1441,8 +1574,10 @@ albaGUISlider *albaGUI::Slider(int id, wxString label, int* var, int min, int ma
 	return slider;
 }
 //----------------------------------------------------------------------------
-albaGUIFloatSlider *albaGUI::FloatSlider(int id, wxString label, double *var, double min, double max, wxString tooltip, bool textBoxEnable, GUI_WIDTH_MODE widthMode, bool stepButtons)
+albaGUIFloatSlider *albaGUI::FloatSlider(int id, albaString labelText, double *var, double min, double max, albaString tooltipText, bool textBoxEnable, GUI_WIDTH_MODE widthMode, bool stepButtons)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
 	//<*> Si puo Chiamare Slider lo stesso 
 	//<*> verificare se le entry erano abilitate o no
 
@@ -1457,16 +1592,16 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, wxString label, double *var, do
 		int text_w = EW * 0.8;
 		int slider_w = DataWidth(FW - text_w, DW - text_w);
 		w_id_text = GetWidgetId(id);
-		text = new wxTextCtrl(this, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
-		text->SetFont(m_Font);
+		text = new wxTextCtrl(m_Widget, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
+		text->SetFont(*m_Font);
 		text->Enable(textBoxEnable);
 
 		w_id_sli = GetWidgetId(id);
-		sli = new albaGUIFloatSlider(this, w_id_sli, *var, min, max, dp, wxDefaultSize);
+		sli = new albaGUIFloatSlider(m_Widget, w_id_sli, *var, min, max);
 		if (m_UseBackgroundColor)
-			sli->SetBackgroundColour(m_BackgroundColor);
+			albaGUIWindow(sli)->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 		text->SetValidator(albaGUIValidator(this, w_id_text, text, var, sli, min, max));
-		sli->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
+		albaGUIWindow(sli)->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
 		sizer->Add(text, 0);
 		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons);
 	}
@@ -1474,22 +1609,22 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, wxString label, double *var, do
 	{
 		int text_w = EW * 0.8;
 		int slider_w = DataWidth(DW - text_w, EW);
-		lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id_text = GetWidgetId(id);
-		text = new wxTextCtrl(this, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
-		text->SetFont(m_Font);
+		text = new wxTextCtrl(m_Widget, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
+		text->SetFont(*m_Font);
 		text->Enable(textBoxEnable);
 		w_id_sli = GetWidgetId(id);
-		sli = new albaGUIFloatSlider(this, w_id_sli, *var, min, max, dp, wxDefaultSize);
+		sli = new albaGUIFloatSlider(m_Widget, w_id_sli, *var, min, max);
 		if (m_UseBackgroundColor)
-			sli->SetBackgroundColour(m_BackgroundColor);
+			albaGUIWindow(sli)->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 		text->SetValidator(albaGUIValidator(this, w_id_text, text, var, sli, min, max));
-		sli->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
+		albaGUIWindow(sli)->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
 		sizer->Add(lab, 0, wxRIGHT, LM);
 		sizer->Add(text, 0);
 		albaGUIAddSlider(this, id, sizer, sli, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, stepButtons);
@@ -1501,9 +1636,12 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, wxString label, double *var, do
 	return sli;
 }
 //----------------------------------------------------------------------------
-albaGUIFloatSlider *albaGUI::FloatSlider(int id, double *var, double min, double max, wxString minLab, wxString maxLab, wxString tooltip, bool textBoxEnable, GUI_WIDTH_MODE widthMode) //<*> Si puo Chiamare Slider lo stesso 
+albaGUIFloatSlider *albaGUI::FloatSlider(int id, double *var, double min, double max, albaString minLabText, albaString maxLabText, albaString tooltipText, bool textBoxEnable, GUI_WIDTH_MODE widthMode) //<*> Si puo Chiamare Slider lo stesso 
 //----------------------------------------------------------------------------                                            //<*> verificare se le entry erano abilitate o no
 {
+	wxString minLab = minLabText.GetCStr();
+	wxString maxLab = maxLabText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
 	wxTextCtrl     *text = NULL;
 	albaGUIFloatSlider *sli = NULL;
 	wxStaticText   *minText = NULL;
@@ -1513,31 +1651,31 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, double *var, double min, double
 
 	int text_w = 0.1;
 	int slider_w = FW - EW * 2;
-	minText = new wxStaticText(this, GetWidgetId(id), minLab, dp, wxSize(EW, LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	minText = new wxStaticText(m_Widget, GetWidgetId(id), minLab, dp, wxSize(EW, LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		minText->SetBackgroundColour(m_BackgroundColor);
-	minText->SetFont(m_Font);
+		minText->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	minText->SetFont(*m_Font);
 
-	maxText = new wxStaticText(this, GetWidgetId(id), maxLab, dp, wxSize(EW, LH), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+	maxText = new wxStaticText(m_Widget, GetWidgetId(id), maxLab, dp, wxSize(EW, LH), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		maxText->SetBackgroundColour(m_BackgroundColor);
-	maxText->SetFont(m_Font);
+		maxText->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	maxText->SetFont(*m_Font);
 
 	w_id_sli = GetWidgetId(id);
-	sli = new albaGUIFloatSlider(this, w_id_sli, *var, min, max, dp, wxDefaultSize);
+	sli = new albaGUIFloatSlider(m_Widget, w_id_sli, *var, min, max);
 	if (m_UseBackgroundColor)
-		sli->SetBackgroundColour(m_BackgroundColor);
+		albaGUIWindow(sli)->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 
 	int w_id_text = GetWidgetId(id);
-	text = new wxTextCtrl(this, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
-	text->SetFont(m_Font);
+	text = new wxTextCtrl(m_Widget, w_id_text, "", dp, wxSize(text_w, LH), m_EntryStyle);
+	text->SetFont(*m_Font);
 	text->Enable(textBoxEnable);
 
 	text->SetValidator(albaGUIValidator(this, w_id_text, text, var, sli, min, max));
-	sli->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
+	albaGUIWindow(sli)->SetValidator(albaGUIValidator(this, w_id_sli, sli, var, text));
 
 	sizer->Add(minText, 0, wxRIGHT, LM);
-	sizer->Add(sli, 0, 0, LM);
+	sizer->Add(albaGUIWindow(sli), 0, 0, LM);
 	sizer->Add(maxText, 0);
 
 	AddLine(sizer, widthMode);
@@ -1546,8 +1684,11 @@ albaGUIFloatSlider *albaGUI::FloatSlider(int id, double *var, double min, double
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::Radio(int id, wxString label, int* var, int numchoices, const albaString choices[], int dim, wxString tooltip, int style, GUI_WIDTH_MODE widthMode)
+void albaGUI::Radio(int id, albaString labelText, int* var, int numchoices, const albaString choices[], int dim, albaString tooltipText, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	int style = wxRA_SPECIFY_COLS;
 	wxArrayString wxChoices;
 	for (int i = 0; i < numchoices; i++)
 		wxChoices.Add(choices[i].GetCStr());
@@ -1565,12 +1706,12 @@ void albaGUI::Radio(int id, wxString label, int* var, int numchoices, const alba
 	{
 		wxBoxSizer *sizer = NULL;
 		sizer = new wxBoxSizer(wxHORIZONTAL);
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), -1), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-		if (m_UseBackgroundColor) lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), -1), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		if (m_UseBackgroundColor) lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id = GetWidgetId(id);
-		radio = new wxRadioBox(this, w_id, "", dp, wxSize(DW, -1), wxChoices, dim, style | wxBORDER_NONE | wxTAB_TRAVERSAL);
+		radio = new wxRadioBox(m_Widget, w_id, "", dp, wxSize(DW, -1), wxChoices, dim, style | wxBORDER_NONE | wxTAB_TRAVERSAL);
 	
 		sizer->Add(lab, 0, wxRIGHT, LM);
 		sizer->Add(radio, 0, wxRIGHT, HM);
@@ -1579,28 +1720,30 @@ void albaGUI::Radio(int id, wxString label, int* var, int numchoices, const alba
 	else
 	{
 		w_id = GetWidgetId(id);
-		radio = new wxRadioBox(this, w_id, "", dp, wxSize(FW, -1), wxChoices, dim, style | m_EntryStyle | wxTAB_TRAVERSAL);
+		radio = new wxRadioBox(m_Widget, w_id, "", dp, wxSize(FW, -1), wxChoices, dim, style | m_EntryStyle | wxTAB_TRAVERSAL);
 		AddLine(radio, widthMode, wxRIGHT, HM);
 	}
 
 	if (m_UseBackgroundColor)
-		radio->SetBackgroundColour(m_BackgroundColor);
+		radio->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
 	radio->SetValidator(albaGUIValidator(this, w_id, radio, var));
-	radio->SetFont(m_Font);
+	radio->SetFont(*m_Font);
 	if (tooltip != "")
 		radio->SetToolTip(tooltip);
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::RadioButton(int id, wxString label, int selected, wxString tooltip /*= ""*/)
+void albaGUI::RadioButton(int id, albaString labelText, int selected, albaString tooltipText /*= ""*/)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
 	wxRadioButton *radioButton = NULL;
 	int w_id = GetWidgetId(id);
-	radioButton = new wxRadioButton(this, w_id, label);
+	radioButton = new wxRadioButton(m_Widget, w_id, label);
 
 	radioButton->SetValue(selected);
 	
-	this->Add(radioButton);
+	AddWindow(radioButton, 0, wxEXPAND, 0);
  	if (tooltip != "")
  		radioButton->SetToolTip(tooltip);
 }
@@ -1631,22 +1774,22 @@ albaGUIComboBox *albaGUI::Combo(int id, albaString label, int* var, int numchoic
 
 	if (!label.IsEmpty())
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), -1), labStyle);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(lw), -1), labStyle);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id = GetWidgetId(id);
-		combo = new wxComboBox(this, w_id, "", dp, wxSize(DataWidth(dw, DW / 2), -1), wxChoices, wxCB_READONLY);
-		combo->SetFont(m_Font);
+		combo = new wxComboBox(m_Widget, w_id, "", dp, wxSize(DataWidth(dw, DW / 2), -1), wxChoices, wxCB_READONLY);
+		combo->SetFont(*m_Font);
 		sizer->Add(lab, 0, wxRIGHT, LM);
 		sizer->Add(combo, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, wxRIGHT, HM);
 	}
 	else
 	{
 		w_id = GetWidgetId(id);
-		combo = new wxComboBox(this, w_id, "", dp, wxSize(DataWidth(fw, DW / 2), -1), wxChoices, wxCB_READONLY);
-		combo->SetFont(m_Font);
+		combo = new wxComboBox(m_Widget, w_id, "", dp, wxSize(DataWidth(fw, DW / 2), -1), wxChoices, wxCB_READONLY);
+		combo->SetFont(*m_Font);
 		sizer->Add(combo, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, wxRIGHT, HM);
 	}
 
@@ -1665,10 +1808,10 @@ void albaGUI::FileOpen(int id, albaString label, albaString* var, const albaStri
 {
 	int text_w = EW + HM + EW;
 	int butt_w;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 	int w_id = GetWidgetId(id);
 	if (label.IsEmpty())
 	{
@@ -1678,11 +1821,11 @@ void albaGUI::FileOpen(int id, albaString label, albaString* var, const albaStri
 	{
 		butt_w = EW;
 	}
-	albaGUIButton  *butt = new albaGUIButton(this, w_id, "Open", dp, wxSize(butt_w, BH));
-	wxTextCtrl *text = new wxTextCtrl(this, GetWidgetId(id), "", dp, wxSize(text_w, BH), wxTE_READONLY | m_EntryStyle);
-	text->SetFont(m_Font);
+	albaGUIButton  *butt = new albaGUIButton(m_Widget, w_id, "Open", dp, wxSize(butt_w, BH));
+	wxTextCtrl *text = new wxTextCtrl(m_Widget, GetWidgetId(id), "", dp, wxSize(text_w, BH), wxTE_READONLY | m_EntryStyle);
+	text->SetFont(*m_Font);
 	butt->SetValidator(albaGUIValidator(this, w_id, butt, var, text, true, wildcard));
-	butt->SetFont(m_Font);
+	butt->SetFont(*m_Font);
 
 	if (!tooltip.IsEmpty())
 	{
@@ -1705,10 +1848,10 @@ void albaGUI::DirOpen(int id, albaString label, albaString *var, albaString tool
 {
 	int text_w = EW + HM + EW;
 	int butt_w;
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 	int w_id = GetWidgetId(id);
 	if (label.IsEmpty())
 	{
@@ -1718,11 +1861,11 @@ void albaGUI::DirOpen(int id, albaString label, albaString *var, albaString tool
 	{
 		butt_w = EW;
 	}
-	albaGUIButton    *butt = new albaGUIButton(this, w_id, "Browse", dp, wxSize(butt_w, BH));
-	wxTextCtrl   *text = new wxTextCtrl(this, GetWidgetId(id), "", dp, wxSize(text_w, BH), wxTE_READONLY | m_EntryStyle);
-	text->SetFont(m_Font);
+	albaGUIButton    *butt = new albaGUIButton(m_Widget, w_id, "Browse", dp, wxSize(butt_w, BH));
+	wxTextCtrl   *text = new wxTextCtrl(m_Widget, GetWidgetId(id), "", dp, wxSize(text_w, BH), wxTE_READONLY | m_EntryStyle);
+	text->SetFont(*m_Font);
 	butt->SetValidator(albaGUIValidator(this, w_id, butt, var, text));
-	butt->SetFont(m_Font);
+	butt->SetFont(*m_Font);
 	if (!tooltip.IsEmpty())
 	{
 		text->SetToolTip(tooltip.GetCStr());
@@ -1743,10 +1886,10 @@ void albaGUI::FileSave(int id, albaString label, albaString* var, const albaStri
 	int text_w = EW + HM + EW;
 	int butt_w;
 
-	wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 	int w_id = GetWidgetId(id);
 	if (label.IsEmpty())
 	{
@@ -1756,11 +1899,11 @@ void albaGUI::FileSave(int id, albaString label, albaString* var, const albaStri
 	{
 		butt_w = EW;
 	}
-	albaGUIButton *butt = new albaGUIButton(this, w_id, "save", dp, wxSize(butt_w, BH));
-	wxTextCtrl *text = new wxTextCtrl(this, GetWidgetId(id), "", dp, wxSize(text_w, BH), wxTE_READONLY | m_EntryStyle);
-	text->SetFont(m_Font);
+	albaGUIButton *butt = new albaGUIButton(m_Widget, w_id, "save", dp, wxSize(butt_w, BH));
+	wxTextCtrl *text = new wxTextCtrl(m_Widget, GetWidgetId(id), "", dp, wxSize(text_w, BH), wxTE_READONLY | m_EntryStyle);
+	text->SetFont(*m_Font);
 	butt->SetValidator(albaGUIValidator(this, w_id, butt, var, text, false, wildcard));
-	butt->SetFont(m_Font);
+	butt->SetFont(*m_Font);
 
 	if (!tooltip.IsEmpty())
 	{
@@ -1781,20 +1924,22 @@ void albaGUI::FileSave(int id, albaString label, albaString* var, const albaStri
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::Color(int id, wxString label, albaColor* var, wxString tooltip, GUI_WIDTH_MODE widthMode)
+void albaGUI::Color(int id, albaString labelText, albaColor* var, albaString tooltipText, GUI_WIDTH_MODE widthMode)
 {
-	wxStaticText	*lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
+	wxStaticText	*lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 
-	wxTextCtrl		*text = new wxTextCtrl(this, GetWidgetId(id), "", dp, wxSize(EW, LH), wxTE_READONLY | m_EntryStyle);
-	text->SetFont(m_Font);
+	wxTextCtrl		*text = new wxTextCtrl(m_Widget, GetWidgetId(id), "", dp, wxSize(EW, LH), wxTE_READONLY | m_EntryStyle);
+	text->SetFont(*m_Font);
 
 	int w_id = GetWidgetId(id);
-	albaGUIButton *butt = new albaGUIButton(this, w_id, "...", dp, wxSize(BH, BH));
+	albaGUIButton *butt = new albaGUIButton(m_Widget, w_id, "...", dp, wxSize(BH, BH));
 	butt->SetValidator(albaGUIValidator(this, w_id, butt, var, text));
-	butt->SetFont(m_Font);
+	butt->SetFont(*m_Font);
 	if (tooltip != "")
 		butt->SetToolTip(tooltip);
 
@@ -1806,14 +1951,15 @@ void albaGUI::Color(int id, wxString label, albaColor* var, wxString tooltip, GU
 }
 
 //----------------------------------------------------------------------------
-albaGUILutSwatch *albaGUI::Lut(int id, wxString label, vtkLookupTable *lut, GUI_WIDTH_MODE widthMode)
+albaGUILutSwatch *albaGUI::Lut(int id, albaString labelText, vtkLookupTable *lut, GUI_WIDTH_MODE widthMode)
 {
-	wxStaticText	*lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxString label = labelText.GetCStr();
+	wxStaticText	*lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 	if (m_UseBackgroundColor)
-		lab->SetBackgroundColour(m_BackgroundColor);
-	lab->SetFont(m_Font);
+		lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+	lab->SetFont(*m_Font);
 
-	albaGUILutSwatch *luts = new albaGUILutSwatch(this, GetWidgetId(id), dp, wxSize(DW, 18), wxTAB_TRAVERSAL | wxSIMPLE_BORDER);
+	albaGUILutSwatch *luts = new albaGUILutSwatch(m_Widget, GetWidgetId(id), dp, wxSize(DW, 18), wxTAB_TRAVERSAL | wxSIMPLE_BORDER);
 	luts->SetLut(lut);
 	luts->SetEditable(true);
 	luts->SetListener(this);
@@ -1832,13 +1978,13 @@ void albaGUI::TwoButtons(int firstID, int secondID, const char* label1, const ch
 	int w_idFirst = GetWidgetId(firstID);
 	int w_idSecond = GetWidgetId(secondID);
 
-	albaGUIButton *b1 = new albaGUIButton(this, w_idFirst, label1, dp, wxSize(w, BH));
+	albaGUIButton *b1 = new albaGUIButton(m_Widget, w_idFirst, label1, dp, wxSize(w, BH));
 	b1->SetValidator(albaGUIValidator(this, w_idFirst, b1));
-	b1->SetFont(m_Font);
+	b1->SetFont(*m_Font);
 
-	albaGUIButton *b2 = new albaGUIButton(this, w_idSecond, label2, dp, wxSize(w, BH));
+	albaGUIButton *b2 = new albaGUIButton(m_Widget, w_idSecond, label2, dp, wxSize(w, BH));
 	b2->SetValidator(albaGUIValidator(this, w_idSecond, b2));
-	b2->SetFont(m_Font);
+	b2->SetFont(*m_Font);
 
 	int proportion = widthMode == GUI_EXPAND_WIDTH ? 1 : 0;
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
@@ -1858,9 +2004,9 @@ void albaGUI::DoubleUpDown(int labelID, int firstID, int secondID, albaString la
 	if (label.IsEmpty())
 	{
 		w_id = GetWidgetId(labelID);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(FW - (2 * btnW) - HM, BH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(FW - (2 * btnW) - HM, BH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max, decimal_digit));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
 
@@ -1868,15 +2014,15 @@ void albaGUI::DoubleUpDown(int labelID, int firstID, int secondID, albaString la
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, labelAlwaysEnable ? -1 : GetWidgetId(labelID), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(m_Widget, labelAlwaysEnable ? -1 : GetWidgetId(labelID), label.GetCStr(), dp, wxSize(LabelWidth(LW), BH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 
 		w_id = GetWidgetId(labelID);
-		wxTextCtrl  *text = new wxTextCtrl(this, w_id, "", dp, wxSize(DW - (2 * btnW) - HM, BH), m_EntryStyle);
+		wxTextCtrl  *text = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(DW - (2 * btnW) - HM, BH), m_EntryStyle);
 		text->SetValidator(albaGUIValidator(this, w_id, text, var, min, max, decimal_digit));
-		text->SetFont(m_Font);
+		text->SetFont(*m_Font);
 		if (!tooltip.IsEmpty())
 			text->SetToolTip(tooltip.GetCStr());
 
@@ -1886,14 +2032,14 @@ void albaGUI::DoubleUpDown(int labelID, int firstID, int secondID, albaString la
 
 	// Two Buttons
 	int w_idFirst = GetWidgetId(firstID);
-	albaGUIButton    *b1 = new albaGUIButton(this, w_idFirst, "-", dp, wxSize(btnW, BH));
+	albaGUIButton    *b1 = new albaGUIButton(m_Widget, w_idFirst, "-", dp, wxSize(btnW, BH));
 	b1->SetValidator(albaGUIValidator(this, w_idFirst, b1));
-	b1->SetFont(m_Font);
+	b1->SetFont(*m_Font);
 
 	int w_idSecond = GetWidgetId(secondID);
-	albaGUIButton    *b2 = new albaGUIButton(this, w_idSecond, "+", dp, wxSize(btnW, BH));
+	albaGUIButton    *b2 = new albaGUIButton(m_Widget, w_idSecond, "+", dp, wxSize(btnW, BH));
 	b2->SetValidator(albaGUIValidator(this, w_idSecond, b2));
-	b2->SetFont(m_Font);
+	b2->SetFont(*m_Font);
 	
 	sizer->Add(b1, 0, wxRIGHT, 0);
 	sizer->Add(b2, 0, wxRIGHT, 0);
@@ -1902,8 +2048,9 @@ void albaGUI::DoubleUpDown(int labelID, int firstID, int secondID, albaString la
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::ImageButton(int id, const char* label, wxBitmap bitmap, albaString tooltip)
+void albaGUI::ImageButton(int id, const char* label, const char *pictureId, albaString tooltip)
 {
+	wxBitmap bitmap = albaGetBitmap(pictureId);
 	int w_id = GetWidgetId(id);
 
 	int offset = 4;
@@ -1911,22 +2058,43 @@ void albaGUI::ImageButton(int id, const char* label, wxBitmap bitmap, albaString
 
 	albaGUIPicButton *btn = new albaGUIPicButton();
 
-	btn->Create(this, w_id, bitmap, wxDefaultPosition, size);
+	btn->Create(m_Widget, w_id, bitmap, wxDefaultPosition, size);
 	btn->SetBitmapLabel(bitmap);
-	btn->SetFont(m_Font);
+	btn->SetFont(*m_Font);
 	btn->Refresh();
 	btn->SetValidator(albaGUIValidator(this, w_id, btn));
 
 	if (!tooltip.IsEmpty())
 		btn->SetToolTip(tooltip.GetCStr());
 
-	wxStaticText *lab = new wxStaticText(this, w_id, label, dp, wxSize(DW, LH), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(m_Widget, w_id, label, dp, wxSize(DW, LH), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 	sizer->Add(btn, 0);
 	sizer->Add(lab, 0);
 	
-	Add(sizer, 0, wxALL | wxEXPAND, M);
+	AddSizer(sizer, 0, wxALL | wxEXPAND, M);
+}
+//----------------------------------------------------------------------------
+void albaGUI::PicButton(int id, const char *pictureId, albaString tooltip)
+{
+	int w_id = GetWidgetId(id);
+	albaGUIPicButton *btn = new albaGUIPicButton(m_Widget, pictureId, w_id, this);
+	if (!tooltip.IsEmpty())
+		btn->SetToolTip(tooltip.GetCStr());
+	CurrentSizer()->Add(btn, 0, wxEXPAND, 0);
+}
+//----------------------------------------------------------------------------
+void albaGUI::SetPicButtonPicture(int id, const char *pictureId)
+{
+	for (int i = MINID; i <= (*GetALBAWidgetId()); i++)
+	{
+		if (m_WidgetTableID[i - MINID] == id)
+		{
+			if (albaGUIPicButton *btn = dynamic_cast<albaGUIPicButton *>(m_Widget->FindWindow(i)))
+				btn->SetBitmap(pictureId, i);
+		}
+	}
 }
 
 //----------------------------------------------------------------------------
@@ -1936,15 +2104,15 @@ void albaGUI::ButtonAndHelp(int firstID, int secondID, const char* label1, albaS
 	int w_idFirst = GetWidgetId(firstID);
 	int w_idSecond = GetWidgetId(secondID);
 
-	albaGUIButton *b1 = new albaGUIButton(this, w_idFirst, label1, dp, wxSize(w, BH));
+	albaGUIButton *b1 = new albaGUIButton(m_Widget, w_idFirst, label1, dp, wxSize(w, BH));
 	b1->SetValidator(albaGUIValidator(this, w_idFirst, b1));
-	b1->SetFont(m_Font);
+	b1->SetFont(*m_Font);
 	if (!tooltip.IsEmpty())
 		b1->SetToolTip(tooltip.GetCStr());
 
-	albaGUIPicButton *b2 = new albaGUIPicButton(this, "BUTTON_HELP", secondID, this, 4);
+	albaGUIPicButton *b2 = new albaGUIPicButton(m_Widget, "BUTTON_HELP", secondID, this, 4);
 	b2->SetValidator(albaGUIValidator(this, w_idSecond, b2));
-	b2->SetFont(m_Font);
+	b2->SetFont(*m_Font);
 
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 	sizer->Add(b1, widthMode == GUI_EXPAND_WIDTH ? 1 : 0);
@@ -1959,9 +2127,9 @@ void albaGUI::MultipleButtons(int numButtons, int numColumns, std::vector<int> &
 	for (int i = 0; i < ids.size(); i++)
 	{
 		w_ids.push_back(GetWidgetId(ids[i]));
-		button_list.push_back(new albaGUIButton(this, w_ids[i], labels[i], dp, wxSize(DataWidth(FW / numColumns, -1), BH)));
+		button_list.push_back(new albaGUIButton(m_Widget, w_ids[i], labels[i], dp, wxSize(DataWidth(FW / numColumns, -1), BH)));
 		button_list[i]->SetValidator(albaGUIValidator(this, w_ids[i], button_list[i]));
-		button_list[i]->SetFont(m_Font);
+		button_list[i]->SetFont(*m_Font);
 	}
 
 	int rows = numButtons / numColumns;
@@ -1988,9 +2156,9 @@ void albaGUI::MultipleImageButtons(int numButtons, int numColumns, std::vector<i
 		albaGUIPicButton *btn = new albaGUIPicButton();
 		wxBitmap bitmap = albaGetBitmap(images[i]);
 
-		btn->Create(this, w_ids[i], bitmap, wxDefaultPosition, wxSize(DataWidth(FW / numColumns, -1), bitmap.GetHeight()));
+		btn->Create(m_Widget, w_ids[i], bitmap, wxDefaultPosition, wxSize(DataWidth(FW / numColumns, -1), bitmap.GetHeight()));
 		btn->SetBitmapLabel(bitmap);
-		btn->SetFont(m_Font);
+		btn->SetFont(*m_Font);
 		btn->Refresh();
 		btn->SetValidator(albaGUIValidator(this, w_ids[i], btn));
 
@@ -2017,18 +2185,18 @@ void albaGUI::MultipleImageButtons(int numButtons, int numColumns, std::vector<i
 //----------------------------------------------------------------------------
 void albaGUI::OkCancel()
 {
-	albaGUIButton *b1 = new albaGUIButton(this, ID_GUI_OK, "Ok", dp, wxSize(FW / 2, BH));
+	albaGUIButton *b1 = new albaGUIButton(m_Widget, ID_GUI_OK, "Ok", dp, wxSize(FW / 2, BH));
 	b1->SetValidator(albaGUIValidator(this, ID_GUI_OK, b1));
-	b1->SetFont(m_Font);
+	b1->SetFont(*m_Font);
 
-	albaGUIButton *b2 = new albaGUIButton(this, ID_GUI_CANCEL, "Cancel", dp, wxSize(FW / 2, BH));
+	albaGUIButton *b2 = new albaGUIButton(m_Widget, ID_GUI_CANCEL, "Cancel", dp, wxSize(FW / 2, BH));
 	b2->SetValidator(albaGUIValidator(this, ID_GUI_CANCEL, b2));
-	b2->SetFont(m_Font);
+	b2->SetFont(*m_Font);
 
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 	sizer->Add(b1, 0);
 	sizer->Add(b2, 0);
-	Add(sizer, 0, wxALL, M);
+	AddSizer(sizer, 0, wxALL, M);
 }
 
 //----------------------------------------------------------------------------
@@ -2038,9 +2206,9 @@ albaGUIListBox *albaGUI::ListBox(int id, albaString label, int height, albaStrin
 		width = (label == "") ? FW : DW;
 
 	int w_id = GetWidgetId(id);
-	wxListBox *lb = new wxListBox(this, w_id, dp, wxSize(width, height), 0, NULL, (horizontalScroll ? wxLB_HSCROLL : 0) | m_EntryStyle);  
+	wxListBox *lb = new wxListBox(m_Widget, w_id, dp, wxSize(width, height), 0, NULL, (horizontalScroll ? wxLB_HSCROLL : 0) | m_EntryStyle);  
 	lb->SetValidator(albaGUIValidator(this, w_id, lb));
-	lb->SetFont(m_Font);
+	lb->SetFont(*m_Font);
 	if (tooltip != "") lb->SetToolTip(tooltip.GetCStr());
 
 	if (label == "")
@@ -2049,10 +2217,10 @@ albaGUIListBox *albaGUI::ListBox(int id, albaString label, int height, albaStrin
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label.GetCStr(), dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 		if (tooltip != "")
 			lab->SetToolTip(tooltip.GetCStr());
 
@@ -2071,8 +2239,8 @@ albaGUITable *albaGUI::Table(int id, int numColumns, const albaString columns[],
 {
 	int w_id = GetWidgetId(id);
 	albaGUITable *table = new albaGUITable(this, w_id, numColumns, columns, height);
-	wxWindow *widget = FindWindowById(w_id, this);
-	widget->SetFont(m_Font);
+	wxWindow *widget = wxWindow::FindWindowById(w_id, m_Widget);
+	widget->SetFont(*m_Font);
 	if (m_RowSizer)
 		m_RowSizer->Add(widget, 1, wxALL | wxEXPAND, M);
 	else
@@ -2080,57 +2248,12 @@ albaGUITable *albaGUI::Table(int id, int numColumns, const albaString columns[],
 	m_Tables.push_back(table);
 	return table;
 }
-//----------------------------------------------------------------------------
-wxGrid *albaGUI::Grid(int id, wxString label, int height, int row, int cols, wxString tooltip, GUI_WIDTH_MODE widthMode)
-{
-	//<*> le griglie mettono le scrollbar alla vfc
-	//    inoltre ListBox,CheckListBoz e Grid possono avere le scrollbar  
-	//    che stanno male quando anche il GuiHolder ha la scrollbar
-
-	int width = (label == "") ? FW : DW;
-	wxGrid *grid = new wxGrid(this, GetWidgetId(id), dp, wxSize(width, height));
-	grid->CreateGrid(row, cols);
-	grid->SetFont(m_Font);
-	if (tooltip != "")
-		grid->SetToolTip(tooltip);
-
-	grid->EnableEditing(false);
-	grid->SetColLabelSize(LH);
-	grid->SetRowLabelSize(wxVERTICAL);
-	grid->SetColLabelSize(LW);
-	grid->SetColSize(0, EW);
-	grid->SetColSize(1, EW);
-
-	grid->SetColLabelValue(0, "");
-	grid->SetColLabelValue(1, "");
-	grid->SetRowLabelValue(0, "");
-	grid->SetRowLabelValue(1, "");
-
-	if (label == "")
-	{
-		AddLine(grid, widthMode);
-	}
-	else
-	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
-		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
-		if (tooltip != "")
-			lab->SetToolTip(tooltip);
-
-		wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
-		sizer->Add(lab, 0, wxRIGHT, LM);
-		sizer->Add(grid, 0, wxRIGHT, HM);
-		AddLine(sizer, widthMode);
-	}
-
-	return grid;
-}
 
 //----------------------------------------------------------------------------
-albaGUICheckListBox* albaGUI::CheckList(int id, wxString label, int height, wxString tooltip, GUI_WIDTH_MODE widthMode)
+albaGUICheckListBox* albaGUI::CheckList(int id, albaString labelText, int height, albaString tooltipText, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
 	int width = (label == "") ? FW : DW;
 	albaGUICheckListBox *checkList = new albaGUICheckListBox(this, GetWidgetId(id), width, height);
 	m_CheckListBoxes.push_back(checkList);
@@ -2144,10 +2267,10 @@ albaGUICheckListBox* albaGUI::CheckList(int id, wxString label, int height, wxSt
 	}
 	else
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 		if (tooltip != "")
 			lab->SetToolTip(tooltip);
 
@@ -2161,8 +2284,10 @@ albaGUICheckListBox* albaGUI::CheckList(int id, wxString label, int height, wxSt
 }
 
 //----------------------------------------------------------------------------
-void albaGUI::VectorN(int id, wxString label, double *var, int num_elem, double min, double max, int decimal_digit, wxString tooltip, GUI_WIDTH_MODE widthMode)
+void albaGUI::VectorN(int id, albaString labelText, double *var, int num_elem, double min, double max, int decimal_digit, albaString tooltipText, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
 	// if the label is empty the available space for widget is FW (full width)
 	// if label is non empty the available space for widget is DW = FW-LW (full width minus label width) 
 	int space = (label == "") ? FW : DW;
@@ -2174,17 +2299,17 @@ void albaGUI::VectorN(int id, wxString label, double *var, int num_elem, double 
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 	if (label != "")
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 		sizer->Add(lab, 0, wxRIGHT, LM);
 	}
 	for (int i = 0; i < num_elem; i++)
 	{
 		int w_id = GetWidgetId(id);
-		wxTextCtrl *tex = new wxTextCtrl(this, w_id, "", dp, wxSize(w, LH), m_EntryStyle);
-		tex->SetFont(m_Font);
+		wxTextCtrl *tex = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(w, LH), m_EntryStyle);
+		tex->SetFont(*m_Font);
 		tex->SetValidator(albaGUIValidator(this, w_id, tex, &var[i], min, max, decimal_digit));
 		if (tooltip != "")
 			tex->SetToolTip(tooltip);
@@ -2193,8 +2318,10 @@ void albaGUI::VectorN(int id, wxString label, double *var, int num_elem, double 
 	AddLine(sizer, widthMode, wxEXPAND, M);
 }
 //----------------------------------------------------------------------------
-void albaGUI::VectorN(int id, wxString label, int *var, int num_elem, int min, int max, wxString tooltip, GUI_WIDTH_MODE widthMode)
+void albaGUI::VectorN(int id, albaString labelText, int *var, int num_elem, int min, int max, albaString tooltipText, GUI_WIDTH_MODE widthMode)
 {
+	wxString label = labelText.GetCStr();
+	wxString tooltip = tooltipText.GetCStr();
 	// if the label is empty the available space for widget is FW (full width)
 	// if label is non empty the available space for widget is DW = FW-LW (full width minus label width) 
 	int space = (label == "") ? FW : DW;
@@ -2206,18 +2333,18 @@ void albaGUI::VectorN(int id, wxString label, int *var, int num_elem, int min, i
 	wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
 	if (label != "")
 	{
-		wxStaticText *lab = new wxStaticText(this, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+		wxStaticText *lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 		if (m_UseBackgroundColor)
-			lab->SetBackgroundColour(m_BackgroundColor);
-		lab->SetFont(m_Font);
+			lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+		lab->SetFont(*m_Font);
 		sizer->Add(lab, 0, wxRIGHT, LM);
 	}
 
 	for (int i = 0; i < num_elem; i++)
 	{
 		int w_id = GetWidgetId(id);
-		wxTextCtrl *tex = new wxTextCtrl(this, w_id, "", dp, wxSize(w, LH), m_EntryStyle);
-		tex->SetFont(m_Font);
+		wxTextCtrl *tex = new wxTextCtrl(m_Widget, w_id, "", dp, wxSize(w, LH), m_EntryStyle);
+		tex->SetFont(*m_Font);
 		tex->SetValidator(albaGUIValidator(this, w_id, tex, &var[i], min, max));
 		if (tooltip != "")
 			tex->SetToolTip(tooltip);
@@ -2239,7 +2366,7 @@ albaGUIRollOut *albaGUI::RollOut(int id, albaString title, albaGUI *roll_gui, bo
 //----------------------------------------------------------------------------
 void albaGUI::DisableRecursive()
 {
-	DisableRecursive(this);
+	DisableRecursive(m_Widget);
 	Update();
 }
 
@@ -2255,46 +2382,18 @@ void albaGUI::DisableRecursive(wxWindow* parent)
 	}
 }
 
-//----------------------------------------------------------------------------
-void albaGUI::OnListBox (wxCommandEvent &event)
-//----------------------------------------------------------------------------
-{
-  wxListBox *lb = (wxListBox *)event.GetEventObject();
-  ((albaGUIValidator *)lb->GetValidator())->TransferFromWindow();
-  OnEvent(&albaEvent(this, event.GetId(),(long) event.GetInt()));
-}
-//----------------------------------------------------------------------------
-void albaGUI::OnListCtrl (wxCommandEvent &event)
-//----------------------------------------------------------------------------
-{
-	wxListCtrl *lb = (wxListCtrl *)event.GetEventObject();
-	((albaGUIValidator *)lb->GetValidator())->TransferFromWindow();
-	long index = ((wxListEvent *)&event)->GetIndex();
-	OnEvent(&albaEvent(this, event.GetId(),index));
-}
-//----------------------------------------------------------------------------
-void albaGUI::OnCheckListBox (wxCommandEvent &event)
-{
-  OnEvent(&albaEvent(this, event.GetId(),(long) event.GetInt()));
-}
-//----------------------------------------------------------------------------
-void albaGUI::OnRadioButton(wxCommandEvent &event)
-{
-	OnEvent(&albaEvent(this, event.GetId()));
-}
 
 //----------------------------------------------------------------------------
 void albaGUI::Reparent(wxWindow *parent)
 {
 	assert(parent);
-	wxWindow::Reparent(parent);
-	this->FitGui();
-	this->Update();
-	this->Show(true);
+	m_Widget->Reparent(parent);
+	FitGui();
+	Update();
+	Show(true);
 }
-
 //----------------------------------------------------------------------------
-void albaGUI::AddMenuItem(wxMenu *menu, int id, wxString label, char **icon/*=NULL*/)
+void albaAddMenuItem(wxMenu *menu, int id, const char *label, char **icon)
 {
 	int osVersion;
 	wxGetOsVersion(&osVersion);
@@ -2318,7 +2417,7 @@ void albaGUI::GetWidgetValue(long widget_id, WidgetDataType &widget_data)
 {
 	albaGUIValidator *validator = NULL;
 	wxWindow *widget = NULL;
-	widget = this->FindWindow(widget_id);
+	widget = m_Widget->FindWindow(widget_id);
 
 	if (widget == NULL)
 		return;
@@ -2334,7 +2433,7 @@ void albaGUI::SetWidgetValue(int id, WidgetDataType &widget_data)
 {
 	albaGUIValidator *validator = NULL;
 	wxWindow *widget = NULL;
-	widget = this->FindWindow(id);
+	widget = m_Widget->FindWindow(id);
 
 	if (widget == NULL)
 		return;
@@ -2373,12 +2472,12 @@ void albaGUI::BoolGrid(int numRows, int numColumns, std::vector<int> &ids, std::
   for(int i=0; i< ids.size(); i++)
   {
     w_ids.push_back(GetWidgetId(ids[i]));
-    check_list.push_back(new wxCheckBox(this, w_ids[i], "" ,dp, wxSize(FW/(numColumns+1),BH),m_EntryStyle ));
+    check_list.push_back(new wxCheckBox(m_Widget, w_ids[i], "" ,dp, wxSize(FW/(numColumns+1),BH),m_EntryStyle ));
     check_list[i]->SetValidator( albaGUIValidator(this,w_ids[i],check_list[i],&(var[i])));
-    check_list[i]->SetFont(m_Font);
+    check_list[i]->SetFont(*m_Font);
   }
 
-  wxStaticText* div = new wxStaticText(this, -1, "",dp, wxSize(-1, LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+  wxStaticText* div = new wxStaticText(m_Widget, -1, "",dp, wxSize(-1, LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
 
   wxFlexGridSizer *fgSizer=  new wxFlexGridSizer( numRows+1, numColumns+1, 1, 1 );
   
@@ -2387,7 +2486,7 @@ void albaGUI::BoolGrid(int numRows, int numColumns, std::vector<int> &ids, std::
   for (int i=0;i<labelsColumns.size();i++)
   {
     const char *a = labelsColumns[i];
-    wxStaticText* lab = new wxStaticText(this, -1, labelsColumns[i],dp, wxSize(FW/(numColumns+1),LH), wxALIGN_LEFT);
+    wxStaticText* lab = new wxStaticText(m_Widget, -1, labelsColumns[i],dp, wxSize(FW/(numColumns+1),LH), wxALIGN_LEFT);
     fgSizer->Add(lab);
   }
 
@@ -2401,11 +2500,11 @@ void albaGUI::BoolGrid(int numRows, int numColumns, std::vector<int> &ids, std::
     else//Add label of rows
     {
       const char *a = labelsRows[k];
-      wxStaticText* lab = new wxStaticText(this, -1, labelsRows[k],dp, wxSize(FW/(numColumns+1),LH), wxALIGN_LEFT);
+      wxStaticText* lab = new wxStaticText(m_Widget, -1, labelsRows[k],dp, wxSize(FW/(numColumns+1),LH), wxALIGN_LEFT);
       fgSizer->Add(lab);
       k++;
     }
   }
 
-  Add(fgSizer,0,wxALL, M);
+  AddSizer(fgSizer,0,wxALL, M);
 }

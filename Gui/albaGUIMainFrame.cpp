@@ -556,7 +556,7 @@ void albaGUIMainFrame::AddMenuItem(const char *path, int id, const char *label, 
 	if (checkItem)
 		menu->AppendCheckItem(id, label);
 	else
-		albaGUI::AddMenuItem(menu, id, label, icon);
+		albaAddMenuItem(menu, id, label, icon);
 }
 //----------------------------------------------------------------------------
 void albaGUIMainFrame::AddMenuSeparator(const char *path)

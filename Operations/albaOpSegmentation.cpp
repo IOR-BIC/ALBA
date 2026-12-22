@@ -1683,7 +1683,7 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 		default:
 			Superclass::OnEvent(e);
 	}
-	m_GuiDialog->SetFocusIgnoringChildren();
+	m_GuiDialog->SetFocus();
 }
 
 //----------------------------------------------------------------------------

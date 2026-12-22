@@ -20,6 +20,7 @@ PURPOSE. See the above copyright notice for more information.
 //----------------------------------------------------------------------------
 
 #include "albaGUIDialogProsthesisSelection.h"
+#include "albaGUIWXDecl.h"
 
 //----------------------------------------------------------------------------
 // Private classes of the dialog
@@ -333,7 +334,7 @@ void albaGUIDialogProsthesisSelectionWX::CreateDialog()
 
 		//////////////////////////////////////////////////////////////////////////
 
-		m_Gui->Fit();
+		albaGUIWindow(m_Gui)->Fit();
 
 		SetSize(430, 355);
 
@@ -412,7 +413,7 @@ void albaGUIDialogProsthesisSelectionWX::UpdateDialog()
 		}
 
 		m_MainBoxSizer->Fit(this);
-		m_Gui->Fit();
+		albaGUIWindow(m_Gui)->Fit();
 
 		m_OkBtn->Enable(m_CurrentProsthesis != NULL);
 

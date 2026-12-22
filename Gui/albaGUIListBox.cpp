@@ -16,6 +16,7 @@
 #include "albaDefines.h"
 
 #include "albaGUIListBox.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaGUIValidator.h"
 
@@ -25,7 +26,7 @@
 // The wx list of the gui with the given widget id
 static wxListBox *albaGUIGetListBox(albaGUI *gui, int widgetId)
 {
-	return (wxListBox *)wxWindow::FindWindowById(widgetId, gui);
+	return (wxListBox *)wxWindow::FindWindowById(widgetId, albaGUIWindow(gui));
 }
 
 //----------------------------------------------------------------------------

@@ -34,6 +34,7 @@
 #include "albaGUIPicButton.h"
 #include "albaGUIValidator.h"
 #include "albaGUIFloatSlider.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUISettingsTimeBar.h"
 #include "albaServiceLocator.h"
 #include "albaAbsLogicManager.h"
@@ -168,12 +169,12 @@ m_Timer(NULL, ID_TIMER)
   m_TimeBarEntry->SetValidator(albaGUIValidator(this,ID_ENTRY,m_TimeBarEntry,&m_Time,m_TimeMin,m_TimeMax));
 
   m_TimeBarSlider = new albaGUIFloatSlider(this,ID_SLIDER,m_Time,m_TimeMin,m_TimeMax);
-  m_TimeBarSlider->SetValidator( albaGUIValidator(this,ID_SLIDER,m_TimeBarSlider,&m_Time,m_TimeBarEntry) );
+  albaGUIWindow(m_TimeBarSlider)->SetValidator( albaGUIValidator(this,ID_SLIDER,m_TimeBarSlider,&m_Time,m_TimeBarEntry) );
   m_TimeBarSlider->SetNumberOfSteps(m_NumberOfIntervals);
   
   TransferDataToWindow();
   m_Sizer->Add(labTimeMin,0,wxALIGN_CENTER);
-  m_Sizer->Add(m_TimeBarSlider ,1,wxEXPAND);
+  m_Sizer->Add(albaGUIWindow(m_TimeBarSlider) ,1,wxEXPAND);
   m_Sizer->Add(labTimeMax,0,wxALIGN_CENTER);
   m_Sizer->Add(lab1,0,wxALIGN_CENTER);
   m_Sizer->Add(m_TimeBarEntry,0,wxALIGN_CENTER);
@@ -404,7 +405,7 @@ void albaGUITimeBarWX::SetBounds(double min, double max)
   }
 
   m_TimeBarSlider->SetRange(min,max,m_Time);
-  m_TimeBarSlider->Refresh();
+  m_TimeBarSlider->Update();
 
   m_TimeBarEntry->SetValidator(albaGUIValidator(this,ID_ENTRY,m_TimeBarEntry,&m_Time,m_TimeMin,m_TimeMax));
 

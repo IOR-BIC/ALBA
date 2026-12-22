@@ -73,7 +73,6 @@ void albaViewCompoundWindowing::CreateGuiView()
 	UpdateWindowing(false,NULL);
   
 	m_GuiView->Add(m_LutSlider);
-  m_GuiView->Reparent(m_Win);
 }
 //----------------------------------------------------------------------------
 void albaViewCompoundWindowing::OnEvent(albaEventBase *alba_event)

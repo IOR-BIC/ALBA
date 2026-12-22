@@ -153,7 +153,7 @@ bool albaGUIValidator::IsValid()
     break;
     case VAL_FLOAT_SLIDER:
 		case VAL_FLOAT_SLIDER_2:
-      if ( !(m_FloatSlider && m_FloatSlider->IsKindOf(CLASSINFO(albaGUIFloatSlider)))  ) return false;
+      if ( !m_FloatSlider ) return false;
       if ( !(m_TextCtrl && m_TextCtrl->IsKindOf(CLASSINFO(wxTextCtrl)))  ) return false;
       if ( !m_DoubleVar ) return false;
     break;
@@ -377,7 +377,7 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener,int mid,wxTextCtrl *wi
 albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, albaGUIFloatSlider  *win, double*  var, wxTextCtrl* lab) //FloatSlider
 //----------------------------------------------------------------------------
 {
-  Init(listener,mid,win);  
+  Init(listener,mid,(wxControl *)albaGUIWindow(win));  
   m_Mode        = VAL_FLOAT_SLIDER;
   m_TextCtrl    = lab;
   m_FloatSlider = win;

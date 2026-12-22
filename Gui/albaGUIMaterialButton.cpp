@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIMaterialButton.h"
+#include "albaGUIWXDecl.h"
 #include "albaDecl.h"
 #include "albaGUI.h"
 #include "albaGUIValidator.h"
@@ -90,13 +91,13 @@ void albaGUIMaterialButton::CreateGui()
 	m_Gui = new albaGUI(this);
 	m_Gui->Show(true);
 
-	wxStaticText *lab = new wxStaticText(m_Gui, -1, "Material", wxDefaultPosition, wxSize(60, 16), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
+	wxStaticText *lab = new wxStaticText(albaGUIWindow(m_Gui), -1, "Material", wxDefaultPosition, wxSize(60, 16), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
   
   wxBitmap icon = albaGUIMaterialChooser::MakeMaterialIcon(m_Material);
-  m_MaterialButton = new albaGUIPicButton(m_Gui, &icon, ID_MATERIAL, this);
+  m_MaterialButton = new albaGUIPicButton(albaGUIWindow(m_Gui), &icon, ID_MATERIAL, this);
 
   //m_MaterialLabel = new wxStaticText(m_Gui,ID_MATERIAL,"",wxDefaultPosition, wxSize(100,16), wxST_NO_AUTORESIZE );
-  m_MaterialLabel = new wxStaticText(m_Gui,-1,"",wxDefaultPosition, wxSize(100,16), wxST_NO_AUTORESIZE );
+  m_MaterialLabel = new wxStaticText(albaGUIWindow(m_Gui),-1,"",wxDefaultPosition, wxSize(100,16), wxST_NO_AUTORESIZE );
   m_MaterialLabel->SetLabel(m_Material->m_MaterialName.GetCStr());
 
   wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
@@ -104,7 +105,7 @@ void albaGUIMaterialButton::CreateGui()
   sizer->Add( m_MaterialButton, 0, wxLEFT|wxALL,1 );
   sizer->Add( m_MaterialLabel,  0, wxALIGN_CENTRE|wxLEFT, 5  );
 
-  m_Gui->Add(sizer,0,wxLEFT, 5);
+  albaGUIAddSizer(m_Gui, sizer, 0, wxLEFT, 5);
 	m_Gui->FloatSlider(ID_OPACITY, "Opacity:", &m_Material->m_Opacity, 0, 1);
 	m_Gui->Divider();
 

@@ -44,7 +44,6 @@
 #include "vtkRenderer.h"
 #include "vtkLookupTable.h"
 #include "vtkDataSet.h"
-#include "albaGUIPicButton.h"
 #include "vtkViewport.h"
 #include "albaGUILutPreset.h"
 #include "vtkRendererCollection.h"
@@ -74,11 +73,9 @@ albaViewImageCompound::albaViewImageCompound( albaString label, int num_row, int
 	m_Ruler = NULL;
 	m_Renderer = NULL;
 
-	m_RulerButton = NULL;
 	m_ShowRulerButton = true;
 	m_ShowRuler = false;
 
-	m_ReverseLUTButton = NULL;
 	m_ShowReverseLUTButton = true;
 	m_IsLutReversed = false;
 	m_CurrentLUTPreset = 4;
@@ -89,16 +86,11 @@ albaViewImageCompound::albaViewImageCompound( albaString label, int num_row, int
 albaViewImageCompound::~albaViewImageCompound()
 //----------------------------------------------------------------------------
 {
-	if (m_ReverseLUTButton)
-		delete m_ReverseLUTButton;
-
 	if (m_Ruler)
 	{
 		m_Renderer->RemoveActor2D(m_Ruler);
 		albaDEL(m_Ruler);
 	}
-
-	delete m_RulerButton;
 
 	m_ColorLUT = NULL;
 	cppDEL(m_LutWidget);
@@ -135,36 +127,23 @@ void albaViewImageCompound::CreateGuiView()
 
   if (m_ShowReverseLUTButton)
   {
-	  m_ReverseLUTButton = new albaGUIPicButton(m_GuiView, "REVERSE_LUT_ICON", ID_REVERSE_LUT, this);
-	  m_ReverseLUTButton->SetToolTip("LUT Reverse");
-	  m_ReverseLUTButton->SetListener(this);
-
-	  m_GuiView->Add(m_ReverseLUTButton);
+	  m_GuiView->PicButton(ID_REVERSE_LUT, "REVERSE_LUT_ICON", "LUT Reverse");
 		m_GuiView->FixedSpace(2);
   }
 
 	if (m_ShowInterpolationButton)
 	{
-		m_InterpolateButton = new albaGUIPicButton(m_GuiView, "INTERPOLATE_ICON", ID_INTERPOLATE, this);
-		m_InterpolateButton->SetToolTip("Enable/Disable Interpolation");
-		m_InterpolateButton->SetListener(this);
-
-		m_GuiView->Add(m_InterpolateButton);
+		m_GuiView->PicButton(ID_INTERPOLATE, "INTERPOLATE_ICON", "Enable/Disable Interpolation");
 		m_GuiView->FixedSpace(2);
 	}
 
   if (m_ShowRulerButton)
   {
-	  m_RulerButton = new albaGUIPicButton(m_GuiView, "SHOW_RULER_ICON", ID_VIEW_RULER, this);
-	  m_RulerButton->SetToolTip("Show Ruler");
-	  m_RulerButton->SetListener(this);
-
-	  m_GuiView->Add(m_RulerButton);
+	  m_GuiView->PicButton(ID_VIEW_RULER, "SHOW_RULER_ICON", "Show Ruler");
 		m_GuiView->FixedSpace(1);
   }
 
   m_GuiView->EndRow();
-  m_GuiView->Reparent(m_Win);
 
   EnableWidgets(false);
 }
@@ -249,11 +228,11 @@ void albaViewImageCompound::ShowRuler(bool show)
 
 	if (!m_ShowRuler)
 	{
-		m_RulerButton->SetToolTip("Show Ruler");
+		m_GuiView->SetToolTip(ID_VIEW_RULER, "Show Ruler");
 	}
 	else
 	{
-		m_RulerButton->SetToolTip("Hide Ruler");
+		m_GuiView->SetToolTip(ID_VIEW_RULER, "Hide Ruler");
 	}
 }
 //-------------------------------------------------------------------------

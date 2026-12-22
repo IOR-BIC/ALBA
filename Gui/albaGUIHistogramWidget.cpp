@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIHistogramWidget.h"
+#include "albaGUIWXDecl.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaRWI.h"
@@ -104,7 +105,7 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(albaGUI *parent, int id, int widt
 {
   wxPoint pos = wxDefaultPosition;
   wxSize size(width, height);
-  m_Panel = new albaGUIHistogramPanel(parent, id, size, this);
+  m_Panel = new albaGUIHistogramPanel(albaGUIWindow(parent), id, size, this);
 
 	m_Listener    = NULL;
   m_Histogram   = NULL;
@@ -159,14 +160,14 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(albaGUI *parent, int id, int widt
   if (showThresholds)
   {
 	  wxBoxSizer *sizerH1 = new wxBoxSizer(wxHORIZONTAL);
-	  m_SliderThresholds = new albaGUILutSlider(m_Panel,ID_SLIDER_THRESHOLD ,wxPoint(0,0),wxSize(10,24), 0, "Thresholds");
+	  m_SliderThresholds = new albaGUILutSlider(m_Panel, ID_SLIDER_THRESHOLD, 10, 24, false, "Thresholds");
 		m_SliderThresholds->SetFloatingPointTextOn();
 	  m_SliderThresholds->SetListener(this);
 	  m_SliderThresholds->SetSize(5,24);
-	  m_SliderThresholds->SetMinSize(wxSize(5,24));
+	  albaGUIWindow(m_SliderThresholds)->SetMinSize(wxSize(5,24));
 	  m_SliderThresholds->SetRange(m_Threshold);
 	  m_SliderThresholds->SetSubRange(m_Threshold);
-	  sizerH1->Add(m_SliderThresholds,wxEXPAND);
+	  sizerH1->Add(albaGUIWindow(m_SliderThresholds),wxEXPAND);
 	  sizerV->Add(sizerH1, 0,wxEXPAND);
 
     m_Histogram->ShowLinesOn();
@@ -190,7 +191,7 @@ albaGUIHistogramWidget::albaGUIHistogramWidget(albaGUI *parent, int id, int widt
   sizerV->Fit(m_Panel);
 
   m_Panel->SetMinSize(size);
-  parent->Add(m_Panel, 1);
+  albaGUIAddWindow(parent, m_Panel, 1);
 }
 //----------------------------------------------------------------------------
 albaGUIHistogramWidget::~albaGUIHistogramWidget() 
@@ -268,7 +269,7 @@ void albaGUIHistogramWidget::CreateGui()
     m_Slider->SetSize(wxSize(m_Gui->GetMetrics(GUI_FULL_WIDTH), 30));
     m_Slider->SetMinSize(wxSize(m_Gui->GetMetrics(GUI_FULL_WIDTH), 30));
     m_Slider->Update();
-    m_Gui->Add(m_Slider);
+    albaGUIAddWindow(m_Gui, m_Slider);
   }
 
 	m_Gui->Slider(ID_NUMBER_OF_BIN, "Bin #:", &m_NumberOfBins, 10, 500, "Sets the number of bins of the Histogream");

@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIRollOut.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaGUI.h"
 #include "albaGUIPicButton.h"
@@ -37,7 +38,7 @@ END_EVENT_TABLE()
 
 //----------------------------------------------------------------------------
 albaGUIRollOut::albaGUIRollOut(albaGUI *parent, albaString title, albaGUI *roll_gui, int id, bool rollOutOpen)
-:wxPanel(parent,id)
+:wxPanel(albaGUIWindow(parent),id)
 //----------------------------------------------------------------------------
 {
   m_Listener = NULL;
@@ -64,7 +65,7 @@ albaGUIRollOut::albaGUIRollOut(albaGUI *parent, albaString title, albaGUI *roll_
 
   m_MainGui = parent;
   m_RollGui = roll_gui;
-  m_MainGui->Add(this);
+  albaGUIAddWindow(m_MainGui, this);
   m_MainGui->AddGui(m_RollGui);
   m_RollGui->Show(rollOutOpen);
   m_MainGui->FitGui();

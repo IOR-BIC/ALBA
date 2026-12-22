@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIMaterialChooser.h"
+#include "albaGUIWXDecl.h"
 
 #include <wx/event.h>
 #include "albaGUIBusyInfo.h"
@@ -250,9 +251,9 @@ void albaGUIMaterialChooser::CreateGUI()
   //m_Gui->OkCancel();
   int bh = m_Gui->GetMetrics(GUI_BUTTON_HEIGHT);
   int fw = m_Gui->GetMetrics(GUI_FULL_WIDTH);
-  m_OkButton  = new albaGUIButton (m_Gui,ID_OK, "Ok", wxDefaultPosition,wxSize(fw/3, bh));
-  m_CancelButton = new albaGUIButton (m_Gui,ID_CANCEL,"Cancel",wxDefaultPosition,wxSize(fw/3, bh));
-  m_ApplyButton = new albaGUIButton (m_Gui,ID_APPLY,"Apply",wxDefaultPosition,wxSize(fw/3, bh));
+  m_OkButton  = new albaGUIButton (albaGUIWindow(m_Gui),ID_OK, "Ok", wxDefaultPosition,wxSize(fw/3, bh));
+  m_CancelButton = new albaGUIButton (albaGUIWindow(m_Gui),ID_CANCEL,"Cancel",wxDefaultPosition,wxSize(fw/3, bh));
+  m_ApplyButton = new albaGUIButton (albaGUIWindow(m_Gui),ID_APPLY,"Apply",wxDefaultPosition,wxSize(fw/3, bh));
   m_OkButton->SetListener(this);
   m_CancelButton->SetListener(this);
   m_ApplyButton->SetListener(this);
@@ -260,22 +261,21 @@ void albaGUIMaterialChooser::CreateGUI()
   sizer->Add(m_OkButton,  0, wxRIGHT);
   sizer->Add(m_CancelButton, 0, wxRIGHT);
   sizer->Add(m_ApplyButton, 0, wxRIGHT);
-  m_Gui->Add(sizer,0,wxALL); 
+  albaGUIAddSizer(m_Gui, sizer, 0, wxALL);
 
 	//m_Gui->Update();
 	//m_Gui->SetSize(wxSize(220,520));
   //m_Gui->SetMinSize(wxSize(220,520));
 	m_Gui->Divider();
-	m_Gui->Reparent(m_Dialog);
-  m_Gui->Show(true);
-  m_Gui->Fit();
+	albaGUIReparent(m_Gui, m_Dialog);
+  albaGUIWindow(m_Gui)->Fit();
   
 	wxBoxSizer *v1_sizer = new wxBoxSizer(wxVERTICAL);
 	v1_sizer->Add(m_ListCtrlMaterial,1,wxEXPAND | wxALL, 6);
 
 	wxBoxSizer *v2_sizer = new wxBoxSizer(wxVERTICAL);
   v2_sizer->Add(m_RWI->m_RwiBase,0,wxALIGN_CENTRE);
-  v2_sizer->Add(m_Gui,0,wxALL, 6);
+  v2_sizer->Add(albaGUIWindow(m_Gui),0,wxALL, 6);
 
 	wxBoxSizer *main_sizer = new wxBoxSizer(wxHORIZONTAL);
 	main_sizer->Add(v1_sizer,1,wxEXPAND | wxALIGN_LEFT);

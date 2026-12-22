@@ -23,6 +23,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaAnimate.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -117,10 +118,10 @@ void albaAnimate::CreateGui()
   wxSize bs(dw/2-wm,bh);
 	wxPoint dp = wxDefaultPosition;
 
-	wxStaticText *lab = new wxStaticText(m_Gui,-1,"Fly pose",dp,wxSize(lw,bh));
+	wxStaticText *lab = new wxStaticText(albaGUIWindow(m_Gui),-1,"Fly pose",dp,wxSize(lw,bh));
 
-	m_StorePositionButton  = new albaGUIButton (m_Gui,ID_STORE, "Add", dp,bs);
-  m_DeletePositionButton = new albaGUIButton (m_Gui,ID_DELETE,"Remove",dp,bs);
+	m_StorePositionButton  = new albaGUIButton (albaGUIWindow(m_Gui),ID_STORE, "Add", dp,bs);
+  m_DeletePositionButton = new albaGUIButton (albaGUIWindow(m_Gui),ID_DELETE,"Remove",dp,bs);
   
   m_StorePositionButton->SetListener(this);
 	m_DeletePositionButton->SetListener(this);
@@ -129,13 +130,13 @@ void albaAnimate::CreateGui()
 	sizer->Add(lab,      0, wxRIGHT, lm);
 	sizer->Add(m_StorePositionButton,   0, wxRIGHT, wm);
 	sizer->Add(m_DeletePositionButton,  0, wxRIGHT, wm);
-  m_Gui->Add(sizer,0,wxALL,rm); 
+  albaGUIAddSizer(m_Gui, sizer,0,wxALL,rm); 
 
 	m_PositionList = m_Gui->ListBox(ID_LIST," ");
 
-  wxStaticText *labRefresh = new wxStaticText(m_Gui,-1,"        ",dp,wxSize(lw,bh));
-  m_RefreshPositionButton = new albaGUIButton (m_Gui,ID_REFRESH,"Refresh",dp,bs);
-  m_RenamePositionButton = new albaGUIButton (m_Gui,ID_RENAME,"Rename",dp,bs);
+  wxStaticText *labRefresh = new wxStaticText(albaGUIWindow(m_Gui),-1,"        ",dp,wxSize(lw,bh));
+  m_RefreshPositionButton = new albaGUIButton (albaGUIWindow(m_Gui),ID_REFRESH,"Refresh",dp,bs);
+  m_RenamePositionButton = new albaGUIButton (albaGUIWindow(m_Gui),ID_RENAME,"Rename",dp,bs);
 
 
   m_RefreshPositionButton->SetListener(this);
@@ -145,12 +146,12 @@ void albaAnimate::CreateGui()
   sizerRefresh->Add(labRefresh,      0, wxRIGHT, lm);
   sizerRefresh->Add(m_RefreshPositionButton,  0, wxRIGHT, wm);
   sizerRefresh->Add(m_RenamePositionButton,  0, wxRIGHT, wm);
-  m_Gui->Add(sizerRefresh,0,wxALL,rm); 
+  albaGUIAddSizer(m_Gui, sizerRefresh,0,wxALL,rm); 
 
 
-  wxStaticText *labImport = new wxStaticText(m_Gui,-1,"        ",dp,wxSize(lw,bh));
-  m_ImportPositionButton = new albaGUIButton (m_Gui,ID_IMPORT,"Import",dp,bs);
-  m_ExportPositionButton = new albaGUIButton (m_Gui,ID_EXPORT,"Export",dp,bs);
+  wxStaticText *labImport = new wxStaticText(albaGUIWindow(m_Gui),-1,"        ",dp,wxSize(lw,bh));
+  m_ImportPositionButton = new albaGUIButton (albaGUIWindow(m_Gui),ID_IMPORT,"Import",dp,bs);
+  m_ExportPositionButton = new albaGUIButton (albaGUIWindow(m_Gui),ID_EXPORT,"Export",dp,bs);
 
   m_ImportPositionButton->SetListener(this);
   m_ExportPositionButton->SetListener(this);
@@ -159,13 +160,13 @@ void albaAnimate::CreateGui()
   sizerImport->Add(labImport,      0, wxRIGHT, lm);
   sizerImport->Add(m_ImportPositionButton,  0, wxRIGHT, wm);
   sizerImport->Add(m_ExportPositionButton,  0, wxRIGHT, wm);
-  m_Gui->Add(sizerImport,0,wxALL,rm); 
+  albaGUIAddSizer(m_Gui, sizerImport,0,wxALL,rm); 
 
 	m_Gui->Bool(ID_INTERPOLATE,_("Interpolate"),&m_InterpolateFlag, 1);
   
-  m_AnimatePlayer = new albaGUIMovieCtrl(m_Gui);
+  m_AnimatePlayer = new albaGUIMovieCtrl(albaGUIWindow(m_Gui));
   m_AnimatePlayer->SetListener(this);
-  m_Gui->Add(m_AnimatePlayer);
+  albaGUIAddWindow(m_Gui, m_AnimatePlayer);
 
   EnableWidgets();
 

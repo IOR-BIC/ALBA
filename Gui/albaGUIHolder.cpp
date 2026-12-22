@@ -25,6 +25,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIHolder.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaGUINamedPanel.h"
 #include "albaGUIPicButton.h"
@@ -73,7 +74,7 @@ albaGUIHolderWX::~albaGUIHolderWX()
 //----------------------------------------------------------------------------
 bool albaGUIHolderWX::Put(albaGUI* gui)
 {
-  if(gui == GetCurrentGui())
+  if((gui ? albaGUIWindow(gui) : NULL) == GetCurrentGui())
     return false; //SIL. 22-4-2005: -- if passing the current content, nothing happen
 
   RemoveCurrentGui();
@@ -81,12 +82,12 @@ bool albaGUIHolderWX::Put(albaGUI* gui)
     return false; //SIL. 22-4-2005: -- if passing NULL, the old content is removed 
 
   gui->FitGui();
-  gui->Reparent(m_Panel);
-  m_Panel->Add(gui,1,wxEXPAND);
+  albaGUIReparent(gui, m_Panel);
+  m_Panel->Add(albaGUIWindow(gui),1,wxEXPAND);
   gui->Show(true);
   gui->Update();
   m_Panel->Layout();
-  gui->SetFocus();
+  albaGUIWindow(gui)->SetFocus();
   return true;
 }
 //----------------------------------------------------------------------------
