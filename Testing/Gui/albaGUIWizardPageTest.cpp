@@ -29,6 +29,7 @@
 #include "albaGUIWizard.h"
 #include "albaGUIFrame.h"
 #include "albaGUIWizardPage.h"
+#include "albaGUI.h"
 #include "wx/module.h"
 
 #define TEST_RESULT CPPUNIT_ASSERT(m_Result)
@@ -52,7 +53,7 @@ void albaGUIWizardPageTest::AfterTest()
 void albaGUIWizardPageTest::TestDynamicAllocation()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
   delete page;
@@ -62,7 +63,7 @@ void albaGUIWizardPageTest::TestDynamicAllocation()
 void albaGUIWizardPageTest::TestAddGuiLowerLeft()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
   albaGUI *gui = new albaGUI(page);
@@ -80,7 +81,7 @@ void albaGUIWizardPageTest::TestAddGuiLowerLeft()
 void albaGUIWizardPageTest::TestAddGuiLowerRight()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
   albaGUI *gui = new albaGUI(page);
@@ -98,7 +99,7 @@ void albaGUIWizardPageTest::TestAddGuiLowerRight()
 void albaGUIWizardPageTest::TestAddGuiLowerCenter()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
   albaGUI *gui = new albaGUI(page);
@@ -116,7 +117,7 @@ void albaGUIWizardPageTest::TestAddGuiLowerCenter()
 void albaGUIWizardPageTest::TestAddGuiLowerUnderLeft()
 //----------------------------------------------------------------------------
 {
-    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
     albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
     albaGUI *gui = new albaGUI(page);
@@ -134,7 +135,7 @@ void albaGUIWizardPageTest::TestAddGuiLowerUnderLeft()
 void albaGUIWizardPageTest::TestAddGuiLowerUnderCenter()
 //----------------------------------------------------------------------------
 {
-    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
     albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
     albaGUI *gui = new albaGUI(page);
@@ -152,7 +153,7 @@ void albaGUIWizardPageTest::TestAddGuiLowerUnderCenter()
 void albaGUIWizardPageTest::TestRemoveGuiLowerLeft()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
   albaGUI *gui = new albaGUI(page);
@@ -172,7 +173,7 @@ void albaGUIWizardPageTest::TestRemoveGuiLowerLeft()
 void albaGUIWizardPageTest::TestRemoveGuiLowerUnderLeft()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
   albaGUI *gui = new albaGUI(page);
@@ -192,14 +193,14 @@ void albaGUIWizardPageTest::TestRemoveGuiLowerUnderLeft()
 void albaGUIWizardPageTest::TestSetNextPage()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
   albaGUIWizardPage *page1 = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
   albaGUIWizardPage *page2 = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
   page1->SetNextPage(page2);
 
-  CPPUNIT_ASSERT( page2->GetPrev() == page1 );
-  CPPUNIT_ASSERT( page1->GetNext() == page2 );
+  CPPUNIT_ASSERT( page2->GetPrevPage() == page1 );
+  CPPUNIT_ASSERT( page1->GetNextPage() == page2 );
 
   delete page2;
   delete page1;
@@ -209,7 +210,7 @@ void albaGUIWizardPageTest::TestSetNextPage()
 void albaGUIWizardPageTest::TestSetGetZCropBounds()
 //----------------------------------------------------------------------------
 {
-    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
     albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI,true);
 
     albaGUI *gui = new albaGUI(page);
@@ -233,7 +234,7 @@ void albaGUIWizardPageTest::TestSetGetZCropBounds()
 void albaGUIWizardPageTest::TestUpdateWindowing()
 //----------------------------------------------------------------------------
 {
-    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
     albaGUIWizardPage *page1 = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
     
     //smoke test
@@ -246,7 +247,7 @@ void albaGUIWizardPageTest::TestUpdateWindowing()
 void albaGUIWizardPageTest::TestUpdateActor()
 //----------------------------------------------------------------------------
 {
-    albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+    albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
     albaGUIWizardPage *page1 = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
     //smoke test
