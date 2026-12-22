@@ -197,7 +197,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 
 	WIDGETS_START,
 	ID_LAYOUT,         //sent from a albaGUISashPanel to albaGUIFrame
-	ID_CLOSE_SASH,     //sent from a albaGUIButton to albaGUISashPanel
+	ID_CLOSE_SASH,     //sent from a picture button to albaGUISashPanel or albaGUIRollOut
 	ID_RANGE_MODIFIED, //sent from a albaGUILutSlider to the views
 	WIDGETS_END,
 

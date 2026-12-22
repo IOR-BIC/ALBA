@@ -27,7 +27,6 @@
 #include "albaGizmoRotateGUI.h"
 #include "albaDecl.h"
 #include "albaGUI.h"
-#include "albaGUIButton.h"
 
 #include "albaGizmoInterface.h"
 #include "albaGizmoTranslate.h"

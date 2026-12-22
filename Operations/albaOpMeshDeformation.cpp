@@ -32,7 +32,6 @@
 #include "albaViewVTK.h"
 #include "albaEvent.h"
 
-#include "albaGUIButton.h"
 #include "albaVMESurface.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"

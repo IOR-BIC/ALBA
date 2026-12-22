@@ -27,7 +27,6 @@
 //----------------------------------------------------------------------------
 class albaGUIListBox;
 class albaVME;
-class albaGUIRollOut;
 class albaVMEGroup;
 class albaVMELandmarkCloud;
 class albaGUI;
@@ -118,9 +117,6 @@ protected:
   /** Additional Gui. */
   void ModeGui();
 
-  albaGUIRollOut *m_RollOutFrames;
-  albaGUIRollOut *m_RollOutInterval;
-  albaGUIRollOut *m_RollOutPeriodicity;
 
 private:
   albaGUI *m_GuiFrames;

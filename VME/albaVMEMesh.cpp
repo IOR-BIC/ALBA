@@ -220,8 +220,8 @@ albaGUI * albaVMEMesh::CreateGui()
 		//////////////////////////////////////////////////////////////////////////
 
 		m_GuiBonematConfig->Enable(ID_DISABLED, false);
-		m_GuiRollOutBonematConfig = m_Gui->RollOut(ID_BONEMAT_CONFIG_ROLLOUT, "Bonemat config parameters", m_GuiBonematConfig);
-		m_GuiRollOutBonematConfig->RollOut(false);
+		m_Gui->RollOut(ID_BONEMAT_CONFIG_ROLLOUT, "Bonemat config parameters", m_GuiBonematConfig);
+		m_Gui->RollOutOpenClose(ID_BONEMAT_CONFIG_ROLLOUT, false);
 	}
 
 	m_Gui->FitGui();

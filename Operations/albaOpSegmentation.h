@@ -30,7 +30,6 @@ class albaGUIListBox;
 class albaGUI;
 class albaGUIDialog;
 class albaGUILutSlider;
-class albaGUIRollOut;
 class albaToolSegmentationEdit;
 class albaToolSegmentationThreshold;
 class albaMatrix;

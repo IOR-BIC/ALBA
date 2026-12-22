@@ -32,7 +32,6 @@
 #include "albaGUISlider.h"
 #include "albaCursor.h"
 #include "albaColor.h"
-#include "albaGUIRollOut.h"
 #include "albaToolSegmentationEdit.h"
 #include "albaToolSegmentationThreshold.h"
 #include "albaMatrix.h"

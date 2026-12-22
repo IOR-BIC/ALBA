@@ -2366,12 +2366,22 @@ void albaGUI::VectorN(int id, albaString labelText, int *var, int num_elem, int 
 }
 
 //----------------------------------------------------------------------------
-albaGUIRollOut *albaGUI::RollOut(int id, albaString title, albaGUI *roll_gui, bool rollOutOpen)
+void albaGUI::RollOut(int id, albaString title, albaGUI *roll_gui, bool rollOutOpen)
 {
 	int w_id = GetWidgetId(id);
 	albaGUIRollOut *roll = new albaGUIRollOut(this, title, roll_gui, w_id, rollOutOpen);
 	roll->SetListener(this);
-	return roll;
+}
+//----------------------------------------------------------------------------
+void albaGUI::RollOutOpenClose(int id, bool open)
+{
+	int w_id = GetWidgetId(id);
+	for (wxWindowList::compatibility_iterator node = m_Widget->GetChildren().GetFirst(); node; node = node->GetNext())
+	{
+		albaGUIRollOut *roll = dynamic_cast<albaGUIRollOut *>(node->GetData());
+		if (roll && roll->GetId() == w_id)
+			roll->RollOut(open);
+	}
 }
 
 //----------------------------------------------------------------------------

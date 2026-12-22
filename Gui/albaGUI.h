@@ -40,7 +40,6 @@ class albaGUITable;
 class albaGUIImage;
 class albaGUICrossIncremental;
 class albaGUILutSlider;
-class albaGUIRollOut;
 class albaGUIWX;
 class wxWindow;
 class wxSizer;
@@ -316,7 +315,10 @@ public:
 	albaGUITable *Table(int id, int numColumns, const albaString columns[], int height = 200, bool fillHeight = false);
 
   /** Create a roll out gui.*/
-  albaGUIRollOut *RollOut(int id, albaString title, albaGUI *roll_gui, bool rollOutOpen = true);
+  void RollOut(int id, albaString title, albaGUI *roll_gui, bool rollOutOpen = true);
+
+  /** Open or close the roll out gui id */
+  void RollOutOpenClose(int id, bool open);
 
   /** Add a gui to the current row or line of this gui; with a proportion it takes the free space of a row */
   void AddGui(albaGUI *gui, int proportion = 0);

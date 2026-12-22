@@ -28,7 +28,6 @@
 #include "albaEvent.h"
 #include "albaGUI.h"
 #include "albaGUIListBox.h"
-#include "albaGUIRollOut.h"
 
 #include "albaVMEIterator.h"
 #include "albaTagArray.h"
@@ -142,9 +141,9 @@ void albaOpDecomposeTimeVarVME::ModeGui()
 
     m_GuiPeriodicity->Integer(CHANGE_VALUE_PERIODICITY, "Period", &m_Periodicity, min, m_NumberFrames);
 
-    m_RollOutFrames = m_Gui->RollOut(ID_ROLLOUT_FRAMES,"Timestamps mode", m_GuiFrames, false);
-    m_RollOutInterval = m_Gui->RollOut(ID_ROLLOUT_INTERVAL,"Interval mode", m_GuiInterval, false);
-    m_RollOutPeriodicity = m_Gui->RollOut(ID_ROLLOUT_PERIODICITY,"Periodicity mode", m_GuiPeriodicity, false);
+    m_Gui->RollOut(ID_ROLLOUT_FRAMES,"Timestamps mode", m_GuiFrames, false);
+    m_Gui->RollOut(ID_ROLLOUT_INTERVAL,"Interval mode", m_GuiInterval, false);
+    m_Gui->RollOut(ID_ROLLOUT_PERIODICITY,"Periodicity mode", m_GuiPeriodicity, false);
 
     m_Gui->OkCancel();
     m_Gui->Divider();
@@ -207,6 +206,28 @@ void albaOpDecomposeTimeVarVME::OnEvent(albaEventBase *alba_event)
         m_ItemId = e->GetArg();
         break;
       }
+      case ID_ROLLOUT_FRAMES:
+      case ID_ROLLOUT_INTERVAL:
+      case ID_ROLLOUT_PERIODICITY:
+      {
+        // only one mode at a time: opening a roll out closes the others
+        if (e->GetBool())
+        {
+          if (e->GetId() == ID_ROLLOUT_FRAMES) m_InsertMode = MODE_FRAMES;
+          else if (e->GetId() == ID_ROLLOUT_INTERVAL) m_InsertMode = MODE_INTERVAL;
+          else m_InsertMode = MODE_PERIODICITY;
+          if (e->GetId() != ID_ROLLOUT_FRAMES) m_Gui->RollOutOpenClose(ID_ROLLOUT_FRAMES, false);
+          if (e->GetId() != ID_ROLLOUT_INTERVAL) m_Gui->RollOutOpenClose(ID_ROLLOUT_INTERVAL, false);
+          if (e->GetId() != ID_ROLLOUT_PERIODICITY) m_Gui->RollOutOpenClose(ID_ROLLOUT_PERIODICITY, false);
+          EnableWidget(true);
+        }
+        else
+        {
+          m_InsertMode = MODE_NONE;
+          EnableWidget(false);
+        }
+      }
+      break;
       default:
       {
         Superclass::OnEvent(alba_event); 
@@ -215,54 +236,6 @@ void albaOpDecomposeTimeVarVME::OnEvent(albaEventBase *alba_event)
     }
   }
 
-  if (alba_event->GetSender() == m_RollOutFrames) // from this operation gui
-  {
-    albaEvent *e = albaEvent::SafeDownCast(alba_event);
-    if  (e->GetBool())
-    {
-      m_InsertMode = MODE_FRAMES;           
-      m_RollOutInterval->RollOut(false);
-      m_RollOutPeriodicity->RollOut(false);
-      EnableWidget(true);
-    }
-    else
-    {
-      m_InsertMode = MODE_NONE;   
-      EnableWidget(false);
-    }
-  }
-  else if (alba_event->GetSender() == m_RollOutInterval) // from this operation gui
-  {
-    albaEvent *e = albaEvent::SafeDownCast(alba_event);
-    if  (e->GetBool())
-    {
-      m_InsertMode = MODE_INTERVAL;           
-      m_RollOutFrames->RollOut(false);
-      m_RollOutPeriodicity->RollOut(false);
-      EnableWidget(true);
-    }
-    else
-    {
-      m_InsertMode = MODE_NONE;
-      EnableWidget(false);
-    }
-  }
-  else if (alba_event->GetSender() == m_RollOutPeriodicity) // from this operation gui
-  {
-    albaEvent *e = albaEvent::SafeDownCast(alba_event);
-    if  (e->GetBool())
-    {
-      m_InsertMode = MODE_PERIODICITY;           
-      m_RollOutFrames->RollOut(false);
-      m_RollOutInterval->RollOut(false);
-      EnableWidget(true);
-    }
-    else
-    {
-      m_InsertMode = MODE_NONE;  
-      EnableWidget(false);
-    }
-  }
 }
 
 //----------------------------------------------------------------------------
