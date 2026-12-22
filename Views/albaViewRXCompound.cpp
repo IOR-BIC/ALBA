@@ -32,7 +32,6 @@
 #include "albaVMEIterator.h"
 #include "albaGUILutPreset.h"
 #include "albaGUI.h"
-#include "albaGUILutSwatch.h"
 #include "albaGUILutSlider.h"
 #include "albaGizmoSlice.h"
 #include "mmaVolumeMaterial.h"
@@ -65,7 +64,6 @@ albaViewRXCompound::albaViewRXCompound(albaString label)
 //----------------------------------------------------------------------------
 {
 
-  m_LutWidget = NULL;
   m_CurrentVolume = NULL;
   m_LayoutConfiguration = LAYOUT_CUSTOM;
 

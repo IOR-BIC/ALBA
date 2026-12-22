@@ -71,7 +71,6 @@
 #include "albaVMELandmark.h"
 #include "albaHelpManager.h"
 #include "albaServiceLocator.h"
-#include "albaGUIPicButton.h"
 #include "albaGUIButton.h"
 #include "albaVMEGroup.h"
 #include "vtkUnsignedCharArray.h"

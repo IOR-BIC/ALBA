@@ -33,7 +33,6 @@ class albaGUI;
 class albaRWIBase;
 class albaViewImage;
 class albaGUILutSlider;
-class albaGUILutSwatch;
 class albaGUIFloatSlider;
 class vtkLookupTable;
 class albaVMEImage;
@@ -108,7 +107,6 @@ protected:
 
 	albaVMEImage *m_CurrentImage;
 
-	albaGUILutSwatch		*m_LutWidget; ///< LUT widget in view side panel 
 	albaGUILutSlider		*m_LutSlider;
 
 	vtkLookupTable	*m_ColorLUT;

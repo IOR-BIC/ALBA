@@ -53,6 +53,7 @@ class albaGUI;
 class albaGUIFloatSlider;
 class albaGUILutSlider;
 class albaRWIBase;
+class albaView;
 
 // The wx part of the wrappers of albaGui, for the classes of albaGui: each wrapper declares these functions as friends
 
@@ -61,6 +62,18 @@ ALBA_EXPORT wxWindow *albaGUIWindow(albaGUI *gui);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaGUIFloatSlider *slider);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaGUILutSlider *slider);
 ALBA_EXPORT wxWindow *albaGUIWindow(albaRWIBase *rwi);
+ALBA_EXPORT wxWindow *albaGUIWindow(albaView *view);
+
+/** Set the page that shows the view in the view area (albaGUIViewPage) */
+ALBA_EXPORT void albaGUISetViewFrame(albaView *view, wxWindow *frame);
+
+/**
+return the application frame window.
+to be used as parent of panels to be shown later. */
+ALBA_EXPORT extern wxWindow* albaGetFrame();
+
+/** to be used by albaGUIFrame and derived class only */
+ALBA_EXPORT void albaSetFrame(wxWindow* frame);
 
 /** Create a render window interactor with its window, child of parent; destroy it with Delete() */
 ALBA_EXPORT albaRWIBase *albaGUINewRWIBase(wxWindow *parent);

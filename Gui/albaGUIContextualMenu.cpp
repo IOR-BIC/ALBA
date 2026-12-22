@@ -86,7 +86,7 @@ bool albaGUIContextualMenu::HasItem(int id)
 //----------------------------------------------------------------------------
 int albaGUIContextualMenu::Popup(albaView *view)
 {
-	return view ? Popup(view->GetWindow()) : -1;
+	return view ? Popup(albaGUIWindow(view)) : -1;
 }
 //----------------------------------------------------------------------------
 int albaGUIContextualMenu::Popup(albaGUIVMETree *tree)

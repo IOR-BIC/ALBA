@@ -43,7 +43,6 @@
 #include "albaSceneGraph.h"
 
 //#include "albaGUIBitmaps.h"
-#include "albaGUIPicButton.h"
 //#include "albaPipe.h"
 
 #include "albaVME.h"

@@ -40,14 +40,6 @@ class albaGUI;
 
 /** Global functions that use the GUI library; the ones that do not need it are in albaDecl.h */
 
-/**
-return the application frame window.
-to be used as parent of panels to be shown later. */
-ALBA_EXPORT extern wxWindow* albaGetFrame();
-
-/** to be used by albaGUIFrame and derived class only */
-ALBA_EXPORT void albaSetFrame(wxWindow* frame);
-
 /** process pending events. be careful not to call it recursively */
 ALBA_EXPORT void albaYield();
 

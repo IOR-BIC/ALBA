@@ -24,7 +24,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaGUI.h"
 #include "albaGUILutPreset.h"
 #include "albaGUILutSlider.h"
-#include "albaGUILutSwatch.h"
 #include "albaGizmoSlice.h"
 #include "albaPipeSlice.h"
 #include "albaPipeSurfaceSlice.h"
@@ -66,7 +65,6 @@ albaCxxTypeMacro(albaViewVirtualRX);
 albaViewVirtualRX::albaViewVirtualRX(albaString label)
 	: albaViewCompound(label, 1, 3)
 {
-	m_LutWidget = NULL;
 	m_CurrentVolume = NULL;
 	m_VolumeSize[0] = m_VolumeSize[1] = m_VolumeSize[2] = 0.0;
 

@@ -24,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIBusyInfo.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIDecl.h"
 
 std::vector<albaGUIBusyInfo*> albaGUIBusyInfo::glo_BusyList;

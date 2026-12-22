@@ -28,7 +28,6 @@
 #include "albaViewOrthoSlice.h"
 #include "albaViewSlice.h"
 #include "albaPipeVolumeOrthoSlice.h"
-#include "albaGUILutSwatch.h"
 #include "albaGUILutPreset.h"
 #include "albaGUI.h"
 #include "albaGUIFloatSlider.h"

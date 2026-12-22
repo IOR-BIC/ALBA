@@ -39,7 +39,6 @@ class albaGUISlider;
 class albaGUITable;
 class albaGUIImage;
 class albaGUICrossIncremental;
-class albaGUILutSwatch;
 class albaGUILutSlider;
 class albaGUIRollOut;
 class albaGUIWX;
@@ -255,7 +254,10 @@ public:
 
   #ifdef ALBA_USE_VTK //:::::::::::::::::::::::::::::::::
   /** LookupTable dialog widget. */
-  albaGUILutSwatch *Lut(int id,albaString label,vtkLookupTable *lut, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+  void Lut(int id,albaString label,vtkLookupTable *lut, GUI_WIDTH_MODE widthMode = GUI_FIXED_WIDTH);
+
+  /** Show the lookup table lut in the LookupTable widget id, e.g. after it changed */
+  void SetLut(int id, vtkLookupTable *lut);
   #endif //:::::::::::::::::::::::::::::::::
 
   /** Button widget. */

@@ -58,7 +58,7 @@ albaGUIViewPage::albaGUIViewPage(albaGUIViewArea *area, albaView *view)
 	Create(area->GetWindow(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER | wxCLIP_CHILDREN);
 
 	// the window of the view is shown by OnSize, once it has the size of the page: not at its initial size
-	m_Win = m_View->GetWindow();
+	m_Win = albaGUIWindow(m_View);
 	m_Win->Reparent(this);
 }
 //----------------------------------------------------------------------------

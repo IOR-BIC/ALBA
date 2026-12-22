@@ -25,6 +25,7 @@
 
 
 #include "albaGUIFrame.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIDecl.h"
 #include "albaEvent.h"
 

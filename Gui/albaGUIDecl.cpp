@@ -16,6 +16,7 @@
 #include "albaDefines.h"
 
 #include "albaGUIDecl.h"
+#include "albaView.h"
 #include "albaGUIWXDecl.h"
 #include "albaGUIBusyInfo.h"
 #include "albaColor.h"
@@ -531,4 +532,15 @@ void albaShowWebSite(const char *url)
 	albaString command = "rundll32.exe url.dll,FileProtocolHandler \"";
 	command << target << "\"";
 	wxExecute(command.GetCStr());
+}
+//----------------------------------------------------------------------------
+// defined here and not in albaView.cpp: who uses them does not need the whole view (e.g. the dialogs)
+wxWindow *albaGUIWindow(albaView *view)
+{
+	return view ? view->m_Win : NULL;
+}
+//----------------------------------------------------------------------------
+void albaGUISetViewFrame(albaView *view, wxWindow *frame)
+{
+	view->m_Frame = frame;
 }

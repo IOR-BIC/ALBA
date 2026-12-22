@@ -57,43 +57,7 @@
 #define DEFAULT_BG_COLOR 0.28
 
 //----------------------------------------------------------------------------
-albaRWI::albaRWI()
-//----------------------------------------------------------------------------
-{
-	m_Sg      = NULL;
-	m_RenBack = NULL;
-	m_RenFront= NULL;
-	m_AlwaysVisibleRenderer = NULL;
-	m_Gui     = NULL;
-	m_Light   = NULL;
-	m_Camera  = NULL;
-	m_RwiBase = NULL;
-	m_RenderWindow = NULL;
-	m_Orientator = NULL;
-	m_Grid    = NULL;
-	m_Axes    = NULL;
-
-	for (int b=0; b<6; b++)
-	{
-		m_CameraButtons[b] = NULL;
-	}
-	m_Sizer = NULL;
-
-	m_GridPosition = 0;
-	m_BGColour  = albaColor(DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255);
-	m_GridColour= albaColor(DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255);
-
-	m_StereoMovieDir    = "";
-	m_StereoMovieEnable = 0;
-	m_ParallelView = 0;
-	
-	m_TopBottomAccumulation = m_TopBottomAccumulationLast = 0.0;
-	m_LeftRigthAccumulation = m_LeftRigthAccumulationLast = 0.0;
-	m_StepCameraOrientation = 10.0;
-
-}
-//----------------------------------------------------------------------------
-albaRWI::albaRWI(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
+albaRWI::albaRWI(RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
 //----------------------------------------------------------------------------
 {
 	m_Sg      = NULL;
@@ -128,11 +92,11 @@ albaRWI::albaRWI(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_a
 	m_TopBottomAccumulation = m_TopBottomAccumulationLast = 0.0;
 	m_LeftRigthAccumulation = m_LeftRigthAccumulationLast = 0.0;
 
-	CreateRenderingScene(parent, layers, use_grid, show_axes, stereo, show_orientator, m_AxesType);
+	CreateRenderingScene(layers, use_grid, show_axes, stereo, show_orientator, m_AxesType);
 
 }
 //----------------------------------------------------------------------------
-void albaRWI::CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
+void albaRWI::CreateRenderingScene(RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
 //----------------------------------------------------------------------------
 {
 	if (m_Light != NULL)
@@ -160,7 +124,7 @@ void albaRWI::CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers, bool use
 	m_RenFront->BackingStoreOff();
 	m_RenFront->LightFollowCameraOn(); 
 
-	m_RwiBase = albaGUINewRWIBase(parent);
+	m_RwiBase = albaGUINewRWIBase(albaGetFrame());
 	m_RenderWindow = vtkRenderWindow::New();
 	m_RenderWindow->GlobalWarningDisplayOff();
 

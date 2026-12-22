@@ -25,6 +25,7 @@
 
 
 #include "albaGUINamedPanel.h"
+#include "albaGUIWXDecl.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaPics.h"

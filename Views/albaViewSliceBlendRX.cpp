@@ -28,7 +28,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaPipeSurfaceSlice.h"
 #include "albaGUILutPreset.h"
 #include "albaGUI.h"
-#include "albaGUILutSwatch.h"
 #include "albaGUILutSlider.h"
 #include "albaGizmoSlice.h"
 #include "mmaVolumeMaterial.h"
@@ -64,7 +63,6 @@ albaViewSliceBlendRX::albaViewSliceBlendRX(albaString label)
 : albaViewCompound(label, 1, 2)
 {
   //default values
-  m_LutWidget = NULL;
   m_CurrentVolume = NULL;
   m_LayoutConfiguration = LAYOUT_CUSTOM;
   m_ViewsRX = NULL;

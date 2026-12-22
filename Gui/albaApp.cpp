@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaGUIWXDecl.h"
 #include "albaApp.h"
 #include "albaGUIDecl.h"
 #include <wx/app.h>

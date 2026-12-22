@@ -50,7 +50,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaVMEOutputSurface.h"
 #include "albaAttribute.h"
 #include "albaGUILutSlider.h"
-#include "albaGUILutSwatch.h"
 #include "albaPipeMesh.h"
 #include "albaPipeMeshSlice.h"
 

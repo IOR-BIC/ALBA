@@ -43,7 +43,6 @@
 #include "albaVMEOutputSurface.h"
 #include "albaAttribute.h"
 #include "albaGUILutSlider.h"
-#include "albaGUILutSwatch.h"
 #include "albaViewSlice.h"
 
 #include "vtkTransform.h"

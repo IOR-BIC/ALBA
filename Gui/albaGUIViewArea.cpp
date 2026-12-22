@@ -1015,7 +1015,7 @@ void albaGUIViewArea::SetListener(albaObserver *listener)
 void albaGUIViewArea::AddView(albaView *view)
 {
 	albaGUIViewPage *page = new albaGUIViewPage(this, view);
-	view->SetFrame(page);
+	albaGUISetViewFrame(view, page);
 	m_Widget->AddView(page);
 }
 //----------------------------------------------------------------------------

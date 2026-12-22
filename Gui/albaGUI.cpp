@@ -1951,7 +1951,7 @@ void albaGUI::Color(int id, albaString labelText, albaColor* var, albaString too
 }
 
 //----------------------------------------------------------------------------
-albaGUILutSwatch *albaGUI::Lut(int id, albaString labelText, vtkLookupTable *lut, GUI_WIDTH_MODE widthMode)
+void albaGUI::Lut(int id, albaString labelText, vtkLookupTable *lut, GUI_WIDTH_MODE widthMode)
 {
 	wxString label = labelText.GetCStr();
 	wxStaticText	*lab = new wxStaticText(m_Widget, GetWidgetId(id), label, dp, wxSize(LabelWidth(LW), LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE);
@@ -1968,7 +1968,18 @@ albaGUILutSwatch *albaGUI::Lut(int id, albaString labelText, vtkLookupTable *lut
 	sizer->Add(lab, 0, wxRIGHT, LM);
 	sizer->Add(luts, widthMode == GUI_EXPAND_WIDTH ? 1 : 0, wxEXPAND, HM);
 	AddLine(sizer, widthMode);
-	return luts;
+}
+//----------------------------------------------------------------------------
+void albaGUI::SetLut(int id, vtkLookupTable *lut)
+{
+	// the label has the same id: the swatch is found among the children
+	int w_id = GetWidgetId(id);
+	for (wxWindowList::compatibility_iterator node = m_Widget->GetChildren().GetFirst(); node; node = node->GetNext())
+	{
+		albaGUILutSwatch *swatch = dynamic_cast<albaGUILutSwatch *>(node->GetData());
+		if (swatch && swatch->GetId() == w_id)
+			swatch->SetLut(lut);
+	}
 }
 
 //----------------------------------------------------------------------------

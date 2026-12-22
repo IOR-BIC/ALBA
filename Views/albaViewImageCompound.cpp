@@ -30,10 +30,8 @@
 #include "albaSceneGraph.h"
 #include "albaSceneNode.h"
 #include "albaPipeImage3D.h"
-#include "albaGUIViewWin.h"
 #include "albaGUI.h"
 #include "albaGUILutSlider.h"
-#include "albaGUILutSwatch.h"
 #include "albaVME.h"
 #include "albaVMEIterator.h"
 #include "albaVMEImage.h"
@@ -65,7 +63,6 @@ albaViewImageCompound::albaViewImageCompound( albaString label, int num_row, int
 : albaViewCompound(label,num_row,num_col)
 //----------------------------------------------------------------------------
 {
-	m_LutWidget = NULL;
 	m_LutSlider = NULL;
 	m_ColorLUT = NULL;
 	m_CanSpin = false;
@@ -93,7 +90,6 @@ albaViewImageCompound::~albaViewImageCompound()
 	}
 
 	m_ColorLUT = NULL;
-	cppDEL(m_LutWidget);
 	cppDEL(m_LutSlider);
 }
 //----------------------------------------------------------------------------

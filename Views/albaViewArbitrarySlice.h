@@ -35,7 +35,6 @@ class albaMatrix;
 class albaAttachCamera;
 class albaGUI;
 class albaGUILutSlider;
-class albaGUILutSwatch;
 class vtkMatrix4x4;
 
 /** 

@@ -221,7 +221,8 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 		
 		m_RwiSizer = new wxBoxSizer(wxHORIZONTAL);
 
-		m_Rwi = new albaRWI(m_Dialog, ONE_LAYER);
+		m_Rwi = new albaRWI(ONE_LAYER);
+		albaGUIWindow(m_Rwi->m_RwiBase)->Reparent(m_Dialog);
 		m_Rwi->SetSize(0, 0, DIALOG_W, DIALOG_H);
 		m_Rwi->Show(true);
 		m_Rwi->CameraSet(CAMERA_CT);

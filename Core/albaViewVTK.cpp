@@ -110,7 +110,7 @@ albaView *albaViewVTK::Copy(bool lightCopyEnabled)
 void albaViewVTK::Create()
 {
   if(m_LightCopyEnabled == true) return;
-  m_Rwi = new albaRWI(albaGetFrame(), ONE_LAYER, m_ShowGrid, m_ShowAxes, m_StereoType, m_ShowOrientator, m_AxesType);
+  m_Rwi = new albaRWI(ONE_LAYER, m_ShowGrid, m_ShowAxes, m_StereoType, m_ShowOrientator, m_AxesType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
   m_Rwi->CameraSet(m_CameraPositionId);
   SetWindow(m_Rwi->m_RwiBase);

@@ -36,7 +36,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaRWI.h"
 #include "albaViewVTK.h"
 
-#include "albaGUIPicButton.h"
 #include "albaGUIFloatSlider.h"
 
 #include "albaVMEIterator.h"

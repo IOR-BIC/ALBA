@@ -211,7 +211,8 @@ void albaGUIMaterialChooser::CreateGUI()
   m_ListCtrlMaterial->SetMinSize(wxSize(200,500));
 
 	// RWI ============================
-	m_RWI = new albaRWI(m_Dialog,ONE_LAYER);
+	m_RWI = new albaRWI(ONE_LAYER);
+	albaGUIWindow(m_RWI->m_RwiBase)->Reparent(m_Dialog);
 	m_RWI->SetSize(0,0,50,50);
   albaGUIWindow(m_RWI->m_RwiBase)->Show(true);
 	// GUI ============================

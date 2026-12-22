@@ -24,6 +24,7 @@
 #include "wx/wizard.h"
 
 #include "albaGUIWizard.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIWizardPage.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"

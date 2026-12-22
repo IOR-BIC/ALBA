@@ -49,7 +49,6 @@
 #include "vtkCellData.h"
 #include "albaGUIDialog.h"
 #include "albaGUIHistogramWidget.h"
-#include "albaGUILutSwatch.h"
 
 #include <vector>
 #include "vtkALBAPolyDataNormals.h"
@@ -78,7 +77,6 @@ albaPipeWithScalar::albaPipeWithScalar()
 
 	m_ScalarsInComboBoxNames = NULL;
 	m_ScalarsVTKName = NULL;
-	m_LutSwatch = NULL;
 	m_LutSlider = NULL;
 	m_ScalarComboBox = NULL;
 	m_ComponentsComboBox = NULL;
@@ -194,7 +192,7 @@ void albaPipeWithScalar::CreateScalarsGui(albaGUI *gui)
 	gui->Divider(1);
 	
 
-	m_LutSwatch = gui->Lut(ID_LUT, "Lut", m_Table);
+	gui->Lut(ID_LUT, "Lut", m_Table);
 
 	m_LutSlider = new albaGUILutSlider(gui, ID_LUT_SLIDER, 304, 22, false);
 	m_LutSlider->SetListener(this);
@@ -903,8 +901,8 @@ void albaPipeWithScalar::UpdateLutGui()
 {
 	m_ObjectMaterial->m_ColorLut->DeepCopy(m_Table);
 	m_ObjectMaterial->UpdateFromLut();
-	if (m_LutSwatch)
-		m_LutSwatch->SetLut(m_Table);
+	if (m_Gui)
+		m_Gui->SetLut(ID_LUT, m_Table);
 }
 //----------------------------------------------------------------------------
 void albaPipeWithScalar::UpdatePickable()

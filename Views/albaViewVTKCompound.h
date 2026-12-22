@@ -35,7 +35,6 @@ class albaGUI;
 class albaRWIBase;
 class albaViewImage;
 class albaGUILutSlider;
-class albaGUILutSwatch;
 class albaGUIFloatSlider;
 class vtkLookupTable;
 class vtkWindowLevelLookupTable;

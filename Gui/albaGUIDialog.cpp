@@ -185,10 +185,10 @@ void albaGUIDialog::AddView(albaView *view, albaGUI *underView, albaGUI *sidePan
 	albaSetFrame(this);
 	view->Create();
 	albaSetFrame(oldFrame);
-	view->GetWindow()->Show(true); // the render window is created hidden
+	albaGUIWindow(view)->Show(true); // the render window is created hidden
 
 	wxBoxSizer *viewSizer = new wxBoxSizer(wxVERTICAL);
-	viewSizer->Add(view->GetWindow(), 1, wxEXPAND);
+	viewSizer->Add(albaGUIWindow(view), 1, wxEXPAND);
 	if (underView)
 	{
 		albaGUIReparent(underView, this);

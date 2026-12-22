@@ -39,7 +39,8 @@ albaGUIDialogPreview::albaGUIDialogPreview(const wxString& title,long style)
 
   if( style & albaUSERWI )
   {
-    m_Rwi = new albaRWI(this);
+    m_Rwi = new albaRWI();
+    albaGUIWindow(m_Rwi->m_RwiBase)->Reparent(this);
     m_Rwi->SetSize(0,0,500,500);
     m_Rwi->Show(true);
     m_RwiSizer->Add(albaGUIWindow(m_Rwi->m_RwiBase),1,wxEXPAND);
