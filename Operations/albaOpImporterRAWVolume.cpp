@@ -202,10 +202,6 @@ void albaOpImporterRAWVolume::OpRun()
   m_Dialog->GetRWI()->m_RenFront->AddActor(m_Actor);
   m_Dialog->GetRWI()->CameraSet(CAMERA_CT);
 
-  int x_pos,y_pos,w,h;
-  albaGetFrame()->GetPosition(&x_pos,&y_pos);
-  m_Dialog->GetSize(&w,&h);
-  m_Dialog->SetSize(x_pos+5,y_pos+5,w,h);
 
 	//show the dialog (show return when the user choose ok or cancel ) ++++++++
 	int res = (m_Dialog->ShowModal() == albaDIALOG_OK) ? OP_RUN_OK : OP_RUN_CANCEL;

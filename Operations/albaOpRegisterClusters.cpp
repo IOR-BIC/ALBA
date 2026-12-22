@@ -971,12 +971,9 @@ void albaOpRegisterClusters::OnChooseVme(albaVME *vme)
 /*virtual*/ void albaOpRegisterClusters::OnChangeWeights()
 {
 	m_SettingsGuiFlag = true;
-	int x_init,y_init;
-	x_init = albaGetFrame()->GetPosition().x;
-	y_init = albaGetFrame()->GetPosition().y;
 
 	m_Dialog = new albaGUIDialog("setting weights", albaCLOSEWINDOW);
-	m_Dialog->SetSize(x_init+40,y_init+40,220,220);
+	m_Dialog->SetSize(220,220);
 
 	m_GuiSetWeights = new albaGUI(this);
 	m_GuiSetWeights->SetListener(this);

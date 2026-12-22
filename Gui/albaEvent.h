@@ -37,8 +37,6 @@ class albaString;
   class vtkProp;  
 #endif
 
-class wxObject;
-
 #ifdef ALBA_EXPORTS
 #include "albaDllMacros.h"
   EXPORT_STL_VECTOR(ALBA_EXPORT,albaVME *);
@@ -69,9 +67,6 @@ public:
   albaEvent(void *sender, int id, albaObject       *albaobj,  albaString       *s, long arg=0);
   albaEvent(void *sender, int id, WidgetDataType  &widget_data,  long arg=0);
   albaEvent(void *sender, int id, albaMatrix    *m1,albaMatrix  *m2=NULL);
-
-  /** Events do not carry wx objects: without this, a wx pointer passed as third argument would be silently converted to bool. */
-  albaEvent(void *sender, int id, wxObject *wxobj, long arg=0) = delete;
 
   virtual void DeepCopy(const albaEventBase *alba_event);
 

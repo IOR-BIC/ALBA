@@ -116,6 +116,9 @@ public:
   /** Show the dialog and wait until it is closed; return albaDIALOG_OK or albaDIALOG_CANCEL */
   int ShowModal();
 
+  /** Show or hide the dialog without waiting; it is shown at the center of the main frame */
+  bool Show(bool show = true) override;
+
   /** Close the dialog shown with ShowModal, which then returns result */
   void EndModal(DIALOG_RESULTS result);
 

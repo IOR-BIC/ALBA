@@ -97,7 +97,7 @@ void albaGUIDictionaryWidget::LoadDictionary()
   wxString wild_dict	= "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
   wxString m_dict		  = albaGetApplicationDirectory().GetCStr();
   m_dict = m_dict + "\\Config\\Dictionary\\";
-	wxString file       = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File",m_List).GetCStr();
+	wxString file       = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File").GetCStr();
 	if(file != "") LoadDictionary(file);
 }
 //----------------------------------------------------------------------------

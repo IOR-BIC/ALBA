@@ -724,7 +724,7 @@ void albaOpVOIDensity::WriteScalars()
 	fileNameFullPath.Append("\\NewReport.csv");
 
 	albaString wildc = "Report file (*.csv)|*.csv";
-	albaString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Report", 0, false);
+	albaString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Report", false);
 
 	if (newFileName == "")
 		return;
@@ -755,7 +755,7 @@ void albaOpVOIDensity::WriteReport()
 	fileNameFullPath.Append("\\NewReport.csv");
 
 	albaString wildc = "Report file (*.csv)|*.csv";
-	albaString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Report", 0, false);
+	albaString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Report", false);
 	
 	if (newFileName == "") 
 		return;

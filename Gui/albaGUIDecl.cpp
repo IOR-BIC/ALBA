@@ -121,9 +121,9 @@ ALBA_EXPORT void albaEnableYielding(bool enable/*=true*/)
 }
 
 //----------------------------------------------------------------------------
-albaString  albaGetDirName(const char * initial, const char * title, wxWindow *parent)
+albaString  albaGetDirName(const char * initial, const char * title)
 {
-  wxDirDialog dialog(parent, title, initial, wxDD_DEFAULT_STYLE | wxDD_NEW_DIR_BUTTON);
+  wxDirDialog dialog(albaGetFrame(), title, initial, wxDD_DEFAULT_STYLE | wxDD_NEW_DIR_BUTTON);
 
   albaGUIBusyInfo::HideAll();
   dialog.SetReturnCode(wxID_OK);
@@ -137,7 +137,7 @@ albaString  albaGetDirName(const char * initial, const char * title, wxWindow *p
 }
 
 //----------------------------------------------------------------------------
-albaString albaGetOpenFile(const char *initial, const char * wild, const char * title, wxWindow *parent)
+albaString albaGetOpenFile(const char *initial, const char * wild, const char * title)
 {
   wxString path, name, ext;
 	if (wxDirExists(initial))
@@ -151,7 +151,7 @@ albaString albaGetOpenFile(const char *initial, const char * wild, const char * 
   wxString wildcard=wild;
   wildcard+="|All Files (*.*)|*.*";
  
-	wxFileDialog dialog(parent, title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(albaGetFrame(), title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST);
 
   albaGUIBusyInfo::HideAll();
   dialog.SetReturnCode(wxID_OK);
@@ -165,12 +165,12 @@ albaString albaGetOpenFile(const char *initial, const char * wild, const char * 
 }
 
 //----------------------------------------------------------------------------
-void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<albaString> &files, const char * title, wxWindow *parent)
+void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<albaString> &files, const char * title)
 {  
   wxString wildcard = wild;
   wildcard += "|All Files (*.*)|*.*";
  
-	wxFileDialog dialog(parent, title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
+	wxFileDialog dialog(albaGetFrame(), title, path, "", wildcard, wxFD_OPEN|wxFD_FILE_MUST_EXIST|wxFD_MULTIPLE);
 
   albaGUIBusyInfo::HideAll();
   dialog.SetReturnCode(wxID_OK);
@@ -189,7 +189,7 @@ void albaGetOpenMultiFiles(const char * path, const char * wild, std::vector<alb
 	}
 }
 //----------------------------------------------------------------------------
-albaString albaGetSaveFile(const char * initial, const char * wild, const char * title, wxWindow *parent, bool warnOverWrite)
+albaString albaGetSaveFile(const char * initial, const char * wild, const char * title, bool warnOverWrite)
 {
   wxString path, name, ext;
 	wxString defaultname = "";
@@ -209,7 +209,7 @@ albaString albaGetSaveFile(const char * initial, const char * wild, const char *
 	if (warnOverWrite)
 		style = style | wxFD_OVERWRITE_PROMPT;
 	
-	wxFileDialog dialog(parent,title, initial, defaultname, wildcard, style);
+	wxFileDialog dialog(albaGetFrame(),title, initial, defaultname, wildcard, style);
 	
 	albaGUIBusyInfo::HideAll();
 	dialog.SetReturnCode(wxID_OK);

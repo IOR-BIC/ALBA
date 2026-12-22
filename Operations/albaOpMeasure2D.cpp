@@ -262,7 +262,7 @@ void albaOpMeasure2D::ExportCSV()
 	fileNameFullPath.Append("\\MeasuresExport.csv");
 
 	albaString wildc = "Measure file (*.csv)|*.csv";
-	albaString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Measures", 0, false);
+	albaString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Measures", false);
 	if (!newFileName.IsEmpty())
 	{
 		bool firstAcces = !albaFileExists(newFileName.GetCStr());

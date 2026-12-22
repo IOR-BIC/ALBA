@@ -53,7 +53,7 @@ void lutGreenToRed(vtkLookupTable *lut);
 const int lutPresetNum = 23;
 
 //---------------------------------------------------------------------
-wxString LutNames[lutPresetNum] = 
+const char *LutNames[lutPresetNum] = 
 //---------------------------------------------------------------------
 {
 "Default",
