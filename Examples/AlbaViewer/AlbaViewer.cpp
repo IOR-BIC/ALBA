@@ -134,7 +134,7 @@ bool AlbaViewer::OnInit()
 	// Splash Screen
 	albaString splashFileName = appUtils::GetConfigDirectory();
 	splashFileName << "\\AlbaViewerSplash.bmp";
-	// m_Logic->ShowSplashScreen(splashFileName); // Uncomment to show SplashScreen
+	// ShowSplashScreen(splashFileName); // Uncomment to show SplashScreen
 
 	//////////////////////////////////////////////////////////////////////////
 

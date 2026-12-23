@@ -20,6 +20,7 @@
 #include "albaApp.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaGUISplashScreen.h"
 #include <wx/app.h>
 
 /** Convert a key code of wxWidgets: the characters are unchanged, the other keys are ALBA_KEY_CODES */
@@ -86,6 +87,23 @@ albaApp::albaApp()
 //----------------------------------------------------------------------------
 albaApp::~albaApp()
 {
+}
+//----------------------------------------------------------------------------
+bool albaApp::ShowSplashScreen(const char *imageFile, albaString message, SPLASH_POSITIONS position, albaColor color)
+{
+	wxBitmap image;
+	if (!wxFileExists(imageFile) || !image.LoadFile(imageFile, wxBITMAP_TYPE_BMP))
+		return false;
+
+	if (message.IsEmpty() && albaGetFrame())
+		message << albaFromWxString(albaGetFrame()->GetLabel()) << " is not a medical device\nand it is not approved for medical usage.";
+
+	// the splash screen deletes itself at the timeout
+	albaGUISplashScreen *splash = new albaGUISplashScreen(image, wxSPLASH_CENTRE_ON_SCREEN | wxSPLASH_TIMEOUT, 2000, NULL);
+	splash->SetText(message.GetCStr(), position, albaToWxColour(color));
+	wxMilliSleep(1500);
+	albaYield();
+	return true;
 }
 //----------------------------------------------------------------------------
 int albaApp::Run(albaApp *app)

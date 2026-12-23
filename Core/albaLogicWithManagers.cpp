@@ -1603,18 +1603,6 @@ int albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME 
 	return treeCommand;
 }
 
-// Splash Screen
-//----------------------------------------------------------------------------
-void albaLogicWithManagers::ShowSplashScreen(const char *imageFile, albaString message, int pos, albaColor color)
-{
-	if (message.IsEmpty())
-		message << m_Win->GetFrameTitle() << " is not a medical device\nand it is not approved for medical usage.";
-
-	albaShowSplashScreen(imageFile, message, pos, color);
-}
-
-// WebSite
-
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::PrintImage(albaVMEImage *img)
 {

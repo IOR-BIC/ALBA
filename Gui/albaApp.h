@@ -18,6 +18,8 @@
 #define __albaApp_H__
 
 #include "albaDefines.h"
+#include "albaColor.h"
+#include "albaString.h"
 
 class albaWXApp;
 
@@ -30,6 +32,18 @@ class albaWXApp;
 class ALBA_EXPORT albaApp
 {
 public:
+	/** Position of the message on the splash screen */
+	enum SPLASH_POSITIONS
+	{
+		SPLASH_TOP_LEFT,
+		SPLASH_TOP_CENTER,
+		SPLASH_TOP_RIGHT,
+		SPLASH_BOTTOM_LEFT,
+		SPLASH_BOTTOM_CENTER,
+		SPLASH_BOTTOM_RIGHT,
+		SPLASH_CENTER
+	};
+
 	albaApp();
 	virtual ~albaApp();
 
@@ -51,6 +65,11 @@ public:
 
 	/** Command line arguments, valid from OnInit */
 	char **GetArgv() { return m_Argv; }
+
+	/** Show the bmp image file as splash screen, centered on the screen for two seconds, with the message at the given position
+	(by default: the application is not a medical device). To be called after the creation of the frame, whose title is the
+	name written in the default message. Return false if the image cannot be loaded */
+	bool ShowSplashScreen(const char *imageFile, albaString message = "", SPLASH_POSITIONS position = SPLASH_TOP_RIGHT, albaColor color = albaColor(0, 0, 0));
 
 	/** Run the application: called by ALBA_IMPLEMENT_APP */
 	static int Run(albaApp *app);

@@ -127,20 +127,4 @@ ALBA_EXPORT void albaShowWebSite(const char *url);
 /** Copy the text to the clipboard of the system, where it stays also when the application is closed */
 ALBA_EXPORT bool albaSetClipboardText(const char *text);
 
-/** Position of the message on the splash screen */
-enum albaSplashScreenPosition
-{
-	ALBA_SPLASH_TOP_LEFT,
-	ALBA_SPLASH_TOP_CENTER,
-	ALBA_SPLASH_TOP_RIGHT,
-	ALBA_SPLASH_BOTTOM_LEFT,
-	ALBA_SPLASH_BOTTOM_CENTER,
-	ALBA_SPLASH_BOTTOM_RIGHT,
-	ALBA_SPLASH_CENTER
-};
-
-/** Show the image file as splash screen, centered on the screen for two seconds, with the message written at the given
-position (a albaSplashScreenPosition value): return false if the image cannot be loaded */
-ALBA_EXPORT bool albaShowSplashScreen(const char *imageFile, const char *message, int pos, const albaColor &color);
-
 #endif
