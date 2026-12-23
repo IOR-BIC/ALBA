@@ -37,7 +37,6 @@
 
 #include "vtkALBASmartPointer.h"
 #include "vtkProperty.h"
-#include "vtkALBATransferFunction2D.h"
 #include "vtkTexturedSphereSource.h"
 #include "vtkTexture.h"
 #include "vtkPolyDataMapper.h"

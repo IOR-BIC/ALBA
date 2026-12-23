@@ -39,7 +39,6 @@
 #include "vtkALBAFixedCutterTest.h"
 #include "vtkALBAHistogramTest.h"
 #include "vtkALBAExtendedGlyph3DTest.h"
-#include "vtkALBATransferFunction2DTest.h"
 #include "vtkHoleConnectivityTest.h"
 #include "vtkTriangleQualityRatioTest.h"
 #include "vtkMaskPolyDataFilterTest.h"
@@ -116,6 +115,10 @@
 #include "albaFakeViewManagerForTest.h"
 #include "albaServiceLocator.h"
 
+// The tests render: register the OpenGL classes of VTK in this executable
+#include <vtkAutoInit.h>
+VTK_MODULE_INIT(vtkRenderingOpenGL2);
+
 //Main Test Executor
 int	main( int argc, char* argv[] )
 {
@@ -166,7 +169,6 @@ int	main( int argc, char* argv[] )
 	runner.addTest(vtkALBAFixedCutterTest::suite());
 	runner.addTest(vtkALBAHistogramTest::suite());
 	runner.addTest(vtkALBAExtendedGlyph3DTest::suite());
-	runner.addTest(vtkALBATransferFunction2DTest::suite());
 	runner.addTest(vtkHoleConnectivityTest::suite());
 	runner.addTest(vtkTriangleQualityRatioTest::suite()); 
 	runner.addTest(vtkMaskPolyDataFilterTest::suite());

@@ -75,7 +75,6 @@ public:
 protected:
   friend class albaGUI;
   friend class albaGUITimeBarWX;
-  friend class albaGUIDialogTransferFunction2DWX;
   friend class albaGUIFloatSliderWX;
   friend ALBA_EXPORT wxWindow *albaGUIWindow(albaGUIFloatSlider *slider);
 

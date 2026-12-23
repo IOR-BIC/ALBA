@@ -12,7 +12,6 @@ SET(PROJECT_SRCS
   albaGUIDialogFindVme.cpp  albaGUIDialogFindVme.h
   albaGUIDialogLogin.cpp  albaGUIDialogLogin.h
   
-  albaGUIDialogTransferFunction2D.cpp  albaGUIDialogTransferFunction2D.h
   
   albaGUISettings.cpp  albaGUISettings.h
   albaGUISettingsTimeBar.cpp  albaGUISettingsTimeBar.h

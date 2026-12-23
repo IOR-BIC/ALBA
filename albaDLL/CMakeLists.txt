@@ -179,7 +179,6 @@ SET(GUI_SRCS
   ../Gui/albaGUIDialogFindVme.cpp  ../Gui/albaGUIDialogFindVme.h
   ../Gui/albaGUIDialogLogin.cpp  ../Gui/albaGUIDialogLogin.h
   
-  ../Gui/albaGUIDialogTransferFunction2D.cpp  ../Gui/albaGUIDialogTransferFunction2D.h
   
   ../Gui/albaGUISettings.cpp  ../Gui/albaGUISettings.h
   ../Gui/albaGUISettingsTimeBar.cpp  ../Gui/albaGUISettingsTimeBar.h
