@@ -507,13 +507,24 @@ void albaGUIMainFrame::AddToolbarItem(int id, const char *tooltip, const char *p
 		m_ToolBar->ToggleTool(id, pressed);
 	}
 	else
-		m_ToolBar->AddTool(id, tooltip, bitmap);
+		m_ToolBar->AddTool(id, tooltip, bitmap, tooltip);
 }
 //----------------------------------------------------------------------------
 void albaGUIMainFrame::AddToolbarSeparator()
 {
 	if (m_ToolBar)
 		m_ToolBar->AddSeparator();
+}
+//----------------------------------------------------------------------------
+void albaGUIMainFrame::SetToolbarItem(int id, const char *tooltip, const char *pictureName)
+{
+	wxToolBarToolBase *tool = m_ToolBar ? m_ToolBar->FindById(id) : NULL;
+	if (tool == NULL)
+		return;
+
+	tool->SetLabel(tooltip);
+	m_ToolBar->SetToolShortHelp(id, tooltip);
+	m_ToolBar->SetToolNormalBitmap(id, albaGetBitmap(pictureName)); // it redraws the toolbar
 }
 //----------------------------------------------------------------------------
 void albaGUIMainFrame::PlugToolbar()

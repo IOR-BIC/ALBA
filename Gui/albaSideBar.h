@@ -46,11 +46,20 @@ public:
     SIDEBAR_SINGLE_NOTEBOOK = 0,          ///< the VME and visual pipe guis are in one page of the notebook
     SIDEBAR_DOUBLE_NOTEBOOK = 1,          ///< the tree page is split with a notebook of the VME and visual pipe guis
     SIDEBAR_VIEW_SETTINGS_LEFT_PANE = 2,  ///< the view settings are in a pane docked on the left instead of a page of the notebook
+    SIDEBAR_NO_TREE = 4,                  ///< no data tree page and no VME and visual pipe pages: the application adds its pages with AddGuiPage
   };
 
   /** Create the side bar in parent; viewSettingsTitle is the name of the view settings page (or pane) */
 	albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listener, long flags = SIDEBAR_DOUBLE_NOTEBOOK, const char *viewSettingsTitle = "View settings");
 	virtual ~albaSideBar(); 
+
+	/** Add a page holding an application gui to the main notebook, or to the left pane ("sidebarLeft", created if needed);
+	position -1 adds it at the end, 0 makes it the first page and selects it. The holder is owned by the side bar:
+	the application puts its gui in it with Put(), and changes it on VmeSelected, ViewSelect, ... */
+	albaGUIHolder *AddGuiPage(const char *title, bool leftPane = false, int position = -1);
+
+	/** Show the page of the given holder */
+	void SelectGuiPage(albaGUIHolder *page);
 
 	/** Add a new vme into the tree. */
 	virtual void VmeAdd(albaVME *vme);
@@ -115,9 +124,13 @@ protected:
 
   void UpdateVmePanel();  
 
+	/** Create the notebook of the pane docked on the left */
+	void CreateLeftPane(const char *caption);
+
+	albaGUIMainFrame  *m_Frame;
+
 	wxNotebook        *m_Notebook;
 	wxNotebook        *m_LeftNotebook;
-	int               m_OpPage;
 	wxNotebook        *m_VmeNotebook;
 	wxSplitterWindow *m_SideSplittedPanel;
 

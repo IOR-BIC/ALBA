@@ -24,6 +24,7 @@
 #include "albaGUI.h"
 #include "albaGUIDialog.h"
 #include <wx/textdlg.h>
+#include <wx/clipbrd.h>
 
 #include "wx/filename.h"
 #include "wx/dir.h"
@@ -504,6 +505,17 @@ FILE *albaTryOpenFile(const char *filename, const char *mode)
 bool albaIsAltKeyDown()
 {
 	return wxGetKeyState(WXK_ALT);
+}
+//----------------------------------------------------------------------------
+bool albaSetClipboardText(const char *text)
+{
+	if (!wxTheClipboard->Open())
+		return false;
+
+	bool result = wxTheClipboard->SetData(new wxTextDataObject(text));
+	wxTheClipboard->Close();
+	wxTheClipboard->Flush(); // otherwise the text is lost when the application is closed
+	return result;
 }
 //----------------------------------------------------------------------------
 void albaShowWebSite(const char *url)

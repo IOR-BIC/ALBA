@@ -25,7 +25,6 @@
 #include "albaGUIMainFrame.h"
 #include "albaSideBar.h"
 #include "albaAbsLogicManager.h"
-#include "albaColor.h"
 
 
 //----------------------------------------------------------------------------
@@ -197,10 +196,6 @@ public:
 	/** Sets the flag to know if Log bar should be built.*/
 	void PlugLogbar(bool plug) { m_PlugLogPanel = plug; };
 
-	
-	/** Show the bmp image file as splash screen with the message (by default: the application is not a medical device)
-	at the given position (a albaGUISplashScreen::SPLASH_SCREEN_POSITION value) */
-	virtual void ShowSplashScreen(const char *imageFile, albaString message = "", int pos = 2, albaColor color = albaColor(0, 0, 0));
 	
 	/** Returns true if there is a Running Operation */
 	bool IsOperationRunning() { return m_RunningOperation; }

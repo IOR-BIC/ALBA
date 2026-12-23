@@ -503,6 +503,11 @@ void albaGUI::PlaceAt(int x, int y, int width, int height)
   m_Widget->SetSize(x, y, width, height);
 }
 //----------------------------------------------------------------------------
+void albaGUI::Enable(bool enable)
+{
+	m_Widget->Enable(enable);
+}
+//----------------------------------------------------------------------------
 void albaGUI::Enable(int mod_id, bool enable)
 {
 	if (mod_id == ID_GUI_OK || mod_id == ID_GUI_CANCEL)
@@ -712,6 +717,18 @@ void albaGUI::Label(albaString label, bool bold, bool multiline)
 	else
 		lab->SetFont(*m_Font);
 	
+	AddWindow(lab, 0, wxEXPAND | wxALL, M);
+}
+//----------------------------------------------------------------------------
+void albaGUI::Label(albaString label, const albaColor &textColor, bool bold)
+{
+	wxStaticText *lab = new wxStaticText(m_Widget, -1, label.GetCStr(), dp, wxSize(-1, LH), wxALIGN_LEFT);
+	lab->SetForegroundColour(albaToWxColour(textColor));
+
+	if (m_UseBackgroundColor) lab->SetBackgroundColour(albaToWxColour(m_BackgroundColor));
+
+	lab->SetFont(bold ? *m_BoldFont : *m_Font);
+
 	AddWindow(lab, 0, wxEXPAND | wxALL, M);
 }
 //----------------------------------------------------------------------------

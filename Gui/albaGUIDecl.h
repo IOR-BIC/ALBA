@@ -124,8 +124,7 @@ ALBA_EXPORT FILE *albaTryOpenFile(const char *filename, const char *mode);
 /** Open the url (or a local file) with the default browser of the system */
 ALBA_EXPORT void albaShowWebSite(const char *url);
 
-/** Show the image file as splash screen, centered on the screen for two seconds, with the message written at the given
-position (a albaGUISplashScreen::SPLASH_SCREEN_POSITION value): return false if the image cannot be loaded */
-ALBA_EXPORT bool albaShowSplashScreen(const char *imageFile, const char *message, int pos, const albaColor &color);
+/** Copy the text to the clipboard of the system, where it stays also when the application is closed */
+ALBA_EXPORT bool albaSetClipboardText(const char *text);
 
 #endif

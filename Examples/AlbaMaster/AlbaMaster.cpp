@@ -126,7 +126,7 @@ bool AlbaMaster::OnInit()
 	// Splash Screen
 	albaString splashFileName = albaGetConfigDirectory();
 	splashFileName << "\\AlbaMasterSplash.bmp";
-	m_Logic->ShowSplashScreen(splashFileName);
+	ShowSplashScreen(splashFileName);
 	//////////////////////////////////////////////////////////////////////////
 
 	m_Logic->SetAlbaBuildNum(ALBA_BUILD);
