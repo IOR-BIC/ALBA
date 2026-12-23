@@ -50,10 +50,7 @@ albaTestApp::albaTestApp(const char *appName)
 albaTestApp::~albaTestApp()
 {
 	if (m_GuiInitialized)
-	{
 		m_App->CleanUp(); // it deletes also the windows closed by the test: without event loop nobody else does it
-		wxModule::CleanUpModules();
-	}
 
 	cppDEL(m_App);
 	wxApp::SetInstance(NULL);
@@ -68,9 +65,17 @@ void albaTestApp::InitializeGui()
 	int argc = 0;
 	char *argv[] = { NULL };
 	m_App->Initialize(argc, argv);
-	wxModule::RegisterModules();
-	wxModule::InitializeModules();
 	m_GuiInitialized = true;
+
+	// The modules are initialized once for all the tests of the process and never cleaned up: the cleanup deletes the generic
+	// renderer of wx, but its static native renderers keep using it (a crash when the theme of Windows is not active)
+	static bool modulesInitialized = false;
+	if (!modulesInitialized)
+	{
+		wxModule::RegisterModules();
+		wxModule::InitializeModules();
+		modulesInitialized = true;
+	}
 }
 //----------------------------------------------------------------------------
 void albaTestApp::ClearSettings()
