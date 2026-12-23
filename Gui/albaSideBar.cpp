@@ -43,7 +43,7 @@
 #include "albaGUIVMEChooser.h"
 #include "albaGUIDialogFindVme.h"
 #include "albaGUIDockManager.h"
-#include "albaGUIMainFrame.h"
+#include "albaGUIWXDecl.h"
 
 
 //----------------------------------------------------------------------------
@@ -64,7 +64,7 @@ albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listene
 
 	bool doubleNotebook = (flags & SIDEBAR_DOUBLE_NOTEBOOK) != 0;
 
-  m_Notebook = new wxNotebook(parent,id);
+  m_Notebook = new wxNotebook(albaGUIWindow(parent),id);
   m_Notebook->SetFont(wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT)));
 
 	// tree
@@ -87,7 +87,7 @@ albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listene
   // view settings, in a page or in a pane on the left
 	if (flags & SIDEBAR_VIEW_SETTINGS_LEFT_PANE)
 	{
-		m_LeftNotebook = new wxNotebook(parent, -1);
+		m_LeftNotebook = new wxNotebook(albaGUIWindow(parent), -1);
 		m_LeftNotebook->SetFont(wxFont(wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT)));
 		m_ViewPropertyPanel = new albaGUIHolder(m_LeftNotebook, false, true);
 		m_LeftNotebook->AddPage(m_ViewPropertyPanel->GetPanel(), viewSettingsTitle);
@@ -128,7 +128,7 @@ albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listene
     m_Notebook->AddPage(m_VmePanel->GetPanel() ,"VME");
   }
 
-	parent->AddDockPane(m_Notebook, wxPaneInfo()
+	albaGUIAddDockPane(parent, m_Notebook, wxPaneInfo()
 		.Name("sidebar")
 		.Caption(wxT("Control Panel"))
 		.Right()
@@ -139,7 +139,7 @@ albaSideBar::albaSideBar(albaGUIMainFrame* parent, int id, albaObserver *Listene
 	);
 
 	if (m_LeftNotebook)
-		parent->AddDockPane(m_LeftNotebook, wxPaneInfo()
+		albaGUIAddDockPane(parent, m_LeftNotebook, wxPaneInfo()
 			.Name("sidebarLeft")
 			.Caption(viewSettingsTitle)
 			.Left()

@@ -20,7 +20,6 @@
 #include <wx/minifram.h>
 #include <wx/image.h>
 #include "albaGUIDockManager.h"
-#include "albaGUIMainFrame.h"
 
 // -- various array and event implementations --
 
@@ -3552,7 +3551,6 @@ void wxFrameManager::OnSize(wxSizeEvent& event)
 {
     if (m_Frame)
     {
-      ((albaGUIMainFrame *)m_Frame)->OnSize(event);
       DoFrameLayout();
       Repaint();
     }
