@@ -151,7 +151,7 @@ void albaGUIImageViewer::OnEvent(albaEventBase *alba_event)
 		{
 			if (m_ImageSelection >= 0 && m_ImageSelection < m_ImagesList.size())
 			{
-				wxString imageName = m_ImagesList[m_ImageSelection];
+				albaString imageName = m_ImagesList[m_ImageSelection];
 				albaVMEImage *image = (albaVMEImage*)m_ImagesGroup->FindInTreeByName(imageName);
 				GetLogicManager()->PrintImage(image);
 			}
@@ -195,11 +195,11 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 
 	if (m_ImagesList.size() <= 0) return;
 	//////////////////////////////////////////////////////////////////////////
-	wxString imageName = m_ImagesList[0];
+	albaString imageName = m_ImagesList[0];
 
 	char tmp[10];
 	sprintf(tmp, "[1/%d]", m_ImagesList.size());
-	wxString title = m_TitleDialog + " - " + imageName + " " + tmp;
+	albaString title = m_TitleDialog + " - " + imageName + " " + tmp;
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -358,7 +358,6 @@ void albaGUIImageViewer::Reset()
 //----------------------------------------------------------------------------
 void albaGUIImageViewer::FillImageList()
 {
-	wxString imageName = "";
 	int nImages = m_ImagesGroup->GetNumberOfChildren(false);
 	m_ImagesList.clear();
 
@@ -400,7 +399,7 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 	if (selection > nImages) return;
 
 	m_ImageSelection = selection;
-	wxString imageName = m_ImagesList[m_ImageSelection];
+	albaString imageName = m_ImagesList[m_ImageSelection];
 
 	//////////////////////////////////////////////////////////////////////////
 	if (m_Dialog)
@@ -408,8 +407,8 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 		char tmp[10];
 		sprintf(tmp, "[%d/%d]", selection + 1, nImages);
 
-		wxString title = m_TitleDialog + " - " + imageName + " " + tmp;
-		m_Dialog->SetTitle(title.c_str().AsChar());
+		albaString title = m_TitleDialog + " - " + imageName + " " + tmp;
+		m_Dialog->SetTitle(title);
 
 		// Load and show the image		
 		albaVMEImage*vmeImage = albaVMEImage::SafeDownCast(m_ImagesGroup->FindInTreeByName(imageName));
@@ -567,11 +566,11 @@ void albaGUIImageViewer::SaveImageAs()
 		albaString fileNameFullPath = albaGetDocumentsDirectory();
 		fileNameFullPath.Append(fileName);
 		albaString wildc = "PNG (*.png)|*.png; |JPEG (*.jpg)|*.jpg; |Bitmap (*.bmp)|*.bmp";
-		wxString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Image as").GetCStr();
+		albaString newFileName = albaGetSaveFile(fileNameFullPath, wildc, "Save Image as");
 
 		if (m_ImagesGroup)
 		{
-			wxString imageName = m_ImagesList[m_ImageSelection];
+			albaString imageName = m_ImagesList[m_ImageSelection];
 			albaVMEImage *image = (albaVMEImage*)m_ImagesGroup->FindInTreeByName(imageName);
 
 			if (SaveVMEImage(image, newFileName) == ALBA_OK)
@@ -586,7 +585,7 @@ void albaGUIImageViewer::SaveAllImages()
 	if (m_ImageSelection >= 0 && m_ImageSelection < m_ImagesList.size())
 	{
 		albaString fileNameFullPath = albaGetDocumentsDirectory();
-		wxString newdir = albaGetDirName(fileNameFullPath);
+		albaString newdir = albaGetDirName(fileNameFullPath);
 		
 		if (m_ImagesGroup)
 		{
@@ -597,8 +596,7 @@ void albaGUIImageViewer::SaveAllImages()
 				fileName += m_ImagesList[i];
 				fileName += ".png";
 
-				wxString newFileName = newdir;
-				newFileName.append(fileName);
+				albaString newFileName = newdir + fileName;
 
 				albaVMEImage *image = (albaVMEImage*)m_ImagesGroup->FindInTreeByName(m_ImagesList[i]);
 
@@ -633,7 +631,7 @@ void albaGUIImageViewer::AddImage(wxBitmap &bitmap, albaString name)
 	}
 
 	// Generate Snapshot name
-	wxString imageName = name;
+	albaString imageName = name;
 
 	if (name == "")
 	{
@@ -643,7 +641,7 @@ void albaGUIImageViewer::AddImage(wxBitmap &bitmap, albaString name)
 		int count = 1;
 		do
 		{
-			sprintf(tmp, "%s_%d", imageName, count);
+			sprintf(tmp, "%s_%d", imageName.GetCStr(), count);
 			count++;
 		} while (m_ImagesGroup->FindInTreeByName(tmp) != NULL);
 
@@ -694,7 +692,7 @@ void albaGUIImageViewer::DeleteSelectedImage()
 {
 	if (m_ImagesGroup && m_ImagesList.size() > 0)
 	{
-		wxString imageName = m_ImagesList[m_ImageSelection];
+		albaString imageName = m_ImagesList[m_ImageSelection];
 		albaVME *node = m_ImagesGroup->FindInTreeByName(imageName);
 
 		m_ImagesList.erase(m_ImagesList.begin() + m_ImageSelection);

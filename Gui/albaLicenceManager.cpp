@@ -432,7 +432,7 @@ void albaLicenceManager::ShowRegistrationDialog()
 	// Create Dialog
 	if (m_RegistrationDialog == NULL)
 	{
-		m_RegistrationDialog = new albaGUIDialog(title, albaCLOSEWINDOW);
+		m_RegistrationDialog = new albaGUIDialog(albaFromWxString(title), albaCLOSEWINDOW);
 		m_RegistrationDialog->SetListener(this);
 
 		wxBoxSizer *mainSizer = new wxBoxSizer(wxHORIZONTAL);
@@ -630,7 +630,7 @@ void albaLicenceManager::ShowGenerateLicenceDialog()
 	{
 		int panelWidth = 500;
 
-		m_GenerateLicenceDialog = new albaGUIDialog(title, albaCLOSEWINDOW);
+		m_GenerateLicenceDialog = new albaGUIDialog(albaFromWxString(title), albaCLOSEWINDOW);
 		m_GenerateLicenceDialog->SetListener(this);
 
 		wxBoxSizer *mainSizer = new wxBoxSizer(wxVERTICAL);
@@ -700,7 +700,7 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 		{
 			// Copy key to clipboard
 			m_FirstKey_textCtrl->SelectAll();
-			albaString value = m_FirstKey_textCtrl->GetValue();
+			albaString value = albaFromWxString(m_FirstKey_textCtrl->GetValue());
 
 			HWND hwnd = GetDesktopWindow();
 			ToClipboard(hwnd, value.GetCStr());
@@ -729,9 +729,7 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 
 						char temp[20];
 						sprintf(temp, "%02d-%02d-%d", exDate.GetDay(), exDate.GetMonth() + 1, exDate.GetYear());
-						wxString expirationDate = temp;
-
-						wxString expirationDateStatus = m_AppName + " Licensed User Expiration date: " + expirationDate;
+						albaString expirationDateStatus = m_AppName + " Licensed User Expiration date: " + temp;
 
 						message += "\n" + expirationDateStatus;
 					}

@@ -234,10 +234,10 @@ void albaLightKit::AddLight()
 	Light->SetIntensity(m_LightIntensity);
 	
 	//name of the light
-	wxString light_name = "light " + albaString::Format("%d",m_LightCounter);
+	wxString light_name = wxString::Format("light %d", m_LightCounter);
 	
 	//build LightItem and add it to the list
-	m_SelectedLight = new LightItem(light_name,m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor,Light);
+	m_SelectedLight = new LightItem(albaFromWxString(light_name),m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor,Light);
 	m_LightItemList[m_LightCounter] = m_SelectedLight;
 	m_LightList->Append(light_name,m_SelectedLight);  
   //m_LightList->SetSelection(m_LightList->Number() - 1,true);

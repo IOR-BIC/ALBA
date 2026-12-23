@@ -25,6 +25,7 @@ PURPOSE. See the above copyright notice for more information.
 #include "appLogic.h"
 
 #include "albaGUIAboutDialog.h"
+#include "albaGUIFileHistory.h"
 #include "albaGUIViewArea.h"
 #include "albaGUIApplicationSettings.h"
 #include "albaLogicWithManagers.h"
@@ -74,8 +75,8 @@ void appLogic::Init(int argc, char **argv)
 	albaLogicWithManagers::Init(argc, argv);
 	m_Win->ShowDockPane("logbar", false);
 
-	if (!wxDirExists(albaGetAppDataDirectory().GetCStr()))
-		wxMkDir(albaGetAppDataDirectory().GetCStr());
+	if (!albaDirExists(albaGetAppDataDirectory()))
+		albaCreateDir(albaGetAppDataDirectory());
 
 	InitAboutDialog();
 
@@ -98,9 +99,7 @@ void appLogic::InitAboutDialog()
 	//m_AboutDialog->SetExtraMessage("");
 
 	// About Image
-	wxString imageName = "AlbaViewerAbout";
-	wxString imagesPath = appUtils::GetConfigDirectory().ToAscii();
-	m_AboutDialog->SetImagePath(imagesPath + "/" + imageName + ".bmp");
+	m_AboutDialog->SetImagePath(appUtils::GetConfigDirectory() + "/AlbaViewerAbout.bmp");
 }
 
 //----------------------------------------------------------------------------
@@ -122,21 +121,6 @@ void appLogic::OnEvent(albaEventBase *alba_event)
 		}
 		break;
 
-		// WX Events
-		case wxID_FILE1:
-		case wxID_FILE2:
-		case wxID_FILE3:
-		case wxID_FILE4:
-		case wxID_FILE5:
-		case wxID_FILE6:
-		case wxID_FILE7:
-		case wxID_FILE8:
-		case wxID_FILE9:
-		{
-			OnFileHistory(e->GetId());
-			ShowVMEOnView();
-		}
-		break;
 		case MENU_FILE_OPEN:
 		{
 			m_OpeningMSF = true;
@@ -158,7 +142,13 @@ void appLogic::OnEvent(albaEventBase *alba_event)
 		break;
 
 		default:
-			albaLogicWithManagers::OnEvent(alba_event);
+			if (albaGUIFileHistory::IsMenuId(e->GetId()))
+			{
+				OnFileHistory(e->GetId());
+				ShowVMEOnView();
+			}
+			else
+				albaLogicWithManagers::OnEvent(alba_event);
 			break;
 		} // end switch case
 	} // end if SafeDowncast
@@ -178,12 +168,12 @@ void appLogic::OnQuit()
 {
 	if (!m_FatalExptionOccurred && m_WizardManager && m_WizardRunning)
 	{
-		wxMessageBox(_("Please exit wizard before quit."), _("Wizard running"), wxOK | wxCENTER | wxICON_STOP);
+		albaWarningMessage("Please exit wizard before quit.");
 		return;
 	}
 	if (!m_FatalExptionOccurred &&  m_OpManager && m_OpManager->Running())
 	{
-		wxMessageBox(_("Please exit operation before quit."), _("Operation running"), wxOK | wxCENTER | wxICON_STOP);
+		albaWarningMessage("Please exit operation before quit.");
 		return;
 	}
 
@@ -239,7 +229,7 @@ int appLogic::FileOpen(const char *file_to_open)
 {
 	if (m_VMEManager)
 	{
-		wxString file;
+		albaString file;
 
 		albaString wildc;
 		const	char *ext = m_Extension;
@@ -255,8 +245,7 @@ int appLogic::FileOpen(const char *file_to_open)
 		}
 		else
 		{
-			wxString lastFolder = albaGetLastUserFolder().GetCStr();
-			file = albaGetOpenFile(lastFolder, wildc).GetCStr();
+			file = albaGetOpenFile(albaGetLastUserFolder(), wildc);
 		}
 
 		if (file.IsEmpty())

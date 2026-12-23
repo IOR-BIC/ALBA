@@ -93,7 +93,6 @@ void albaPipeVolumeMIP::Create(albaSceneNode *n)
 
   m_Selected = false;
 
-  //wxBusyCursor wait;
 
   // image pipeline
   double sr[2];

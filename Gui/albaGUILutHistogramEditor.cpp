@@ -106,7 +106,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   gui->Divider();
   //gamma correction slider 
   m_Gamma = material->m_GammaCorrection;
-  m_GammaSlider = gui->FloatSlider(ID_GAMMA_CORRETION,_("Gamma: "), &m_Gamma,0,5, "", false);
+  m_GammaSlider = gui->FloatSlider(ID_GAMMA_CORRETION,"Gamma: ", &m_Gamma,0,5, "", false);
   albaGUIWindow(m_GammaSlider)->SetInitialSize(wxSize(300,30));
 
   //Activate only if required
@@ -194,7 +194,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
          if (m_FullSampling)
          {
            //Set busy info only on slow (full histogram) operation
-           albaGUIBusyInfo wait(_("Updating Histogram ..."));
+           albaGUIBusyInfo wait("Updating Histogram ...");
            m_Histogram->SetData(m_DataSet->GetPointData()->GetScalars());
          }
          else 

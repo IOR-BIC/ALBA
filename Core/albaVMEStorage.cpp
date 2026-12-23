@@ -14,7 +14,6 @@
 
 =========================================================================*/
 
-#include "albaIncludeWX.h" // to be removed
 
 #include "albaVMEStorage.h"
 #include "albaVMERoot.h"

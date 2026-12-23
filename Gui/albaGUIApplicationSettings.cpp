@@ -20,6 +20,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIApplicationSettings.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"
 #include "albaGUI.h"
@@ -58,26 +59,26 @@ albaGUIApplicationSettings::~albaGUIApplicationSettings()
 void albaGUIApplicationSettings::CreateGui()
 {
 	m_Gui = new albaGUI(this);
-	m_Gui->Label(_("Application General Settings"), true);
+	m_Gui->Label("Application General Settings", true);
 	m_Gui->Label("");
 
-	m_Gui->Bool(ID_LOG_TO_FILE, _("Log to file *"), &m_LogToFile, 1);
+	m_Gui->Bool(ID_LOG_TO_FILE, "Log to file *", &m_LogToFile, 1);
 	if (m_EnableLogDirChoices)
 	{
-		m_Gui->DirOpen(ID_LOG_DIR, _("Log Dir"), &m_LogFolder);
+		m_Gui->DirOpen(ID_LOG_DIR, "Log Dir", &m_LogFolder);
 	}
 	m_Gui->Divider(2);
-	m_Gui->Bool(ID_WARN_UNDO, _("Warn on not undoable Operations"), &m_WarnUserFlag, 1, _("If checked the use is warned when an operation \nthat not support the undo is executed."));
+	m_Gui->Bool(ID_WARN_UNDO, "Warn on not undoable Operations", &m_WarnUserFlag, 1, "If checked the use is warned when an operation \nthat not support the undo is executed.");
 	EnableItems();
 	m_Gui->Divider(2);
 
-	m_Gui->Bool(ID_AUTOSAVE, _("AutoSave"), &m_AutoSaveProject, 1, _("Auto Save Project after Operation"));
+	m_Gui->Bool(ID_AUTOSAVE, "AutoSave", &m_AutoSaveProject, 1, "Auto Save Project after Operation");
 	m_Gui->Divider(1);
 
 	m_Gui->Label("");
 	m_Gui->Label("");
 	m_Gui->Label("");
-	m_Gui->Label(_("* Changes will take effect on application restart"), false, true);
+	m_Gui->Label("* Changes will take effect on application restart", false, true);
 	m_Gui->Label("");
 }
 //----------------------------------------------------------------------------
@@ -126,7 +127,7 @@ void albaGUIApplicationSettings::InitializeSettings()
 
 	if(m_Config->Read("LogFolder", &string_item))
   {
-    m_LogFolder = string_item;
+    m_LogFolder = albaFromWxString(string_item);
   }
   else
   {

@@ -189,7 +189,7 @@ void albaGUIAboutDialog::CreateDialog()
 
 	if (m_AboutDialog == NULL)
 	{
-		m_AboutDialog = new albaGUIDialog(title, albaCLOSEWINDOW);
+		m_AboutDialog = new albaGUIDialog(albaFromWxString(title), albaCLOSEWINDOW);
 
 		wxBoxSizer *mainSizer = new wxBoxSizer(wxVERTICAL);
 

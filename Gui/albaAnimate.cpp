@@ -162,7 +162,7 @@ void albaAnimate::CreateGui()
   sizerImport->Add(m_ExportPositionButton,  0, wxRIGHT, wm);
   albaGUIAddSizer(m_Gui, sizerImport,0,wxALL,rm); 
 
-	m_Gui->Bool(ID_INTERPOLATE,_("Interpolate"),&m_InterpolateFlag, 1);
+	m_Gui->Bool(ID_INTERPOLATE,"Interpolate",&m_InterpolateFlag, 1);
   
   m_AnimatePlayer = new albaGUIMovieCtrl(albaGUIWindow(m_Gui));
   m_AnimatePlayer->SetListener(this);
@@ -298,8 +298,8 @@ void albaAnimate::FlyTo()
 {
   assert(m_Tags && m_Renderer && m_PositionList);
   m_SelectedPosition = m_PositionList->GetStringSelection();
-  wxString flyto_tagName = "FLY_TO_" + m_SelectedPosition;
-  albaTagItem *item = m_Tags->GetTag(flyto_tagName.ToAscii());
+  albaString flyto_tagName = "FLY_TO_" + m_SelectedPosition;
+  albaTagItem *item = m_Tags->GetTag(flyto_tagName);
   if(item == NULL)
     item = m_Tags->GetTag(m_SelectedPosition.GetCStr()); // support old style
 
@@ -375,7 +375,7 @@ void albaAnimate::StoreViewPoint()
 	int counter = 1;
   wxString name = "camera position 1";
 	while(m_PositionList->FindString(name) != -1 && counter < 50)
-		name = albaString::Format("camera position %d", ++counter);
+		name = wxString::Format("camera position %d", ++counter);
 
 	// prompt user for a name -----------------------
 	wxTextEntryDialog *dlg = new wxTextEntryDialog(NULL,"please enter a name", "Store Camera Position", name );
@@ -385,20 +385,20 @@ void albaAnimate::StoreViewPoint()
 	if(result != wxID_OK) return;
 	
 	// test if is it unique -----------------------
-  wxString flyto_tagName = "FLY_TO_" + name;
-	if(m_Tags->IsTagPresent(flyto_tagName.ToAscii()))
+  albaString flyto_tagName = "FLY_TO_" + albaFromWxString(name);
+	if(m_Tags->IsTagPresent(flyto_tagName))
 	{
 		wxString msg = "this name is already used, do you want to overwrite it ?";
 		int res = wxMessageBox(msg,"Store Camera Position", wxOK|wxCANCEL|wxICON_QUESTION, NULL);
 		if(res == wxCANCEL) return;
 
     //remove item to be overwritten
-		m_Tags->DeleteTag(flyto_tagName.ToAscii());
+		m_Tags->DeleteTag(flyto_tagName);
 		m_PositionList->Delete(m_PositionList->FindString(name));
 	}
   
 	// we have the new name -----------------------
-	m_SelectedPosition = name;
+	m_SelectedPosition = albaFromWxString(name);
 
 	vtkCamera *camera = m_Renderer->GetActiveCamera();
 	double fp[3],cam_pos[3],view_up[3], par_scale;
@@ -408,7 +408,7 @@ void albaAnimate::StoreViewPoint()
   par_scale = camera->GetParallelScale();
 	
 	albaTagItem item;
-	item.SetName(flyto_tagName.ToAscii());
+	item.SetName(flyto_tagName);
 	item.SetNumberOfComponents(10);
 	item.SetComponent(fp[0],0);
 	item.SetComponent(fp[1],1);
@@ -438,28 +438,28 @@ void albaAnimate::RenameViewPoint()
   cppDEL(dlg);
 	if(result != wxID_OK) return;
 
-  if(name == m_SelectedPosition) return; // user doesn't give a different name, skip
+  if(name == m_SelectedPosition.GetCStr()) return; // user doesn't give a different name, skip
 
   // test if is it unique -----------------------
-	wxString flyto_tagName = "FLY_TO_" + name;
-  if(m_Tags->IsTagPresent(flyto_tagName.ToAscii()))
+	albaString flyto_tagName = "FLY_TO_" + albaFromWxString(name);
+  if(m_Tags->IsTagPresent(flyto_tagName))
 	{
 		wxString msg = "this name is already used, do you want to overwrite it ?";
 		int res = wxMessageBox(msg,"Rename Camera Position", wxOK|wxCANCEL|wxICON_QUESTION, NULL);
 		if(res == wxCANCEL) return;
 
     //remove item to be overwritten
-		m_Tags->DeleteTag(flyto_tagName.ToAscii());
+		m_Tags->DeleteTag(flyto_tagName);
 		m_PositionList->Delete(m_PositionList->FindString(name));
 	}
 
-	wxString flyto_oldTagName = "FLY_TO_" + m_SelectedPosition;
-  albaTagItem *item = m_Tags->GetTag(flyto_oldTagName.ToAscii());
+	albaString flyto_oldTagName = "FLY_TO_" + m_SelectedPosition;
+  albaTagItem *item = m_Tags->GetTag(flyto_oldTagName);
   assert(item  && item->GetNumberOfComponents() == 10);
 
   albaTagItem itemNew;
   itemNew.DeepCopy(item);
-	itemNew.SetName(flyto_tagName.ToAscii());
+	itemNew.SetName(flyto_tagName);
   m_Tags->DeleteTag(flyto_oldTagName);
   m_Tags->SetTag(itemNew);
 
@@ -467,7 +467,7 @@ void albaAnimate::RenameViewPoint()
 	if(n >= 0) 
     m_PositionList->SetString(n, name);
 
-  m_SelectedPosition = name;
+  m_SelectedPosition = albaFromWxString(name);
 	m_Gui->Update();
 }
 //----------------------------------------------------------------------------
@@ -483,7 +483,7 @@ void albaAnimate::DeleteViewPoint(int pos /*= 0*/)
 
 	m_PositionList->Delete(pos);
 
-	wxString flyto_tagName = "FLY_TO_" + m_SelectedPosition;
+	albaString flyto_tagName = "FLY_TO_" + m_SelectedPosition;
   if(m_Tags->IsTagPresent(flyto_tagName))
 	  m_Tags->DeleteTag(flyto_tagName);
 

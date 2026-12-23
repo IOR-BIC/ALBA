@@ -129,7 +129,7 @@ void albaTextKit::OnEvent(albaEventBase *alba_event)
 			albaGUIAddWindow(&dlg, text, 1);
 			if (dlg.ShowModal() == albaDIALOG_OK)
 			{
-				m_TextInView = text->GetValue();
+				m_TextInView = albaFromWxString(text->GetValue());
 				m_TextMapper->SetInput(m_TextInView.GetCStr());
 			}
 		}

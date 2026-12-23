@@ -198,21 +198,21 @@ void albaTest::CompareVTKImage(vtkImageData *imDataComp, albaString suiteName, a
 	else
 		imgToComp = imDataComp;
 
-	wxString imageFolder = GetTestDataDir(suiteName);
+	albaString imageFolder = GetTestDataDir(suiteName);
 	albaString imageFileBase;
 	if (index >= 0)
-		imageFileBase.Printf("%s\\%s%d", imageFolder.ToAscii(), imageName.GetCStr(), index);
+		imageFileBase.Printf("%s\\%s%d", imageFolder.GetCStr(), imageName.GetCStr(), index);
 	else
-		imageFileBase.Printf("%s\\%s", imageFolder.ToAscii(), imageName.GetCStr());
+		imageFileBase.Printf("%s\\%s", imageFolder.GetCStr(), imageName.GetCStr());
 
-	wxString ext = ".png";
+	albaString ext = ".png";
 	vtkPNGWriter *imageWriter;
 	vtkNEW(imageWriter);
 
 	// Write comparing image
-	wxString imageFileStored = imageFileBase + ext;
+	albaString imageFileStored = imageFileBase + ext;
 
-	if (wxFileExists(imageFileStored))
+	if (albaFileExists(imageFileStored))
 	{
 		// Read original Image
 		vtkPNGReader *imageReader;
@@ -234,13 +234,13 @@ void albaTest::CompareVTKImage(vtkImageData *imDataComp, albaString suiteName, a
 
 		bool result = srR[0] == 0.0 && srR[1] == 0.0;
 
-		wxString imageFileDiff = imageFileBase + "_DIFF" + ext;
-		wxString imageFileNew = imageFileBase + "_NEW" + ext;
+		albaString imageFileDiff = imageFileBase + "_DIFF" + ext;
+		albaString imageFileNew = imageFileBase + "_NEW" + ext;
 
-		if (wxFileExists(imageFileDiff))
-			wxRemoveFile(imageFileDiff);
-		if (wxFileExists(imageFileNew))
-			wxRemoveFile(imageFileNew);
+		if (albaFileExists(imageFileDiff))
+			albaRemoveFile(imageFileDiff);
+		if (albaFileExists(imageFileNew))
+			albaRemoveFile(imageFileNew);
 
 		if (!result)
 		{
@@ -251,7 +251,7 @@ void albaTest::CompareVTKImage(vtkImageData *imDataComp, albaString suiteName, a
 			imageWriter->SetFileName(imageFileNew);
 			imageWriter->Write();
 
-			albaLogMessage("CompareImages has found differences. File %s stored.", imageFileNew.ToAscii());
+			albaLogMessage("CompareImages has found differences. File %s stored.", imageFileNew.GetCStr());
 		}
 
 
@@ -259,7 +259,7 @@ void albaTest::CompareVTKImage(vtkImageData *imDataComp, albaString suiteName, a
 		vtkDEL(imageMath);
 		vtkDEL(imageReader);
 		albaString assertionMessage;
-		assertionMessage.Printf("Image comparison failed:\n %s", imageFileStored.ToAscii());
+		assertionMessage.Printf("Image comparison failed:\n %s", imageFileStored.GetCStr());
 		CPPUNIT_ASSERT_MESSAGE(assertionMessage.GetCStr(), result);
 	}
 	else

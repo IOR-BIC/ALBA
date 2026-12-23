@@ -102,10 +102,6 @@ void albaWizardBlockFileExistCheck::ExcutionBegin()
       if (m_SelectedVME->IsA(m_AcceptedVmes[i].GetCStr()))
         m_TestPassed=true;
   }
-
-  //if (m_ErrorMessageEnabled && !m_TestPassed)
-  //  //Show Modal window
-  //  wxMessageBox(m_Description,m_Title, wxOK);
 }
 
 //----------------------------------------------------------------------------

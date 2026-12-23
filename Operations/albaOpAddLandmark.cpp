@@ -1211,7 +1211,7 @@ albaString albaOpAddLandmark::GetElementAttribute(XERCES_CPP_NAMESPACE_QUALIFIER
 	if (node->getNodeType() != XERCES_CPP_NAMESPACE_QUALIFIER DOMNode::ELEMENT_NODE)
 		return "";
 
-	return albaXMLString(((XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *)node)->getAttribute(albaXMLString(attributeName)));
+	return albaString(albaXMLString(((XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *)node)->getAttribute(albaXMLString(attributeName))).GetCStr());
 }
 
 /// VECTOR UTILITIES

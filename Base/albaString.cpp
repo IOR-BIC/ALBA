@@ -23,8 +23,6 @@
 #include <assert.h>
 #include <ctype.h>
 
-#include "wx/wx.h"
-#include <wx/string.h>
 #include <string>
 
 #define STRING_BUFFER_DIMENSION 4096
@@ -69,14 +67,6 @@ albaString::albaString(const double &num):m_CStr(NULL),m_ConstCStr(""),m_Size(0)
 {
   NPrintf(32,"%.16g",num); // only 16 digits are represented to avoid dirty bits
 }
-#ifdef ALBA_USE_WX
-//----------------------------------------------------------------------------
-albaString::albaString(const wxString& str):m_CStr(NULL),m_ConstCStr(""),m_Size(0)
-//----------------------------------------------------------------------------
-{
-  Copy(str.ToAscii());
-}
-#endif
 
 //----------------------------------------------------------------------------
 albaString &albaString::operator=(const albaString &src)
@@ -99,15 +89,6 @@ albaString &albaString::operator=(const double &num)
   NPrintf(32,"%.16g",num);
   return *this;
 }
-#ifdef ALBA_USE_WX
-//----------------------------------------------------------------------------
-albaString &albaString::operator=(const wxString &src)
-//----------------------------------------------------------------------------
-{
-  Copy(src.ToAscii());
-  return *this;
-}
-#endif
 /*
 //----------------------------------------------------------------------------
 std::ostream& operator<<(std::ostream& os, const albaString& s)
@@ -227,18 +208,6 @@ albaString operator+(const char *s1, const albaString &s2)
   result += s2.GetCStr();
   return result;
 }
-#ifdef ALBA_USE_WX
-//----------------------------------------------------------------------------
-wxString operator+(const albaString &s1, const wxString &s2)
-{
-  return wxString(s1.GetCStr()) + s2;
-}
-//----------------------------------------------------------------------------
-wxString operator+(const wxString &s1, const albaString &s2)
-{
-  return s1 + s2.GetCStr();
-}
-#endif
 
 //----------------------------------------------------------------------------
 const char * albaString::GetCStr() const
@@ -1031,10 +1000,10 @@ void albaString::Printf(const char *format, ...)
 }
 
 //----------------------------------------------------------------------------
-wxString albaString::Format(const char *format, ...)
+albaString albaString::Format(const char *format, ...)
 {
 	ALBA_PRINT_MACRO(format,glo_AlbaStringBuffer,ALBA_STRING_BUFFER_SIZE);
-	return wxString(glo_AlbaStringBuffer);
+	return albaString(glo_AlbaStringBuffer);
 }
 
 //----------------------------------------------------------------------------

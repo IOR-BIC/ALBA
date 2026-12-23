@@ -53,12 +53,12 @@ albaGUIDialogLogin::albaGUIDialogLogin(const albaString& title, long style)
   m_InformationsInserted = false;
 
   m_Gui = new albaGUI(this);
-  m_Gui->String(USERNAME_ID,_("user: "), &m_Username);
-  m_Gui->String(PWD_ID,_("pwd: "), &m_Pwd, "", false, true);
-  m_Gui->Bool(PROXY_FLAG_ID,_("using proxy"),&m_ProxyFlag,1);
-  m_Gui->String(PROXY_HOST_ID,_("Host"),&m_ProxyHost,"");
-  m_Gui->Integer(PROXY_PORT_ID,_("Port"),&m_ProxyPort,1);
-  m_Gui->Bool(REMEMBER_ME_ID, _("remember me"), &m_RememberMe, 1);
+  m_Gui->String(USERNAME_ID,"user: ", &m_Username);
+  m_Gui->String(PWD_ID,"pwd: ", &m_Pwd, "", false, true);
+  m_Gui->Bool(PROXY_FLAG_ID,"using proxy",&m_ProxyFlag,1);
+  m_Gui->String(PROXY_HOST_ID,"Host",&m_ProxyHost,"");
+  m_Gui->Integer(PROXY_PORT_ID,"Port",&m_ProxyPort,1);
+  m_Gui->Bool(REMEMBER_ME_ID, "remember me", &m_RememberMe, 1);
   m_Gui->Divider();
 
   EnableItems();

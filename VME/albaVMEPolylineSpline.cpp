@@ -168,7 +168,6 @@ void albaVMEPolylineSpline::GetLocalTimeStamps(std::vector<albaTimeStamp> &kfram
 //-----------------------------------------------------------------------
 void albaVMEPolylineSpline::InternalUpdate() //Multi
 {
-	//wxBusyCursor wait;
 
 	albaVMEPolyline *vmePL = albaVMEPolyline::SafeDownCast(GetPolylineLink());
 	albaVMELandmarkCloud *vmeLC = albaVMELandmarkCloud::SafeDownCast(GetPolylineLink());

@@ -32,7 +32,7 @@ void albaHTMLTemplateParserBlockTest::TestConstructorDestuctor()
 {
   albaHTMLTemplateParserBlock *testBlock;
 
-  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,wxString("Main Block"));
+  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,albaString("Main Block"));
   cppDEL(testBlock);  
 }
 
@@ -41,36 +41,36 @@ void albaHTMLTemplateParserBlockTest::TestAddGetVar()
 //----------------------------------------------------------------------------
 {
   albaHTMLTemplateParserBlock *testBlock;
-  wxString result;
+  albaString result;
   int cmpValue;
 
-  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,wxString("Main Block"));
+  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,albaString("Main Block"));
 
   //testing Int
-  wxString intString="2";
+  albaString intString="2";
   testBlock->AddVar("Integer",2);
   result=testBlock->GetVar("Integer");
-  cmpValue=result.Cmp(intString);
+  cmpValue=result.Compare(intString);
   CPPUNIT_ASSERT(cmpValue==0);
 
   //testing Double
-  wxString doubleString="2.000";
+  albaString doubleString="2.000";
   testBlock->AddVar("Double",2.0);
   result=testBlock->GetVar("Double");
-  cmpValue=result.Cmp(doubleString);
+  cmpValue=result.Compare(doubleString);
   CPPUNIT_ASSERT(cmpValue==0);
 
   //testing String
-  wxString stringString="Test String";
+  albaString stringString="Test String";
   testBlock->AddVar("testString","Test String");
   result=testBlock->GetVar("testString");
-  cmpValue=result.Cmp(stringString);
+  cmpValue=result.Compare(stringString);
   CPPUNIT_ASSERT(cmpValue==0);
 
   //testing Error
-  wxString errorString="Error";
+  albaString errorString="Error";
   result=testBlock->GetVar("nonexistentVar");
-  cmpValue=result.Cmp(errorString);
+  cmpValue=result.Compare(errorString);
   CPPUNIT_ASSERT(cmpValue==0);
 
   cppDEL(testBlock);  
@@ -81,69 +81,69 @@ void albaHTMLTemplateParserBlockTest::TestPushGetNthVar()
 //----------------------------------------------------------------------------
 {
   albaHTMLTemplateParserBlock *testBlock;
-  wxString result;
+  albaString result;
   int cmpValue;
 
-  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_LOOP,wxString("Loop Block"));
+  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_LOOP,albaString("Loop Block"));
 
   testBlock->SetNLoops(2);
   
   //testing Int
-  wxString intString1="1";
-  wxString intString2="2";
+  albaString intString1="1";
+  albaString intString2="2";
   testBlock->PushVar("Integer",1);
   testBlock->PushVar("Integer",2);
   //asking for the last pushed value
   result=testBlock->GetNthVar("Integer");
-  cmpValue=result.Cmp(intString2);
+  cmpValue=result.Compare(intString2);
   CPPUNIT_ASSERT(cmpValue==0);
   //asking for the first pushed value
   result=testBlock->GetNthVar("Integer",0);
-  cmpValue=result.Cmp(intString1);
+  cmpValue=result.Compare(intString1);
   CPPUNIT_ASSERT(cmpValue==0);
 
 
   //testing Double
-  wxString doubleString1="1.000";
-  wxString doubleString2="2.000";
+  albaString doubleString1="1.000";
+  albaString doubleString2="2.000";
   testBlock->PushVar("Double",1.0);
   testBlock->PushVar("Double",2.0);
   //asking for the last pushed value
   result=testBlock->GetNthVar("Double");
-  cmpValue=result.Cmp(doubleString2);
+  cmpValue=result.Compare(doubleString2);
   CPPUNIT_ASSERT(cmpValue==0);
   //asking for the first pushed value
   result=testBlock->GetNthVar("Double",0);
-  cmpValue=result.Cmp(doubleString1);
+  cmpValue=result.Compare(doubleString1);
   CPPUNIT_ASSERT(cmpValue==0);
 
   
   //testing String
-  wxString stringString1="Test String one";
-  wxString stringString2="Test String two";
+  albaString stringString1="Test String one";
+  albaString stringString2="Test String two";
   testBlock->PushVar("testString","Test String one");
   testBlock->PushVar("testString","Test String two");
   //asking for the last pushed value
   result=testBlock->GetNthVar("testString");
-  cmpValue=result.Cmp(stringString2);
+  cmpValue=result.Compare(stringString2);
   CPPUNIT_ASSERT(cmpValue==0);
   //asking for the first pushed value
   result=testBlock->GetNthVar("testString",0);
-  cmpValue=result.Cmp(stringString1);
+  cmpValue=result.Compare(stringString1);
   CPPUNIT_ASSERT(cmpValue==0);
 
 
   //testing Error
-  wxString errorString="Error";
+  albaString errorString="Error";
   result=testBlock->GetNthVar("nonexistentVar");
-  cmpValue=result.Cmp(errorString);
+  cmpValue=result.Compare(errorString);
   CPPUNIT_ASSERT(cmpValue==0);
 
   //testing bounds
   //we can get only ("testString",0) and ("testString",1)
   //because we pushed it two times
   result=testBlock->GetNthVar("testString",2);
-  cmpValue=result.Cmp(errorString);
+  cmpValue=result.Compare(errorString);
   CPPUNIT_ASSERT(cmpValue==0);
 
   cppDEL(testBlock);  
@@ -156,7 +156,7 @@ void albaHTMLTemplateParserBlockTest::TestAddGetBlock()
   albaHTMLTemplateParserBlock *testBlock;
   albaHTMLTemplateParserBlock *returnedBlock;
   
-  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,wxString("Main Block"));
+  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_MAIN,albaString("Main Block"));
 
   testBlock->AddBlock("Pippo",alba_HTML_TEMPLATE_LOOP);
 
@@ -177,7 +177,7 @@ void albaHTMLTemplateParserBlockTest::TestPushGetNthBlock()
   albaHTMLTemplateParserBlock *testBlock;
   albaHTMLTemplateParserBlock *returnedBlock;
 
-  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_LOOP,wxString("Loop Block"));
+  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_LOOP,albaString("Loop Block"));
 
   testBlock->SetNLoops(2);
 
@@ -209,7 +209,7 @@ void albaHTMLTemplateParserBlockTest::TestSetGetIfCondition()
   albaHTMLTemplateParserBlock *testBlock;
   int condition;
 
-  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_IF,wxString("If Block"));
+  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_IF,albaString("If Block"));
 
   testBlock->SetIfCondition(true);
   condition=testBlock->GetIfCondition();
@@ -230,7 +230,7 @@ void albaHTMLTemplateParserBlockTest::TestSetGetNloop()
   albaHTMLTemplateParserBlock *testBlock;
   int nloops;
 
-  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_LOOP,wxString("Loop Block"));
+  testBlock = new albaHTMLTemplateParserBlock(alba_HTML_TEMPLATE_LOOP,albaString("Loop Block"));
 
   testBlock->SetNLoops(3);
   nloops=testBlock->GetNLoops();

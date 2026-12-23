@@ -829,7 +829,7 @@ bool albaGUIValidator::TransferFromWindow(void)
         res = !m_MafStringVar->Equals(s.ToAscii());
         if (res)
         {
-          *m_MafStringVar = s;
+          *m_MafStringVar = albaFromWxString(s);
         }
       }
     break;
@@ -1029,7 +1029,7 @@ void albaGUIValidator::OnButton(wxCommandEvent& event)
         if (ret_code == wxID_OK)
         {
           path = dialog.GetPath();
-          *m_MafStringVar = path;
+          *m_MafStringVar = albaFromWxString(path);
           m_TextCtrl->SetLabel(path);
         }
 				else
@@ -1053,7 +1053,7 @@ void albaGUIValidator::OnButton(wxCommandEvent& event)
         {
           path = dialog.GetPath();
           name = dialog.GetFilename();
-          *m_MafStringVar = path;
+          *m_MafStringVar = albaFromWxString(path);
           m_TextCtrl->SetLabel(name);
         }
 				else
@@ -1075,7 +1075,7 @@ void albaGUIValidator::OnButton(wxCommandEvent& event)
 				ret_code = dialog.ShowModal();
 				if (ret_code == wxID_OK)
         {
-          *m_MafStringVar = dialog.GetPath();
+          *m_MafStringVar = albaFromWxString(dialog.GetPath());
           m_TextCtrl->SetLabel(dialog.GetFilename());
         }
 				else

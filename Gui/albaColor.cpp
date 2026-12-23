@@ -57,6 +57,11 @@ albaColor albaFromWxColour(const wxColour &colour)
   return albaColor(colour.Red(), colour.Green(), colour.Blue());
 }
 //----------------------------------------------------------------------------
+albaString albaFromWxString(const wxString &str)
+{
+  return albaString((const char *)str.ToAscii());
+}
+//----------------------------------------------------------------------------
 void albaColor::SetRGB( int r, int g, int b, int a )
 //----------------------------------------------------------------------------
 {

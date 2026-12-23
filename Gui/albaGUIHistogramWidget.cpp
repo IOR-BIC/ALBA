@@ -501,7 +501,7 @@ void albaGUIHistogramWidget::ExportStats()
 
 albaString albaGUIHistogramWidget::GetProposedCSVNane()
 {
-	wxString proposed = albaGetLastUserFolder().GetCStr();
+	albaString proposed = albaGetLastUserFolder();
 	proposed += m_Data->GetName();
 	if (m_Data->GetNumberOfComponents() > 1)
 	{

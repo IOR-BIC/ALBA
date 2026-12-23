@@ -27,22 +27,18 @@ PURPOSE. See the above copyright notice for more information.
 // #include "albaDecl.h"
 
 //----------------------------------------------------------------------------
-wxString appUtils::GetApplicationDirectory()
+albaString appUtils::GetApplicationDirectory()
 {
 #ifndef _DEBUG
 	// RELEASE 
-	wxString applicationDirectory = albaGetApplicationDirectory().GetCStr();
+	albaString applicationDirectory = albaGetApplicationDirectory();
 	return applicationDirectory;
 
 #else
 	// DEBUG
-	wxString sourceDir = ALBA_SOURCE_DIR;
+	albaString sourceDir = ALBA_SOURCE_DIR;
 
-	for (unsigned int i = 0; i < sourceDir.Length(); i++)
-	{
-		if (sourceDir[i] == '/')
-			sourceDir[i] = '\\';
-	}
+	sourceDir.Replace('/', '\\');
 
 	return sourceDir;
 
@@ -50,10 +46,10 @@ wxString appUtils::GetApplicationDirectory()
 }
 
 //----------------------------------------------------------------------------
-wxString appUtils::GetConfigDirectory()
+albaString appUtils::GetConfigDirectory()
 {
 	//getting the Config directory
-	wxString config_dir = albaGetApplicationDirectory().GetCStr();
+	albaString config_dir = albaGetApplicationDirectory();
 
 #ifdef _DEBUG
 	config_dir = ALBA_SOURCE_DIR;
@@ -61,11 +57,7 @@ wxString appUtils::GetConfigDirectory()
 #endif
 	config_dir += "\\Config";
 
-	for (unsigned int i = 0; i < config_dir.Length(); i++)
-	{
-		if (config_dir[i] == '/')
-			config_dir[i] = '\\';
-	}
+	config_dir.Replace('/', '\\');
 
 	return config_dir;
 }

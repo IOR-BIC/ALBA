@@ -174,7 +174,7 @@ void albaGUIListCtrl::OnSelectionChanged(wxListEvent& event)
 {
   if(m_PreventNotify) return;
    
-  albaString s = m_List->GetItemText(event.GetIndex());
+  albaString s = albaFromWxString(m_List->GetItemText(event.GetIndex()));
   long item_id = event.GetData();
   long icon = event.GetImage();
 

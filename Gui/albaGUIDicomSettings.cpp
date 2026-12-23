@@ -68,25 +68,25 @@ void albaGUIDicomSettings::CreateGui()
 	albaString DCM_IMGchoices[] = { "Skip All","Set Default position","Ask" };
 	albaString acquisitionNumChoices[] = { "Merge Series","Split Series","Ask" };
 
-	albaString typeArray[2] = { _("Volume"),_("Images") };
-	albaString SkipChoices[4] = { _("Load All"),_("load one in two"),_("load one in trhee"),_("load one in four") };
+	albaString typeArray[2] = { "Volume","Images" };
+	albaString SkipChoices[4] = { "Load All","load one in two","load one in trhee","load one in four" };
 	
 	m_Gui->Label("Dicom Settings", true);
 	m_Gui->Label("");
 	m_Gui->Label("Image position patient exception handling");
-	m_Gui->Combo(ID_DCM_POSITION_PATIENT_CHOICE, _("        "), &m_DCM_ImagePositionPatientchoice, 3, DCM_IMGchoices);
+	m_Gui->Combo(ID_DCM_POSITION_PATIENT_CHOICE, "        ", &m_DCM_ImagePositionPatientchoice, 3, DCM_IMGchoices);
 	m_Gui->Label("");
 	m_Gui->Label("Series with different acquisition numbers");
-	m_Gui->Combo(ID_ACQUISITION_NUMBER_STRATEGY_CHOICE, _("        "), &m_AcquisitionNumberStrategy, 3, acquisitionNumChoices);
+	m_Gui->Combo(ID_ACQUISITION_NUMBER_STRATEGY_CHOICE, "        ", &m_AcquisitionNumberStrategy, 3, acquisitionNumChoices);
 	m_Gui->Divider(1);
-  m_Gui->Bool(ID_AUTO_VME_TYPE,_("Auto VME Type"),&m_AutoVMEType,1);
+  m_Gui->Bool(ID_AUTO_VME_TYPE,"Auto VME Type",&m_AutoVMEType,1);
   m_Gui->Radio(ID_SETTING_VME_TYPE, "VME output", &m_OutputType, 2, typeArray, 1, "");
-	m_Gui->Bool(ID_AUTORESAMPLE_OUTPUT, _("Auto Resample Volume"), &m_AutoResample, 1,"When the slicing space is not regular a resample filter is applied.");
+	m_Gui->Bool(ID_AUTORESAMPLE_OUTPUT, "Auto Resample Volume", &m_AutoResample, 1,"When the slicing space is not regular a resample filter is applied.");
   m_Gui->Divider(1);
-	m_Gui->Combo(ID_STEP,_("Skip Slices:"),&m_Step,4,SkipChoices);
+	m_Gui->Combo(ID_STEP,"Skip Slices:",&m_Step,4,SkipChoices);
 	m_Gui->Divider(1);
 	m_Gui->Label("Wizard phases:");
-	m_Gui->Bool(ID_SKIP_CROP, _("Skip Crop"), &m_SkipCrop, 1);
+	m_Gui->Bool(ID_SKIP_CROP, "Skip Crop", &m_SkipCrop, 1);
 
 	m_Gui->Divider(1);
   
@@ -241,8 +241,8 @@ int albaGUIDicomSettings::GetAcquisitionNumberStrategy()
 {
 	if (m_AcquisitionNumberStrategy == ASK_STRATEGY_TO_THE_USER)
 	{
-		wxString title = "Different Acquisition Number in one Series";
-		wxString message = "There are two series with the same Id but different acquisition numbers.\nWhat would you like to do?";
+		albaString title = "Different Acquisition Number in one Series";
+		albaString message = "There are two series with the same Id but different acquisition numbers.\nWhat would you like to do?";
 
 		albaString choices[] = { "Merge into a single series","Split into different series" };
 		
@@ -263,8 +263,8 @@ int albaGUIDicomSettings::GetDCMImagePositionPatientExceptionHandling()
 {
 	if (m_DCM_ImagePositionPatientchoice == ASK_USER_FOR_POSITION_HANDLING)
 	{
-		wxString title = "Dicom Image without Patient Potition";
-		wxString message = "There is an image without Patient Position.\nWhat do you want to do?";
+		albaString title = "Dicom Image without Patient Potition";
+		albaString message = "There is an image without Patient Position.\nWhat do you want to do?";
 		albaString choices[] = { "Skip Image","Apply Default Position" };
 
 		int choice = 0;

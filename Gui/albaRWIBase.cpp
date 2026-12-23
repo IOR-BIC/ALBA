@@ -633,7 +633,6 @@ void albaRWIBase::SaveImage(albaString filename)
       vtkRenderer *ren = rc->GetNextItem();
       if(ren)
       {
-        //wxMessageBox(albaString::Format("%d", ren->GetActiveCamera()->GetParallelProjection()));
         double wp0x[4], wp1x[4];
         ren->SetDisplayPoint(0,0,0); //x
         ren->DisplayToWorld();
@@ -646,7 +645,6 @@ void albaRWIBase::SaveImage(albaString filename)
         double pixelSpacingX = sqrt(vtkMath::Distance2BetweenPoints(wp1x,wp0x))/10;
         double meter = 1000; //millimeters
         pixelXMeterX = meter/pixelSpacingX;
-        //wxMessageBox(albaString::Format("pixelXMeter = %f", meter/pixelSpacingX));
 
         double wp0y[4], wp1y[4];
         ren->SetDisplayPoint(0,0,0); //y
@@ -681,10 +679,7 @@ void albaRWIBase::SaveImageFromImageData(albaString &filename, vtkImageData *ima
 	if (filename.IsEmpty() || ext.IsEmpty())
 	{
 		wxString wildc = "Image (*.bmp)|*.bmp|Image (*.jpg)|*.jpg|Image (*.png)|*.png|Image (*.ps)|*.ps|Image (*.tiff)|*.tiff";
-		wxString file = "";
-
-		file.Append(filename);
-		file = albaGetSaveFile(file, wildc).GetCStr();
+		albaString file = albaGetSaveFile(filename, wildc);
 		if (file.IsEmpty())
 			return;
 		filename = file;

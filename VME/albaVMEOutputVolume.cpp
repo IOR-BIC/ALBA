@@ -132,11 +132,11 @@ void albaVMEOutputVolume::Update()
     double b[6];
     GetVMELocalBounds(b);
     m_VolumeBounds[0] = "";
-    m_VolumeBounds[0] << " xmin: " << albaString::Format("%g",RoundValue(b[0])).ToAscii() << "   xmax: " << albaString::Format("%g",RoundValue(b[1])).ToAscii();
+    m_VolumeBounds[0] << " xmin: " << albaString::Format("%g",RoundValue(b[0])) << "   xmax: " << albaString::Format("%g",RoundValue(b[1]));
     m_VolumeBounds[1] = "";
-    m_VolumeBounds[1] << " ymin: " << albaString::Format("%g",RoundValue(b[2])).ToAscii() << "   ymax: " << albaString::Format("%g",RoundValue(b[3])).ToAscii();
+    m_VolumeBounds[1] << " ymin: " << albaString::Format("%g",RoundValue(b[2])) << "   ymax: " << albaString::Format("%g",RoundValue(b[3]));
     m_VolumeBounds[2] = "";
-    m_VolumeBounds[2] << " zmin: " << albaString::Format("%g",RoundValue(b[4])).ToAscii() << "   zmax: " << albaString::Format("%g",RoundValue(b[5])).ToAscii();
+    m_VolumeBounds[2] << " zmin: " << albaString::Format("%g",RoundValue(b[4])) << "   zmax: " << albaString::Format("%g",RoundValue(b[5]));
 
 		int dims[3] = { 0,0,0 };
 		if (vtkImageData::SafeDownCast(vtkData))

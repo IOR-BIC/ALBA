@@ -65,7 +65,7 @@ class ALBA_EXPORT albaGUIImageViewer : public albaObserver, albaServiceClient
 {
 public:
 
-	albaGUIImageViewer(albaObserver *Listener, const albaString &label = _("ImageViewer"));
+	albaGUIImageViewer(albaObserver *Listener, const albaString &label = "ImageViewer");
 	~albaGUIImageViewer();
 
 	/** Answer to the messages coming from interface. */

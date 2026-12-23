@@ -33,7 +33,7 @@ class exWizardSample : public albaWizard
 {
 public:
   /** Default constructor */
-  exWizardSample(const wxString &label);
+  exWizardSample(const albaString &label);
   
   /** Accept function*/
   virtual bool Accept(albaVME* vme);

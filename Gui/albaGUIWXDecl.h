@@ -23,6 +23,7 @@
 
 #include "albaDefines.h"
 #include "albaColor.h"
+#include "albaString.h"
 #include <wx/bitmap.h>
 #include <wx/icon.h>
 #include <wx/colour.h>
@@ -30,6 +31,9 @@
 /** Conversion between albaColor and wxColour (the alpha is not converted) */
 ALBA_EXPORT wxColour albaToWxColour(const albaColor &color);
 ALBA_EXPORT albaColor albaFromWxColour(const wxColour &colour);
+
+/** Conversion from wxString; in the other direction use GetCStr() */
+ALBA_EXPORT albaString albaFromWxString(const wxString &str);
 
 /** Used to generate gray scale bitmap given a colored one.*/
 ALBA_EXPORT wxBitmap albaWhiteFade(wxBitmap bmp, double level = 0.5);

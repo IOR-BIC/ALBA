@@ -21,7 +21,6 @@
 #include "albaBase.h" 
 #include <string.h>
 #include <vector>
-#include "wx/string.h"
 
 //----------------------------------------------------------
 // forward references:
@@ -246,7 +245,8 @@ public:
       that of vsprintf function */
   void Printf(const char *format, ...);
 
-	static wxString Format(const char *format, ...);
+	/** Return a string with the given arguments formatted as Printf does */
+	static albaString Format(const char *format, ...);
 
   /** like Printf but faster (you can specify output string size) */ 
   void NPrintf(unsigned long size, const char *format, ...);
@@ -298,16 +298,10 @@ public:
   albaString(const albaString &src);
   albaString(const char *src);
   albaString(const double &num);
-#ifdef ALBA_USE_WX
-  albaString(const wxString &str);
-#endif
 
   albaString &operator=(const albaString &mat);
   albaString &operator=(const char *src);
   albaString &operator=(const double &num);
-#ifdef ALBA_USE_WX
-  albaString &operator=(const wxString &str);
-#endif
   albaString();
   ~albaString();
 protected:
@@ -326,11 +320,6 @@ protected:
 ALBA_EXPORT albaString operator+(const albaString &s1, const albaString &s2);
 ALBA_EXPORT albaString operator+(const albaString &s1, const char *s2);
 ALBA_EXPORT albaString operator+(const char *s1, const albaString &s2);
-#ifdef ALBA_USE_WX
-/** Concatenation with wxString, as before the operators above (to be removed with the other wxString conversions) */
-ALBA_EXPORT wxString operator+(const albaString &s1, const wxString &s2);
-ALBA_EXPORT wxString operator+(const wxString &s1, const albaString &s2);
-#endif
 
 /**
      Class Name : albaCString.

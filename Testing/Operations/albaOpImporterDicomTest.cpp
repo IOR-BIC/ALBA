@@ -89,7 +89,7 @@ void albaOpImporterDicomTest::TestCreateVolume()
 	    albaOpImporterDicom *importer=new albaOpImporterDicom();
       importer->TestModeOn();
 	
-	    wxString dicomPath = dirName + dicomDir;
+	    wxString dicomPath = dirName + dicomDir.c_str();
 	    importer->CreateSliceVTKPipeline();
 	    importer->OpenDir(dicomPath.ToAscii());
 	    importer->ImportDicomTags();
@@ -142,7 +142,7 @@ void albaOpImporterDicomTest::TestCompareDicomImage()
     {
 	    //find the .txt file
 	    wxString name, path, short_name, ext;
-	    wxString dicomPath = dirName + dicomDir;
+	    wxString dicomPath = dirName + dicomDir.c_str();
 	    wxDir dirDicom(dicomPath);
 	    wxArrayString files;
 	    wxString extension = "txt";

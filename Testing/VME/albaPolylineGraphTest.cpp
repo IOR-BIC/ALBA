@@ -755,9 +755,9 @@ void albaPolylineGraphTest::TestBranchName()
   CPPUNIT_ASSERT(Graph->CopyFromPolydata(m_Polydata)) ;
   CPPUNIT_ASSERT(Graph->SelfCheck()) ;
 
-  wxString name0("OldBranch") ;
-  wxString name1("NewBranch") ;
-  wxString nameout ;
+  albaString name0("OldBranch") ;
+  albaString name1("NewBranch") ;
+  albaString nameout ;
 
   // name an old branch
   Graph->SetBranchName(4, name0) ;

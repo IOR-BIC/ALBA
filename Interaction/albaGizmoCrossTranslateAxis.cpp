@@ -143,7 +143,6 @@ albaGizmoCrossTranslateAxis::~albaGizmoCrossTranslateAxis()
 
 	//----------------------
 	// No leaks so somebody is performing this...
-	// wxDEL(GizmoData);
 	//----------------------
 	// the PER can keep the behavior alive: it must not notify the deleted gizmo
 	m_Behavior->SetListener(NULL);

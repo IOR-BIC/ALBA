@@ -96,9 +96,9 @@ void albaGUIDictionaryWidget::LoadDictionary()
 //----------------------------------------------------------------------------
 {
   wxString wild_dict	= "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
-  wxString m_dict		  = albaGetApplicationDirectory().GetCStr();
+  albaString m_dict		  = albaGetApplicationDirectory();
   m_dict = m_dict + "\\Config\\Dictionary\\";
-	wxString file       = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File").GetCStr();
+	albaString file     = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File");
 	if(file != "") LoadDictionary(file);
 }
 //----------------------------------------------------------------------------
@@ -126,10 +126,10 @@ void albaGUIDictionaryWidget::LoadDictionary(albaString file)
 
   for(int i=0; i<storeDict->m_StrVector.size(); i++)
   {
-		wxString item = storeDict->m_StrVector[i];
+		albaString item = storeDict->m_StrVector[i];
 		m_Items.push_back(item);
 		m_Selections.push_back(false);
-    m_List->AddItem(item);
+    m_List->AddItem(item.GetCStr());
   }
   
   storeDict->Delete();
@@ -152,10 +152,10 @@ void albaGUIDictionaryWidget::InitDictionary(std::vector<albaString> *strVect)
 	{ 
 		for (int i = 0; i < strVect->size(); i++)
 		{
-			wxString item = (*strVect)[i];
+			albaString item = (*strVect)[i];
 			m_Items.push_back(item);
 			m_Selections.push_back(false);
-			m_List->AddItem(item);
+			m_List->AddItem(item.GetCStr());
 		}
 	}
 

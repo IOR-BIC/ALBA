@@ -134,7 +134,7 @@ void albaGUIMainFrameWX::OnDropFile(wxDropFilesEvent &event)
   file_list = event.GetFiles();
   for (int i=0; i< num_files; i++)
   {
-    file_to_open = file_list[i];
+    file_to_open = albaFromWxString(file_list[i]);
 
     wxFileName::SplitPath(file_list[i],&path, &name, &ext);
 
@@ -309,7 +309,7 @@ void albaGUIMainFrame::ProgressBarSetVal(int progress)
   if (m_PBCalls.size()>0 && (m_PBCalls.at((m_PBCalls.size()-1)) == m_ID_PBCall) )
   {
     m_Window->m_Gauge->SetValue(progress);
-    m_Window->SetStatusText(albaString::Format(" %d%% ",progress),3);
+    m_Window->SetStatusText(albaString::Format(" %d%% ",progress).GetCStr(),3);
     ::wxSafeYield(NULL,true); //fix on bug #2082
   }
 }

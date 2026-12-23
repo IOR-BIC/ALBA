@@ -48,9 +48,9 @@ albaGUIDialogFindVme::albaGUIDialogFindVme(const albaString& title, long style)
   m_NodeFoundList.clear();
 
   m_Gui = new albaGUI(this);
-  m_Gui->String(FIND_STRING,_("Find vme: "), &m_SearchString);
-  m_Gui->Bool(MATCH_CASE_ID, _("Match case"), &m_MatchCase, 1);
-  m_Gui->Bool(WHOLE_WORD_ID, _("Match whole word"), &m_WholeWord, 1);
+  m_Gui->String(FIND_STRING,"Find vme: ", &m_SearchString);
+  m_Gui->Bool(MATCH_CASE_ID, "Match case", &m_MatchCase, 1);
+  m_Gui->Bool(WHOLE_WORD_ID, "Match whole word", &m_WholeWord, 1);
 
   m_Gui->TwoButtons(FIND_NEXT, ID_GUI_CANCEL, "Find next", "Cancel");
 
@@ -75,11 +75,11 @@ void albaGUIDialogFindVme::OnEvent(albaEventBase *alba_event)
       {
         if (m_NodeFoundList.size() == 0)
         {
-          albaMessage(_("No VME found named %s"), m_SearchString);
+          albaMessage("No VME found named %s", m_SearchString);
         }
         else
         {
-          albaMessage(_("End of the tree!!"));
+          albaMessage("End of the tree!!");
           m_NodeFoundList.clear();
         }
       }

@@ -1447,22 +1447,22 @@ wxString wxFrameManager::SavePerspective()
         result += EscapeDelimiters(pane.m_Caption);
         result += ";";
         
-        result += albaString::Format("state=%u;", pane.m_State);
-        result += albaString::Format("dir=%d;", pane.m_DockDirection);
-        result += albaString::Format("layer=%d;", pane.m_DockLayer);
-        result += albaString::Format("row=%d;", pane.m_DockRow);
-        result += albaString::Format("pos=%d;", pane.m_DockPos);
-        result += albaString::Format("prop=%d;", pane.m_DockProportion);
-        result += albaString::Format("bestw=%d;", pane.m_BestSize.x);
-        result += albaString::Format("besth=%d;", pane.m_BestSize.y);
-        result += albaString::Format("minw=%d;", pane.m_MinSize.x);
-        result += albaString::Format("minh=%d;", pane.m_MinSize.y);
-        result += albaString::Format("maxw=%d;", pane.m_MaxSize.x);
-        result += albaString::Format("maxh=%d;", pane.m_MaxSize.y);
-        result += albaString::Format("floatx=%d;", pane.m_FloatingPos.x);
-        result += albaString::Format("floaty=%d;", pane.m_FloatingPos.y);
-        result += albaString::Format("floatw=%d;", pane.m_FloatingSize.x);
-        result += albaString::Format("floath=%d", pane.m_FloatingSize.y);
+        result += wxString::Format("state=%u;", pane.m_State);
+        result += wxString::Format("dir=%d;", pane.m_DockDirection);
+        result += wxString::Format("layer=%d;", pane.m_DockLayer);
+        result += wxString::Format("row=%d;", pane.m_DockRow);
+        result += wxString::Format("pos=%d;", pane.m_DockPos);
+        result += wxString::Format("prop=%d;", pane.m_DockProportion);
+        result += wxString::Format("bestw=%d;", pane.m_BestSize.x);
+        result += wxString::Format("besth=%d;", pane.m_BestSize.y);
+        result += wxString::Format("minw=%d;", pane.m_MinSize.x);
+        result += wxString::Format("minh=%d;", pane.m_MinSize.y);
+        result += wxString::Format("maxw=%d;", pane.m_MaxSize.x);
+        result += wxString::Format("maxh=%d;", pane.m_MaxSize.y);
+        result += wxString::Format("floatx=%d;", pane.m_FloatingPos.x);
+        result += wxString::Format("floaty=%d;", pane.m_FloatingPos.y);
+        result += wxString::Format("floatw=%d;", pane.m_FloatingSize.x);
+        result += wxString::Format("floath=%d", pane.m_FloatingSize.y);
         result += "|";
     }
     
@@ -1471,7 +1471,7 @@ wxString wxFrameManager::SavePerspective()
     {
         wxDockInfo& dock = m_Docks.Item(dock_i);
         
-        result += albaString::Format("dock_size(%d,%d,%d)=%d|", dock.m_DockDirection, dock.m_DockLayer, dock.m_DockRow, dock.m_Size);
+        result += wxString::Format("dock_size(%d,%d,%d)=%d|", dock.m_DockDirection, dock.m_DockLayer, dock.m_DockRow, dock.m_Size);
     }
     
     return result;

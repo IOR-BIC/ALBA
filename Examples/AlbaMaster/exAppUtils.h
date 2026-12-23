@@ -14,6 +14,7 @@ PURPOSE. See the above copyright notice for more information.
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaString.h"
 
 #ifndef __exAppUtils_H__
 #define __exAppUtils_H__
@@ -25,7 +26,7 @@ public:
   /** In DEBUG mode return LHPBuilder source code directory in WIN32 path format. 
   In RELEASE mode it returns the Application installation directory in WIN32 path format (same as albaGetApplicationDirectory)*/
 
-  static wxString GetApplicationDirectory();
-	static wxString GetConfigDirectory();
+  static albaString GetApplicationDirectory();
+	static albaString GetConfigDirectory();
 };
 #endif
