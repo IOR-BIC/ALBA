@@ -361,9 +361,7 @@ void albaVMEProsthesis::ChangeProsthesis()
 	albaGUIDialogProsthesisSelection pd("Select Prosthesis");
 	if(m_Prosthesis!=NULL)
 		pd.SetProducer(m_Prosthesis->GetProducer());
-	pd.Show();
-
-	if (pd.OkClosed())
+	if (pd.ShowModal() == albaDIALOG_OK && pd.GetProsthesis() != NULL)
 	{
 		albaProDBProsthesis *prosthesis = pd.GetProsthesis();
 
