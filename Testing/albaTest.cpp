@@ -26,6 +26,7 @@
 
 #include <cppunit/config/SourcePrefix.h>
 #include "albaTest.h"
+#include "albaTestApp.h"
 
 #include "vtkWindowToImageFilter.h"
 #include "vtkImageMathematics.h"
@@ -54,9 +55,6 @@
 #include "vtkRendererCollection.h"
 
 
-
-IMPLEMENT_APP(TestApp)
-
 //----------------------------------------------------------------------------
 albaTest::albaTest()
 {
@@ -65,39 +63,10 @@ albaTest::albaTest()
 	m_RenderWindow = NULL;
 }
 
-//--------------------------------------------------------------------------------
-bool TestApp::OnInit()
-{
-	return true;
-}
-
-//--------------------------------------------------------------------------------
-int TestApp::OnExit()
-{
-	wxApp::CleanUp();
-	return 0;
-}
-
-//--------------------------------------------------------------------------------
-bool TestApp::Yield(bool onlyIfNeeded){
-	return true;
-};
-
 //----------------------------------------------------------------------------
 void albaTest::setUp()
 {
-	m_App = new TestApp();  // Instantiate the application class
-	m_App->argc = 0;        // set the number of input argument to 0
-	m_App->argv = NULL;     // set to NULL the input argument's parameters
-	wxTheApp->SetAppName("albaUserTest"); // Set the name for the application
-
-	// Direct wx logging to stdout
-	static wxLogStream logStream(&std::cout);
-	wxLog::SetActiveTarget(&logStream);
-
-	//NOTE, wxLog produces some memory leaks, set false during test
-	wxLog::EnableLogging(true);
-	
+	m_App = new albaTestApp("albaUserTest"); // fake application, needed to store the settings with its name
 
 	//add return line to avoid wrong log info
 	printf("\n");
@@ -153,9 +122,8 @@ void albaTest::tearDown()
 	vtkTimerLog::ResetLog();
 	vtkTimerLog::CleanupLog();
 
-	// 7) Destroy the application and reset wx app instance
-	cppDEL(m_App);  // Destroy the application
-	wxAppConsole::SetInstance(NULL);	
+	// 7) Destroy the fake application
+	cppDEL(m_App);
 }
 
 //----------------------------------------------------------------------------

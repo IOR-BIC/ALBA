@@ -212,12 +212,15 @@ albaGUIMainFrame::albaGUIMainFrame(const char *title, int width, int height)
   m_Window->DragAcceptFiles(true);
 #endif
 
+  // the icons are registered by the application, which can give only some of the sizes
   wxIconBundle ib;
-  ib.AddIcon( albaGetIcon("FRAME_ICON16x16") );
-  ib.AddIcon( albaGetIcon("FRAME_ICON32x32") );
-	ib.AddIcon(albaGetIcon("FRAME_ICON64x64"));
-	ib.AddIcon(albaGetIcon("FRAME_ICON128x128"));
-	ib.AddIcon(albaGetIcon("FRAME_ICON256x256"));
+  const char *iconNames[] = { "FRAME_ICON16x16", "FRAME_ICON32x32", "FRAME_ICON64x64", "FRAME_ICON128x128", "FRAME_ICON256x256" };
+  for (int i = 0; i < 5; i++)
+  {
+    wxIcon icon = albaGetIcon(iconNames[i]);
+    if (icon.IsOk())
+      ib.AddIcon(icon);
+  }
   m_Window->SetIcons(ib);
 }
 

@@ -26,7 +26,6 @@
 #include <cppunit/config/SourcePrefix.h>
 
 #include "albaVMEGenericTest.h"
-#include <wx/dir.h>
 
 #include "albaVMEGeneric.h"
 #include "albaVMEFactory.h"

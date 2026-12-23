@@ -25,8 +25,8 @@
 #include <cppunit/config/SourcePrefix.h>
 #include "albaGuiTests.h"
 #include "albaGUISettingsAdvancedTest.h"
+#include "albaTestApp.h"
 #include "albaGUISettingsAdvanced.h"
-#include <wx/config.h>
 
 
 
@@ -36,9 +36,7 @@
 void albaGUISettingsAdvancedTest::AfterTest()
 //----------------------------------------------------------------------------
 {
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->DeleteAll();
-  cppDEL(config);
+	m_App->ClearSettings();
 }
 //---------------------------------------------------------
 void albaGUISettingsAdvancedTest::TestDynamicAllocation()
@@ -65,24 +63,21 @@ void albaGUISettingsAdvancedTest::TestSettingsAdvanced()
 //---------------------------------------------------------
 {
   albaGUISettingsAdvanced *settings = new albaGUISettingsAdvanced("test");
-  wxConfig *config = new wxConfig(wxEmptyString);
+  int item;
 
-  long long_item;
-
-  m_Result = config->Read("ConversionUnits", &long_item);
+  m_Result = m_App->ReadSetting("ConversionUnits", item);
   TEST_RESULT;
 
-  m_Result = long_item == albaGUISettingsAdvanced::NONE;
+  m_Result = item == albaGUISettingsAdvanced::NONE;
   TEST_RESULT;
 
   settings->SetConversionType(albaGUISettingsAdvanced::mm2m);
 
-  m_Result = config->Read("ConversionUnits", &long_item);
+  m_Result = m_App->ReadSetting("ConversionUnits", item);
   TEST_RESULT;
 
-  m_Result = long_item == albaGUISettingsAdvanced::mm2m;
+  m_Result = item == albaGUISettingsAdvanced::mm2m;
   TEST_RESULT;
 
-  cppDEL(config);
   cppDEL(settings);
 }

@@ -56,7 +56,6 @@
 #include "vtkSmartPointer.h"
 #include "vtkALBASmartPointer.h"
 
-#include <wx/dir.h>
 
 #include <iostream>
 #include <set>

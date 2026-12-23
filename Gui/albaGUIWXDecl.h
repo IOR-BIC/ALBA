@@ -82,7 +82,7 @@ return the application frame window.
 to be used as parent of panels to be shown later. */
 ALBA_EXPORT extern wxWindow* albaGetFrame();
 
-/** to be used by albaGUIFrame and derived class only */
+/** to be used by albaGUIMainFrame only */
 ALBA_EXPORT void albaSetFrame(wxWindow* frame);
 
 /** Create a render window interactor with its window, child of parent; destroy it with Delete() */

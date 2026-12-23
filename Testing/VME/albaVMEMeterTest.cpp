@@ -28,7 +28,6 @@
 #include "albaVMEMeterTest.h"
 #include "albaVMEMeter.h"
 
-#include <wx/dir.h>
 
 #include "albaVMEImage.h"
 #include "albaVMEVolumeGray.h"

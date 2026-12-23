@@ -71,7 +71,7 @@ int	main( int argc, char* argv[] )
 	// Create log of VTK error messages
 	vtkALBASmartPointer<vtkFileOutputWindow> log;
 	vtkOutputWindow::SetInstance(log);
-	albaString logPath = wxGetCwd();
+	albaString logPath = albaGetWorkingDirectory();
 	logPath << "\\vtkLog.txt";
 	log->SetFileName(logPath);
 

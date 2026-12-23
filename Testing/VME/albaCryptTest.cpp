@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -27,7 +28,6 @@
 
 #include "albaCryptTest.h"
 
-#include <wx/dir.h>
 #include <iostream>
 
 #include "albaCrypt.h"
@@ -64,7 +64,7 @@ void albaCryptTest::TestMafCalculateteChecksumFromFile()
  file << inputString;
  file.close();
 
- CPPUNIT_ASSERT(wxFileExists(fileName.c_str()));
+ CPPUNIT_ASSERT(albaFileExists(fileName.c_str()));
 
  // MD5 from http://md5-hash-online.waraxe.us/ online md5 calculator :P
  string inputStringMD5ToCheck  = "4A8F7A67C7F3A921C707740421003562";
@@ -74,7 +74,7 @@ void albaCryptTest::TestMafCalculateteChecksumFromFile()
 
  CPPUNIT_ASSERT_EQUAL(inputStringMD5ToCheck, outputMD5CheckSum);
 
- CPPUNIT_ASSERT(wxRemoveFile(fileName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(fileName.c_str()));
 
 }
 
@@ -87,7 +87,7 @@ void albaCryptTest::TestMafEncryptMafDecryptFile()
  fileToEncrypt << stringToEncrypt;
  fileToEncrypt.close();
 
- CPPUNIT_ASSERT(wxFileExists(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaFileExists(fileToEncryptName.c_str()));
 
  string encryptedFileName = GET_TEST_DATA_DIR() + "\\encryptedFile.txt";
 
@@ -119,19 +119,16 @@ void albaCryptTest::TestMafEncryptMafDecryptFile()
    decryptedFileString = decryptedFileString + tmp + " ";
  }
 
- wxString outWX = wxString(decryptedFileString.c_str());
- outWX.Trim();
-
- decryptedFileString.clear();
- decryptedFileString = outWX.c_str();
+ if (!decryptedFileString.empty())
+   decryptedFileString.erase(decryptedFileString.size() - 1); // the last space
 
  decryptedFile.close();
 
  CPPUNIT_ASSERT_EQUAL(stringToEncrypt, decryptedFileString);
 
- CPPUNIT_ASSERT(wxRemoveFile(fileToEncryptName.c_str()));
- CPPUNIT_ASSERT(wxRemoveFile(encryptedFileName.c_str()));
- CPPUNIT_ASSERT(wxRemoveFile(decryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(encryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(decryptedFileName.c_str()));
 }
 
 
@@ -146,7 +143,7 @@ void albaCryptTest::TestMafDecryptFileInMemory()
  file << stringToEncrypt;
  file.close();
 
- CPPUNIT_ASSERT(wxFileExists(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaFileExists(fileToEncryptName.c_str()));
 
  string encryptedFileName = GET_TEST_DATA_DIR() + "\\encryptedFile.txt";
 
@@ -161,7 +158,7 @@ void albaCryptTest::TestMafDecryptFileInMemory()
  CPPUNIT_ASSERT_EQUAL(result, true);
  CPPUNIT_ASSERT_EQUAL(stringToEncrypt, decryptedString);
 
- CPPUNIT_ASSERT(wxRemoveFile(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(fileToEncryptName.c_str()));
 }
 
 void albaCryptTest::TestMafEncryptFileFromMemory()
@@ -173,14 +170,14 @@ void albaCryptTest::TestMafEncryptFileFromMemory()
  albaEncryptFileFromMemory(stringToEncrypt.c_str(),stringToEncrypt.length(), encryptedFileName.c_str(), \
  passPhrase.c_str() );
 
- CPPUNIT_ASSERT(wxFileExists(encryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaFileExists(encryptedFileName.c_str()));
 
  string decryptedString;
  albaDecryptFileInMemory(encryptedFileName.c_str(), decryptedString, passPhrase.c_str());
 
  CPPUNIT_ASSERT_EQUAL(stringToEncrypt,decryptedString);
 
- CPPUNIT_ASSERT(wxRemoveFile(encryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(encryptedFileName.c_str()));
 }
 
 void albaCryptTest::TestMafDefaultEncryptFileMafDefaultDecryptFile()
@@ -192,7 +189,7 @@ void albaCryptTest::TestMafDefaultEncryptFileMafDefaultDecryptFile()
  fileToEncrypt << stringToEncrypt;
  fileToEncrypt.close();
 
- CPPUNIT_ASSERT(wxFileExists(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaFileExists(fileToEncryptName.c_str()));
 
  string encryptedFileName = GET_TEST_DATA_DIR() + "\\encryptedFile.txt";
 
@@ -216,19 +213,16 @@ void albaCryptTest::TestMafDefaultEncryptFileMafDefaultDecryptFile()
    decryptedFileString = decryptedFileString + tmp + " ";
  }
 
- wxString outWX = wxString(decryptedFileString.c_str());
- outWX.Trim();
-
- decryptedFileString.clear();
- decryptedFileString = outWX.c_str();
+ if (!decryptedFileString.empty())
+   decryptedFileString.erase(decryptedFileString.size() - 1); // the last space
 
  decryptedFile.close();
 
  CPPUNIT_ASSERT_EQUAL(stringToEncrypt, decryptedFileString);
 
- CPPUNIT_ASSERT(wxRemoveFile(fileToEncryptName.c_str()));
- CPPUNIT_ASSERT(wxRemoveFile(encryptedFileName.c_str()));
- CPPUNIT_ASSERT(wxRemoveFile(decryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(encryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(decryptedFileName.c_str()));
 
 }
 
@@ -241,7 +235,7 @@ void albaCryptTest::TestMafDefaultDecryptFileInMemory()
  file << stringToEncrypt;
  file.close();
 
- CPPUNIT_ASSERT(wxFileExists(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaFileExists(fileToEncryptName.c_str()));
 
  string encryptedFileName = GET_TEST_DATA_DIR() + "\\encryptedFile.txt";
 
@@ -256,7 +250,7 @@ void albaCryptTest::TestMafDefaultDecryptFileInMemory()
  CPPUNIT_ASSERT_EQUAL(result, true);
  CPPUNIT_ASSERT_EQUAL(stringToEncrypt, decryptedString);
 
- CPPUNIT_ASSERT(wxRemoveFile(fileToEncryptName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(fileToEncryptName.c_str()));
 }
 
 void albaCryptTest::TestMafDefaultEncryptFileFromMemory()
@@ -266,14 +260,14 @@ void albaCryptTest::TestMafDefaultEncryptFileFromMemory()
 
  albaDefaultEncryptFileFromMemory(stringToEncrypt.c_str(),stringToEncrypt.length(), encryptedFileName.c_str());
 
- CPPUNIT_ASSERT(wxFileExists(encryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaFileExists(encryptedFileName.c_str()));
 
  string decryptedString;
  albaDefaultDecryptFileInMemory(encryptedFileName.c_str(), decryptedString);
 
  CPPUNIT_ASSERT_EQUAL(stringToEncrypt,decryptedString);
 
- CPPUNIT_ASSERT(wxRemoveFile(encryptedFileName.c_str()));
+ CPPUNIT_ASSERT(albaRemoveFile(encryptedFileName.c_str()));
 
 }
 

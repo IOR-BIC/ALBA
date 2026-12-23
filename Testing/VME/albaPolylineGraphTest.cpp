@@ -29,7 +29,6 @@
 #include "vtkCell.h"
 #include "albaPolylineGraph.h"
 #include "albaPolylineGraphTest.h"
-#include "wx/wx.h"
 #include <fstream>
 
 static bool ExtractModel   = true;

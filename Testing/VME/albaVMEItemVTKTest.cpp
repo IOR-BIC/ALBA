@@ -391,7 +391,7 @@ void albaVMEItemVTKTest::TestStoreToArchive()
   
   albaString workDir = ALBA_DATA_ROOT;
   workDir<<"/ItemVTK";
-  wxSetWorkingDirectory(workDir.GetCStr());
+  albaSetWorkingDirectory(workDir.GetCStr());
 
   albaString tmp_archive;
   storage->GetTmpFile(tmp_archive);

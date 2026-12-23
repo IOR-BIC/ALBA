@@ -27,7 +27,7 @@
 #include "albaCommonTests.h"
 #include "albaWizardSettings.h"
 #include "albaWizardSettingsTest.h"
-#include <wx/config.h>
+#include "albaTestApp.h"
 
 
 
@@ -39,9 +39,7 @@
 void albaWizardSettingsTest::AfterTest()
 //----------------------------------------------------------------------------
 {
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->DeleteAll();
-  cppDEL(config);
+	m_App->ClearSettings();
 }
 
 //---------------------------------------------------------
@@ -57,16 +55,11 @@ void albaWizardSettingsTest::TestSettings()
 //---------------------------------------------------------
 {
   albaWizardSettings *settings = new albaWizardSettings("test");
-  wxConfig *config = new wxConfig(wxEmptyString);
-
-  long long_item;
-
   settings->SetShowInformationBoxes(true);
   CPPUNIT_ASSERT(settings->GetShowInformationBoxes()==true);
 
   settings->SetShowInformationBoxes(false);
   CPPUNIT_ASSERT(settings->GetShowInformationBoxes()==false);
 
-  cppDEL(config);
   cppDEL(settings);
 }

@@ -215,7 +215,6 @@ SET(GUI_SRCS
   ../Gui/albaGUIFileHistory.cpp  			../Gui/albaGUIFileHistory.h
   ../Gui/albaGUIFlagSplitter.cpp  			../Gui/albaGUIFlagSplitter.h
   ../Gui/albaGUIFloatSlider.cpp  			../Gui/albaGUIFloatSlider.h
-  ../Gui/albaGUIFrame.cpp  					../Gui/albaGUIFrame.h
   ../Gui/albaGUI.cpp  						../Gui/albaGUI.h
   ../Gui/albaGUIHolder.cpp  				../Gui/albaGUIHolder.h
   ../Gui/albaGUILab.cpp  					../Gui/albaGUILab.h
@@ -291,6 +290,12 @@ SET(GUI_SRCS  ${GUI_SRCS}
 
 	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
 ENDIF (ALBA_USE_CRYPTO)
+
+IF (BUILD_TESTING)
+SET(GUI_SRCS  ${GUI_SRCS}
+  ../Gui/albaTestApp.cpp  						../Gui/albaTestApp.h
+  )
+ENDIF (BUILD_TESTING)
 
 SET(INTERACTION_SRCS
   ../Interaction/albaGizmoAutoscaleHelper.cpp  				../Interaction/albaGizmoAutoscaleHelper.h

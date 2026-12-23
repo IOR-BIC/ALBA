@@ -48,7 +48,6 @@ SET(PROJECT_SRCS
   albaGUIFileHistory.cpp  			albaGUIFileHistory.h
   albaGUIFlagSplitter.cpp  			albaGUIFlagSplitter.h
   albaGUIFloatSlider.cpp  			albaGUIFloatSlider.h
-  albaGUIFrame.cpp  					albaGUIFrame.h
   albaGUI.cpp  						albaGUI.h
   albaGUIHolder.cpp  				albaGUIHolder.h
   albaGUILab.cpp  					albaGUILab.h
@@ -132,6 +131,13 @@ ENDIF (ALBA_USE_CRYPTO)
 IF (WITH_OPENSSL)
 
 ENDIF(WITH_OPENSSL)
+
+# Fake application of the unit tests
+IF (BUILD_TESTING)
+SET(PROJECT_SRCS  ${PROJECT_SRCS}
+  albaTestApp.cpp  						albaTestApp.h
+  )
+ENDIF (BUILD_TESTING)
 
 
 # List the kits from VTK that are needed by this project.

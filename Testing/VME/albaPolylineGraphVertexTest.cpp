@@ -29,7 +29,6 @@
 #include "vtkCell.h"
 #include "albaPolylineGraph.h"
 #include "albaPolylineGraphVertexTest.h"
-#include "wx/wx.h"
 #include <fstream>
 
 void albaPolylineGraphVertexTest::TestDynamicAllocation()

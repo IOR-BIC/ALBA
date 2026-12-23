@@ -42,19 +42,19 @@ void albaOpGarbageCollectMSFDirTest::TestOpRun()
 //---------------------------------------------------------
 {
   // Create useless files to be removed by the garbage collector
-  wxString sourceFile1 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.6.vtk";
-  CPPUNIT_ASSERT(wxFileExists(sourceFile1));
+  albaString sourceFile1 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.6.vtk";
+  CPPUNIT_ASSERT(albaFileExists(sourceFile1));
 
-  wxString targetFakeFile1 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Alien.vtk";
-  wxCopyFile(sourceFile1, targetFakeFile1);
-  CPPUNIT_ASSERT(wxFileExists(targetFakeFile1));
+  albaString targetFakeFile1 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Alien.vtk";
+  albaCopyFile(sourceFile1, targetFakeFile1);
+  CPPUNIT_ASSERT(albaFileExists(targetFakeFile1));
 
-  wxString sourceFile2 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.54.vtk";
-  CPPUNIT_ASSERT(wxFileExists(sourceFile2));
+  albaString sourceFile2 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.54.vtk";
+  CPPUNIT_ASSERT(albaFileExists(sourceFile2));
 
-  wxString targetFakeFile2 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Klingon.VTK";
-  wxCopyFile(sourceFile2, targetFakeFile2);
-  CPPUNIT_ASSERT(wxFileExists(targetFakeFile2));
+  albaString targetFakeFile2 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Klingon.VTK";
+  albaCopyFile(sourceFile2, targetFakeFile2);
+  CPPUNIT_ASSERT(albaFileExists(targetFakeFile2));
 
   vtkObject::GlobalWarningDisplayOff();
 
@@ -66,11 +66,11 @@ void albaOpGarbageCollectMSFDirTest::TestOpRun()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   albaOpGarbageCollectMSFDir *op = new albaOpGarbageCollectMSFDir();
@@ -81,10 +81,10 @@ void albaOpGarbageCollectMSFDirTest::TestOpRun()
   albaDEL(op);
   albaDEL(storageImport);
 
-  CPPUNIT_ASSERT(wxFileExists(sourceFile1));
-  CPPUNIT_ASSERT(wxFileExists(sourceFile2));
-  CPPUNIT_ASSERT(!wxFileExists(targetFakeFile1));
-  CPPUNIT_ASSERT(!wxFileExists(targetFakeFile2));
+  CPPUNIT_ASSERT(albaFileExists(sourceFile1));
+  CPPUNIT_ASSERT(albaFileExists(sourceFile2));
+  CPPUNIT_ASSERT(!albaFileExists(targetFakeFile1));
+  CPPUNIT_ASSERT(!albaFileExists(targetFakeFile2));
 }
 
 //---------------------------------------------------------
@@ -92,19 +92,19 @@ void albaOpGarbageCollectMSFDirTest::TestGarbageCollect()
 //---------------------------------------------------------
 {
   // Create useless files to be removed by the garbage collector
-  wxString sourceFile1 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.6.vtk";
-  CPPUNIT_ASSERT(wxFileExists(sourceFile1));
+  albaString sourceFile1 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.6.vtk";
+  CPPUNIT_ASSERT(albaFileExists(sourceFile1));
 
-  wxString targetFakeFile1 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Alien.vtk";
-  wxCopyFile(sourceFile1, targetFakeFile1);
-  CPPUNIT_ASSERT(wxFileExists(targetFakeFile1));
+  albaString targetFakeFile1 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Alien.vtk";
+  albaCopyFile(sourceFile1, targetFakeFile1);
+  CPPUNIT_ASSERT(albaFileExists(targetFakeFile1));
 
-  wxString sourceFile2 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.54.vtk";
-  CPPUNIT_ASSERT(wxFileExists(sourceFile2));
+  albaString sourceFile2 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.54.vtk";
+  CPPUNIT_ASSERT(albaFileExists(sourceFile2));
 
-  wxString targetFakeFile2 = wxString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Klingon.VTK";
-  wxCopyFile(sourceFile2, targetFakeFile2);
-  CPPUNIT_ASSERT(wxFileExists(targetFakeFile2));
+  albaString targetFakeFile2 = albaString(ALBA_DATA_ROOT) + "\\Test_GarbageCollectMSFDir\\TestMSF\\Klingon.VTK";
+  albaCopyFile(sourceFile2, targetFakeFile2);
+  CPPUNIT_ASSERT(albaFileExists(targetFakeFile2));
 
   //To Eliminate VTK warning window
   vtkObject::GlobalWarningDisplayOff();
@@ -117,13 +117,13 @@ void albaOpGarbageCollectMSFDirTest::TestGarbageCollect()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_GarbageCollectMSFDir\\TestMSF\\TestMSF.msf";
 
-  CPPUNIT_ASSERT(wxFileExists(msfFileNameOut));
+  CPPUNIT_ASSERT(albaFileExists(msfFileNameOut));
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   albaOpGarbageCollectMSFDir *op = new albaOpGarbageCollectMSFDir();
@@ -133,10 +133,10 @@ void albaOpGarbageCollectMSFDirTest::TestGarbageCollect()
   
   CPPUNIT_ASSERT(result == ALBA_OK);
 
-  CPPUNIT_ASSERT(wxFileExists(sourceFile1));
-  CPPUNIT_ASSERT(wxFileExists(sourceFile2));
-  CPPUNIT_ASSERT(!wxFileExists(targetFakeFile1));
-  CPPUNIT_ASSERT(!wxFileExists(targetFakeFile2));
+  CPPUNIT_ASSERT(albaFileExists(sourceFile1));
+  CPPUNIT_ASSERT(albaFileExists(sourceFile2));
+  CPPUNIT_ASSERT(!albaFileExists(targetFakeFile1));
+  CPPUNIT_ASSERT(!albaFileExists(targetFakeFile2));
 
   albaDEL(op);
   albaDEL(storageImport);

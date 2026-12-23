@@ -25,8 +25,8 @@
 
 #include <cppunit/config/SourcePrefix.h>
 #include "albaGUIDicomSettingsTest.h"
+#include "albaTestApp.h"
 #include "albaGUIDicomSettings.h"
-#include <wx/config.h>
 
 
 
@@ -38,17 +38,13 @@
 void albaGUIDicomSettingsTest::BeforeTest()
 //----------------------------------------------------------------------------
 {
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->DeleteAll();
-  cppDEL(config);
+	m_App->ClearSettings();
 }
 //----------------------------------------------------------------------------
 void albaGUIDicomSettingsTest::AfterTest()
 //----------------------------------------------------------------------------
 {
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->DeleteAll();
-  cppDEL(config);
+	m_App->ClearSettings();
 }
 //---------------------------------------------------------
 void albaGUIDicomSettingsTest::TestDynamicAllocation()
@@ -61,8 +57,6 @@ void albaGUIDicomSettingsTest::TestDynamicAllocation()
 void albaGUIDicomSettingsTest::TestGetBuildStep()
 {
   albaGUIDicomSettings *settings = new albaGUIDicomSettings("test");
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->SetPath("Importer Dicom");
 
   //////////////////////////////////////////////////////////////////////////
   //Test default value
@@ -74,14 +68,14 @@ void albaGUIDicomSettingsTest::TestGetBuildStep()
   //////////////////////////////////////////////////////////////////////////
   //Test read value
   //////////////////////////////////////////////////////////////////////////
-  config->Write("StepOfBuild",albaGUIDicomSettings::ID_2X);
+  m_App->WriteSetting("Importer Dicom/StepOfBuild", albaGUIDicomSettings::ID_2X);
   settings->InitializeSettings();
   buildStep = settings->GetBuildStep();
   m_Result = buildStep == albaGUIDicomSettings::ID_2X;
 
   TEST_RESULT;
 
-  config->Write("StepOfBuild",albaGUIDicomSettings::ID_4X);
+  m_App->WriteSetting("Importer Dicom/StepOfBuild", albaGUIDicomSettings::ID_4X);
   settings->InitializeSettings();
   buildStep = settings->GetBuildStep();
   m_Result = buildStep == albaGUIDicomSettings::ID_4X;
@@ -95,20 +89,19 @@ void albaGUIDicomSettingsTest::TestGetBuildStep()
 
   settings->m_Step = albaGUIDicomSettings::ID_1X;
   settings->OnEvent(&e);
-  config->Read("StepOfBuild",&buildStep);
+  m_App->ReadSetting("Importer Dicom/StepOfBuild", buildStep);
   m_Result = buildStep == albaGUIDicomSettings::ID_1X;
 
   TEST_RESULT;
 
   settings->m_Step = albaGUIDicomSettings::ID_4X;
   settings->OnEvent(&e);
-  config->Read("StepOfBuild",&buildStep);
+  m_App->ReadSetting("Importer Dicom/StepOfBuild", buildStep);
   m_Result = buildStep == albaGUIDicomSettings::ID_4X;
 
   TEST_RESULT;
   //////////////////////////////////////////////////////////////////////////
 
-  cppDEL(config);
   cppDEL(settings);
 }
 //---------------------------------------------------------
@@ -116,8 +109,6 @@ void albaGUIDicomSettingsTest::TestAutoVMEType()
 //---------------------------------------------------------
 {
   albaGUIDicomSettings *settings = new albaGUIDicomSettings("test");
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->SetPath("Importer Dicom");
 
   //////////////////////////////////////////////////////////////////////////
   //Test default value
@@ -129,14 +120,14 @@ void albaGUIDicomSettingsTest::TestAutoVMEType()
   //////////////////////////////////////////////////////////////////////////
   //Test read value
   //////////////////////////////////////////////////////////////////////////
-  config->Write("AutoVMEType",true);
+  m_App->WriteSetting("Importer Dicom/AutoVMEType", true);
   settings->InitializeSettings();
   autoVMEType = settings->GetAutoVMEType();
   m_Result = autoVMEType == true;
 
   TEST_RESULT;
 
-  config->Write("AutoVMEType",false);
+  m_App->WriteSetting("Importer Dicom/AutoVMEType", false);
   settings->InitializeSettings();
   autoVMEType = settings->GetAutoVMEType();
   m_Result = autoVMEType == false;
@@ -150,20 +141,19 @@ void albaGUIDicomSettingsTest::TestAutoVMEType()
 
   settings->m_AutoVMEType = true;
   settings->OnEvent(&e);
-  config->Read("AutoVMEType",&autoVMEType);
+  m_App->ReadSetting("Importer Dicom/AutoVMEType", autoVMEType);
   m_Result = autoVMEType == true;
 
   TEST_RESULT;
 
   settings->m_AutoVMEType = false;
   settings->OnEvent(&e);
-  config->Read("AutoVMEType",&autoVMEType);
+  m_App->ReadSetting("Importer Dicom/AutoVMEType", autoVMEType);
   m_Result = autoVMEType == false;
 
   TEST_RESULT;
   //////////////////////////////////////////////////////////////////////////
 
-  cppDEL(config);
   cppDEL(settings);
 }
 //---------------------------------------------------------
@@ -171,8 +161,6 @@ void albaGUIDicomSettingsTest::TestGetVMEType()
 //---------------------------------------------------------
 {
   albaGUIDicomSettings *settings = new albaGUIDicomSettings("test");
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->SetPath("Importer Dicom");
 
   //////////////////////////////////////////////////////////////////////////
   //Test default value
@@ -184,14 +172,14 @@ void albaGUIDicomSettingsTest::TestGetVMEType()
   //////////////////////////////////////////////////////////////////////////
   //Test read value
   //////////////////////////////////////////////////////////////////////////
-  config->Write("VMEType",1);
+  m_App->WriteSetting("Importer Dicom/VMEType", 1);
   settings->InitializeSettings();
   vmeType = settings->GetOutputType();
   m_Result = vmeType == 1;
 
   TEST_RESULT;
 
-  config->Write("VMEType",2);
+  m_App->WriteSetting("Importer Dicom/VMEType", 2);
   settings->InitializeSettings();
   vmeType = settings->GetOutputType();
   m_Result = vmeType == 2;
@@ -205,19 +193,18 @@ void albaGUIDicomSettingsTest::TestGetVMEType()
 
   settings->m_OutputType = 1;
   settings->OnEvent(&e);
-  config->Read("VMEType",&vmeType);
+  m_App->ReadSetting("Importer Dicom/VMEType", vmeType);
   m_Result = vmeType == 1;
 
   TEST_RESULT;
 
   settings->m_OutputType = 0;
   settings->OnEvent(&e);
-  config->Read("VMEType",&vmeType);
+  m_App->ReadSetting("Importer Dicom/VMEType", vmeType);
   m_Result = vmeType == 0;
 
   TEST_RESULT;
   //////////////////////////////////////////////////////////////////////////
 
-  cppDEL(config);
   cppDEL(settings);
 }

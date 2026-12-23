@@ -12,6 +12,7 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -70,7 +71,6 @@
 #include "TimeSetTest.h"
 #include "VMEPoseTest.h"
 
-#include <wx/dir.h>
 
 #include <cppunit/BriefTestProgressListener.h>
 #include <cppunit/CompilerOutputter.h>
@@ -124,16 +124,16 @@ albaOpDummyHelper::albaOpDummyHelper(albaString label,  bool canundo, int opType
 //----------------------------------------------------------------------------
 bool RemoveDir(const char *dirName)
 {
-	wxArrayString filenameArray;
-	wxDir::GetAllFiles(dirName,&filenameArray);
+	std::vector<albaString> filenameArray;
+	albaGetAllFiles(dirName, filenameArray);
 	for (int index = 0; index < filenameArray.size(); index++)
 	{
-		wxRemoveFile(filenameArray.Item(index));
+		albaRemoveFile(filenameArray[index]);
 	}
 
 	bool result = true;
 
-	result = wxRmdir(dirName);
+	result = albaRemoveDir(dirName);
 	if (result == false)
 	{
 		return false;
@@ -149,7 +149,7 @@ int main(int argc, char* argv[])
 	// Create log of VTK error messages
 	vtkALBASmartPointer<vtkFileOutputWindow> log;
 	vtkOutputWindow::SetInstance(log);
-	albaString logPath = wxGetCwd();
+	albaString logPath = albaGetWorkingDirectory();
 	logPath << "\\vtkLog.txt";
 	log->SetFileName(logPath);
 

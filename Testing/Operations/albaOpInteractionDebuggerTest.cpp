@@ -25,9 +25,6 @@
 
 
 #include <cppunit/config/SourcePrefix.h>
-#include <wx/txtstrm.h>
-#include <wx/tokenzr.h>
-#include <wx/wfstream.h>
 
 #include "albaOpInteractionDebuggerTest.h"
 #include "albaOpInteractionDebugger.h"

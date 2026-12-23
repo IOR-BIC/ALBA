@@ -27,10 +27,10 @@
 #include "albaGuiTests.h"
 #include "albaGUIWizardPageTest.h"
 #include "albaGUIWizard.h"
-#include "albaGUIFrame.h"
+#include "albaGUIMainFrame.h"
+#include "albaTestApp.h"
 #include "albaGUIWizardPage.h"
 #include "albaGUI.h"
-#include "wx/module.h"
 
 #define TEST_RESULT CPPUNIT_ASSERT(m_Result)
 
@@ -38,16 +38,15 @@
 void albaGUIWizardPageTest::BeforeTest()
 //----------------------------------------------------------------------------
 {
-	m_Win = new albaGUIFrame("testGui", wxDefaultPosition, wxSize(800, 600));
-  wxModule::RegisterModules();
-  wxModule::InitializeModules();
+	m_App->InitializeGui();
+	m_Win = new albaGUIMainFrame("testGui");
 }
 //----------------------------------------------------------------------------
 void albaGUIWizardPageTest::AfterTest()
 //----------------------------------------------------------------------------
 {
-  wxModule::CleanUpModules();
-	delete m_Win;
+	m_Win->OnQuit();
+	m_Win->Destroy();
 }
 //----------------------------------------------------------------------------
 void albaGUIWizardPageTest::TestDynamicAllocation()
