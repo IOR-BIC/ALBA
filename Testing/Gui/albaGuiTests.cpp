@@ -27,6 +27,8 @@
 #include "albaGUIWizardPageTest.h"
 #include "albaZipArchiveTest.h"
 #include "albaProgressBarHelperTest.h"
+#include "albaSideBarTest.h"
+#include "albaLicenceManagerTest.h"
 #include "albaFakeLogicForTest.h"
 #include "albaFakeViewManagerForTest.h"
 #include "albaServiceLocator.h"
@@ -78,6 +80,8 @@ int main( int argc, char* argv[] )
 	runner.addTest(albaGUIWizardPageTest::suite());
 	runner.addTest(albaZipArchiveTest::suite());
 	runner.addTest(albaProgressBarHelperTest::suite());
+	runner.addTest(albaSideBarTest::suite());
+	runner.addTest(albaLicenceManagerTest::suite());
 
 	runner.run( controller );
 

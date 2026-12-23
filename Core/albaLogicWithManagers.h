@@ -199,7 +199,7 @@ public:
 
 	
 	/** Show the bmp image file as splash screen with the message (by default: the application is not a medical device)
-	at the given position (a albaGUISplashScreen::SPLASH_SCREEN_POSITION value) */
+	at the given position (a albaSplashScreenPosition value, see albaGUIDecl.h) */
 	virtual void ShowSplashScreen(const char *imageFile, albaString message = "", int pos = 2, albaColor color = albaColor(0, 0, 0));
 	
 	/** Returns true if there is a Running Operation */

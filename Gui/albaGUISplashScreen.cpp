@@ -37,7 +37,7 @@ albaGUISplashScreen::albaGUISplashScreen(const wxBitmap& bitmap, long splashStyl
 }
 
 //--------------------------------------------------------------------------------
-void albaGUISplashScreen::SetText(const wxString &text, SPLASH_SCREEN_POSITION pos, wxColour color)
+void albaGUISplashScreen::SetText(const wxString &text, albaSplashScreenPosition pos, wxColour color)
 {
 	wxBitmap bitmap(m_noTextBitmap);
 	
@@ -78,31 +78,31 @@ void albaGUISplashScreen::SetText(const wxString &text, SPLASH_SCREEN_POSITION p
 			memDC.GetTextExtent(lines[i], &textWidth, &textHeight);
 
 			switch (pos) {
-			case SPLASH_SCREEN_TOP_LEFT:
+			case ALBA_SPLASH_TOP_LEFT:
 				x = 5;
 				y = 3+textHeight*i;
 				break;
-			case SPLASH_SCREEN_TOP_CENTER:
+			case ALBA_SPLASH_TOP_CENTER:
 				x = (bitmap.GetWidth() - textWidth) / 2;
 				y = 3+textHeight*i;
 				break;
-			case SPLASH_SCREEN_TOP_RIGHT:
+			case ALBA_SPLASH_TOP_RIGHT:
 				x = bitmap.GetWidth() - textWidth - 5;
 				y = 3+textHeight*i;
 				break;
-			case SPLASH_SCREEN_BOTTOM_LEFT:
+			case ALBA_SPLASH_BOTTOM_LEFT:
 				x = 5;
 				y = (bitmap.GetHeight() - (fullHeight + 3)) + textHeight * i;
 				break;
-			case SPLASH_SCREEN_BOTTOM_RIGHT:
+			case ALBA_SPLASH_BOTTOM_RIGHT:
 				x = bitmap.GetWidth() - textWidth - 5;
 				y = (bitmap.GetHeight() - (fullHeight +3)) + textHeight*i;
 				break;
-			case SPLASH_SCREEN_BOTTOM_CENTER:
+			case ALBA_SPLASH_BOTTOM_CENTER:
 				x = (bitmap.GetWidth() - textWidth) / 2;
 				y = (bitmap.GetHeight() - (fullHeight + 3)) + textHeight * i;
 				break;
-			case SPLASH_SCREEN_CENTER:
+			case ALBA_SPLASH_CENTER:
 			default:
 				x = (bitmap.GetWidth() - textWidth) / 2;
 				y = ((bitmap.GetHeight() - fullHeight) / 2) + textHeight * i;
@@ -134,7 +134,7 @@ bool albaShowSplashScreen(const char *imageFile, const char *message, int pos, c
 
 	// the splash screen deletes itself at the timeout
 	albaGUISplashScreen *splash = new albaGUISplashScreen(image, wxSPLASH_CENTRE_ON_SCREEN | wxSPLASH_TIMEOUT, 2000, NULL);
-	splash->SetText(message, (albaGUISplashScreen::SPLASH_SCREEN_POSITION)pos, wxColour(color.GetRed(), color.GetGreen(), color.GetBlue()));
+	splash->SetText(message, (albaSplashScreenPosition)pos, wxColour(color.GetRed(), color.GetGreen(), color.GetBlue()));
 	wxMilliSleep(1500);
 	albaYield();
 	return true;

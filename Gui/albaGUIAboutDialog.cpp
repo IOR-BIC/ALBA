@@ -46,7 +46,6 @@
 #include "albaGUIButton.h"
 #include "albaGUIValidator.h"
 #include "wx/datetime.h"
-#include "wx/clipbrd.h"
 
 //----------------------------------------------------------------------------
 // constant :
@@ -113,13 +112,7 @@ void albaGUIAboutDialog::OnEvent(albaEventBase *alba_event)
       }
       break;
       case ID_COPY_CITATION:
-      {
-        if (wxTheClipboard->Open())
-        {
-          wxTheClipboard->SetData(new wxTextDataObject(m_CitationPaper.GetCStr()));
-          wxTheClipboard->Close();
-        }
-      }
+        albaSetClipboardText(m_CitationPaper.GetCStr());
       break;
       default:
         e->Log();
