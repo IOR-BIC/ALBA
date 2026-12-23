@@ -26,7 +26,6 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaVME;
-class albaGUIButton;
 class albaGUIDialog;
 class albaRWI;
 class albaView;

@@ -72,7 +72,7 @@ SUBDIRS(DataPipes)
 
 # List libraries that are needed by this project.
 #SET(PROJECT_LIBS albaCore vtkALBA)
-SET(PROJECT_LIBS albaDataPipes ${wxWidgets_LIBRARIES})
+SET(PROJECT_LIBS albaDataPipes)
 
 IF (ALBA_USE_VTK)
   SET(PROJECT_LIBS ${PROJECT_LIBS} ${VTK_LIBRARIES})

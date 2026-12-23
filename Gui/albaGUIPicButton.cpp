@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,7 @@
 //----------------------------------------------------------------------------
 
 
+#include "albaGUIWXDecl.h"
 #include "albaGUIPicButton.h"
 #include "albaDecl.h"
 #include "albaPics.h"
@@ -46,7 +48,7 @@ albaGUIPicButton::albaGUIPicButton(wxWindow *parent, wxString BitmapId, wxWindow
   m_Listener = listener;
   m_Id = id;
 
-  wxBitmap b = albaPictureFactory::GetPictureFactory()->GetBmp(BitmapId);
+  wxBitmap b = albaGetBitmap(BitmapId.ToAscii());
   wxSize size(b.GetWidth()+offset,b.GetHeight()+offset);
 
   //Create(parent, m_Id, b, wxDefaultPosition, size,0);
@@ -84,7 +86,7 @@ void albaGUIPicButton::Command(wxCommandEvent& event)
 void albaGUIPicButton::SetBitmap(wxString BitmapId, wxWindowID id )
 //----------------------------------------------------------------------------
 {
-  wxBitmap b = albaPictureFactory::GetPictureFactory()->GetBmp(BitmapId);
+  wxBitmap b = albaGetBitmap(BitmapId.ToAscii());
   SetBitmapLabel(b);
   //SetBitmapDisabled(albaGrayScale(b));
   m_Id = id;

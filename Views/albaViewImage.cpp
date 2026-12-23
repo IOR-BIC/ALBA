@@ -86,10 +86,10 @@ void albaViewImage::Create()
 
   RWI_LAYERS num_layers = ONE_LAYER;
   
-  m_Rwi = new albaRWI(albaGetFrame(), num_layers, m_ShowGrid, m_ShowAxes, m_StereoType);
+  m_Rwi = new albaRWI(num_layers, m_ShowGrid, m_ShowAxes, m_StereoType);
   m_Rwi->m_RwiBase->SetView(this); // the mouse events of the render window come from this view
   m_Rwi->CameraSet(m_CameraPositionId);
-  m_Win = m_Rwi->m_RwiBase;
+  SetWindow(m_Rwi->m_RwiBase);
 
   m_Sg  = new albaSceneGraph(this,m_Rwi->m_RenFront,m_Rwi->m_RenBack, m_Rwi->m_AlwaysVisibleRenderer);
   m_Rwi->m_Sg = m_Sg;

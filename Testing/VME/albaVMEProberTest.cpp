@@ -28,7 +28,6 @@
 #include "albaVMEProberTest.h"
 #include "albaVMEProber.h"
 
-#include <wx/dir.h>
 
 #include "albaVMEImage.h"
 #include "albaVMEVolumeGray.h"

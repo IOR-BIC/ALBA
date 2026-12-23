@@ -53,7 +53,7 @@ public:
   bool OnMove(albaRWIBase *rwi, vtkRenderer *ren, double pos[2]);
   bool OnWheel(albaRWIBase *rwi, vtkRenderer *ren, double pos[2], double rotation);
 
-  /** A key has been pressed or released */
+  /** A key has been pressed or released: keyCode is a character or one of ALBA_KEY_CODES */
   virtual bool OnKey(int keyCode, bool pressed) {return false;}
 
   /** Called when the tool is pushed on the stack */

@@ -32,7 +32,7 @@ Ported from VTK 5 to ALBA by Stefano Perticoni
 
 This class is used along with vtkALBAAnnotatedCubeActor to build a render window superimposed rotating cube with
 anatomical markers and it's working in a two layer alba render window ie the following render window should be created: 
-m_Rwi = new albaRWI(albaGetFrame(), TWO_LAYER , ...);
+m_Rwi = new albaRWI(TWO_LAYER , ...);
  
 Description:
 This class provides support for interactively manipulating the position,

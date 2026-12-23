@@ -29,7 +29,6 @@ class vtkLookupTable;
 class vtkPiecewiseFunction;
 class vtkColorTransferFunction;
 class vtkVolumeProperty;
-class vtkVolumeProperty2;
 
 //----------------------------------------------------------------------------
 // mmaVolumeMaterial:
@@ -66,7 +65,6 @@ public:
   vtkPiecewiseFunction      *m_GradientTransferFunction;
   vtkColorTransferFunction  *m_ColorTransferFunction;
   vtkVolumeProperty         *m_VolumeProperty;
-  vtkVolumeProperty2        *m_VolumeProperty2;
 
   albaString m_MaterialName; ///< Associate a name to the volume material, this will be visible into the .msf file
 

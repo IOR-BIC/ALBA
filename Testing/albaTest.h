@@ -28,20 +28,7 @@ class vtkRenderer;
 class vtkRenderWindow;
 class vtkRenderWindowInteractor;
 class vtkDataSet;
-
-// Helper class used to build a fake application needed by the wxConfig
-// to store settings into the registry with the same name of the application
-// ===============================================================================
-class TestApp : public wxApp
-// ===============================================================================
-{
-public:
-	bool OnInit();
-	int  OnExit();
-	bool Yield(bool onlyIfNeeded = false);
-};
-
-DECLARE_APP(TestApp)
+class albaTestApp;
 
 #define COMPARE_IMAGES(imageName, ...) CompareImage(getTestNamer__().getFixtureName().c_str(), imageName, ##__VA_ARGS__)
 #define COMPARE_VTK_IMAGES(vtkImg, imageName, ...) CompareVTKImage(vtkImg, getTestNamer__().getFixtureName().c_str(), imageName, ##__VA_ARGS__)
@@ -79,7 +66,7 @@ protected:
 	
 	albaString GetTestDataDir(albaString suiteName);
 
-	TestApp *m_App;
+	albaTestApp *m_App;
 	vtkRenderer *m_Renderer;
 	vtkRenderWindow *m_RenderWindow;
 	vtkRenderWindowInteractor* m_RenderWindowInteractor;

@@ -30,7 +30,6 @@
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaGUI.h"
-#include "albaGUIRollOut.h"
 #include "albaSaveRestorePoseGUI.h"
 #include "albaGizmoTranslate.h"
 #include "albaGizmoRotate.h"

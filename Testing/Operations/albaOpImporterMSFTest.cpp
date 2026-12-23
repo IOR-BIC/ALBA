@@ -33,6 +33,7 @@
 #include "albaVMELandmarkCloud.h"
 #include "albaVMELandmark.h"
 #include "albaVMEIterator.h"
+#include "vtkDataSet.h"
 #include <iostream>
 
 //----------------------------------------------------------------------------

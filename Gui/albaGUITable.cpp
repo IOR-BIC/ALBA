@@ -14,8 +14,10 @@
 
 =========================================================================*/
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 
 #include "albaGUITable.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaGUIValidator.h"
 
@@ -89,7 +91,7 @@ protected:
 // The wx table of the gui with the given widget id
 static albaWXTable *albaGUIGetTable(albaGUI *gui, int widgetId)
 {
-	return (albaWXTable *)wxWindow::FindWindowById(widgetId, gui);
+	return (albaWXTable *)wxWindow::FindWindowById(widgetId, albaGUIWindow(gui));
 }
 
 //----------------------------------------------------------------------------
@@ -98,7 +100,7 @@ albaGUITable::albaGUITable(albaGUI *gui, int widgetId, int numColumns, const alb
 	m_Gui = gui;
 	m_WidgetId = widgetId;
 
-	albaWXTable *table = new albaWXTable(gui, widgetId, height);
+	albaWXTable *table = new albaWXTable(albaGUIWindow(gui), widgetId, height);
 	table->SetValidator(albaGUIValidator(gui, widgetId, (wxListCtrl *)table));
 	for (int i = 0; i < numColumns; i++)
 		table->InsertColumn(i, columns[i].GetCStr());

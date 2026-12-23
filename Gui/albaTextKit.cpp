@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -26,6 +27,7 @@
 
 #include "albaDecl.h"
 #include "albaGUIDialog.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaRWI.h"
 
@@ -36,7 +38,7 @@
 #include "vtkRenderer.h"
 
 //----------------------------------------------------------------------------
-albaTextKit::albaTextKit(wxWindow* parent, vtkRenderer *renderer)
+albaTextKit::albaTextKit(albaGUI *parent, vtkRenderer *renderer)
 //----------------------------------------------------------------------------
 {
 	m_TextRenderer = renderer;
@@ -124,11 +126,11 @@ void albaTextKit::OnEvent(albaEventBase *alba_event)
 		case ID_NLINE_TEXT_IN_VIEW:
 		{
 			albaGUIDialog dlg("Edit text", albaCLOSEWINDOW | albaRESIZABLE | albaOK | albaCANCEL);
-			wxTextCtrl *text = new wxTextCtrl(&dlg, -1, wxString(m_TextInView.GetCStr()), wxDefaultPosition, wxSize(200, 200), wxTE_MULTILINE);
-			dlg.Add(text, 1);
+			wxTextCtrl *text = new wxTextCtrl(albaGUIWindow(&dlg), -1, wxString(m_TextInView.GetCStr()), wxDefaultPosition, wxSize(200, 200), wxTE_MULTILINE);
+			albaGUIAddWindow(&dlg, text, 1);
 			if (dlg.ShowModal() == albaDIALOG_OK)
 			{
-				m_TextInView = text->GetValue();
+				m_TextInView = albaFromWxString(text->GetValue());
 				m_TextMapper->SetInput(m_TextInView.GetCStr());
 			}
 		}

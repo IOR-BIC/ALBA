@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -83,7 +84,7 @@ void albaFileHistoryList::AddFileToHistory(const wxString& file)
 	{
 		wxMenu* menu = (wxMenu*)node->GetData();
 
-		menu->Append(wxID_FILE1 + m_fileHistory.size()-1, _("[EMPTY]"));
+		menu->Append(wxID_FILE1 + m_fileHistory.size()-1, "[EMPTY]");
 
 		UpdateMenuLabels(menu);
 	}
@@ -92,7 +93,7 @@ void albaFileHistoryList::AddFileToHistory(const wxString& file)
 void albaFileHistoryList::RemoveFileFromHistory(size_t i)
 //----------------------------------------------------------------------------
 {
-  wxCHECK_RET( i < m_fileHistory.size(), _("invalid index in albaGUIFileHistory::RemoveFileFromHistory") );
+  wxCHECK_RET( i < m_fileHistory.size(), "invalid index in albaGUIFileHistory::RemoveFileFromHistory" );
 
   wxNode* node = m_fileMenus.GetFirst();
   if ( node )

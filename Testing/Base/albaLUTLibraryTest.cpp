@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -84,7 +85,7 @@ void albaLUTLibraryTest::TestSetGetDir()
 
 		std::string dirPrefix = GET_TEST_DATA_DIR() + "\\";
 
-		CPPUNIT_ASSERT(wxDirExists(dirPrefix.c_str()));
+		CPPUNIT_ASSERT(albaDirExists(dirPrefix.c_str()));
 
 		std::string fileName = dirPrefix;
 		fileName += "albaLUTStorageTestLog.txt";
@@ -95,14 +96,14 @@ void albaLUTLibraryTest::TestSetGetDir()
 		output << stringStream.str();
 		output.close();
 
-		CPPUNIT_ASSERT(wxFileExists(fileName.c_str()));
+		CPPUNIT_ASSERT(albaFileExists(fileName.c_str()));
 	}
 
   // store lookup table to file
   std::string libDir = GET_TEST_DATA_DIR() + "\\LUTLib\\";
-  wxMkdir(libDir.c_str());
+  albaCreateDir(libDir.c_str());
 
-  CPPUNIT_ASSERT(wxDirExists(libDir.c_str()));
+  CPPUNIT_ASSERT(albaDirExists(libDir.c_str()));
   
   lutLib->SetDir(libDir.c_str());
   lutLib->Add(m_LutDefault, "lutDefault");
@@ -137,7 +138,7 @@ void albaLUTLibraryTest::TestAdd()
   lutLib->Add(anotherLUT, "anotherLUT");
 
   CPPUNIT_ASSERT(lutLib->GetNumberOfLuts() == 4);
-  CPPUNIT_ASSERT(wxFileExists((newDir + "anotherLUT.lut").c_str()));
+  CPPUNIT_ASSERT(albaFileExists((newDir + "anotherLUT.lut").c_str()));
 
   cppDEL(lutLib);
 }
@@ -166,7 +167,7 @@ void albaLUTLibraryTest::TestRemove()
 
   CPPUNIT_ASSERT(lutLib->Remove("anotherLUT") == ALBA_OK);
   CPPUNIT_ASSERT(lutLib->GetNumberOfLuts() == 3);
-  CPPUNIT_ASSERT(!wxFileExists((newDir + "anotherLUT.lut").c_str()));
+  CPPUNIT_ASSERT(!albaFileExists((newDir + "anotherLUT.lut").c_str()));
 
   cppDEL(lutLib);
 }
@@ -189,9 +190,9 @@ void albaLUTLibraryTest::TestLoadSave()
   lutLib->SetDir(newDir.c_str());
   lutLib->Save();
 
-  CPPUNIT_ASSERT(wxFileExists((newDir + "lutDefault.lut").c_str()));
-  CPPUNIT_ASSERT(wxFileExists((newDir + "lutEField.lut").c_str()));
-  CPPUNIT_ASSERT(wxFileExists((newDir + "lutGlow.lut").c_str()));
+  CPPUNIT_ASSERT(albaFileExists((newDir + "lutDefault.lut").c_str()));
+  CPPUNIT_ASSERT(albaFileExists((newDir + "lutEField.lut").c_str()));
+  CPPUNIT_ASSERT(albaFileExists((newDir + "lutGlow.lut").c_str()));
 
   cppDEL(lutLib);
 }

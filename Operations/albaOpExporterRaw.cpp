@@ -47,7 +47,6 @@
 #include "vtkShortArray.h"
 #include "vtkDataSet.h"
 
-#include "wx\filename.h"
 
 #include <fstream>
 

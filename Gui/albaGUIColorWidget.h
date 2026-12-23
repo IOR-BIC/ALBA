@@ -17,6 +17,7 @@
 #ifndef __albaGUIColorWidget_H__
 #define __albaGUIColorWidget_H__
 
+#include "albaIncludeWX.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaColor.h"

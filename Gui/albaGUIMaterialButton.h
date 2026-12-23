@@ -30,6 +30,7 @@
 //----------------------------------------------------------------------------
 class albaVME;
 class albaGUIPicButton;
+class wxStaticText;
 class mmaMaterial;
 class albaGUI;
 

@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 #include "albaGUIDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
@@ -26,6 +27,7 @@
 
 
 #include "albaGUIValidator.h"
+#include "albaGUIWXDecl.h"
 #include <wx/colordlg.h>
 #include "wx/filename.h"
 //#include <math.h>
@@ -86,11 +88,7 @@ void albaGUIValidator::Init(albaObserver* listener, int mid, wxControl *win)
   m_IntMax    = -1;
   m_IntMin    = -1; 
 
-  m_WidgetData.dType  = NULL_DATA;
-  m_WidgetData.dValue = 0.0;
-  m_WidgetData.fValue = 0.0;
-  m_WidgetData.iValue = 0;
-  m_WidgetData.sValue = "";
+  m_Selection = 0;
 }
 //----------------------------------------------------------------------------
 bool albaGUIValidator::IsValid()
@@ -152,7 +150,7 @@ bool albaGUIValidator::IsValid()
     break;
     case VAL_FLOAT_SLIDER:
 		case VAL_FLOAT_SLIDER_2:
-      if ( !(m_FloatSlider && m_FloatSlider->IsKindOf(CLASSINFO(albaGUIFloatSlider)))  ) return false;
+      if ( !m_FloatSlider ) return false;
       if ( !(m_TextCtrl && m_TextCtrl->IsKindOf(CLASSINFO(wxTextCtrl)))  ) return false;
       if ( !m_DoubleVar ) return false;
     break;
@@ -234,11 +232,7 @@ bool albaGUIValidator::Copy(const albaGUIValidator& val)
 
   m_Wildcard		    = val.m_Wildcard;
 
-  m_WidgetData.dType  = val.m_WidgetData.dType;
-  m_WidgetData.dValue = val.m_WidgetData.dValue;
-  m_WidgetData.fValue = val.m_WidgetData.fValue;
-  m_WidgetData.iValue = val.m_WidgetData.iValue;
-  m_WidgetData.sValue = val.m_WidgetData.sValue;
+  m_Selection = val.m_Selection;
 
   return true;
 }
@@ -250,8 +244,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxStaticText
   m_Mode        = VAL_LABEL;
   m_StaticText  = win; 
   m_MafStringVar= var;     
-  m_WidgetData.dType  = STRING_DATA;
-  m_WidgetData.sValue = var->GetCStr();
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -262,8 +254,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxStaticText
   m_Mode        = VAL_LABEL;
   m_StaticText  = win; 
   m_StringVar= var;     
-  m_WidgetData.dType  = STRING_DATA;
-  m_WidgetData.sValue = var->char_str();
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -279,8 +269,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxTextCtrl *
 	
 	m_TextCtrl  = win; 
   m_StringVar = var;
-  m_WidgetData.dType  = STRING_DATA;
-  m_WidgetData.sValue = var->char_str();
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -296,8 +284,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxTextCtrl *
 	
 	m_TextCtrl = win;
 	m_MafStringVar= var;     
-  m_WidgetData.dType  = STRING_DATA;
-  m_WidgetData.sValue = var->GetCStr();
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -310,8 +296,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxTextCtrl *
   m_IntVar    = var;     
   m_IntMax    = max;     
   m_IntMin    = min;    
-  m_WidgetData.dType  = INT_DATA;
-  m_WidgetData.iValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -325,8 +309,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxTextCtrl *
   m_FloatMax			= max;     
   m_FloatMin			= min;
 	m_DecimalDigits	= dec_digits;
-  m_WidgetData.dType  = FLOAT_DATA;
-  m_WidgetData.fValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -340,8 +322,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxTextCtrl *
   m_DoubleMax			= max;
   m_DoubleMin			= min;
 	m_DecimalDigits	= dec_digits;
-  m_WidgetData.dType  = DOUBLE_DATA;
-  m_WidgetData.iValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -353,8 +333,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxSlider *wi
   m_TextCtrl  = lab;
   m_Slider    = win;
   m_IntVar    = var;
-  m_WidgetData.dType  = INT_DATA;
-  m_WidgetData.iValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -368,21 +346,17 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener,int mid,wxTextCtrl *wi
   m_IntVar    = var;
 	m_IntMin		= min;
 	m_IntMax		= max;
-  m_WidgetData.dType  = INT_DATA;
-  m_WidgetData.iValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
 albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, albaGUIFloatSlider  *win, double*  var, wxTextCtrl* lab) //FloatSlider
 //----------------------------------------------------------------------------
 {
-  Init(listener,mid,win);  
+  Init(listener,mid,(wxControl *)albaGUIWindow(win));  
   m_Mode        = VAL_FLOAT_SLIDER;
   m_TextCtrl    = lab;
   m_FloatSlider = win;
   m_DoubleVar   = var;
-  m_WidgetData.dType  = DOUBLE_DATA;
-  m_WidgetData.dValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -396,8 +370,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener,int mid,wxTextCtrl *wi
   m_DoubleVar   = var;
 	m_DoubleMin		= min;
 	m_DoubleMax		= max;
-  m_WidgetData.dType  = DOUBLE_DATA;
-  m_WidgetData.dValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -408,8 +380,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxCheckBox *
   m_Mode      = VAL_CHECKBOX;
   m_CheckBox  = win;
   m_IntVar    = var;
-  m_WidgetData.dType  = INT_DATA;
-  m_WidgetData.iValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -419,7 +389,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener,int mid,wxListBox *win
   Init(listener,mid,win);  
   m_Mode      = VAL_LISTBOX;
   m_ListBox   = win;
-  m_WidgetData.dType = INT_DATA;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -429,7 +398,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener,int mid,wxListCtrl *wi
 	Init(listener,mid,win);  
 	m_Mode      = VAL_LISTCTRL;
 	m_ListCtrl   = win;
-	m_WidgetData.dType = INT_DATA;
 	assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -441,8 +409,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxRadioBox *
   m_Mode      = VAL_RADIOBOX;
   m_RadioBox  = win; 
   m_IntVar    = var;     
-  m_WidgetData.dType  = INT_DATA;
-  m_WidgetData.iValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -453,8 +419,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxComboBox *
   m_Mode      = VAL_COMBOBOX;
   m_ComboBox  = win;
   m_IntVar    = var;
-  m_WidgetData.dType  = INT_DATA;
-  m_WidgetData.iValue = *var;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -464,7 +428,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxButton *wi
   Init(listener,mid,win);  
   m_Mode    = VAL_BUTTON;
   m_Button  = win; 
-  m_WidgetData.dType = NULL_DATA;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -480,8 +443,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxButton *wi
   m_TextCtrl      = lab;
   m_MafStringVar  = var;
   m_Wildcard      = wildcard;
-  m_WidgetData.dType  = STRING_DATA;
-  m_WidgetData.sValue = var->GetCStr();
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -493,8 +454,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxButton *wi
   m_Button        = win;
   m_TextCtrl      = lab;
   m_MafStringVar  = var;
-  m_WidgetData.dType  = STRING_DATA;
-  m_WidgetData.sValue = var->GetCStr();
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -506,7 +465,6 @@ albaGUIValidator::albaGUIValidator(albaObserver* listener, int mid, wxButton *wi
   m_Button    = win;
   m_TextCtrl  = lab;
   m_ColorVar  = var;
-  m_WidgetData.dType = NULL_DATA;
   assert(IsValid());
 }
 //----------------------------------------------------------------------------
@@ -538,7 +496,6 @@ bool albaGUIValidator::Validate(wxWindow *parent)
 	    s.Printf("%g",m_FloatMax);
 	    m_TextCtrl->SetValue(s) ;
     }
-    m_WidgetData.fValue = *m_FloatVar;
   }
   else if (m_Mode == VAL_FLOAT_SLIDER_2)
 	{
@@ -564,7 +521,6 @@ bool albaGUIValidator::Validate(wxWindow *parent)
 	    m_TextCtrl->SetValue(s) ;
     }
 		this->m_FloatSlider->SetValue(*m_DoubleVar);
-    m_WidgetData.dValue = *m_DoubleVar;
 	}
   else if (m_Mode == VAL_DOUBLE )
   {
@@ -589,7 +545,6 @@ bool albaGUIValidator::Validate(wxWindow *parent)
 	    s.Printf("%g",m_DoubleMax);
 	    m_TextCtrl->SetValue(s) ;
     }
-    m_WidgetData.dValue = *m_DoubleVar;
   }
   else if ( m_Mode == VAL_INTEGER )
   {
@@ -611,7 +566,6 @@ bool albaGUIValidator::Validate(wxWindow *parent)
 	    s.Printf("%d",m_IntMax);
 	    m_TextCtrl->SetValue(s) ;
     }
-    m_WidgetData.iValue = *m_IntVar;
   }
 	else if ( m_Mode == VAL_SLIDER_2 )
   {
@@ -634,7 +588,6 @@ bool albaGUIValidator::Validate(wxWindow *parent)
 	    m_TextCtrl->SetValue(s) ;
     }
 		this->m_Slider->SetValue(*m_IntVar);
-    m_WidgetData.iValue = *m_IntVar;
   }
   return true;
 }
@@ -725,13 +678,13 @@ bool albaGUIValidator::TransferToWindow(void)
     case VAL_LISTBOX:
       if (m_ListBox->GetCount()>0)
       {
-        m_ListBox->SetSelection(m_WidgetData.iValue,true);
+        m_ListBox->SetSelection(m_Selection,true);
       }
     break;
 	case VAL_LISTCTRL:
 	if (m_ListCtrl->GetItemCount()>0)
 		{
-			m_ListCtrl->SetItemState(m_WidgetData.iValue, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
+			m_ListCtrl->SetItemState(m_Selection, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
 		}
 	break;
     case VAL_RADIOBOX:
@@ -765,7 +718,7 @@ bool albaGUIValidator::TransferToWindow(void)
 			}
   	break;
     case VAL_COLOR:
-      m_TextCtrl->SetBackgroundColour(m_ColorVar->Get());
+      m_TextCtrl->SetBackgroundColour(albaToWxColour(*m_ColorVar));
       m_TextCtrl->Refresh();
     break;
   }
@@ -813,7 +766,6 @@ bool albaGUIValidator::TransferFromWindow(void)
 			if (res)
       {
         *m_FloatVar = dval;
-        m_WidgetData.fValue = *m_FloatVar;
       }
     break;
  		case VAL_FLOAT_SLIDER_2:
@@ -831,7 +783,6 @@ bool albaGUIValidator::TransferFromWindow(void)
 					str.Printf("%f", *m_DoubleVar);
 					m_TextCtrl->SetValue(str);
 				}
-        m_WidgetData.dValue = *m_DoubleVar;
       }
     break;
     case VAL_DOUBLE:
@@ -842,7 +793,6 @@ bool albaGUIValidator::TransferFromWindow(void)
 			if (res)
       {
         *m_DoubleVar = dval;
-        m_WidgetData.dValue = *m_DoubleVar;
       }
     break;
     case VAL_INTEGER:
@@ -853,7 +803,6 @@ bool albaGUIValidator::TransferFromWindow(void)
       if (res) 
       {
         *m_IntVar = ival;
-        m_WidgetData.iValue = *m_IntVar;
       }
     break;
     case VAL_STRING:
@@ -867,7 +816,6 @@ bool albaGUIValidator::TransferFromWindow(void)
         if (res)
         {
           *m_StringVar = s;
-          m_WidgetData.sValue = *m_StringVar;
         }
       }
     break;
@@ -882,14 +830,12 @@ bool albaGUIValidator::TransferFromWindow(void)
         res = !m_MafStringVar->Equals(s.ToAscii());
         if (res)
         {
-          *m_MafStringVar = s;
-          m_WidgetData.sValue = m_MafStringVar->GetCStr();
+          *m_MafStringVar = albaFromWxString(s);
         }
       }
     break;
     case VAL_SLIDER:
 			*m_IntVar = m_Slider->GetValue();
-      m_WidgetData.iValue = *m_IntVar;
     break;
 		case VAL_SLIDER_2:
 			s = m_TextCtrl->GetValue();
@@ -899,42 +845,40 @@ bool albaGUIValidator::TransferFromWindow(void)
 			if (res) 
       {
 				*m_IntVar = ival;
-        m_WidgetData.iValue = *m_IntVar;
       }
 		break;
     case VAL_FLOAT_SLIDER:
 			*m_DoubleVar = m_FloatSlider->GetSliderValue();
-      m_WidgetData.dValue = *m_DoubleVar;
     break;
     case VAL_CHECKBOX:
 			*m_IntVar = m_CheckBox->GetValue();
-      m_WidgetData.iValue = *m_IntVar;
     break;
     case VAL_LISTBOX:
-      m_WidgetData.iValue = m_ListBox->GetSelection();
+      m_Selection = m_ListBox->GetSelection();
     break;
 	case VAL_LISTCTRL:
 	  for (;;) 
 	  {
-		  m_WidgetData.iValue = itemIndex;
+		  m_Selection = itemIndex;
 		  itemIndex = m_ListCtrl->GetNextItem(itemIndex,wxLIST_NEXT_ALL,wxLIST_STATE_SELECTED);
 		  if (itemIndex == -1) break;
 	  }
 	break;
     case VAL_RADIOBOX:
 			*m_IntVar = m_RadioBox->GetSelection();
-      m_WidgetData.iValue = *m_IntVar;
     break;
     case VAL_COMBOBOX:
 			*m_IntVar = m_ComboBox->GetSelection();
-      m_WidgetData.iValue = *m_IntVar;
     break;
     case VAL_DIROPEN:
     case VAL_FILEOPEN:
     case VAL_FILESAVE:
     break;
     case VAL_COLOR:
-			m_ColorVar->Set(m_TextCtrl->GetBackgroundColour());
+		{
+			wxColour colour = m_TextCtrl->GetBackgroundColour();
+			m_ColorVar->SetRGB(colour.Red(), colour.Green(), colour.Blue()); // the alpha is kept
+		}
     break;
   }
   return true;
@@ -1086,7 +1030,7 @@ void albaGUIValidator::OnButton(wxCommandEvent& event)
         if (ret_code == wxID_OK)
         {
           path = dialog.GetPath();
-          *m_MafStringVar = path;
+          *m_MafStringVar = albaFromWxString(path);
           m_TextCtrl->SetLabel(path);
         }
 				else
@@ -1110,7 +1054,7 @@ void albaGUIValidator::OnButton(wxCommandEvent& event)
         {
           path = dialog.GetPath();
           name = dialog.GetFilename();
-          *m_MafStringVar = path;
+          *m_MafStringVar = albaFromWxString(path);
           m_TextCtrl->SetLabel(name);
         }
 				else
@@ -1132,7 +1076,7 @@ void albaGUIValidator::OnButton(wxCommandEvent& event)
 				ret_code = dialog.ShowModal();
 				if (ret_code == wxID_OK)
         {
-          *m_MafStringVar = dialog.GetPath();
+          *m_MafStringVar = albaFromWxString(dialog.GetPath());
           m_TextCtrl->SetLabel(dialog.GetFilename());
         }
 				else
@@ -1173,49 +1117,4 @@ void albaGUIValidator::OnButton(wxCommandEvent& event)
 		if (!cancel) 
       albaEventMacro(albaEvent(m_Button, m_ModuleId));
 	}
-}
-//----------------------------------------------------------------------------
-void albaGUIValidator::GetWidgetData(WidgetDataType &widget_data)
-//----------------------------------------------------------------------------
-{
-  widget_data.dType  = m_WidgetData.dType;
-  widget_data.dValue = m_WidgetData.dValue;
-  widget_data.fValue = m_WidgetData.fValue;
-  widget_data.iValue = m_WidgetData.iValue;
-  widget_data.sValue = m_WidgetData.sValue;
-}
-//----------------------------------------------------------------------------
-void albaGUIValidator::SetWidgetData(WidgetDataType &widget_data)
-//----------------------------------------------------------------------------
-{
-  switch(widget_data.dType) 
-  {
-    case INT_DATA:
-      if (m_IntVar)
-      {
-        *m_IntVar = widget_data.iValue;
-      }
-      else if (m_Mode == VAL_LISTBOX)
-      {
-        m_WidgetData.iValue = widget_data.iValue;
-      }
-    break;
-    case FLOAT_DATA:
-      *m_FloatVar = widget_data.fValue;
-    break;
-    case DOUBLE_DATA:
-      *m_DoubleVar = widget_data.dValue;
-    break;
-    case STRING_DATA:
-      if (m_StringVar)
-      {
-        *m_StringVar = widget_data.sValue;
-      }
-      if (m_MafStringVar)
-      {
-        *m_MafStringVar = widget_data.sValue;
-      }
-    break;
-  }
-  TransferToWindow();
 }

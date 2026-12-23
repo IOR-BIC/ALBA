@@ -12,6 +12,7 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaDecl.h"
 #include "albaTestDefines.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
@@ -75,7 +76,7 @@ int	main( int argc, char* argv[] )
 	// Create log of VTK error messages
 	vtkALBASmartPointer<vtkFileOutputWindow> log;
 	vtkFileOutputWindow::SetInstance(log);
-	albaString logPath = wxGetCwd();
+	albaString logPath = albaGetWorkingDirectory();
 	logPath << "\\VTKTest.log";
 	log->SetFileName(logPath);
 

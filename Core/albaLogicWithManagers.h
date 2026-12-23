@@ -19,7 +19,6 @@
 
 //----------------------------------------------------------------------------
 // includes :
-#include "albaGUIPanel.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaVMEManager.h"
@@ -51,7 +50,6 @@ class albaGUIApplicationSettings;
 class albaGUISettingsTimeBar;
 class albaHelpManager;
 class albaSnapshotManager;
-class albaGUIViewPage;
 class albaProsthesesDBManager;
 
 
@@ -371,8 +369,8 @@ protected:
 	/** Called by the op manager when an operation stops: re-enable all menu and unlock the Selection; during a wizard, continue it */
 	virtual void OpRunTerminated(bool runOk) override;
 
-	/** Called by an operation to show its gui (panel) on the side bar */
-	virtual void OpShowGui(albaGUIPanel *panel) override;
+	/** Called by an operation to show its gui (holder) on the side bar */
+	virtual void OpShowGui(albaGUIHolder *holder) override;
 
 	/** Called by an operation to remove its gui from the side bar */
 	virtual void OpHideGui() override;
@@ -389,15 +387,15 @@ protected:
 	/** Add the view area commands to the Window menu, after the dockable panes */
 	virtual void CreateViewAreaMenu();
 
-	/** Return the active view page, NULL if there are no views */
-	albaGUIViewPage *GetActiveViewPage();
+	/** Return the view shown in the active area, NULL if there are no views */
+	albaView *GetActiveView();
 
 	/** Show the tree in a dialog and return the VMEs chosen by the user, an empty vector on cancel. */
 	virtual std::vector<albaVME*> ChooseVMEs(albaString title = "Choose Nodes", albaVMEAcceptFunction acceptFunction = NULL, albaVME *selected = NULL) override;
 		
 
-	/** Show the contextual menu of the tree, with the items of vme if vmeMenu is true */
-	virtual void ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu) override;
+	/** Show the contextual menu of the tree, with the items of vme if vmeMenu is true; return the albaAbsSideBar::TREE_MENU_COMMANDS item for the tree */
+	virtual int ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu, bool nodeExpanded, bool autoSort) override;
 
 	/** Show the contextual menu of the selected view, with the VME items if vmeMenu is true */
 	virtual void ShowViewContextualMenu(bool vmeMenu) override;
@@ -500,7 +498,7 @@ protected:
 	bool m_PlugMenu;    ///< Flag to plug or not the Menu into the application. Default is true.
 	bool m_PlugToolbar; ///< Flag to plug or not the Toolbar into the application. Default is true.
 	bool m_PlugControlPanel; ///< Flag to plug or not the Side-bar into the application. Default is true.
-	long m_SidebarStyle;///< Store the style of the sidebar. Old style (ALBA 1.x): SINGLE_NOTEBOOK or new style (ALBA 2.x): DOUBLE_NOTEBOOK
+	long m_SidebarFlags;///< SIDEBAR_FLAGS of albaSideBar
 	bool m_PlugTimebar; ///< Flag to plug or not the Time-bar into the application. Default is true.
 	bool m_PlugLogPanel;  ///< Flag to plug or not the Log area into the application. Default is true.
 	bool m_ShowStorageSettings; ///<Flag to show storage setting default is false.

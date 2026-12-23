@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -27,6 +28,7 @@
 #include "albaRWIBase.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaGUIWXDecl.h"
 #include "albaView.h"
 
 #include <wx/event.h>
@@ -34,21 +36,9 @@
 #include <wx/dcclient.h>
 #include <wx/image.h>
 #include <wx/bitmap.h>
-#include "wx/scrolwin.h"
 #include "wx/gdicmn.h"
 #include "wx/timer.h"
-
-#ifdef __WXGTK__
-  
-  //#include <glib/gmacros.h>
-  //#include <gdk/gdkprivate.h>
-  //#include "wx/gtk/win_gtk.h"
-  
-  
-  //#include "gdk/gdkprivate.h"
-  #include <wx/gtk/win_gtk.h> // ok c'e'
-
-#endif
+#include "wx/filename.h"
 
 #include "albaGUIApplicationSettings.h"
 #include "albaPositionalEventRouter.h"
@@ -76,42 +66,166 @@
 #include "vtkImageAppend.h"
 #include "vtkBMPReader.h"
 #include "vtkMath.h"
-#include "wx/filename.h"
-
 
 #include <fstream>
+
+#define ID_albaRWIBase_TIMER 1001
+
 //----------------------------------------------------------------------------
-IMPLEMENT_DYNAMIC_CLASS(albaRWIBase, wxWindow)
+// albaRWIBaseWX: the window showing a render window, it sends its events to the albaRWIBase
+//----------------------------------------------------------------------------
+class albaRWIBaseWX : public wxWindow
+{
+public:
+  albaRWIBaseWX(albaRWIBase *rwi, wxWindow *parent) : wxWindow(), m_RWI(rwi), m_Timer(this, ID_albaRWIBase_TIMER)
+  {
+    // created hidden: it waits on its parent (the frame for the views) until it is placed, not to appear there;
+    // after m_RWI, which the events sent by Create (e.g. OnSize) use
+    Hide();
+    Create(parent, -1, wxDefaultPosition, wxDefaultSize, wxWANTS_CHARS);
+  }
+  ~albaRWIBaseWX()
+  {
+    if (m_RWI)
+      m_RWI->m_Window = NULL;
+  }
+
+  /** Send the click to the parents (see albaGUIViewPage) */
+  void NotifyClick()
+  {
+    wxCommandEvent e(wxEVT_COMMAND_BUTTON_CLICKED, VIEW_CLICKED);
+    e.SetEventObject(this);
+    ProcessEvent(e);
+  }
+
+  void StartTimer()
+  {
+    // it's a one shot timer
+    if (!m_Timer.Start(10, true))
+      assert(false);
+  }
+
+  albaRWIBase *m_RWI;
+
+protected:
+  void OnPaint(wxPaintEvent &event)
+  {
+    wxPaintDC pDC(this);
+    if (m_RWI)
+      m_RWI->Paint();
+  }
+  void OnEraseBackground(wxEraseEvent &event) {event.Skip(false);}
+  void OnMouseButton(wxMouseEvent &event)
+  {
+    if (!m_RWI)
+      return;
+    int button = ALBA_LEFT_BUTTON;
+    if (event.GetButton() == wxMOUSE_BTN_MIDDLE)
+      button = ALBA_MIDDLE_BUTTON;
+    else if (event.GetButton() == wxMOUSE_BTN_RIGHT)
+      button = ALBA_RIGHT_BUTTON;
+
+    // the double click is the second press of the left button: it is sent as a button down
+    if (event.ButtonDown() || event.ButtonDClick())
+      m_RWI->MouseButtonDown(button, event.GetX(), event.GetY(), event.ControlDown(), event.AltDown(), event.ShiftDown());
+    else
+      m_RWI->MouseButtonUp(button, event.GetX(), event.GetY(), event.ControlDown(), event.AltDown(), event.ShiftDown());
+  }
+  void OnMouseMotion(wxMouseEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->MouseMove(event.GetX(), event.GetY(), event.ControlDown(), event.AltDown(), event.ShiftDown());
+  }
+  void OnMouseWheel(wxMouseEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->MouseWheel(event.GetX(), event.GetY(), event.GetWheelRotation(), event.ControlDown(), event.AltDown(), event.ShiftDown());
+  }
+  void OnMouseCaptureLost(wxMouseCaptureLostEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->MouseCaptureLost();
+  }
+  void OnTimer(wxTimerEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->TimerElapsed();
+  }
+  void OnKeyDown(wxKeyEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->KeyDown(event.GetKeyCode(), event.ControlDown(), event.ShiftDown());
+    event.Skip();
+  }
+  void OnKeyUp(wxKeyEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->KeyUp(event.GetKeyCode(), event.ControlDown(), event.ShiftDown());
+    event.Skip();
+  }
+  void OnChar(wxKeyEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->Char(event.GetKeyCode(), event.ControlDown(), event.ShiftDown());
+    event.Skip();
+  }
+  void OnSize(wxSizeEvent &event)
+  {
+    if (m_RWI)
+      m_RWI->Resize(event.GetSize().GetWidth(), event.GetSize().GetHeight());
+  }
+
+  wxTimer m_Timer;
+
+  DECLARE_EVENT_TABLE()
+};
+
+BEGIN_EVENT_TABLE(albaRWIBaseWX, wxWindow)
+  EVT_PAINT(albaRWIBaseWX::OnPaint)
+  EVT_ERASE_BACKGROUND(albaRWIBaseWX::OnEraseBackground)
+  EVT_LEFT_DCLICK(albaRWIBaseWX::OnMouseButton)
+  EVT_LEFT_DOWN(albaRWIBaseWX::OnMouseButton)
+  EVT_LEFT_UP(albaRWIBaseWX::OnMouseButton)
+  EVT_MIDDLE_DOWN(albaRWIBaseWX::OnMouseButton)
+  EVT_MIDDLE_UP(albaRWIBaseWX::OnMouseButton)
+  EVT_RIGHT_DOWN(albaRWIBaseWX::OnMouseButton)
+  EVT_RIGHT_UP(albaRWIBaseWX::OnMouseButton)
+  EVT_MOUSEWHEEL(albaRWIBaseWX::OnMouseWheel)
+  EVT_MOTION(albaRWIBaseWX::OnMouseMotion)
+  EVT_TIMER(ID_albaRWIBase_TIMER, albaRWIBaseWX::OnTimer)
+  EVT_KEY_DOWN(albaRWIBaseWX::OnKeyDown)
+  EVT_KEY_UP(albaRWIBaseWX::OnKeyUp)
+  EVT_CHAR(albaRWIBaseWX::OnChar)
+  EVT_SIZE(albaRWIBaseWX::OnSize)
+  EVT_MOUSE_CAPTURE_LOST(albaRWIBaseWX::OnMouseCaptureLost)
+END_EVENT_TABLE()
+
+//----------------------------------------------------------------------------
+wxWindow *albaGUIWindow(albaRWIBase *rwi)
+{
+  return rwi ? rwi->m_Window : NULL;
+}
+//----------------------------------------------------------------------------
+albaRWIBase *albaGUINewRWIBase(wxWindow *parent)
+{
+  albaRWIBase *rwi = albaRWIBase::New();
+  rwi->m_Window = new albaRWIBaseWX(rwi, parent);
+  return rwi;
+}
 
 albaRWIBase *albaRWIBase::m_LastMouseRWI = NULL;
 //----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaRWIBase, wxWindow)
-  EVT_PAINT(albaRWIBase::OnPaint)
-  EVT_ERASE_BACKGROUND(albaRWIBase::OnEraseBackground)
-  EVT_LEFT_DCLICK(albaRWIBase::OnLeftMouseDoubleClick)
-  EVT_LEFT_DOWN(albaRWIBase::OnLeftMouseButtonDown)
-  EVT_LEFT_UP(albaRWIBase::OnLeftMouseButtonUp)
-  EVT_MIDDLE_DOWN(albaRWIBase::OnMiddleMouseButtonDown)
-  EVT_MIDDLE_UP(albaRWIBase::OnMiddleMouseButtonUp)
-	EVT_MOUSEWHEEL(albaRWIBase::OnMouseWheel)
-  EVT_RIGHT_DOWN(albaRWIBase::OnRightMouseButtonDown)
-  EVT_RIGHT_UP(albaRWIBase::OnRightMouseButtonUp)
-  EVT_MOTION(albaRWIBase::OnMouseMotion)
-  EVT_TIMER(ID_albaRWIBase_TIMER, albaRWIBase::OnTimer)
-  EVT_KEY_DOWN(albaRWIBase::OnKeyDown)
-  EVT_KEY_UP(albaRWIBase::OnKeyUp)
-  EVT_CHAR(albaRWIBase::OnChar)
-  EVT_SIZE(albaRWIBase::OnSize)
-  EVT_IDLE(albaRWIBase::OnIdle)
-	EVT_MOUSE_CAPTURE_LOST(albaRWIBase::OnMouseCaptureLost)
-END_EVENT_TABLE()
-//----------------------------------------------------------------------------
-albaRWIBase::albaRWIBase() : wxWindow(), vtkRenderWindowInteractor(), m_Timer(this, ID_albaRWIBase_TIMER)
+albaRWIBase::albaRWIBase() : vtkRenderWindowInteractor()
 //----------------------------------------------------------------------------
 {
+  m_Window = NULL;
+  m_Hidden = true;
+  m_SaveDir = "";
   m_Camera = NULL;
   m_View = NULL;
   m_CameraInteractionEnabled = true;
+  m_StereoMovieDir = "";
+  m_StereoMovieFrameCounter = 0;
   m_StereoMovieLeftEye = m_StereoMovieRightEye = NULL;
   m_StereoImage = NULL;
   m_StereoMoviewFrameWriter = NULL;
@@ -120,40 +234,7 @@ albaRWIBase::albaRWIBase() : wxWindow(), vtkRenderWindowInteractor(), m_Timer(th
   m_Width = m_Height = 10;
   m_LastX = m_LastY = 0;
   m_LeftDown = m_MiddleDown = m_RightDown = false;
-}
-//----------------------------------------------------------------------------
-albaRWIBase::albaRWIBase(wxWindow *parent, wxWindowID id, const wxPoint &pos,
-			 const wxSize &size, long style, const wxString &name)
-  : wxWindow(), vtkRenderWindowInteractor(), m_Timer(this, ID_albaRWIBase_TIMER)
-//----------------------------------------------------------------------------
-{
-  m_Hidden = true;
-	m_SaveDir = "";
-  m_Width = m_Height = 10;
-  
-  m_Camera    = NULL;
-  m_View      = NULL;
-  m_CameraInteractionEnabled = true;
-  
-  m_StereoMovieDir     = "";
-  m_StereoMovieFrameCounter = 0;
-  m_StereoMovieLeftEye      = NULL;
-  m_StereoMovieRightEye     = NULL;
-  m_StereoImage             = NULL;
-  m_StereoMoviewFrameWriter = NULL;
-  m_StereoMovieEnable   = false;
-  m_StereoFrameGenerate = false;
-
-  m_LastX = 0;
-  m_LastY = 0;
-  m_LeftDown = m_MiddleDown = m_RightDown = false;
-
-  m_CustomInteractorStyle = false;
-
-  // created hidden: it waits on its parent (the frame for the views) until it is placed, not to appear there;
-  // after the members, which the events sent by Create (e.g. OnSize) use
-  Hide();
-  Create(parent, id, pos, size, style, name);
+  m_MouseCaptured = false;
 }
 //----------------------------------------------------------------------------
 albaRWIBase::~albaRWIBase()
@@ -170,6 +251,13 @@ albaRWIBase::~albaRWIBase()
   if (m_LastMouseRWI == this)
     m_LastMouseRWI = NULL;
   this->SetRenderWindow(NULL);
+
+  if (m_Window)
+  {
+    m_Window->m_RWI = NULL;
+    m_Window->Destroy();
+    m_Window = NULL;
+  }
 }
 //----------------------------------------------------------------------------
 albaRWIBase * albaRWIBase::New()
@@ -178,34 +266,29 @@ albaRWIBase * albaRWIBase::New()
   return new albaRWIBase();
 }
 //----------------------------------------------------------------------------
+void albaRWIBase::SetFocus()
+{
+  if (m_Window)
+    m_Window->SetFocus();
+}
+//----------------------------------------------------------------------------
+void albaRWIBase::Update()
+{
+  if (m_Window)
+    m_Window->Update();
+}
+//----------------------------------------------------------------------------
 void albaRWIBase::Initialize()
 //----------------------------------------------------------------------------
 {
   // if don't have render window then stuck
   if (!RenderWindow)
-  {
-   // albaLogMessage("albaRWIBase::Initialize has no render window");
     return;
-  }
 
 #ifdef __WXMSW__
-  if (RenderWindow->GetGenericWindowId() == 0)
-    RenderWindow->SetWindowId( (HWND) this->GetHWND() );
+  if (RenderWindow->GetGenericWindowId() == 0 && m_Window)
+    RenderWindow->SetWindowId( (HWND) m_Window->GetHWND() );
 #endif
-#ifdef __WXGTK__
-  // SIL ---- if (RenderWindow->GetGenericWindowId() == 0)
-  // SIL ----   RenderWindow->SetParentId( (void *)(((GdkWindowPrivate *)GTK_PIZZA(m_wxwindow)->bin_window)->xwindow) );
-  
-  if (RenderWindow->GetGenericWindowId() == 0)
-    RenderWindow->SetWindowId(  
-      (void*) GDK_WINDOW_XWINDOW(GTK_PIZZA(m_wxwindow)->bin_window)     
-    );    
-#endif
-
-//  #ifdef __WXMOTIF__
-//     if (RenderWindow->GetGenericWindowId() == 0)
-//     RenderWindow->SetWindowId( this->GetXWindow() );
-//  #endif
 
   // set minimum size of window
   int *size = RenderWindow->GetSize();
@@ -271,9 +354,8 @@ void albaRWIBase::UpdateSize(int x, int y)
 int albaRWIBase::CreateTimer(int timertype)
 //----------------------------------------------------------------------------
 {
-  // it's a one shot timer
-  if (!m_Timer.Start(10, true))
-    assert(false);
+  if (m_Window)
+    m_Window->StartTimer();
   return 1;
 }
 //----------------------------------------------------------------------------
@@ -289,17 +371,8 @@ void albaRWIBase::TerminateApp()
 {
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnPaint(wxPaintEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::Paint()
 {
-  wxPaintDC pDC(this);
-
-  //int w, h;
-  //wxScrolledWindow::GetSize( &w,&h );
-  //UpdateSize(w,h);
-  //RenderWindow->SetSize(w, h);
-  //vtkRenderWindowInteractor::SetSize(w, h);
-  
   if(!RenderWindow) 
     return; //rare - may happen during Debug
 
@@ -308,101 +381,73 @@ void albaRWIBase::OnPaint(wxPaintEvent &event)
   Render();
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnEraseBackground(wxEraseEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::StartMouseCapture()
 {
-  event.Skip(false);
+  if (m_MouseCaptured)
+    return;
+  m_MouseCaptured = true;
+  if (m_Window && wxWindow::GetCapture() != m_Window)
+    m_Window->CaptureMouse();
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnLeftMouseDoubleClick(wxMouseEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::EndMouseCapture()
 {
-  // the double click is the second press of the left button: it is sent as a button down
-  OnLeftMouseButtonDown(event);
+  if (!m_MouseCaptured || m_LeftDown || m_MiddleDown || m_RightDown)
+    return;
+  m_MouseCaptured = false;
+  if (m_Window && m_Window->HasCapture())
+    m_Window->ReleaseMouse();
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnLeftMouseButtonDown(wxMouseEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::MouseButtonDown(int button, int x, int y, bool ctrl, bool alt, bool shift)
 {
   if (!Enabled) return;
 
   // the mouse is captured by the first button pressed and released with the last one
-  if (GetCapture() != this)
-    CaptureMouse();
-  m_LeftDown = true;
+  StartMouseCapture();
+  if (button == ALBA_LEFT_BUTTON)
+    m_LeftDown = true;
+  else if (button == ALBA_MIDDLE_BUTTON)
+    m_MiddleDown = true;
+  else
+    m_RightDown = true;
   NotifyClick(); 
 
   if (m_CustomInteractorStyle)
   {
-    SetEventInformation(event.GetX(),m_Height - event.GetY() - 1,event.ControlDown(),event.ShiftDown());
-    InvokeEvent(vtkCommand::LeftButtonPressEvent,NULL);
+    SetEventInformation(x, m_Height - y - 1, ctrl, shift);
+    if (button == ALBA_LEFT_BUTTON)
+      InvokeEvent(vtkCommand::LeftButtonPressEvent, NULL);
+    else if (button == ALBA_MIDDLE_BUTTON)
+      InvokeEvent(vtkCommand::MiddleButtonPressEvent, NULL);
+    else
+      InvokeEvent(vtkCommand::RightButtonPressEvent, NULL);
   }
   else
   {
     m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
+    double pos[2] = {(double)x, (double)(m_Height - y - 1)};
     albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
-    per->OnLeftButtonDown(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos);
+    per->SetModifierKeys(ctrl, alt, shift);
+    vtkRenderer *ren = FindPokedRenderer((int)pos[0], (int)pos[1]);
+    if (button == ALBA_LEFT_BUTTON)
+      per->OnLeftButtonDown(this, ren, pos);
+    else if (button == ALBA_MIDDLE_BUTTON)
+      per->OnMiddleButtonDown(this, ren, pos);
+    else
+      per->OnRightButtonDown(this, ren, pos);
   }
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnMiddleMouseButtonDown(wxMouseEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::MouseButtonUp(int button, int x, int y, bool ctrl, bool alt, bool shift)
 {
-  if (!Enabled) return;
-
-  if (GetCapture() != this)
-    CaptureMouse();
-  m_MiddleDown = true;
-  NotifyClick(); 
-
-  if (m_CustomInteractorStyle)
-  {
-    SetEventInformation(event.GetX(),m_Height - event.GetY() - 1,event.ControlDown(),event.ShiftDown());
-    InvokeEvent(vtkCommand::MiddleButtonPressEvent,NULL);
-  }
+  if (button == ALBA_LEFT_BUTTON)
+    m_LeftDown = false;
+  else if (button == ALBA_MIDDLE_BUTTON)
+    m_MiddleDown = false;
   else
-  {
-    m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
-    albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
-    per->OnMiddleButtonDown(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos);
-  }
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnRightMouseButtonDown(wxMouseEvent &event)
-//----------------------------------------------------------------------------
-{
-  if (!Enabled) return;
-
-  if (GetCapture() != this)
-    CaptureMouse();
-  m_RightDown = true;
-  NotifyClick(); 
-
-  if (m_CustomInteractorStyle)
-  {
-    SetEventInformation(event.GetX(),m_Height - event.GetY() - 1,event.ControlDown(),event.ShiftDown());
-    InvokeEvent(vtkCommand::RightButtonPressEvent,NULL);
-  }
-  else
-  {
-    m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
-    albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
-    per->OnRightButtonDown(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos);
-  }
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnLeftMouseButtonUp(wxMouseEvent &event)
-//----------------------------------------------------------------------------
-{
-  m_LeftDown = false;
-  if (!m_MiddleDown && !m_RightDown && GetCapture() == this)
-    ReleaseMouse();
+    m_RightDown = false;
+  EndMouseCapture();
 
   if (!Enabled) return;
 
@@ -410,248 +455,142 @@ void albaRWIBase::OnLeftMouseButtonUp(wxMouseEvent &event)
 
   if (m_CustomInteractorStyle)
   {
-    SetEventInformation(event.GetX(),m_Height - event.GetY() - 1,event.ControlDown(),event.ShiftDown());
-    InvokeEvent(vtkCommand::LeftButtonReleaseEvent,NULL);
+    SetEventInformation(x, m_Height - y - 1, ctrl, shift);
+    if (button == ALBA_LEFT_BUTTON)
+      InvokeEvent(vtkCommand::LeftButtonReleaseEvent, NULL);
+    else if (button == ALBA_MIDDLE_BUTTON)
+      InvokeEvent(vtkCommand::MiddleButtonReleaseEvent, NULL);
+    else
+      InvokeEvent(vtkCommand::RightButtonReleaseEvent, NULL);
   }
   else
   {
     m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
+    double pos[2] = {(double)x, (double)(m_Height - y - 1)};
     albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
-    per->OnLeftButtonUp(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos);
+    per->SetModifierKeys(ctrl, alt, shift);
+    vtkRenderer *ren = FindPokedRenderer((int)pos[0], (int)pos[1]);
+    if (button == ALBA_LEFT_BUTTON)
+      per->OnLeftButtonUp(this, ren, pos);
+    else if (button == ALBA_MIDDLE_BUTTON)
+      per->OnMiddleButtonUp(this, ren, pos);
+    else
+      per->OnRightButtonUp(this, ren, pos);
   }
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnMiddleMouseButtonUp(wxMouseEvent &event)
-//----------------------------------------------------------------------------
-{
-  m_MiddleDown = false;
-  if (!m_LeftDown && !m_RightDown && GetCapture() == this)
-    ReleaseMouse();
-
-  if (!Enabled) return;
-
-  m_StereoFrameGenerate = false;
-
-  if (m_CustomInteractorStyle)
-  {
-    SetEventInformation(event.GetX(),m_Height - event.GetY() - 1,event.ControlDown(),event.ShiftDown());
-    InvokeEvent(vtkCommand::MiddleButtonReleaseEvent,NULL);
-  }
-  else
-  {
-    m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
-    albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
-    per->OnMiddleButtonUp(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos);
-  }
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnRightMouseButtonUp(wxMouseEvent &event)
-//----------------------------------------------------------------------------
-{
-  m_RightDown = false;
-  if (!m_LeftDown && !m_MiddleDown && GetCapture() == this)
-    ReleaseMouse();
-
-  if (!Enabled) return;
-
-  m_StereoFrameGenerate = false;
-
-  if (m_CustomInteractorStyle)
-  {
-    SetEventInformation(event.GetX(),m_Height - event.GetY() - 1,event.ControlDown(),event.ShiftDown());
-    InvokeEvent(vtkCommand::RightButtonReleaseEvent,NULL);
-  }
-  else
-  {
-    m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
-    albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
-    per->OnRightButtonUp(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos);
-  }
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnMouseMotion(wxMouseEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::MouseMove(int x, int y, bool ctrl, bool alt, bool shift)
 {
   if (!Enabled) return;
 
-  if (m_LastX == event.GetX() && m_LastY == event.GetY())
-  {
+  if (m_LastX == x && m_LastY == y)
     return;
-  }
-  m_LastX = event.GetX();
-  m_LastY = event.GetY();
+  m_LastX = x;
+  m_LastY = y;
 
   if (m_StereoMovieEnable && m_StereoFrameGenerate)
-  {
     GenerateStereoFrames();
-  }
 
   if (m_CustomInteractorStyle)
   {
-    SetEventInformation(event.GetX(),m_Height - event.GetY() - 1,event.ControlDown(),event.ShiftDown());
-    InvokeEvent(vtkCommand::MouseMoveEvent,NULL);
+    SetEventInformation(x, m_Height - y - 1, ctrl, shift);
+    InvokeEvent(vtkCommand::MouseMoveEvent, NULL);
   }
   else
   {
     m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
+    double pos[2] = {(double)x, (double)(m_Height - y - 1)};
     albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
+    per->SetModifierKeys(ctrl, alt, shift);
     per->OnMouseMove(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos);
   }
 }
-
 //----------------------------------------------------------------------------
-void albaRWIBase::OnMouseWheel(wxMouseEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::MouseWheel(int x, int y, double rotation, bool ctrl, bool alt, bool shift)
 {
   if (!Enabled) return;
 
-  double rotation = event.GetWheelRotation();
-  {
-    m_LastMouseRWI = this;
-    double pos[2] = {(double)event.GetX(), (double)(m_Height - event.GetY() - 1)};
-    albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
-    per->SetModifierKeys(event.ControlDown(), event.AltDown(), event.ShiftDown());
-    per->OnMouseWheel(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos, rotation);
-  }
+  m_LastMouseRWI = this;
+  double pos[2] = {(double)x, (double)(m_Height - y - 1)};
+  albaPositionalEventRouter *per = albaServiceLocator::GetPositionalEventRouter();
+  per->SetModifierKeys(ctrl, alt, shift);
+  per->OnMouseWheel(this, FindPokedRenderer((int)pos[0], (int)pos[1]), pos, rotation);
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnTimer(wxTimerEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::MouseCaptureLost()
 {
-  if (!Enabled) return;
-
-  if (m_CustomInteractorStyle)
-  {
-    InvokeEvent(vtkCommand::TimerEvent,NULL);
-  }
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnKeyDown(wxKeyEvent &event)
-//----------------------------------------------------------------------------
-{
-  if (!Enabled) return;
-
-  if (m_CustomInteractorStyle)
-  {
-    SetKeyEventInformation(event.ControlDown(),event.ShiftDown(),event.GetKeyCode(), 1, "none");
-    InvokeEvent(vtkCommand::KeyPressEvent,NULL);
-  }
-  
-  event.Skip();
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnKeyUp(wxKeyEvent &event)
-//----------------------------------------------------------------------------
-{
-  if (!Enabled) return;
-
-  if (m_CustomInteractorStyle)
-  {
-    SetKeyEventInformation(event.ControlDown(),event.ShiftDown(),event.GetKeyCode(), 1, "none");
-    InvokeEvent(vtkCommand::KeyReleaseEvent,NULL);
-  }
-
-  event.Skip();
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnChar(wxKeyEvent &event)
-//----------------------------------------------------------------------------
-{
-  if (!Enabled) return;
-
-  if (m_CustomInteractorStyle)
-  {
-    SetKeyEventInformation(event.ControlDown(),event.ShiftDown(),event.GetKeyCode(), 1);
-    InvokeEvent(vtkCommand::CharEvent,NULL);
-  }
-
-  event.Skip();
-}
-//----------------------------------------------------------------------------
-void albaRWIBase::OnIdle(wxIdleEvent& event)
-//----------------------------------------------------------------------------
-{
-  //if(m_Hidden)
-  //{
-  //   m_Hidden = false;
-  //   this->Show(true);
-  //}
-}
-
-//----------------------------------------------------------------------------
-void albaRWIBase::OnMouseCaptureLost(wxMouseCaptureLostEvent& WXUNUSED(evt))
-{
-  // alt-tab or a modal dialog during an interaction
+  // the window has no longer the mouse: the buttons still pressed are released
+  m_MouseCaptured = false;
   ReleaseButtons();
 }
+//----------------------------------------------------------------------------
+void albaRWIBase::TimerElapsed()
+{
+  if (!Enabled) return;
 
+  if (m_CustomInteractorStyle)
+    InvokeEvent(vtkCommand::TimerEvent, NULL);
+}
+//----------------------------------------------------------------------------
+void albaRWIBase::KeyDown(int keyCode, bool ctrl, bool shift)
+{
+  if (!Enabled) return;
+
+  if (m_CustomInteractorStyle)
+  {
+    SetKeyEventInformation(ctrl, shift, keyCode, 1, "none");
+    InvokeEvent(vtkCommand::KeyPressEvent, NULL);
+  }
+}
+//----------------------------------------------------------------------------
+void albaRWIBase::KeyUp(int keyCode, bool ctrl, bool shift)
+{
+  if (!Enabled) return;
+
+  if (m_CustomInteractorStyle)
+  {
+    SetKeyEventInformation(ctrl, shift, keyCode, 1, "none");
+    InvokeEvent(vtkCommand::KeyReleaseEvent, NULL);
+  }
+}
+//----------------------------------------------------------------------------
+void albaRWIBase::Char(int keyCode, bool ctrl, bool shift)
+{
+  if (!Enabled) return;
+
+  if (m_CustomInteractorStyle)
+  {
+    SetKeyEventInformation(ctrl, shift, keyCode, 1);
+    InvokeEvent(vtkCommand::CharEvent, NULL);
+  }
+}
 //----------------------------------------------------------------------------
 void albaRWIBase::ReleaseButtons()
 {
   // the buttons pressed are released at the last position
-  wxMouseEvent up;
-  up.SetX(m_LastX);
-  up.SetY(m_LastY);
   if (m_LeftDown)
-    OnLeftMouseButtonUp(up);
+    MouseButtonUp(ALBA_LEFT_BUTTON, m_LastX, m_LastY);
   if (m_MiddleDown)
-    OnMiddleMouseButtonUp(up);
+    MouseButtonUp(ALBA_MIDDLE_BUTTON, m_LastX, m_LastY);
   if (m_RightDown)
-    OnRightMouseButtonUp(up);
+    MouseButtonUp(ALBA_RIGHT_BUTTON, m_LastX, m_LastY);
 }
-
 //----------------------------------------------------------------------------
 void albaRWIBase::NotifyClick()
 //----------------------------------------------------------------------------
 {
   m_StereoFrameGenerate = m_StereoMovieEnable;
-
-  wxCommandEvent e(wxEVT_COMMAND_BUTTON_CLICKED, VIEW_CLICKED);
-  e.SetEventObject(this);
-  ProcessEvent(e);
+  if (m_Window)
+    m_Window->NotifyClick();
 }
 //----------------------------------------------------------------------------
-void albaRWIBase::OnSize(wxSizeEvent &event)
-//----------------------------------------------------------------------------
+void albaRWIBase::Resize(int width, int height)
 {
-  //   this->Show(false); 
-     //m_Hidden = true;
+  m_Width = width;
+  m_Height = height;
 
-  m_Width = event.GetSize().GetWidth();
-  m_Height = event.GetSize().GetHeight();
-
-  #define DONT_FIX_CAMERA_RESET
-	#ifdef FIX_CAMERA_RESET
-
-	//find the current camera and set UseHorizontalViewAngle
-	//depending on the win aspect ratio
-  
-		vtkCamera *cam = GetCamera();
-		if(cam)
-		{
-			if(m_Width < m_Height)
-				cam->UseHorizontalViewAngleOn();
-			else
-				cam->UseHorizontalViewAngleOff();
-		}
-	}
-	#endif
-  
-	// should be so - otherwise disappear the windowing widget - TODO: understand better
-	// UpdateSize(event.GetSize().GetWidth(), event.GetSize().GetHeight());
-	
   if (m_CustomInteractorStyle)
-  {
-	  InvokeEvent(vtkCommand::ConfigureEvent,NULL); // mah! - should introduce noise     */
-  }
+    InvokeEvent(vtkCommand::ConfigureEvent, NULL);
 }
 //----------------------------------------------------------------------------
 void albaRWIBase::GetImage(vtkImageData *image, int magnification)
@@ -695,7 +634,6 @@ void albaRWIBase::SaveImage(albaString filename)
       vtkRenderer *ren = rc->GetNextItem();
       if(ren)
       {
-        //wxMessageBox(albaString::Format("%d", ren->GetActiveCamera()->GetParallelProjection()));
         double wp0x[4], wp1x[4];
         ren->SetDisplayPoint(0,0,0); //x
         ren->DisplayToWorld();
@@ -708,7 +646,6 @@ void albaRWIBase::SaveImage(albaString filename)
         double pixelSpacingX = sqrt(vtkMath::Distance2BetweenPoints(wp1x,wp0x))/10;
         double meter = 1000; //millimeters
         pixelXMeterX = meter/pixelSpacingX;
-        //wxMessageBox(albaString::Format("pixelXMeter = %f", meter/pixelSpacingX));
 
         double wp0y[4], wp1y[4];
         ren->SetDisplayPoint(0,0,0); //y
@@ -743,10 +680,7 @@ void albaRWIBase::SaveImageFromImageData(albaString &filename, vtkImageData *ima
 	if (filename.IsEmpty() || ext.IsEmpty())
 	{
 		wxString wildc = "Image (*.bmp)|*.bmp|Image (*.jpg)|*.jpg|Image (*.png)|*.png|Image (*.ps)|*.ps|Image (*.tiff)|*.tiff";
-		wxString file = "";
-
-		file.Append(filename);
-		file = albaGetSaveFile(file, wildc).GetCStr();
+		albaString file = albaGetSaveFile(filename, wildc);
 		if (file.IsEmpty())
 			return;
 		filename = file;

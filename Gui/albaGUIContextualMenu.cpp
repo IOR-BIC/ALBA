@@ -15,8 +15,10 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 
 #include "albaGUIContextualMenu.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaGUIVMETree.h"
 #include "albaView.h"
@@ -39,7 +41,7 @@ albaGUIContextualMenu::~albaGUIContextualMenu()
 //----------------------------------------------------------------------------
 void albaGUIContextualMenu::AddItem(int id, const char *label, char **icon)
 {
-	albaGUI::AddMenuItem(m_SubMenus.empty() ? m_Menu : m_SubMenus.back(), id, label, icon);
+	albaAddMenuItem(m_SubMenus.empty() ? m_Menu : m_SubMenus.back(), id, label, icon);
 }
 //----------------------------------------------------------------------------
 void albaGUIContextualMenu::AddCheckItem(int id, const char *label, bool checked)
@@ -85,7 +87,7 @@ bool albaGUIContextualMenu::HasItem(int id)
 //----------------------------------------------------------------------------
 int albaGUIContextualMenu::Popup(albaView *view)
 {
-	return view ? Popup(view->GetWindow()) : -1;
+	return view ? Popup(albaGUIWindow(view)) : -1;
 }
 //----------------------------------------------------------------------------
 int albaGUIContextualMenu::Popup(albaGUIVMETree *tree)

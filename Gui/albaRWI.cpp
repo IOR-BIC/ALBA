@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,8 @@
 //----------------------------------------------------------------------------
 
 #include "albaRWI.h"
+#include "albaGUIDialog.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"  // per CAMERA_POSITIONS
 #include "albaEvent.h"
@@ -56,43 +59,7 @@
 #define DEFAULT_BG_COLOR 0.28
 
 //----------------------------------------------------------------------------
-albaRWI::albaRWI()
-//----------------------------------------------------------------------------
-{
-	m_Sg      = NULL;
-	m_RenBack = NULL;
-	m_RenFront= NULL;
-	m_AlwaysVisibleRenderer = NULL;
-	m_Gui     = NULL;
-	m_Light   = NULL;
-	m_Camera  = NULL;
-	m_RwiBase = NULL;
-	m_RenderWindow = NULL;
-	m_Orientator = NULL;
-	m_Grid    = NULL;
-	m_Axes    = NULL;
-
-	for (int b=0; b<6; b++)
-	{
-		m_CameraButtons[b] = NULL;
-	}
-	m_Sizer = NULL;
-
-	m_GridPosition = 0;
-	m_BGColour  = albaColor(DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255,DEFAULT_BG_COLOR * 255);
-	m_GridColour= albaColor(DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255,DEFAULT_GRID_COLOR * 255);
-
-	m_StereoMovieDir    = "";
-	m_StereoMovieEnable = 0;
-	m_ParallelView = 0;
-	
-	m_TopBottomAccumulation = m_TopBottomAccumulationLast = 0.0;
-	m_LeftRigthAccumulation = m_LeftRigthAccumulationLast = 0.0;
-	m_StepCameraOrientation = 10.0;
-
-}
-//----------------------------------------------------------------------------
-albaRWI::albaRWI(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
+albaRWI::albaRWI(RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
 //----------------------------------------------------------------------------
 {
 	m_Sg      = NULL;
@@ -127,11 +94,11 @@ albaRWI::albaRWI(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_a
 	m_TopBottomAccumulation = m_TopBottomAccumulationLast = 0.0;
 	m_LeftRigthAccumulation = m_LeftRigthAccumulationLast = 0.0;
 
-	CreateRenderingScene(parent, layers, use_grid, show_axes, stereo, show_orientator, m_AxesType);
+	CreateRenderingScene(layers, use_grid, show_axes, stereo, show_orientator, m_AxesType);
 
 }
 //----------------------------------------------------------------------------
-void albaRWI::CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
+void albaRWI::CreateRenderingScene(RWI_LAYERS layers, bool use_grid, bool show_axes, int stereo, bool show_orientator, int axesType)
 //----------------------------------------------------------------------------
 {
 	if (m_Light != NULL)
@@ -159,7 +126,7 @@ void albaRWI::CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers, bool use
 	m_RenFront->BackingStoreOff();
 	m_RenFront->LightFollowCameraOn(); 
 
-	m_RwiBase = new albaRWIBase(parent, -1);
+	m_RwiBase = albaGUINewRWIBase(albaGetFrame());
 	m_RenderWindow = vtkRenderWindow::New();
 	m_RenderWindow->GlobalWarningDisplayOff();
 
@@ -402,14 +369,14 @@ void albaRWI::CameraSet( double pos[3],double viewUp[3], double zoom /*= 1.*/, b
 void albaRWI::SetSize(int x, int y, int w,int h)
 //----------------------------------------------------------------------------
 {
-	((wxWindow*)m_RwiBase)->SetSize(x,y,w,h);
-	((wxWindow*)m_RwiBase)->SetMinSize(wxSize(w,h));
+	albaGUIWindow(m_RwiBase)->SetSize(x,y,w,h);
+	albaGUIWindow(m_RwiBase)->SetMinSize(wxSize(w,h));
 }
 //----------------------------------------------------------------------------
 void albaRWI::Show(bool show)
 //----------------------------------------------------------------------------
 {
-	m_RwiBase->Show(show);
+	albaGUIWindow(m_RwiBase)->Show(show);
 }
 //----------------------------------------------------------------------------
 void albaRWI::SetGridNormal(int normal_id)
@@ -809,12 +776,12 @@ albaGUI *albaRWI::CreateGui()
 	if (m_Camera->GetParallelProjection() == 0)
 	{
 		m_Sizer =  new wxBoxSizer( wxHORIZONTAL );
-		m_CameraButtons[0] = new albaGUIPicButton(m_Gui, "PIC_BOTTOM",ID_CAMERA_BOTTOM, this);
-		m_CameraButtons[1] = new albaGUIPicButton(m_Gui, "PIC_TOP",   ID_CAMERA_TOP,    this);
-		m_CameraButtons[2] = new albaGUIPicButton(m_Gui, "PIC_BACK",  ID_CAMERA_BACK,   this);
-		m_CameraButtons[3] = new albaGUIPicButton(m_Gui, "PIC_FRONT", ID_CAMERA_FRONT,  this);
-		m_CameraButtons[4] = new albaGUIPicButton(m_Gui, "PIC_LEFT",  ID_CAMERA_LEFT,   this);
-		m_CameraButtons[5] = new albaGUIPicButton(m_Gui, "PIC_RIGHT", ID_CAMERA_RIGHT,  this);
+		m_CameraButtons[0] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_BOTTOM",ID_CAMERA_BOTTOM, this);
+		m_CameraButtons[1] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_TOP",   ID_CAMERA_TOP,    this);
+		m_CameraButtons[2] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_BACK",  ID_CAMERA_BACK,   this);
+		m_CameraButtons[3] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_FRONT", ID_CAMERA_FRONT,  this);
+		m_CameraButtons[4] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_LEFT",  ID_CAMERA_LEFT,   this);
+		m_CameraButtons[5] = new albaGUIPicButton(albaGUIWindow(m_Gui), "PIC_RIGHT", ID_CAMERA_RIGHT,  this);
 
 		m_CameraButtons[0]->SetToolTip("Bottom");
 		m_CameraButtons[1]->SetToolTip("Top");
@@ -828,7 +795,7 @@ albaGUI *albaRWI::CreateGui()
 			m_Sizer->Add(m_CameraButtons[i], 0, 0);		
 		}		
 
-		m_Gui->Add(m_Sizer);
+		albaGUIAddSizer(m_Gui, m_Sizer);
 		m_Gui->Bool(ID_CAMERA_ORTHO, "Orthographic Projection", &m_ParallelView, 1);
 		m_Gui->Divider(1);
 
@@ -1004,4 +971,12 @@ void albaRWI::SetOrientatorSingleActorText(const char* textLeft, const char* tex
 		m_Orientator->SetTextRight(textRight);
 		m_Orientator->SetTextUp(textUp);
 	}
+}
+//----------------------------------------------------------------------------
+void albaGUIDialog::AddRWI(albaRWI *rwi, albaGUI *underRWI, albaGUI *sidePanel)
+{
+	wxWindow *rwiWindow = albaGUIWindow(rwi->m_RwiBase);
+	rwiWindow->Reparent(albaGUIWindow(this));
+	rwiWindow->Show(true);
+	albaGUIAddRenderWindow(this, rwiWindow, underRWI, sidePanel);
 }

@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIListCtrlBitmap.h"
+#include "albaGUIWXDecl.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 
@@ -182,7 +184,7 @@ void albaGUIListCtrlBitmap::OnSelectionChanged(wxListEvent& event)
   if(m_PreventNotify) 
     return;
    
-  albaString s = m_List->GetItemText(event.GetIndex());
+  albaString s = albaFromWxString(m_List->GetItemText(event.GetIndex()));
   long item_id = event.GetData();
   long icon = event.GetImage();
 

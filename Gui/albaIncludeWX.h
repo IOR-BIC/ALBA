@@ -13,19 +13,12 @@
  PURPOSE.  See the above copyright notice for more information.
 
 =========================================================================*/
-/** This file is used to include wx.h */
-
-//#include "albaConfigure.h"   
-
+/** This file includes wxWidgets. It is included only by the files of albaGui that use wxWidgets, never by
+    the headers that the other libraries include. */
 #ifndef __albaIncludeWX_h
 #define __albaIncludeWX_h
 
-#ifdef ALBA_USE_WX
-  
-//#include <wx/wxprec.h>
-//#ifndef WX_PRECOMP
-#include "wx/wx.h"
-//#endif
-#endif
+#include "albaDefines.h"
+#include <wx/wx.h>
 
 #endif

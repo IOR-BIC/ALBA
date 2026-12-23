@@ -36,7 +36,6 @@
 #include "albaRWI.h"
 #include "albaViewVTK.h"
 
-#include "albaGUIPicButton.h"
 #include "albaGUIFloatSlider.h"
 
 #include "albaVME.h"

@@ -107,7 +107,7 @@ protected:
 	vtkRenderer		*m_Renderer;
 	albaGUI				*m_Gui;
 
-	wxString			 m_SelectedPosition;
+	albaString			 m_SelectedPosition;
 	albaGUIListBox			*m_PositionList;
 	albaGUIButton			*m_StorePositionButton; 
 	albaGUIButton			*m_DeletePositionButton;

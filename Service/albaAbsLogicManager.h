@@ -27,7 +27,7 @@ class albaVMEStorage;
 class albaView;
 class albaProsthesesDBManager;
 class albaObserver;
-class albaGUIPanel;
+class albaGUIHolder;
 class albaOp;
 class albaGUIVMETree;
 
@@ -87,8 +87,8 @@ public:
 	/** Called by the op manager when an operation ends (not for the nested ones), runOk tells if it was executed */
 	virtual void OpRunTerminated(bool runOk) = 0;
 
-	/** Called by an operation to show its gui (panel) on the side bar */
-	virtual void OpShowGui(albaGUIPanel *panel) = 0;
+	/** Called by an operation to show its gui (holder) on the side bar */
+	virtual void OpShowGui(albaGUIHolder *holder) = 0;
 
 	/** Called by an operation to remove its gui from the side bar */
 	virtual void OpHideGui() = 0;
@@ -107,8 +107,10 @@ public:
 	/** Expand the VME on the Tree  */
 	virtual void ExpandVME(albaVME *vme) = 0;
 
-	/** Called by the tree on the right click: show its contextual menu, with the items of vme if vmeMenu is true */
-	virtual void ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu) = 0;
+	/** Called by the tree on the right click: show its contextual menu, with the items of vme if vmeMenu is true.
+	nodeExpanded and autoSort are the state of the tree, used to build its items.
+	Return the albaAbsSideBar::TREE_MENU_COMMANDS item chosen that the tree must execute, TREE_COMMAND_NONE if none. */
+	virtual int ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu, bool nodeExpanded, bool autoSort) = 0;
 
 	//Views
 	/** Select a view (also called by the view frames when they are activated or clicked): the view manager,

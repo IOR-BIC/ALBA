@@ -49,7 +49,6 @@
 #include "vtkDataObjectTypes.h"
 #include "vtkUnstructuredGridReader.h"
 
-#include "wx\filename.h"
 #include "vtkUnstructuredGrid.h"
 #include "vtkCellData.h"
 #include "vtkPointData.h"

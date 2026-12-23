@@ -30,7 +30,6 @@ class albaPipe;
 class albaSceneGraph;
 class albaVME;
 class albaGUI;
-class albaGUIHolder;
 class albaInteractionBehavior;
 
 class albaRWIBase;
@@ -38,6 +37,8 @@ class vtkRenderer;
 class vtkCellPicker;
 class vtkAssemblyPath;
 class vtkImageData;
+class wxWindow;
+class wxPrintData;
 
 //----------------------------------------------------------------------------
 // const :
@@ -123,15 +124,10 @@ public:
   void      SetLabel(albaString label)  {m_Label = label;};
   void      SetName(albaString name)    {m_Name = name;};
 
-  virtual wxWindow*	GetWindow(){return m_Win;};
-  /** Return the page that shows the view in the view area (albaGUIViewPage) */
-  virtual wxWindow*	GetFrame() {return m_Frame;};
   virtual albaGUI*		GetGui()   {if(m_Gui == NULL) CreateGui(); assert(m_Gui); return m_Gui;};
 
 	/** destroy the Gui */
 	void DeleteGui();
-
-  virtual void		  SetFrame(wxWindow* f) {m_Frame = f;};
 
   /** Called when the view window changes size */
   virtual void OnSize(int width, int height) {};
@@ -209,6 +205,15 @@ public:
 	void SetCanSpin(bool canSpin) { m_CanSpin = canSpin; }
 
 protected:
+  friend ALBA_EXPORT wxWindow *albaGUIWindow(albaView *view);
+  friend ALBA_EXPORT void albaGUISetViewFrame(albaView *view, wxWindow *frame);
+
+  /** Place a gui on the window of the view (e.g. the gui under the sub views of a compound view) */
+  void PlaceGuiOnWindow(albaGUI *gui);
+
+  /** Use the window of the render window as the view window */
+  void SetWindow(albaRWIBase *rwi);
+
   /** Create the view window as an empty container with the given background, hidden */
   void CreateContainerWindow(const albaColor &background);
 
@@ -217,7 +222,6 @@ protected:
   wxWindow			*m_Win;
   wxWindow			*m_Frame;
   albaGUI      	*m_Gui;
-  albaGUIHolder	*m_Guih;
 
   vtkCellPicker *m_Picker2D;  ///< the picker used to pick the in the render window
 

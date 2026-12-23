@@ -22,7 +22,6 @@
 #include "albaVMEGeneric.h"
 #include "albaVMEOutputMesh.h"
 #include "vtkIntArray.h"
-#include "albaGUIRollOut.h"
 
 //----------------------------------------------------------------------------
 // forward declarations :
@@ -198,7 +197,6 @@ protected:
 	BonematConfiguration m_Configuration;
 
 	// GUI elements
-	albaGUIRollOut *m_GuiRollOutBonematConfig;
 	albaGUI *m_GuiBonematConfig;
 
 	albaString  m_NumCells;

@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,7 @@
 //----------------------------------------------------------------------------
 
 
+#include "albaGUIWXDecl.h"
 #include "albaGUIListCtrl.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -48,10 +50,10 @@ albaGUIListCtrl::albaGUIListCtrl( wxWindow* parent,wxWindowID id, bool CloseButt
   m_Listener = NULL;
 
   m_Images = new wxImageList(15,15,false,4);
-  m_Images->Add(albaPictureFactory::GetPictureFactory()->GetBmp("NODE_YELLOW"));
-  m_Images->Add(albaPictureFactory::GetPictureFactory()->GetBmp("NODE_GRAY"));
-  m_Images->Add(albaPictureFactory::GetPictureFactory()->GetBmp("NODE_RED"));
-  m_Images->Add(albaPictureFactory::GetPictureFactory()->GetBmp("NODE_BLUE"));
+  m_Images->Add(albaGetBitmap("NODE_YELLOW"));
+  m_Images->Add(albaGetBitmap("NODE_GRAY"));
+  m_Images->Add(albaGetBitmap("NODE_RED"));
+  m_Images->Add(albaGetBitmap("NODE_BLUE"));
 
   m_List = new wxListCtrl(this,ID_LIST,wxDefaultPosition,wxSize(100,100) ,wxLC_REPORT);
   
@@ -173,7 +175,7 @@ void albaGUIListCtrl::OnSelectionChanged(wxListEvent& event)
 {
   if(m_PreventNotify) return;
    
-  albaString s = m_List->GetItemText(event.GetIndex());
+  albaString s = albaFromWxString(m_List->GetItemText(event.GetIndex()));
   long item_id = event.GetData();
   long icon = event.GetImage();
 

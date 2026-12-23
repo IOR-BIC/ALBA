@@ -348,7 +348,6 @@ void albaOpAddLandmark::CreateGui()
 	m_LandmarkGuiDict->SetCloud(m_Cloud);
 	m_LandmarkGuiDict->InitDictionary(NULL);
 	m_LandmarkGuiDict->SetTitle("Landmarks List");
-	m_Gui->Add(m_LandmarkGuiDict->GetWidget());
 
 	m_Gui->Divider();
 	m_Gui->Divider(2);
@@ -1212,7 +1211,7 @@ albaString albaOpAddLandmark::GetElementAttribute(XERCES_CPP_NAMESPACE_QUALIFIER
 	if (node->getNodeType() != XERCES_CPP_NAMESPACE_QUALIFIER DOMNode::ELEMENT_NODE)
 		return "";
 
-	return albaXMLString(((XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *)node)->getAttribute(albaXMLString(attributeName)));
+	return albaString(albaXMLString(((XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *)node)->getAttribute(albaXMLString(attributeName))).GetCStr());
 }
 
 /// VECTOR UTILITIES

@@ -563,11 +563,7 @@ void albaVMELabeledVolume::CreateOpDialog()
   m_SliceMax = b[5];
   m_Slice = ( m_SliceMin + m_SliceMax) * 0.5;  
 
-  int x_pos,y_pos,w,h;
-  albaGetFrame()->GetPosition(&x_pos,&y_pos);
   m_Dlg = new albaGUIDialogPreview("Insert Label",albaCLOSEWINDOW | albaRESIZABLE | albaUSERWI);
-  m_Dlg->GetSize(&w,&h);
-  m_Dlg->SetSize(x_pos+5,y_pos+5,w,h); 
 
   m_Rwi = m_Dlg->GetRWI();
 

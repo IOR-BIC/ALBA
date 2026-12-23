@@ -44,7 +44,6 @@
 
 #include <fstream>
 #include "albaProgressBarHelper.h"
-#include "wx\filename.h"
 #include "vtkJPEGWriter.h"
 #include "vtkPNGWriter.h"
 #include "vtkTIFFWriter.h"

@@ -34,7 +34,6 @@
 #include "albaView.h"
 #include "albaViewVTK.h"
 #include "albaViewCompound.h"
-#include "albaGUIViewPage.h"
 #include "albaGUIViewArea.h"
 #include "albaGUIDialog.h"
 #include "albaGUI.h"
@@ -78,7 +77,7 @@ enum VIEW_CONTEXTUAL_MENU_ID
 albaViewContextualMenu::albaViewContextualMenu()
 //----------------------------------------------------------------------------
 {
-	m_ChildViewActive = NULL;
+	m_ViewArea = NULL;
 	m_ViewActive      = NULL;
 }
 //----------------------------------------------------------------------------
@@ -87,10 +86,10 @@ albaViewContextualMenu::~albaViewContextualMenu()
 {
 }
 //----------------------------------------------------------------------------
-void albaViewContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView *view, bool vme_menu)
+void albaViewContextualMenu::ShowContextualMenu(albaGUIViewArea *area, albaView *view, bool vme_menu)
 //----------------------------------------------------------------------------
 {
-	m_ChildViewActive = child;
+	m_ViewArea = area;
 	m_ViewActive      = view;
 
 	albaViewCompound *viewCopound = albaViewCompound::SafeDownCast(m_ViewActive);
@@ -98,7 +97,7 @@ void albaViewContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView
 
   bool opRunning = GetLogicManager()->IsOperationRunning();
 
-	m_ChildViewActive->SetFocus();
+	m_ViewArea->FocusView(m_ViewActive);
 
 	albaGUIContextualMenu menu;
 	if (vme_menu)
@@ -110,7 +109,7 @@ void albaViewContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView
 	}
 	menu.AddItem(CONTEXTUAL_MENU_RENAME_VIEW, "Rename View");
 	menu.AddSeparator();
-	if (m_ChildViewActive->GetViewArea()->IsMaximized())
+	if (m_ViewArea->IsMaximized())
 		menu.AddItem(CONTEXTUAL_MENU_NORMAL_SIZE_CHILD_VIEW, "Show all views");
 	else
 		menu.AddItem(CONTEXTUAL_MENU_MAXIMIZE_CHILD_VIEW, "Maximize");
@@ -138,7 +137,7 @@ void albaViewContextualMenu::ShowContextualMenu(albaGUIViewPage *child, albaView
 	if (id >= 0)
 		OnContextualViewMenu(id);
 
-	m_ChildViewActive->Refresh();
+	m_ViewArea->RefreshView(m_ViewActive);
 }
 //----------------------------------------------------------------------------
 void albaViewContextualMenu::OnContextualViewMenu(int id)
@@ -195,8 +194,8 @@ void albaViewContextualMenu::OnContextualViewMenu(int id)
     }
     break;
 		case CONTEXTUAL_MENU_MAXIMIZE_CHILD_VIEW:
-			m_ChildViewActive->GetViewArea()->ActivateView(m_ChildViewActive);
-			m_ChildViewActive->GetViewArea()->SetMaximized(true);
+			m_ViewArea->ActivateView(m_ViewActive);
+			m_ViewArea->SetMaximized(true);
 		break;
     case CONTEXTUAL_MENU_MAXIMIZE_CHILD_SUB_VIEW:
     {
@@ -209,7 +208,7 @@ void albaViewContextualMenu::OnContextualViewMenu(int id)
     }
     break;
 		case CONTEXTUAL_MENU_NORMAL_SIZE_CHILD_VIEW:
-			m_ChildViewActive->GetViewArea()->SetMaximized(false);
+			m_ViewArea->SetMaximized(false);
 		break;
     case CONTEXTUAL_MENU_NORMAL_SIZE_CHILD_SUB_VIEW:
     {
@@ -286,7 +285,7 @@ void albaViewContextualMenu::OnContextualViewMenu(int id)
 			m_ViewActive->SetName(name);
 			if (name.IsEmpty())
 				name = albaStripMenuCodes(m_ViewActive->GetLabel());
-			m_ChildViewActive->GetViewArea()->SetViewCaption(m_ChildViewActive, name.GetCStr());
+			m_ViewArea->SetViewCaption(m_ViewActive, name.GetCStr());
 		}
 		break;
 	}

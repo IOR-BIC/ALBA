@@ -33,7 +33,7 @@ enum LOGIN_ID
   ID_REMEMBER = MINID,
 };
 //----------------------------------------------------------------------------
-albaGUIDialogWarnAndSkipOthers::albaGUIDialogWarnAndSkipOthers(const wxString title,const wxString message, int* remember)
+albaGUIDialogWarnAndSkipOthers::albaGUIDialogWarnAndSkipOthers(const albaString title,const albaString message, int* remember)
 : albaGUIDialog(title, albaOK)
 {
   m_Gui = new albaGUI(this);
@@ -44,9 +44,7 @@ albaGUIDialogWarnAndSkipOthers::albaGUIDialogWarnAndSkipOthers(const wxString ti
   m_Gui->Bool(ID_REMEMBER, "Don't show this message again", remember, 1);
   Add(m_Gui,1);
 
-	SetMinSize(wxSize(500, 120));
-	SetSize(wxSize(500, 120));
-	m_DialogSizer->Fit(this);
+	SetDialogSize(500, 120);
  }
 //----------------------------------------------------------------------------
 albaGUIDialogWarnAndSkipOthers::~albaGUIDialogWarnAndSkipOthers()

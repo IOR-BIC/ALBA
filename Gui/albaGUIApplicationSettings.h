@@ -37,7 +37,7 @@ class ALBA_EXPORT albaGUIApplicationSettings : public albaGUISettings
 {
 public:
   /** constructor .*/
-	albaGUIApplicationSettings(const albaString &label = _("Application"));
+	albaGUIApplicationSettings(const albaString &label = "Application");
   /** destructor .*/
 	~albaGUIApplicationSettings(); 
 

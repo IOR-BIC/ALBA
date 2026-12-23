@@ -17,6 +17,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -26,6 +27,7 @@
 
 
 
+#include "albaGUIWXDecl.h"
 #include "albaGUITree.h"
 #include "albaDecl.h"
 #include "albaPics.h"
@@ -138,15 +140,15 @@ albaGUITree::albaGUITree( wxWindow* parent,wxWindowID id, bool CloseButton, bool
   m_Sizer->Add(m_NodeTree,1,wxEXPAND);
 
   //default image list
-  wxBitmap bmp = albaPictureFactory::GetPictureFactory()->GetBmp("NODE_GRAY");
+  wxBitmap bmp = albaGetBitmap("NODE_GRAY");
   int w = bmp.GetWidth();
   int h = bmp.GetHeight();
 
   m_NodeImages = new wxImageList(w,h,false,4);
   m_NodeImages->Add(bmp);
-  m_NodeImages->Add(albaPictureFactory::GetPictureFactory()->GetBmp("NODE_RED"));
-  m_NodeImages->Add(albaPictureFactory::GetPictureFactory()->GetBmp("NODE_BLUE"));
-  m_NodeImages->Add(albaPictureFactory::GetPictureFactory()->GetBmp("NODE_YELLOW"));
+  m_NodeImages->Add(albaGetBitmap("NODE_RED"));
+  m_NodeImages->Add(albaGetBitmap("NODE_BLUE"));
+  m_NodeImages->Add(albaGetBitmap("NODE_YELLOW"));
   m_NodeTree->SetImageList(m_NodeImages);
 
   Reset();

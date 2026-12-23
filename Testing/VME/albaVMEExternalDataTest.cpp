@@ -15,7 +15,8 @@
 =========================================================================*/
 
 
-#include "albaDefines.h" 
+#include "albaDefines.h"
+#include "albaGUIDecl.h" 
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -28,7 +29,6 @@
 #include "albaVMEExternalDataTest.h"
 #include "albaVMEExternalData.h"
 
-#include <wx/dir.h>
 #include <iostream>
 
 
@@ -40,16 +40,16 @@ const char *externalDataTestMSF = "externalDataTest.msf";
 
 bool RemoveDir(const char *dirName)
 {
-  wxArrayString filenameArray;
-  wxDir::GetAllFiles(dirName,&filenameArray);
+  std::vector<albaString> filenameArray;
+  albaGetAllFiles(dirName, filenameArray);
   for (int index = 0; index < filenameArray.size(); index++)
   {
-    wxRemoveFile(filenameArray.Item(index));
+    albaRemoveFile(filenameArray[index]);
   }
 
   bool result = true;
 
-  result = wxRmdir(dirName);
+  result = albaRemoveDir(dirName);
   if (result == false)
   {
     return false;
@@ -65,7 +65,7 @@ void albaVMEExternalDataTest::BeforeTest()
   m_Storage1Root = 0;
 
   // create folder for test file
-  wxMkdir(externalDataTestDir);
+  albaCreateDir(externalDataTestDir);
 
   albaString storageURL;
   storageURL.Append(externalDataTestDir);

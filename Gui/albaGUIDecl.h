@@ -40,14 +40,6 @@ class albaGUI;
 
 /** Global functions that use the GUI library; the ones that do not need it are in albaDecl.h */
 
-/**
-return the application frame window.
-to be used as parent of panels to be shown later. */
-ALBA_EXPORT extern wxWindow* albaGetFrame();
-
-/** to be used by albaGUIFrame and derived class only */
-ALBA_EXPORT void albaSetFrame(wxWindow* frame);
-
 /** process pending events. be careful not to call it recursively */
 ALBA_EXPORT void albaYield();
 
@@ -61,16 +53,16 @@ ALBA_EXPORT albaString albaGetUserLocalDataDir();
 ALBA_EXPORT void albaEnableYielding(bool enable = true);
 
 /** show the Dir Selection Dialog Box */
-ALBA_EXPORT albaString  albaGetDirName(const char * initial, const char * title = "Select Directory", wxWindow *parent = NULL);
+ALBA_EXPORT albaString  albaGetDirName(const char * initial, const char * title = "Select Directory");
 
 /** show the File Open Dialog Box */
-ALBA_EXPORT albaString  albaGetOpenFile(const char * initial, const char * wildcard, const char * title = "Open File", wxWindow *parent = NULL);
+ALBA_EXPORT albaString  albaGetOpenFile(const char * initial, const char * wildcard, const char * title = "Open File");
 
 /** show the File Open Dialog Box for multiple file selection */
-ALBA_EXPORT void albaGetOpenMultiFiles(const char * path, const char * wildcard, std::vector<albaString> &files, const char * title = "Open Files", wxWindow *parent = NULL);
+ALBA_EXPORT void albaGetOpenMultiFiles(const char * path, const char * wildcard, std::vector<albaString> &files, const char * title = "Open Files");
 
 /** show the File Save Dialog Box */
-ALBA_EXPORT albaString  albaGetSaveFile(const char * initial, const char * wildcard, const char * title = "Save File", wxWindow *parent = NULL, bool warnOverWrite = true);
+ALBA_EXPORT albaString  albaGetSaveFile(const char * initial, const char * wildcard, const char * title = "Save File", bool warnOverWrite = true);
 
 /** Fill files with the files of dir matching fileSpec (e.g. "*.dcm", all if empty), also in the subfolders if recursive */
 ALBA_EXPORT void albaGetAllFiles(const char *dir, std::vector<albaString> &files, const char *fileSpec = "", bool recursive = true);
@@ -80,12 +72,6 @@ ALBA_EXPORT void albaResetRandomColor();
 
 /** return a random wxColour from a palette of 16 */
 ALBA_EXPORT albaColor albaRandomColor();
-
-/** Used to generate gray scale bitmap given a colored one.*/
-ALBA_EXPORT wxBitmap albaWhiteFade(wxBitmap bmp, double level = 0.5);
-
-/** Used to generate red scale bitmap to represent a VME with data not present.*/
-ALBA_EXPORT wxBitmap albaBlueScale(wxBitmap bmp);
 
 /** return the Last User directory */
 ALBA_EXPORT albaString albaGetLastUserFolder();

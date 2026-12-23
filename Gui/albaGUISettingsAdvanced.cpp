@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -43,7 +44,7 @@ void albaGUISettingsAdvanced::CreateGui()
   m_Gui = new albaGUI(this);
 
   albaString choices_conversion[2] = {"NONE","mm2m"};
-  m_Gui->Label(_("Convert Data in SI units"));
+  m_Gui->Label("Convert Data in SI units");
   m_Gui->Combo(ID_CONVERSION_UNITS,"",&m_ConversionUnits,2,choices_conversion);
   
   m_Gui->Label("");

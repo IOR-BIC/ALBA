@@ -37,11 +37,11 @@
 
 #define TEST_RESULT CPPUNIT_ASSERT(result);
 
-/** Logic that records the views created and deleted by the view manager, and gives them a frame like the real logic */
+/** Logic that records the views created and deleted by the view manager */
 class albaViewManagerTestLogic : public albaFakeLogicForTest
 {
 public:
-	virtual void CreateViewFrame(albaView *view) override { m_CreateViewFrameCalls++; view->SetFrame(new wxFrame()); }
+	virtual void CreateViewFrame(albaView *view) override { m_CreateViewFrameCalls++; }
 	virtual void ViewDeleted(albaView *view) override { m_ViewDeletedCalls++; }
 
 	int m_CreateViewFrameCalls = 0;

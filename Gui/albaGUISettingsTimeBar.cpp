@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -64,17 +65,17 @@ void albaGUISettingsTimeBar::CreateGui()
 //----------------------------------------------------------------------------
 {
   m_Gui = new albaGUI(this);
-  m_Gui->Bool(ID_REAL_TIME, _("real time"), &m_RealTimeMode, 1);
-  m_Gui->Double(ID_TIME_SCALE, _("scale:"), &m_TimeScale, 0.000001, MAXDOUBLE, -1, _("time scale referring to the time unit: seconds"));
-  m_Gui->Double(ID_TIME_SPEED, _("speed Nx:"), &m_TimeSpeed, 0.000001, MAXDOUBLE, -1, _("time multiplier to speed up the animation"));
-  m_Gui->Integer(ID_NUMBER_OF_FRAMES, _("frames:"), &m_NumberOfFrames, 1, MAXINT, _("Number of frame representing the animation"));
-  m_Gui->Double(ID_TIME_STEP, _("step:"), &m_TimeStep, 0.000001, MAXDOUBLE, -1, _("time step between two keyframes"));
-  m_Gui->Bool(ID_LOOP, _("loop playback"), &m_Loop, 1);
+  m_Gui->Bool(ID_REAL_TIME, "real time", &m_RealTimeMode, 1);
+  m_Gui->Double(ID_TIME_SCALE, "scale:", &m_TimeScale, 0.000001, MAXDOUBLE, -1, "time scale referring to the time unit: seconds");
+  m_Gui->Double(ID_TIME_SPEED, "speed Nx:", &m_TimeSpeed, 0.000001, MAXDOUBLE, -1, "time multiplier to speed up the animation");
+  m_Gui->Integer(ID_NUMBER_OF_FRAMES, "frames:", &m_NumberOfFrames, 1, MAXINT, "Number of frame representing the animation");
+  m_Gui->Double(ID_TIME_STEP, "step:", &m_TimeStep, 0.000001, MAXDOUBLE, -1, "time step between two keyframes");
+  m_Gui->Bool(ID_LOOP, "loop playback", &m_Loop, 1);
   m_Gui->Divider(2);
-  m_Gui->Bool(ID_ANIMATE_IN_SUBRANGE, _("animate in subrange"), &m_AnimateInSubrange, 1);
-  m_Gui->VectorN(ID_SUBRANGE, _("subrange: "), m_SubRange, 2, 0.0);
+  m_Gui->Bool(ID_ANIMATE_IN_SUBRANGE, "animate in subrange", &m_AnimateInSubrange, 1);
+  m_Gui->VectorN(ID_SUBRANGE, "subrange: ", m_SubRange, 2, 0.0);
   m_Gui->Divider(2);
-  m_Gui->Bool(ID_PLAY_ACTIVE_VIEWPORT, _("active view playback"), &m_PlayInActiveViewport, 1);
+  m_Gui->Bool(ID_PLAY_ACTIVE_VIEWPORT, "active view playback", &m_PlayInActiveViewport, 1);
   m_Gui->Divider();
 
   EnableWidgets();

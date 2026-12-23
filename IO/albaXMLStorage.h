@@ -32,7 +32,6 @@ class mmuXMLDOM;
   stored into a PIMPL class (mmuXMLDOM).
   @sa albaStorage albaXMLElement mmuXMLDOM
   @todo
-    - remove "IncludeWX.h" inclusion from .cpp
     - add support for NULL destination URL
 */  
 class ALBA_EXPORT albaXMLStorage: public albaStorage

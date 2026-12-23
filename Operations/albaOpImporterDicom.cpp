@@ -31,7 +31,8 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaOpImporterDicom.h"
 #include "albaGUIListBox.h"
 #include "albaGUIWizardPage.h"
-#include "albaGUIValidator.h"
+#include "albaGUI.h"
+#include "albaRWI.h"
 #include "albaToolDICOMImporter.h"
 #include "albaViewVTK.h"
 #include "albaTagArray.h"
@@ -647,9 +648,7 @@ void albaOpImporterDicom::OnEvent(albaEventBase *alba_event)
 				/* This is a ack, because that "genius" of wx  send the change event
 				before page show, so we need to duplicate the code here in order to
 				manage the camera update */
-				m_Wizard->GetCurrentPage()->Show();
-				m_Wizard->GetCurrentPage()->SetFocus();
-				m_Wizard->GetCurrentPage()->Update();
+				m_Wizard->ShowCurrentPage();
 
 
 				if (GetSetting() && !GetSetting()->GetSkipCrop())

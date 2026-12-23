@@ -18,6 +18,7 @@
 #define __albaGUILutSwatch_H__
 
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 #include "albaEvent.h"
 #include "vtkLookupTable.h"
 #include "albaServiceClient.h"

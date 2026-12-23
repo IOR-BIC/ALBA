@@ -18,7 +18,7 @@
 
 #include "albaDefines.h"
 
-class wxWindow;
+class albaRWIBase;
 
 /** Mouse cursors that can be set on a window */
 enum albaCursorType
@@ -44,10 +44,10 @@ class ALBA_EXPORT albaCursor
 {
 public:
   /** Set the cursor of the window; ALBA_CURSOR_NONE leaves the cursor unchanged */
-  static void SetCursor(wxWindow *window, albaCursorType cursor);
+  static void SetCursor(albaRWIBase *rwi, albaCursorType cursor);
 
   /** Set as cursor of the window the xpm image, with its hot spot at (hotSpotX, hotSpotY) */
-  static void SetCursor(wxWindow *window, const char *const *xpm, int hotSpotX, int hotSpotY);
+  static void SetCursor(albaRWIBase *rwi, const char *const *xpm, int hotSpotX, int hotSpotY);
 
   /** Call this before application exit to avoid memory leaks */
   static void DeleteCursors();

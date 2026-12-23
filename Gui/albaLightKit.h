@@ -45,7 +45,7 @@ class albaGUI;
 class ALBA_EXPORT albaLightKit : public albaObserver, public albaServiceClient
 {
 public:
-	albaLightKit(wxWindow* parent, vtkRenderer *r);
+	albaLightKit(albaGUI *parent, vtkRenderer *r);
 	~albaLightKit(); 
 	
 	void OnEvent(albaEventBase *alba_event);
@@ -57,13 +57,13 @@ public:
 protected:
 	class LightItem {
 		public:
-			LightItem(wxString n, int onoff,float az,float el,float inten,wxColour c, vtkLight *l) {m_Name = n; m_OnOff = onoff; m_Azimuth = az; m_Elevation = el; m_Intensity = inten; m_Colour = c; m_Light = l;};
+			LightItem(albaString n, int onoff,float az,float el,float inten,albaColor c, vtkLight *l) {m_Name = n; m_OnOff = onoff; m_Azimuth = az; m_Elevation = el; m_Intensity = inten; m_Colour = c; m_Light = l;};
 			~LightItem() {};
 
-			wxString m_Name;
+			albaString m_Name;
 			int m_OnOff;
 			float	m_Azimuth,m_Elevation,m_Intensity;
-			wxColour m_Colour;
+			albaColor m_Colour;
 			vtkLight *m_Light;
 	};
 	
@@ -95,7 +95,7 @@ protected:
 
 	vtkRenderer	*m_LightRenderer;
 	
-	wxWindow	  *m_LightParentPanel;
+	albaGUI	  *m_LightParentPanel;
 	albaGUI			*m_Gui;
 };
 #endif

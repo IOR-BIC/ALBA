@@ -15,20 +15,22 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
 // Failing in doing this will result in a run-time error saying:
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
-#include <wx/statline.h>
+#include <wx/wizard.h>
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaGUIWizardPage.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIWizard.h"
 #include "albaGUI.h"
-#include "albaGUIValidator.h"
+#include "albaRWI.h"
 #include "albaGUILutSlider.h"
 #include "albaViewVTK.h"
 #include "albaSceneGraph.h"
@@ -43,32 +45,38 @@
 #include "mmaVolumeMaterial.h"
 
 //----------------------------------------------------------------------------
-// Event Table:
+// albaGUIWizardPageWX: the wx page of albaGUIWizardPage
 //----------------------------------------------------------------------------
-//BEGIN_EVENT_TABLE(albaGUIWizardPage, wxWizardPageSimple)
-//EVT_CLOSE(albaGUIWizardPage::nvOnCloseWindow)
-//END_EVENT_TABLE()
-
-enum ID
+class albaGUIWizardPageWX : public wxWizardPageSimple
 {
-	ID_SCAN_SLICE_LOAD_PAGE=MINID,
+public:
+	albaGUIWizardPageWX(wxWizard *parent, albaGUIWizardPage *wrapper) : wxWizardPageSimple(parent) { m_Wrapper = wrapper; }
+	~albaGUIWizardPageWX()
+	{
+		// destroyed with the wizard before the wrapper: the wrapper no longer has a page
+		if (m_Wrapper)
+			m_Wrapper->m_Widget = NULL;
+	}
+
+	albaGUIWizardPage *m_Wrapper;
 };
 
 //----------------------------------------------------------------------------
-albaGUIWizardPage::albaGUIWizardPage(albaGUIWizard *wizardParent,long style, bool ZCrop, wxString label)
-: wxWizardPageSimple(wizardParent)
+albaGUIWizardPage::albaGUIWizardPage(albaGUIWizard *wizardParent, long style, bool ZCrop, const char *label)
 //----------------------------------------------------------------------------
 {
+	m_Widget = new albaGUIWizardPageWX(wizardParent->GetWizard(), this);
+	wxWindow *page = m_Widget;
 	m_Listener = NULL;
   m_ColorLUT = NULL;
   m_ZCropSlider = NULL;
   m_ZCropOn = false;
 
-  m_GUISizer = new wxBoxSizer( wxHORIZONTAL );
-  m_GUIUnderSizer = new wxBoxSizer( wxHORIZONTAL );
-  m_LUTSizer = new wxBoxSizer( wxHORIZONTAL );
-	m_RwiSizer = new wxBoxSizer( wxHORIZONTAL );
-  m_SizerAll = new wxBoxSizer( wxVERTICAL );
+  wxBoxSizer *guiSizer = new wxBoxSizer( wxHORIZONTAL );
+  wxBoxSizer *guiUnderSizer = new wxBoxSizer( wxHORIZONTAL );
+  wxBoxSizer *lutSizer = new wxBoxSizer( wxHORIZONTAL );
+	wxBoxSizer *rwiSizer = new wxBoxSizer( wxHORIZONTAL );
+  wxBoxSizer *sizerAll = new wxBoxSizer( wxVERTICAL );
   m_GuiView = new albaGUI(this);
 
 	m_Rwi = NULL;
@@ -82,7 +90,7 @@ albaGUIWizardPage::albaGUIWizardPage(albaGUIWizard *wizardParent,long style, boo
   {
     // the page has a real view: an operation can select it, so the mouse and the interaction work on it
     wxWindow *oldFrame = albaGetFrame();
-    albaSetFrame(this);
+    albaSetFrame(page);
     m_View = new albaViewVTK(label, CAMERA_CT, false);
     m_View->Create();
     albaSetFrame(oldFrame);
@@ -94,56 +102,56 @@ albaGUIWizardPage::albaGUIWizardPage(albaGUIWizard *wizardParent,long style, boo
     m_Rwi->CameraUpdate();
 
     
-    m_LutSlider = new albaGUILutSlider(this,-1,wxPoint(0,0),wxSize(300,24));
+    m_LutSlider = new albaGUILutSlider(m_GuiView, -1, 300, 24, true);
     m_LutSlider->SetListener(this);
 
     m_GuiView->Add(m_LutSlider);
     if (ZCrop)
     {
-      m_ZCropSlider = new albaGUILutSlider(this,-1,wxPoint(0,0),wxSize(300,24),0,"Z crop");
+      m_ZCropSlider = new albaGUILutSlider(m_GuiView, -1, 300, 24, false, "Z crop");
       m_ZCropSlider->SetListener(this);
       m_GuiView->Add(m_ZCropSlider);
       m_ZCropOn = true;
     }
-    m_GuiView->Reparent(this);
+    albaGUIReparent(m_GuiView, page);
    
-    m_RwiSizer->Add(m_Rwi->m_RwiBase,1,wxEXPAND);
-    m_SizerAll->Add(m_RwiSizer,0,wxEXPAND);
+    rwiSizer->Add(albaGUIWindow(m_Rwi->m_RwiBase),1,wxEXPAND);
+    sizerAll->Add(rwiSizer,0,wxEXPAND);
 
-    m_LUTSizer->Add(m_GuiView,1, wxEXPAND);
-    m_SizerAll->Add(m_LUTSizer,0,wxEXPAND|wxALL);
+    lutSizer->Add(albaGUIWindow(m_GuiView),1, wxEXPAND);
+    sizerAll->Add(lutSizer,0,wxEXPAND|wxALL);
 	}
 	if(style & albaWIZARDUSEGUI)
 	{
 		m_GuiLowerLeft = new albaGUI(this);
     m_GuiLowerLeft->FitGui();
-		m_GuiLowerLeft->Reparent(this);
+		albaGUIReparent(m_GuiLowerLeft, page);
 
     m_GuiLowerCenter = new albaGUI(this);
     m_GuiLowerCenter->FitGui();
-    m_GuiLowerCenter->Reparent(this);
+    albaGUIReparent(m_GuiLowerCenter, page);
 
     m_GuiLowerUnderLeft = new albaGUI(this);
     m_GuiLowerUnderLeft->FitGui();
-    m_GuiLowerUnderLeft->Reparent(this);
+    albaGUIReparent(m_GuiLowerUnderLeft, page);
 
     m_GuiLowerUnderCenter = new albaGUI(this);
     m_GuiLowerUnderCenter->FitGui();
-    m_GuiLowerUnderCenter->Reparent(this);
+    albaGUIReparent(m_GuiLowerUnderCenter, page);
 
-		m_GUISizer->Add(m_GuiLowerLeft,0,wxEXPAND);
-		m_GUISizer->AddSpacer(82);
-		m_GUISizer->Add(m_GuiLowerCenter, 0, wxEXPAND);
+		guiSizer->Add(albaGUIWindow(m_GuiLowerLeft),0,wxEXPAND);
+		guiSizer->AddSpacer(82);
+		guiSizer->Add(albaGUIWindow(m_GuiLowerCenter), 0, wxEXPAND);
 
-    m_GUIUnderSizer->Add(m_GuiLowerUnderLeft,1,wxALL);
-    m_GUIUnderSizer->Add(m_GuiLowerUnderCenter,1,wxALL);
+    guiUnderSizer->Add(albaGUIWindow(m_GuiLowerUnderLeft),1,wxALL);
+    guiUnderSizer->Add(albaGUIWindow(m_GuiLowerUnderCenter),1,wxALL);
   
-    m_SizerAll->Add(m_GUISizer,0,wxEXPAND|wxALL);
-    m_SizerAll->Add(m_GUIUnderSizer,0,wxEXPAND|wxALL);
+    sizerAll->Add(guiSizer,0,wxEXPAND|wxALL);
+    sizerAll->Add(guiUnderSizer,0,wxEXPAND|wxALL);
 	}
 	
-	SetSizer(m_SizerAll,true);
-	m_SizerAll->Fit(this);
+	page->SetSizer(sizerAll,true);
+	sizerAll->Fit(page);
 }
 
 //----------------------------------------------------------------------------
@@ -152,6 +160,11 @@ albaGUIWizardPage::~albaGUIWizardPage()
 {
 	albaDEL(m_View);
 	m_Rwi = NULL;
+	if (m_Widget)
+	{
+		m_Widget->m_Wrapper = NULL;
+		delete m_Widget;
+	}
 }
 //--------------------------------------------------------------------------------
 void albaGUIWizardPage::OnEvent(albaEventBase *alba_event)
@@ -288,8 +301,18 @@ void albaGUIWizardPage::RemoveGuiLowerCenter(albaGUI *gui)
 void albaGUIWizardPage::SetNextPage(albaGUIWizardPage *nextPage)
 //--------------------------------------------------------------------------------
 {
-	this->SetNext(nextPage);
-  nextPage->SetPrev(this);
+	m_Widget->SetNext(nextPage->m_Widget);
+  nextPage->m_Widget->SetPrev(m_Widget);
+}
+//--------------------------------------------------------------------------------
+albaGUIWizardPage *albaGUIWizardPage::GetPrevPage()
+{
+	return FromPage(m_Widget->GetPrev());
+}
+//--------------------------------------------------------------------------------
+albaGUIWizardPage *albaGUIWizardPage::GetNextPage()
+{
+	return FromPage(m_Widget->GetNext());
 }
 //--------------------------------------------------------------------------------
 void albaGUIWizardPage::SetZCropBounds(double ZMin, double ZMax)
@@ -321,4 +344,19 @@ void albaGUIWizardPage::GetZCropBounds(double ZCropBounds[2])
   m_ZCropSlider->GetSubRange(&ZCropBounds[0],&ZCropBounds[1]);
 
 }
-
+//--------------------------------------------------------------------------------
+void albaGUIWizardPage::Update()
+{
+	m_Widget->Update();
+}
+//--------------------------------------------------------------------------------
+wxWizardPageSimple *albaGUIWizardPage::GetPage()
+{
+	return m_Widget;
+}
+//--------------------------------------------------------------------------------
+albaGUIWizardPage *albaGUIWizardPage::FromPage(wxWizardPage *page)
+{
+	albaGUIWizardPageWX *widget = dynamic_cast<albaGUIWizardPageWX *>(page);
+	return widget ? widget->m_Wrapper : NULL;
+}

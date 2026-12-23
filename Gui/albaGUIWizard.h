@@ -19,51 +19,63 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaDefines.h"
-#include "wx/wizard.h"
-#include "albaEvent.h"
-#include "albaObserver.h"
-#include "albaGUI.h"
+#include "albaDecl.h"
+#include <functional>
+
 //----------------------------------------------------------------------------
-// Const:
+// forward references :
 //----------------------------------------------------------------------------
+class albaGUIWizardWX;
+class albaGUIWizardPage;
+class albaObserver;
+class wxWizard;
 
 /**
   Class Name: albaGUIWizard.
-  Multi page dialog of a single operation (e.g. the DICOM importer), based on wxWizard: it holds the
-  pages (albaGUIWizardPage), sets the first one and enables changing page.
+  Multi page dialog of a single operation (e.g. the DICOM importer): it holds the pages (albaGUIWizardPage),
+  sets the first one and enables changing page. The listener receives ALBA_WIZARD_CHANGE_PAGE before the page
+  changes and ALBA_WIZARD_CHANGED_PAGE after it, with the direction (true = forward) as argument.
   Not to be confused with albaWizard, the application wizard that runs a sequence of operations.
 */
-class ALBA_EXPORT albaGUIWizard : public wxWizard, public albaObserver  
+class ALBA_EXPORT albaGUIWizard
 {
 public:
-  /** constructor. */
-	albaGUIWizard (const wxString& title, bool testMode = false);
+  /** constructor. In test mode no window is created. */
+	albaGUIWizard(const char *title, bool testMode = false);
   /** destructor. */
-	virtual ~albaGUIWizard (); 
-  /** Set the Listener that will receive event-notification. */
-	void SetListener(albaObserver *Listener) {m_Listener = Listener;};
-  /** Precess events coming from other objects. */
-	void OnEvent(albaEventBase *alba_event);
+	virtual ~albaGUIWizard();
 
-  /** Call wxWizard::RunWizard.  */
+  /** Set the Listener that will receive event-notification. */
+	void SetListener(albaObserver *listener) {m_Listener = listener;};
+
+  /** Show the wizard from the first page; return true if it was closed with Finish. */
 	bool Run();
 
   /** Set the first page of the wizard. */
-	void SetFirstPage(wxWizardPageSimple *firstPage);
+	void SetFirstPage(albaGUIWizardPage *firstPage);
+
+  /** Return the first page of the wizard. */
+  albaGUIWizardPage *GetFirstPage() {return m_FirstPage;};
+
+  /** Return the page shown, NULL if none */
+  albaGUIWizardPage *GetCurrentPage();
+
+  /** Show the current page, give it the focus and redraw it. */
+  void ShowCurrentPage();
 
   /** Set the label of the button that goes to the next page. */
   void SetNextButtonLabel(const char *label);
 
-  /** Return the first page of the wizard. */
-  wxWizardPageSimple* GetFirstPage(){return m_FirstPage;};
+  /** Run the function once the events being processed are handled (e.g. when the wizard is shown). */
+  void CallAfter(std::function<void()> function);
 
   /** Enable the changing of the page. */
-	void EnableChangePageOn(){m_EnableChangePage=true;};
+	void EnableChangePageOn() {m_EnableChangePage = true;};
   /** Disable the changing of the page. */
-	void EnableChangePageOff(){m_EnableChangePage=false;};
+	void EnableChangePageOff() {m_EnableChangePage = false;};
 
   /** Return the enable changing of the page. */
-  bool GetEnableChangePage(){return m_EnableChangePage;};
+  bool GetEnableChangePage() {return m_EnableChangePage;};
 
   /** Message Ids */
 	enum ID_MESSAGES
@@ -73,26 +85,17 @@ public:
 		ID_LAST,
 	};
 
+protected:
+	friend class albaGUIWizardWX;
+	friend class albaGUIWizardPage;
+
+	/** Return the wx dialog, parent of the pages */
+	wxWizard *GetWizard();
+
+	albaGUIWizardWX *m_Widget;
 	albaObserver *m_Listener;
-
-private:
-
-	wxWizardPageSimple *m_FirstPage;
-
+	albaGUIWizardPage *m_FirstPage;
 	bool m_EnableChangePage;
-
   bool m_TestMode;
-
-  /** event handler function for closing the window. */
-	void OnCloseWindow(wxCloseEvent &event) {OnCloseWindow(event);};
-  /** event handler function for close the dialog that call nvOnCloseWindow. */
-	void OnClose(wxCommandEvent &event)     {wxDialog::Close();};
-  /** event handler function for changing page in the wizard. */
-	void OnWizardPageChanging(wxWizardEvent& event);
-  /** event handler function for change page in the wizard. */
-  void OnWizardPageChange(wxWizardEvent& event);
-
-  /** event table declaration */
-	DECLARE_EVENT_TABLE()
 };
 #endif

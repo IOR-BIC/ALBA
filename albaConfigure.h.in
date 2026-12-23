@@ -34,7 +34,6 @@
 // Which libraries ALBA is linking
 //--------------------------------------------------------------------------
 #cmakedefine ALBA_USE_VTK
-#cmakedefine ALBA_USE_WX
 #cmakedefine ALBA_USE_CRYPTO
 #cmakedefine ALBA_USE_CURL
 #cmakedefine ALBA_USE_WXMOZILLA

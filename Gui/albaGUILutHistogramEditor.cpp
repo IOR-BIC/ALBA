@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -26,6 +27,7 @@
 #include <math.h>
 
 #include "albaGUILutHistogramEditor.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 #include "albaGUIFloatSlider.h"
 #include "albaGUILutPreset.h"
@@ -62,7 +64,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   SetDataSet(dataSet);
   SetMaterial(material);
   SetListener(Listener);
-  SetId(id);
+  m_Id = id;
   
   m_FullSampling=0;
   m_LogScale=0;
@@ -85,13 +87,12 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   tag_name = "HISTOGRAM_VOLUME";
 
   //Setting up the histogram
-  m_Histogram = new albaGUIHistogramWidget(gui,-1,wxPoint(0,0),wxSize(500,100),wxTAB_TRAVERSAL);
+  m_Histogram = new albaGUIHistogramWidget(gui,-1,500,100);
   m_Histogram->SetListener(this);
   m_Histogram->SetData(m_ResampledData);
   m_Histogram->SetLut(  material->m_ColorLut );
 	m_Histogram->ShowLines();
   m_Histogram->ShowText(false);
-  gui->Add(m_Histogram,1);
 
   m_LutSwatch = new albaGUILutHistogramSwatch(gui ,-1,"", dataSet, material, wxSize(482,18),false);
   m_LutSwatch->ShowThreshold(true);
@@ -99,15 +100,15 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   m_LutSwatch->SetListener(this);
 
 
-  m_Windowing = new albaGUILutSlider(gui,-1,wxPoint(0,0),wxSize(500,24));
+  m_Windowing = new albaGUILutSlider(gui, -1, 500, 24, true);
   m_Windowing->SetListener(gui);
   gui->Add(m_Windowing,0);
 
   gui->Divider();
   //gamma correction slider 
   m_Gamma = material->m_GammaCorrection;
-  m_GammaSlider = gui->FloatSlider(ID_GAMMA_CORRETION,_("Gamma: "), &m_Gamma,0,5, "", false);
-  m_GammaSlider->SetInitialSize(wxSize(300,30));
+  m_GammaSlider = gui->FloatSlider(ID_GAMMA_CORRETION,"Gamma: ", &m_Gamma,0,5, "", false);
+  albaGUIWindow(m_GammaSlider)->SetInitialSize(wxSize(300,30));
 
   //Activate only if required
   if (m_DataSet->GetPointData()->GetScalars()->GetNumberOfTuples()>SUB_SAMPLED_SIZE)
@@ -117,9 +118,7 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
 
   gui->Button(ID_RESET_LUT,"Reset Lut");
 
-  wxStaticText *label = new wxStaticText(this, -1, " Right click + Up/Down in the histogram to zoom In/Out", wxDefaultPosition, wxSize(500,18), wxALIGN_LEFT | wxST_NO_AUTORESIZE );
-
-  gui->Add(label,0,wxEXPAND | wxALL);
+  gui->Label(" Right click + Up/Down in the histogram to zoom In/Out");
 
   gui->FitGui();
   gui->Update();
@@ -131,9 +130,9 @@ albaGUILutHistogramEditor::albaGUILutHistogramEditor(vtkDataSet *dataSet,mmaVolu
   material->m_ColorLut->GetTableRange(ranges);
   m_Windowing->SetSubRange(ranges[0],ranges[1]);
   m_Histogram->Refresh();
-  this->Fit();
-  this->SetMinSize(wxSize(620,410));
-  this->Update();
+  Fit();
+  SetMinSize(620,410);
+  Update();
 }
 
 //----------------------------------------------------------------------------
@@ -166,7 +165,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           UpdateVolumeLut();
           m_LutSwatch->Modified();
           //Generating Event to update other views
-          albaEventMacro(albaEvent(this,GetId()));
+          albaEventMacro(albaEvent(this,m_Id));
         }
         break;
       case ID_GAMMA_CORRETION:
@@ -174,7 +173,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           UpdateVolumeLut();
           m_LutSwatch->Modified();
           //Generating Event to update other views
-          albaEventMacro(albaEvent(this,GetId()));
+          albaEventMacro(albaEvent(this,m_Id));
         }
         break;
       case ID_RESET_LUT:
@@ -185,7 +184,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           UpdateVolumeLut();
           m_LutSwatch->Modified();
           //Generating Event to update other views
-          albaEventMacro(albaEvent(this,GetId()));
+          albaEventMacro(albaEvent(this,m_Id));
         }
         break;
       case ID_FULL_SAMPLING:
@@ -196,7 +195,7 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
          if (m_FullSampling)
          {
            //Set busy info only on slow (full histogram) operation
-           albaGUIBusyInfo wait(_("Updating Histogram ..."));
+           albaGUIBusyInfo wait("Updating Histogram ...");
            m_Histogram->SetData(m_DataSet->GetPointData()->GetScalars());
          }
          else 
@@ -208,16 +207,14 @@ void albaGUILutHistogramEditor::OnEvent(albaEventBase *alba_event)
           //Enable disable log scale
           m_Histogram->LogarithmicScale(m_LogScale);
           m_Histogram->UpdateLines(m_LowRange, m_HiRange);
-          this->Refresh();
-          this->Update();
+          Update();
         }
         break;
 
       default:
         {
          //forward up events, needed for showing highlight in other views  
-         this->Update();
-         this->Refresh();
+         Update();
          albaEventMacro(*e);
         }
       break;
@@ -253,7 +250,6 @@ void albaGUILutHistogramEditor::SetMaterial(mmaVolumeMaterial *material)
   if (m_LutSwatch)
     m_LutSwatch->SetMaterial(m_Material);
 
-  TransferDataToWindow();
 }
 
 
@@ -283,7 +279,6 @@ void albaGUILutHistogramEditor::ShowLutHistogramDialog(vtkDataSet *dataSet,mmaVo
 {
   //Call the default constructor to show the Dialog
   albaGUILutHistogramEditor *led = new albaGUILutHistogramEditor(dataSet,material,name,listener,id);
-  led->CentreOnScreen();
   led->ShowModal();
 }
 
@@ -334,7 +329,6 @@ void albaGUILutHistogramEditor::ResetLutDialog(double gamma, double low, double 
   m_GammaSlider->Update();
   m_GammaSlider->SetValue(m_Gamma); 
   m_GammaSlider->Update();
-  m_GammaSlider->Refresh();
 
   m_GuiDialog->Update();
 
@@ -374,9 +368,7 @@ void albaGUILutHistogramEditor::UpdateVolumeLut(bool reset)
 }
 
 //----------------------------------------------------------------------------
-void albaGUILutHistogramEditor::OnSize(wxSizeEvent &event)
-//----------------------------------------------------------------------------
+void albaGUILutHistogramEditor::OnSize(int width, int height)
 {
-  albaGUIDialog::OnSize(event);
 	GetViewManager()->CameraUpdate();
 }

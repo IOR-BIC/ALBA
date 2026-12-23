@@ -29,16 +29,19 @@
 
 
 //----------------------------------------------------------------------------
-// Includes: albaConfigure should be first, albaIncludeWX second
+// Includes: albaConfigure should be first
 //----------------------------------------------------------------------------
+#include <assert.h>
+#include <cmath> // must be before the round macro
 #include <mutex>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <typeinfo>
 #include <iosfwd>
 #include <sstream>
 
 #include "albaConfigure.h"
-#include "albaIncludeWX.h" // must be after albaConfigure.h
 
 
 //----------------------------------------------------------------------------

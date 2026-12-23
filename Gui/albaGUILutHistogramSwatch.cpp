@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -30,6 +31,7 @@
 
 #include "albaGUI.h"
 #include "albaGUILutHistogramSwatch.h"
+#include "albaGUIWXDecl.h"
 #include "albaColor.h"
 #include "albaGUILutHistogramEditor.h"
 #include "mmaVolumeMaterial.h"
@@ -91,7 +93,7 @@ albaGUILutHistogramSwatch::albaGUILutHistogramSwatch(wxWindow* parent, wxWindowI
 }
 
 albaGUILutHistogramSwatch::albaGUILutHistogramSwatch(albaGUI *parent, wxWindowID id, wxString name, vtkDataSet *dataSet, mmaVolumeMaterial *material, wxSize size, bool showText)
-:wxPanel(parent,id,wxDefaultPosition, size,  wxTAB_TRAVERSAL | wxSIMPLE_BORDER )
+:wxPanel(albaGUIWindow(parent),id,wxDefaultPosition, size,  wxTAB_TRAVERSAL | wxSIMPLE_BORDER )
 {
 
   m_ShowThreshold = false;
@@ -114,10 +116,10 @@ albaGUILutHistogramSwatch::albaGUILutHistogramSwatch(albaGUI *parent, wxWindowID
   if (showText)
   {
     wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
-    wxStaticText	*lab  = new wxStaticText(parent, id , name ,wxDefaultPosition, wxSize(LW,LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE );
+    wxStaticText	*lab  = new wxStaticText(albaGUIWindow(parent), id , name ,wxDefaultPosition, wxSize(LW,LH), wxALIGN_RIGHT | wxST_NO_AUTORESIZE );
     sizer->Add( lab,  0, wxRIGHT, LM);
     sizer->Add( this, 0, wxLEFT, HM);
-    parent->Add(sizer,0,wxEXPAND, M);
+    albaGUIAddSizer(parent, sizer, 0, wxEXPAND, M);
   }
   else
   {
@@ -125,7 +127,7 @@ albaGUILutHistogramSwatch::albaGUILutHistogramSwatch(albaGUI *parent, wxWindowID
 //     sizer->Add(foo_l, 0, wxLEFT, 0);
     wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
     sizer->Add( this, 1, wxEXPAND, HM);
-    parent->Add( sizer, 0, wxEXPAND, LM);
+    albaGUIAddSizer(parent, sizer, 0, wxEXPAND, LM);
   }  
 }
 

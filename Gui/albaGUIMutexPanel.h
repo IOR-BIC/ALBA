@@ -18,6 +18,7 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
+#include "albaIncludeWX.h"
 #include <wx/scrolwin.h>
 #include "albaGUINamedPanel.h"
 #include "albaGUIScrolledPanel.h"

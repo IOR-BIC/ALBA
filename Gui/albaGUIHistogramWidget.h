@@ -21,8 +21,9 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include "albaGUIPanel.h"
 #include "albaDecl.h"
+#include "albaObserver.h"
+#include "albaString.h"
 #include "albaEvent.h"
 
 #include "vtkALBAHistogram.h"
@@ -31,6 +32,7 @@
 // forward refs
 //----------------------------------------------------------------------------
 class albaRWI;
+class albaGUIPanel;
 class vtkDataArray;
 class albaGUI;
 class albaVME;
@@ -42,14 +44,11 @@ class albaInteractionTool;
 
 //----------------------------------------------------------------------------
 /** albaGUIHistogramWidget : widget that encapsulate render window into a gui*/
-class ALBA_EXPORT albaGUIHistogramWidget: public albaGUIPanel, public albaObserver
+class ALBA_EXPORT albaGUIHistogramWidget: public albaObserver
 {
 public:
-  /** Constructor */
-  albaGUIHistogramWidget(wxWindow* parent, wxWindowID id = -1, const wxPoint& pos = wxDefaultPosition, 
-           const wxSize& size = wxSize(400,300), long style = wxTAB_TRAVERSAL /*| wxSUNKEN_BORDER */, bool showThresholds = false);
-  /** Creates a widget of the given size. */
-  albaGUIHistogramWidget(wxWindow* parent, int id, int width, int height, bool showThresholds);
+  /** Creates a widget of the given size and adds it to the parent gui, where it takes the free height. */
+  albaGUIHistogramWidget(albaGUI *parent, int id, int width, int height, bool showThresholds = false);
   /** Destructor. */
   virtual ~albaGUIHistogramWidget();
 
@@ -120,6 +119,9 @@ public:
 
   /** CTRL+click on the histogram: send ID_BIN_PICKED to the listener */
   void OnCtrlClick(double pos[2]);
+
+  /** Redraw the widget */
+  void Refresh();
 protected:
 
 	/** Returns the component name */
@@ -141,7 +143,7 @@ protected:
   void ExportStats();
 
 	/** Return a proposed name for CSV file export */
-	wxString GetProposedCSVNane();
+	albaString GetProposedCSVNane();
 
 
   albaObserver   *m_Listener;
@@ -153,6 +155,7 @@ protected:
   int            m_Component;
 
   albaGUI        *m_Gui;
+  albaGUIPanel   *m_Panel; ///< panel of the render window and of the threshold slider
 
   albaGUIRangeSlider *m_Slider;
   albaGUILutSlider *m_SliderThresholds;
@@ -165,5 +168,7 @@ protected:
   vtkALBAHistogram  *m_Histogram;
 	vtkImageData  *m_HistogramData;
   albaInteractionTool *m_Tool; ///< tool getting the mouse moves and the CTRL+clicks of the render window
+
+  friend class albaGUIHistogramPanel;
 };
 #endif

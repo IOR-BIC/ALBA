@@ -94,7 +94,6 @@ void albaPipeVolumeDRR::Create(albaSceneNode *n)
 
   m_Selected = false;
 
-  //wxBusyCursor wait;
 
   // image pipeline
   m_Vme->GetOutput()->Update();

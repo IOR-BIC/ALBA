@@ -27,11 +27,8 @@
 //----------------------------------------------------------------------------
 // Forward References :
 //----------------------------------------------------------------------------
-class wxPaintEvent;
-class wxMouseEvent;
-class wxTimerEvent;
-class wxKeyEvent;
-class wxSizeEvent;
+class wxWindow;
+class albaRWIBaseWX;
 class vtkInteractorObserver;
 class vtkCamera;
 class albaView;
@@ -41,41 +38,24 @@ class vtkWindowToImageFilter;
 class vtkImageData;
 
 //----------------------------------------------------------------------------
-// Constant:
-//----------------------------------------------------------------------------
-#define ID_albaRWIBase_TIMER 1001
-
-//----------------------------------------------------------------------------
 // albaRWIBase :
 //----------------------------------------------------------------------------
-/** albaRWIBase is a vtkRenderWindowInteractor placed on a wxWindow 
+/** albaRWIBase is the vtkRenderWindowInteractor of a render window.
+The window that shows it on screen is created by albaRWI: the mouse and keyboard events of that window
+call the methods below. A render window interactor created with New() has no window: its mouse events
+can be sent by calling the same methods (e.g. in the tests).
 \par Attention:
-Normally there is no need to destroy any object
-derived from wxWindow, they will be automatically 
-destroyed as a result of closing the MainFrame.
-albaRWIBase behave differently, and you 
-must explicitly destroy them by calling "Delete()"
-BEFORE wxWindow destroy it (using "delete"). 
+Destroy it by calling "Delete()": its window, if any, is destroyed with it.
 */
-class ALBA_EXPORT albaRWIBase : public wxWindow, public vtkRenderWindowInteractor
+class ALBA_EXPORT albaRWIBase : public vtkRenderWindowInteractor
 {
-  DECLARE_DYNAMIC_CLASS(albaRWIBase)
-
-protected:
-  wxTimer m_Timer;
-
 public:
 
   vtkTypeMacro(albaRWIBase,vtkRenderWindowInteractor);
 
   albaRWIBase();
-  albaRWIBase(wxWindow *parent, wxWindowID id, const wxPoint &pos = wxDefaultPosition,
-	      const wxSize &size = wxDefaultSize, long style = wxWANTS_CHARS , const wxString &name = wxPanelNameStr);
   ~albaRWIBase();
   static albaRWIBase * New();
-
-	/** Notify mouse click on a view. */
-  void NotifyClick();
 
   /** Enable/disable the camera motion with the mouse in this render window (enabled by default).
     Each mouse event calls the method of the router of the mouse events registered in albaServiceLocator with this
@@ -96,6 +76,33 @@ public:
   /** 
   Enable/disable stereo movie frames generation.*/
   void EnableStereoMovie(bool enable = true);
+
+  //::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+  // mouse events
+  //::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+  /** Press or release a mouse button (ALBA_LEFT_BUTTON, ALBA_MIDDLE_BUTTON, ALBA_RIGHT_BUTTON) at x, y,
+  in pixels from the top left corner of the window. The event goes to the custom interactor style, if set,
+  otherwise to the router of the mouse events. The mouse is captured by the first button pressed and released with the last one. */
+  void MouseButtonDown(int button, int x, int y, bool ctrl = false, bool alt = false, bool shift = false);
+  void MouseButtonUp(int button, int x, int y, bool ctrl = false, bool alt = false, bool shift = false);
+  /** Move the mouse to x, y (see MouseButtonDown) */
+  void MouseMove(int x, int y, bool ctrl = false, bool alt = false, bool shift = false);
+  /** Turn the mouse wheel with the mouse at x, y (see MouseButtonDown) */
+  void MouseWheel(int x, int y, double rotation, bool ctrl = false, bool alt = false, bool shift = false);
+  /** The mouse capture was lost (alt-tab or a modal dialog during an interaction): the buttons still pressed are released */
+  void MouseCaptureLost();
+  /** Return true while the mouse is captured by a button pressed in this render window */
+  bool HasMouseCapture() {return m_MouseCaptured;}
+
+  //::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+  // window methods
+  //::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+  /** Give the keyboard focus to the window */
+  void SetFocus();
+  /** Repaint the window at once, if it is waiting to be repainted */
+  void Update();
 
   //::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
   // vtk render window interactor methods
@@ -129,7 +136,6 @@ public:
   Save an image of the render window. */
   void SaveImage(albaString filename = "");
 
-public:
   void SaveImageFromImageData(albaString &filename, vtkImageData *imageData);
 
   /**
@@ -143,47 +149,6 @@ public:
   int CreateTimer(int timertype);
   int DestroyTimer();
 
-  //::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-  // event handlers 
-  //::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-	
-	/** Method called whe the render window as to be repainted. */
-  void OnPaint(wxPaintEvent &event);
-	/**  */
-  void OnEraseBackground (wxEraseEvent& event);
-  /** The double click is sent as a left button down */
-  virtual void OnLeftMouseDoubleClick(wxMouseEvent &event);
-	/** Capture mouse and notify the mouse click. */
-  virtual void OnLeftMouseButtonDown(wxMouseEvent &event);
-  /** Release the mouse and send an event with mouse position. */
-  virtual void OnLeftMouseButtonUp(wxMouseEvent &event);
-	/** Capture mouse and notify the mouse click. */
-  virtual void OnMiddleMouseButtonDown(wxMouseEvent &event);
-	/** Release the mouse and send an event with mouse position. */
-  virtual void OnMiddleMouseButtonUp(wxMouseEvent &event);
-	/** Capture mouse and notify the mouse click. */
-  virtual void OnRightMouseButtonDown(wxMouseEvent &event);
-	/** Release the mouse and send an event with mouse position. */
-  virtual void OnRightMouseButtonUp(wxMouseEvent &event);
-	/** Send an event with mouse position. */
-	virtual void OnMouseMotion(wxMouseEvent &event);
-	/** Send an event with mouse wheel. */
-	virtual void OnMouseWheel(wxMouseEvent &event);
-	/** Send an event with timer information. */
-  virtual void OnTimer(wxTimerEvent &event);
-	/** Send an event with key code information. */
-  virtual void OnKeyDown(wxKeyEvent &event);
-	/** Send an event with key code information. */
-  virtual void OnKeyUp(wxKeyEvent &event);
-	/** Send an event with key code information. */
-  virtual void OnChar(wxKeyEvent &event);
-	/** Find the current camera and set UseHorizontalViewAngle depending on the win aspect ratio */
-  virtual void OnSize(wxSizeEvent &event);
-	/** Do nothing. */
-	virtual void OnIdle(wxIdleEvent& event);
-	/** Release the buttons still pressed (see ReleaseButtons). */
-	virtual void OnMouseCaptureLost(wxMouseCaptureLostEvent& WXUNUSED(evt));
-
   /** Redefined to set the m_CustomInteractorStyle flag. */
   void SetInteractorStyle(vtkInteractorObserver *o);
 
@@ -195,6 +160,30 @@ public:
   void GenerateStereoFrames();
 
 protected:
+  friend class albaRWIBaseWX;
+  friend ALBA_EXPORT wxWindow *albaGUIWindow(albaRWIBase *rwi);
+  friend ALBA_EXPORT albaRWIBase *albaGUINewRWIBase(wxWindow *parent);
+
+  /** Notify the window that the view was clicked */
+  void NotifyClick();
+  /** Render, after the initialization at the first paint */
+  void Paint();
+  /** Store the new size of the window */
+  void Resize(int width, int height);
+  /** The timer started by CreateTimer elapsed */
+  void TimerElapsed();
+  /** Keyboard events of the window, sent to the custom interactor style if set */
+  void KeyDown(int keyCode, bool ctrl, bool shift);
+  void KeyUp(int keyCode, bool ctrl, bool shift);
+  void Char(int keyCode, bool ctrl, bool shift);
+
+  /** Capture the mouse, if not captured yet */
+  void StartMouseCapture();
+  /** Release the mouse when no button is pressed */
+  void EndMouseCapture();
+
+  albaRWIBaseWX *m_Window; ///< the window showing the render window, NULL if none
+
   albaString m_StereoMovieDir;
   int       m_StereoMovieFrameCounter;
   bool      m_StereoMovieEnable;
@@ -217,7 +206,6 @@ protected:
   bool m_LeftDown;   ///< buttons pressed: released when the mouse capture is lost
   bool m_MiddleDown;
   bool m_RightDown;
-
-	DECLARE_EVENT_TABLE()
+  bool m_MouseCaptured; ///< true while a button pressed holds the mouse
 };
 #endif

@@ -14,8 +14,10 @@
 
 =========================================================================*/
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 
 #include "albaGUISlider.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUI.h"
 
 #include "albaGUIValidator.h"
@@ -31,7 +33,7 @@ albaGUISlider::albaGUISlider(albaGUI *gui, int widgetId)
 //----------------------------------------------------------------------------
 void albaGUISlider::SetRange(int min, int max)
 {
-	wxSlider *slider = (wxSlider *)wxWindow::FindWindowById(m_WidgetId, m_Gui);
+	wxSlider *slider = (wxSlider *)wxWindow::FindWindowById(m_WidgetId, albaGUIWindow(m_Gui));
 	slider->SetRange(min, max);
 
 	// the text beside the slider accepts the same range

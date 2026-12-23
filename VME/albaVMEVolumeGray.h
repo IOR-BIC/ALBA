@@ -36,15 +36,6 @@ class ALBA_EXPORT albaVMEVolumeGray : public albaVMEVolume
 public:
   albaTypeMacro(albaVMEVolumeGray,albaVMEVolume);
 
-  enum VOLUME_GRAY_WIDGET_ID
-  {
-    ID_VOLUME_TRANSFER_FUNCTION = Superclass::ID_LAST,
-    ID_LAST
-  };
-
-  /** Precess events coming from other objects */ 
-  virtual void OnEvent(albaEventBase *alba_event);
-
   /** return the right type of output */  
   albaVMEOutputVolume *GetVolumeOutput() {return (albaVMEOutputVolume *)GetOutput();}
 

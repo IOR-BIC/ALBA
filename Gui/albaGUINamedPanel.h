@@ -18,6 +18,7 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
+#include "albaIncludeWX.h"
 #include "albaGUILab.h"
 #include "albaGUIPanel.h"
 #include "albaDefines.h"

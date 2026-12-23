@@ -26,7 +26,6 @@
 #include "albaVMEVolumeGray.h"
 
 #include "albaGUI.h"
-#include "albaGUIDialogTransferFunction2D.h"
 
 #include "vtkImageData.h"
 #include "vtkRectilinearGrid.h"
@@ -76,32 +75,6 @@ albaGUI* albaVMEVolumeGray::CreateGui()
   m_Gui = albaVME::CreateGui(); // Called to show info about vmes' type and name
   m_Gui->SetListener(this);
   m_Gui->Divider();
-  //m_Gui->Button(ID_VOLUME_TRANSFER_FUNCTION, "transfer function", "", "Visualize Transfer function dialog.");
 
   return m_Gui;
-}
-//-------------------------------------------------------------------------
-void albaVMEVolumeGray::OnEvent(albaEventBase *alba_event)
-{
-  // events to be sent up or down in the tree are simply forwarded
-  albaEvent *e = albaEvent::SafeDownCast(alba_event);
-  if (e != NULL && e->GetSender() == m_Gui)
-  {
-    switch(e->GetId())
-    {
-      case ID_VOLUME_TRANSFER_FUNCTION:
-      {
-        albaGUIDialogTransferFunction2D *dlg = new albaGUIDialogTransferFunction2D();
-        dlg->ShowModal(this);
-        cppDEL(dlg);
-      }
-      break;
-      default:
-        Superclass::OnEvent(alba_event);
-    }
-  }
-  else
-  {
-    Superclass::OnEvent(alba_event);
-  }
 }

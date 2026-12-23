@@ -27,14 +27,12 @@ SET(vtkALBA_SRCS
   vtkALBAHistogram.cxx  									vtkALBAHistogram.h
   vtkALBAImplicitPolyData.cxx  							vtkALBAImplicitPolyData.h
   vtkALBALocalAxisCoordinate.cxx  						vtkALBALocalAxisCoordinate.h
-  vtkALBAImageMapToWidgetColors.cxx  					vtkALBAImageMapToWidgetColors.h
   vtkALBAPolyDataSingleSourceShortestPath.cxx  			vtkALBAPolyDataSingleSourceShortestPath.h
   vtkALBAProjectVolume.cxx  									vtkALBAProjectVolume.h
   vtkALBARayCast3DPicker.cxx  							vtkALBARayCast3DPicker.h
   vtkALBARulerActor2D.cxx  								vtkALBARulerActor2D.h
   vtkALBASimpleRulerActor2D.cxx  						vtkALBASimpleRulerActor2D.h
   vtkALBATextActorMeter.cxx  							vtkALBATextActorMeter.h
-  vtkALBATransferFunction2D.cxx  						vtkALBATransferFunction2D.h
   vtkALBAVolumeResample.h  								vtkALBAVolumeResample.cxx
   vtkALBAPolyDataToSinglePolyLine.cxx  					vtkALBAPolyDataToSinglePolyLine.h
   vtkALBATextOrientator.cxx  							vtkALBATextOrientator.h

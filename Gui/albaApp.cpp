@@ -15,9 +15,32 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
+#include "albaGUIWXDecl.h"
 #include "albaApp.h"
+#include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include <wx/app.h>
+
+/** Convert a key code of wxWidgets: the characters are unchanged, the other keys are ALBA_KEY_CODES */
+static int albaKeyCode(int wxKeyCode)
+{
+	switch (wxKeyCode)
+	{
+		case WXK_SHIFT:    return ALBA_KEY_SHIFT;
+		case WXK_CONTROL:  return ALBA_KEY_CTRL;
+		case WXK_ALT:      return ALBA_KEY_ALT;
+		case WXK_PAGEUP:   return ALBA_KEY_PAGEUP;
+		case WXK_PAGEDOWN: return ALBA_KEY_PAGEDOWN;
+		case WXK_HOME:     return ALBA_KEY_HOME;
+		case WXK_END:      return ALBA_KEY_END;
+		case WXK_LEFT:     return ALBA_KEY_LEFT;
+		case WXK_UP:       return ALBA_KEY_UP;
+		case WXK_RIGHT:    return ALBA_KEY_RIGHT;
+		case WXK_DOWN:     return ALBA_KEY_DOWN;
+		default:           return wxKeyCode < WXK_START ? wxKeyCode : ALBA_KEY_UNKNOWN;
+	}
+}
 
 /** Application object of wxWidgets: it forwards its calls to the albaApp */
 class albaWXApp : public wxApp
@@ -44,7 +67,7 @@ public:
 	int FilterEvent(wxEvent& event) override
 	{
 		wxEventType type = event.GetEventType();
-		if ((type == wxEVT_KEY_DOWN || type == wxEVT_KEY_UP) && m_AlbaApp->OnKey(((wxKeyEvent &)event).GetKeyCode(), type == wxEVT_KEY_DOWN))
+		if ((type == wxEVT_KEY_DOWN || type == wxEVT_KEY_UP) && m_AlbaApp->OnKey(albaKeyCode(((wxKeyEvent &)event).GetKeyCode()), type == wxEVT_KEY_DOWN))
 			return Event_Processed;
 		return Event_Skip;
 	}

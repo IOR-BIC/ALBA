@@ -159,9 +159,6 @@ protected:
 
 	bool m_HasConfiguration;
 
-	albaGUIRollOut *m_BackPropRollOut;
-	albaGUIRollOut *m_GuiRollOutDensityOneInterval;
-	albaGUIRollOut *m_GuiRollOutDensityThreeIntervals;
 
 	albaGUI *m_BackPropGui;
 	albaGUI *m_GuiASDensityOneInterval;

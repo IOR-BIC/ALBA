@@ -31,7 +31,7 @@
 class albaGUIDialogWarnAndSkipOthers : public albaGUIDialog
 {
 public:
-	albaGUIDialogWarnAndSkipOthers(const wxString title, const wxString message, int *remember);
+	albaGUIDialogWarnAndSkipOthers(const albaString title, const albaString message, int *remember);
 	virtual ~albaGUIDialogWarnAndSkipOthers();
  
 protected:

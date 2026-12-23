@@ -47,7 +47,6 @@ class albaMatrix;
 class albaAttachCamera;
 class albaGUI;
 class albaGUILutSlider;
-class albaGUILutSwatch;
 class albaGizmoCrossRotateTranslate;
 
 

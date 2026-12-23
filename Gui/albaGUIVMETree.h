@@ -18,6 +18,7 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
+#include "albaIncludeWX.h"
 #include "albaGUITree.h"
 #include "albaPics.h"
 #include <wx/imaglist.h>
@@ -96,6 +97,15 @@ public:
 	/** Expand the VME on the Tree  */
 	virtual void ExpandVME(albaVME *vme);
 protected:
+	/** Expand vme and all its sub-tree */
+	void ExpandSubTree(albaVME *vme);
+
+	/** Collapse vme and all its sub-tree (the root stays expanded) */
+	void CollapseSubTree(albaVME *vme);
+
+	/** Execute an albaAbsSideBar::TREE_MENU_COMMANDS item chosen in the contextual menu of vme */
+	void ExecuteMenuCommand(int command, albaVME *vme);
+
   /** Update the vme nodes icon. */
   void VmeUpdateIcon(albaVME *vme);
 

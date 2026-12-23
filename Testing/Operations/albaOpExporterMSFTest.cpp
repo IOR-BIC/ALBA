@@ -33,6 +33,7 @@
 #include "albaVMEStorage.h"
 #include "albaVMEFactory.h"
 #include "albaVMEGroup.h"
+#include "vtkObject.h"
 
 
 
@@ -94,14 +95,14 @@ void albaOpExporterMSFTest::TestExportMSF1()
   storageExport->GetRoot()->Initialize();
 
   //To restore it is necessary use "\\" instead "/"
-  wxString msfFileNameIn = ALBA_DATA_ROOT;
+  albaString msfFileNameIn = ALBA_DATA_ROOT;
 	msfFileNameIn << "/Test_ExporterMSF/MSF_TEST/MSF_TEST.msf";
 
-  wxString msfFileNameOut = GET_TEST_DATA_DIR();
+  albaString msfFileNameOut = GET_TEST_DATA_DIR();
 	msfFileNameOut << "/MSF_TEST_OUT.msf";
 
   //Restore the input MSF
-  storageExport->SetURL(msfFileNameIn.ToAscii());
+  storageExport->SetURL(msfFileNameIn);
   CPPUNIT_ASSERT ( storageExport->Restore() == ALBA_OK );
 
   albaOpExporterMSF *op = new albaOpExporterMSF();
@@ -110,7 +111,7 @@ void albaOpExporterMSFTest::TestExportMSF1()
   CPPUNIT_ASSERT ( op->Accept(storageExport->GetRoot()->GetFirstChild()) );
   op->TestModeOn();
   op->SetInput(storageExport->GetRoot()->GetFirstChild());
-  op->SetFileName(msfFileNameOut.ToAscii());
+  op->SetFileName(msfFileNameOut);
   CPPUNIT_ASSERT ( op->ExportMSF() == ALBA_OK );
 
   albaVMEStorage *storageImport;
@@ -124,7 +125,7 @@ void albaOpExporterMSFTest::TestExportMSF1()
   msfFileNameOut = GET_TEST_DATA_DIR();
 	msfFileNameOut << "/MSF_TEST_OUT/MSF_TEST_OUT.msf";
 
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   //Check of the vme type inside the tree
@@ -168,14 +169,14 @@ void albaOpExporterMSFTest::TestExportMSF2()
   storageExport->GetRoot()->Initialize();
 
   //To restore it is necessary use "\\" instead "/"
-  wxString msfFileNameIn = ALBA_DATA_ROOT;
+  albaString msfFileNameIn = ALBA_DATA_ROOT;
   msfFileNameIn<<"/Test_ExporterMSF/MSF_TEST/MSF_TEST.msf";
 
-  wxString msfFileNameOut = GET_TEST_DATA_DIR();;
+  albaString msfFileNameOut = GET_TEST_DATA_DIR();;
 	msfFileNameOut << "/MSF_TEST_OUT.msf";
 
   //Restore the input MSF
-  storageExport->SetURL(msfFileNameIn.ToAscii());
+  storageExport->SetURL(msfFileNameIn);
   CPPUNIT_ASSERT ( storageExport->Restore() == ALBA_OK );
 
   albaOpExporterMSF *op = new albaOpExporterMSF();
@@ -184,7 +185,7 @@ void albaOpExporterMSFTest::TestExportMSF2()
   CPPUNIT_ASSERT ( op->Accept(storageExport->GetRoot()->GetFirstChild()->GetChild(1)) );
   op->TestModeOn();
   op->SetInput(storageExport->GetRoot()->GetFirstChild()->GetChild(1));
-  op->SetFileName(msfFileNameOut.ToAscii());
+  op->SetFileName(msfFileNameOut);
   CPPUNIT_ASSERT ( op->ExportMSF() == ALBA_OK );
 
   albaVMEStorage *storageImport;
@@ -198,7 +199,7 @@ void albaOpExporterMSFTest::TestExportMSF2()
   msfFileNameOut = GET_TEST_DATA_DIR();
   msfFileNameOut<<"/MSF_TEST_OUT/MSF_TEST_OUT.msf";
 
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   //Check of the vme type inside the tree

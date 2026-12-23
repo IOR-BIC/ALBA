@@ -30,7 +30,6 @@ class albaSceneGraph;
 class albaGUI;
 class albaRWIBase;
 class albaGUILutSlider;
-class albaGUILutSwatch;
 class albaGUIFloatSlider;
 class albaVMEImage;
 class vtkLookupTable;

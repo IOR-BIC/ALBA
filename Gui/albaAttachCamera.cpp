@@ -37,14 +37,13 @@
 #include "vtkCamera.h"
 
 //----------------------------------------------------------------------------
-albaAttachCamera::albaAttachCamera(wxWindow* parent, albaRWI *rwi, albaObserver *Listener)
+albaAttachCamera::albaAttachCamera(albaGUI *parent, albaRWI *rwi, albaObserver *Listener)
 {
   m_Gui = NULL;
 
   m_RenderWindow = rwi;
 	
 	m_Listener		= Listener;
-	m_ParentPanel = parent;
 
   m_EnableAttachCamera = 0;
   

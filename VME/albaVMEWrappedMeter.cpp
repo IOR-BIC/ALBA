@@ -1728,11 +1728,6 @@ void albaVMEWrappedMeter::OnEvent(albaEventBase *alba_event)
 				break;
 			case ID_ADD_POINT:
 			{
-				/*if(m_ListBox->GetCount()!=0)
-				{
-				wxMessageBox("Current max point number is one!");
-				return;
-				}*/
 				albaVME *n = GetLogicManager()->ChooseVME("Choose a vme", &albaVMEWrappedMeter::VMEAccept);
 
 				if (n == NULL) return;

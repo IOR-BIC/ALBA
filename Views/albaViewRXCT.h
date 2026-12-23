@@ -30,7 +30,6 @@ class albaViewRX;
 class albaVMEVolume;
 class vtkLookupTable;
 class albaGizmoSlice;
-class albaGUILutSwatch;
 class albaGUILutSlider;
 
 //----------------------------------------------------------------------------
@@ -200,7 +199,6 @@ protected:
   //vtkLookupTable  *m_vtkLUT[3];
   vtkLookupTable *m_VtkLUT; 
 
-  albaGUILutSwatch *m_LutWidget;
 
   // Added by Losi 11.25.2009
   int m_TrilinearInterpolationOn;

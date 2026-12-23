@@ -216,7 +216,6 @@ albaPipeWrappedMeter::~albaPipeWrappedMeter()
   vtkDEL(m_SelectionProperty);
   vtkDEL(m_SelectionActor);
   cppDEL(m_MaterialButton);
-	//@@@ if(m_use_axes) wxDEL(m_axes);
 }
 //----------------------------------------------------------------------------
 albaGUI *albaPipeWrappedMeter::CreateGui()

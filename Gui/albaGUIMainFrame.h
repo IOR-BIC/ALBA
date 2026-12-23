@@ -18,9 +18,8 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/laywin.h>
 #include <vector>
-#include "albaGUIDockManager.h"
+#include "albaDefines.h"
 #include "albaServiceClient.h"
 #include "albaString.h"
 
@@ -34,25 +33,39 @@ class albaGUIViewArea;
 class albaGUIFileHistory;
 class albaGUITimeBar;
 class albaWXLog;
+class albaGUIDockManager;
+class albaGUIMainFrameWX;
+class wxFrame;
+class wxMenu;
+class wxMenuItem;
+class wxToolBar;
 /**
   Class Name: albaGUIMainFrame.
   Represents the main frame of a ALBA Application. On this frame  they'll be plugged  toolbars,  panels, progress bar etc...
   The views are shown in the view area (albaGUIViewArea), the center pane of the docking manager.
   Closing this frame is equal to close the application.
+  The frame is created on the heap and it is deleted with its window: call Destroy() to close it.
 */
-class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
+class ALBA_EXPORT albaGUIMainFrame: public albaServiceClient
 {
  public:
   /** constructor. */
   albaGUIMainFrame(const char *title, int width = 800, int height = 600);
-  /** destructor. */
- ~albaGUIMainFrame(); 
-  
+
   /** Set the listener object, i.e. the object receiving events sent by this object */
   void SetListener(albaObserver *Listener) {m_Listener = Listener;};
 
-  /** Retrieve the Docking Manager */
-  albaGUIDockManager& GetDockManager()  {return m_DockManager;};
+  /** Show or hide the frame */
+  void Show(bool show = true);
+
+  /** Maximize the frame on the screen */
+  void Maximize();
+
+  /** Close the window and delete the frame: it is done when the pending events are processed */
+  void Destroy();
+
+  /** Set the title of the frame */
+  void SetTitle(const char *title);
 
   /** Retrieve the area that shows the views */
   albaGUIViewArea *GetViewArea() {return m_ViewArea;};
@@ -60,22 +73,14 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
   /** must be called @ shutdown*/
   void OnQuit();
 
-  /** add a new Dockable Pane containing the given Window.
-     pane_info specify the Pane settings */
-  void AddDockPane(wxWindow *window, wxPaneInfo& pane_info, const wxString &menu = _("&Window"), const wxString &subMenu = wxEmptyString);
-  
   /** remove a Dockable Pane  - the contained window is not destroyed */
-  void RemoveDockPane(wxString pane_name);
+  void RemoveDockPane(const char *paneName);
 
   /** Show/Hide a Dockable Pane -- the Pane is specified by name */
-  void ShowDockPane(wxString pane_name, bool show = true);
-  /** Show/Hide a Dockable Pane -- the Pane is specified by content */
-  void ShowDockPane(wxWindow *window, bool show = true);
+  void ShowDockPane(const char *paneName, bool show = true);
 
-  /** tell if a given Dockable Pane is shown -- the Paneis specified by name */
-  bool DockPaneIsShown(wxString pane_name);
-  /** tell if a given Dockable Pane is shown -- the Pane is specified by content */
-  bool DockPaneIsShown(wxWindow *window);
+  /** tell if a given Dockable Pane is shown -- the Pane is specified by name */
+  bool DockPaneIsShown(const char *paneName);
 
 	/** Show the 'Busy' text on the status bar. */
   void Busy();
@@ -160,8 +165,8 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
   /** Stop sending the log messages to the log of the frame and delete it */
   void DeleteLog();
 
-  /** Dock the time bar at the bottom of the frame */
-  void AddTimeBar(albaGUITimeBar *timeBar);
+  /** Create the time bar and dock it at the bottom of the frame */
+  albaGUITimeBar *CreateTimeBar(int id);
 
   /** Dock an empty toolbar at the top of the frame, separating the wizard progress from the toolbar */
   void AddWizardSeparator();
@@ -175,76 +180,32 @@ class ALBA_EXPORT albaGUIMainFrame: public wxFrame, public albaServiceClient
 	/** End rendering progress. */
   void RenderEnd();
 
-//:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-#ifdef ALBA_USE_VTK
-//:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-
-  /** Redraw the frame. */
-  void OnSize(wxSizeEvent& event);
-
-//:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-#endif  //ALBA_USE_VTK
-//:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 protected:
- 
-	/** Send the men event. */
-  void OnMenu(wxCommandEvent& e);
+  friend class albaGUIMainFrameWX;
+  friend ALBA_EXPORT wxFrame *albaGUIWindow(albaGUIMainFrame *frame);
+  friend ALBA_EXPORT albaGUIDockManager *albaGUIGetDockManager(albaGUIMainFrame *frame);
 
-	/** Send the 'Operations' men event. */
-  void OnMenuOp(wxCommandEvent& e);
-
-	/** Send the 'Views' men event. */
-  void OnMenuView(wxCommandEvent& e);
-
-	/** Send the MENU_FILE_QUIT event. */
-  void OnCloseWindow(wxCloseEvent& event);
-
-	/** Redraw sash panels. */
-  void OnSashDrag(wxSashEvent& event);
-
-	/** Call LayoutWindow method. */
-  void OnLayout(wxCommandEvent& event);
-
-  /** Update the memory status on the status bas , with information that needs to walk the heap (bad performances)*/
-  void FreeMemorySizeOnIdle(wxIdleEvent& event);
-
-  /** Send an event to open the msf or zip file. */
-  void OnDropFile(wxDropFilesEvent &event);
-
-  /** Redraw widgets on interface. */
-  void LayoutWindow();
+  /** Called by the window when it is destroyed */
+  ~albaGUIMainFrame();
 
   /** Create the status bar on main application frame. */
   void CreateStatusbar();
-  
-  /** Send the 'Wizard' men event. */
-  void OnMenuWizard(wxCommandEvent& e);
+
   /** Return the menu at the given path, creating the missing submenus if create is true; NULL if not found */
   wxMenu *FindMenu(const char *path, bool create);
 
-
+  albaGUIMainFrameWX *m_Window;
   albaObserver *m_Listener;
 
   // added members to handle the progress bar
-  bool         *m_Busy;
-  wxPanel      *m_BusyPanel;
-  wxStaticText *m_BusyLabel;
-  wxGauge      *m_Gauge;
   std::vector<int>    m_PBCalls;
   int  m_ID_PBCall;
 
-  int  m_MemoryLimitAlert; ///< Used to alert the user when memory decrease under this limit value.
-  bool m_UserAlerted;
-
-  // AUI Layout Manager -  //SIL. 23-may-2006 : 
-  albaGUIDockManager    m_DockManager;
+  albaGUIDockManager   *m_DockManager;
   albaWXLog            *m_Logger;
 
   albaGUIViewArea *m_ViewArea;
   wxToolBar  *m_ToolBar;
   wxMenuItem *m_ViewListSeparator; ///< separator before the list of the open views in the Window menu
-
-  /** Event Table Declaration*/
-  DECLARE_EVENT_TABLE()
 };
 #endif

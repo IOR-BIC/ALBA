@@ -19,8 +19,6 @@
 
 #include "albaTest.h"
 
-#include <wx/config.h>
-#include <wx/fileconf.h>
 
 class albaOpManager;
 

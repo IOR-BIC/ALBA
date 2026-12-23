@@ -97,7 +97,7 @@ bool AlbaMaster::OnInit()
 	//m_Logic->PlugMenu(false);
 	//m_Logic->PlugToolbar(false);
 	//m_Logic->PlugLogbar(false);
-	//m_Logic->PlugSidebar(true, albaSideBar::SINGLE_NOTEBOOK);
+	//m_Logic->PlugSidebar(true, albaSideBar::SIDEBAR_SINGLE_NOTEBOOK);
 	//m_Logic->PlugOpManager(false);
 	//m_Logic->PlugViewManager(false);
 	//m_Logic->PlugVMEManager(false);  // the VmeManager at the moment cause 4 leaks of 200+32+24+56 bytes  //SIL. 20-4-2005:

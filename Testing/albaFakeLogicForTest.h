@@ -105,9 +105,9 @@ public:
 
 	virtual void OpRunTerminated(bool runOk) override {}
 
-	virtual void OpShowGui(albaGUIPanel *panel) override {}
+	virtual void OpShowGui(albaGUIHolder *holder) override {}
 
-	virtual void ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu) override {}
+	virtual int ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu, bool nodeExpanded, bool autoSort) override { return 0; }
 
 	/** Store a FKL_SHOW_VIEW_CONTEXTUAL_MENU call (see GetViewContextualMenuWithVME) */
 	virtual void ShowViewContextualMenu(bool vmeMenu) override { AddCall(FKL_SHOW_VIEW_CONTEXTUAL_MENU, NULL); m_ViewContextualMenuWithVME = vmeMenu; }

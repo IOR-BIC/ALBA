@@ -30,7 +30,6 @@
 class albaViewRX;
 class albaVMEVolume;
 class vtkLookupTable;
-class albaGUILutSwatch;
 class albaGUILutSlider;
 
 //----------------------------------------------------------------------------
@@ -102,6 +101,5 @@ protected:
   albaGUI  *m_GuiViews[2];
   albaGUILutSlider *m_LutSliders[2];
   vtkLookupTable  *m_VtkLUT[2];  
-  albaGUILutSwatch    *m_LutWidget;
 };
 #endif

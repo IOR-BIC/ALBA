@@ -19,8 +19,6 @@
 
 #include "albaTest.h"
 
-#include <wx/config.h>
-#include <wx/fileconf.h>
 
 class albaVMEManager;
 class albaVMEManagerTestLogic;
@@ -86,7 +84,6 @@ private:
   albaVMEManager *m_Manager;
   albaVMEManagerTestLogic *m_Logic;
   albaAbsLogicManager *m_OldLogic;
-  wxFileConfig *m_Config;
 };
 
 #endif

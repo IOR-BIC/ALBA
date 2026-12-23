@@ -17,7 +17,7 @@ SET(PROJECT_SRCS
 	albaAbsOpManager.h
 )
 
-SET(PROJECT_LIBS ${wxWidgets_LIBRARIES})
+SET(PROJECT_LIBS)
 
 
 # Create the library.

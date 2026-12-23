@@ -303,7 +303,7 @@ void albaTool2DMeasureDistance::UpdateLineTickActor(double * point1, double * po
 	double tick2Point1[3]{ point2[X] - pDiff[X], point2[Y] - pDiff[Y],  point2[Z] - pDiff[Z] };
 	double tick2Point2[3]{ point2[X] + pDiff[X], point2[Y] + pDiff[Y],  point2[Z] + pDiff[Z] };
 
-	double angle = (M_PI / 2) - GetAngle(tick1Point1, point2, point1);
+	double angle = (vtkMath::Pi() / 2) - GetAngle(tick1Point1, point2, point1);
 
 	RotatePoint(tick1Point1, point1, angle);
 	RotatePoint(tick1Point2, point1, angle);

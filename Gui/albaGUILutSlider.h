@@ -21,36 +21,33 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaObserver.h"
+#include "albaString.h"
+#include "albaColor.h"
 
 //----------------------------------------------------------------------------
 // forward reference :
 //----------------------------------------------------------------------------
-class albaGUILutButt;
-class albaEvent;
-class albaObserver;
+class albaGUI;
+class albaGUILutSliderWX;
+class wxWindow;
 
 //----------------------------------------------------------------------------
 // albaGUILutSlider :
 /**
-albaGUILutSlider is a Label that notify user-click using the normal wxEvents.
-It is used on the title bar of albaGUINamedPanel to popup a menu.
+albaGUILutSlider is a double slider: two cursors select a sub range (e.g. the windowing of a lookup table)
+inside a range. Moving the cursors sends ID_RANGE_MODIFIED to the listener, with ID_MOUSE_MOVE or ID_MOUSE_RELEASE as argument;
+right click on a cursor edits the range, double click edits the sub range.
+Its interface exposes no wx type: the wx panel is private, it is destroyed with its parent window and deletes this object.
 */
-//----------------------------------------------------------------------------
-class ALBA_EXPORT albaGUILutSlider : public wxPanel
+class ALBA_EXPORT albaGUILutSlider
 {
 public:
-  albaGUILutSlider(
-        wxWindow *parent, 
-        wxWindowID id,
-        const wxPoint& pos = wxDefaultPosition,
-        const wxSize& size = wxDefaultSize,
-        long style = wxBORDER_SIMPLE | wxCLIP_CHILDREN,
-        const char* middleButtonTitle = "windowing"
-        );
-  /** Creates a slider of the given size, with or without border. */
-  albaGUILutSlider(wxWindow *parent, int id, int width, int height, bool border, const char* middleButtonTitle = "windowing");
- ~albaGUILutSlider();
- 
+  /** Creates a slider of the given size on a gui, with or without border; add it to the gui with albaGUI::Add. */
+  albaGUILutSlider(albaGUI *parent, int id, int width, int height, bool border, const char* middleButtonTitle = "windowing");
+
+  /** Destroy the slider */
+  virtual ~albaGUILutSlider();
+
  enum ID_ARG_MOUSE_MOVE
  {
    ID_MOUSE_RELEASE = 0,
@@ -65,7 +62,7 @@ public:
    MIDDLE_BUTTON,
  };
 
-  void SetListener(albaObserver *listener)   {m_Listener=listener;}; 
+  void SetListener(albaObserver *listener);
 
   /** Set the range of the double slider. */
 	void SetRange(double  rmin, double  rmax);
@@ -74,10 +71,10 @@ public:
 	void SetRange(double *range) { SetRange(range[0], range[1]); };
 
 	/** Get the range of the double slider. */
-	void GetRange(double *rmin, double *rmax) { *rmin = m_MinValue; *rmax = m_MaxValue; };
+	void GetRange(double *rmin, double *rmax);
 
 	/** Get the range of the double slider. */
-	void GetRange(double *range) { range[0] = m_MinValue; range[1] = m_MaxValue; };
+	void GetRange(double *range) { GetRange(&range[0], &range[1]); };
 
   /** Set the values of the slider's cursors. */
   void SetSubRange(double  low, double  hi ); 
@@ -86,38 +83,26 @@ public:
 	void SetSubRange(const double *range) { SetSubRange(range[0], range[1]); };
 
 	/** Get the values of the slider's cursors. */
-	void GetSubRange(double *low, double *hi) { *low = m_LowValue; *hi = m_HighValue; };
+	void GetSubRange(double *low, double *hi);
 
 	/** Get the values of the slider's cursors. */
-	void GetSubRange(double *range) { range[0] = m_LowValue; range[1] = m_HighValue; };
+	void GetSubRange(double *range) { GetSubRange(&range[0], &range[1]); };
 
-  /** Set the position of the slider's cursors and send the event foe range modified. */
-  void MoveButton(int id, int pos);
+  /** Set the label text: 0 the left label, 1 the middle button, 2 the right label. */
+	void SetText(long i, albaString text);
 
-  /** Set the position of the slider's cursors and send the event foe range modified. */
-  void ReleaseButton();
+  /** Set the label background colour: 0 the left label, 1 the middle button, 2 the right label. */
+	void SetColour(long i, albaColor colour);
 
-  /** Show an entry to insert a Range numerical values from keyboard. */
-	void ShowRangeEntry(int id);
-
-	/** Show an entry to insert a Sub Range numerical values from keyboard. */
-	void ShowSubRangeEntry(int id);
-
-  /** Set the label text. */
-	void SetText(long i, wxString text);
-
-  /** Set the label background colour. */
-	void SetColour(long i, wxColour colour);
-
-  /** Set the label background colour. */
-  void SetFloatingPointTextOn(){m_FloatingPointText = true;};
-  void SetFloatingPointTextOff(){m_FloatingPointText = false;};
+  /** Turn On/Off the decimals in the labels of the cursors, default: off */
+  void SetFloatingPointTextOn();
+  void SetFloatingPointTextOff();
 
   /** Turn On the fixed text for labels */
-  void SetFixedTextOn(){m_FixedText = true;};
+  void SetFixedTextOn();
 
   /** Turn Off the fixed text for labels */
-  void SetFixedTextOff(){m_FixedText = false;};
+  void SetFixedTextOff();
 
   /** Set the fixed text for min button.*/
   void SetFixedTextMinButton(const char* label);
@@ -134,31 +119,24 @@ public:
   /** Enable/Disable min button */
   void EnableMinButton(bool enable);
 
-protected:  
-  /** Update slider's cursors. */
-  void OnSize(wxSizeEvent &event);
- 
-	/** Update slider's cursors position. */
-  void UpdateButtons();
+  /** Enable/Disable the slider */
+  void Enable(bool enable);
 
-  albaGUILutButt* m_MinButton;
-  albaGUILutButt* m_MiddleButton;
-  albaGUILutButt* m_MaxButton;
-	wxTextCtrl *m_MinEntry;
-	wxTextCtrl *m_MaxEntry;
+  /** Set the size of the slider */
+  void SetSize(int width, int height);
 
-	wxStaticText *m_MinLabel;
-	wxStaticText *m_MaxLabel;
-  
-	double m_MinValue;
-  double m_MaxValue;
-  double m_LowValue;
-  double m_HighValue;
+  /** Repaint the slider at once */
+  void Update();
 
-  bool m_FloatingPointText; ///< flag used for visualization of decimal in the title of button, default : false
-  bool m_FixedText; ///< flag used for visualization of fixed text, default: false
+protected:
+  friend class albaGUILutSliderWX;
+  friend class albaGUIHistogramWidget;
+  friend ALBA_EXPORT wxWindow *albaGUIWindow(albaGUILutSlider *slider);
 
-  albaObserver  *m_Listener;     
-DECLARE_EVENT_TABLE()
+  /** Creates a slider of the given size on a window of albaGui */
+  albaGUILutSlider(wxWindow *parent, int id, int width, int height, bool border, const char* middleButtonTitle);
+
+
+  albaGUILutSliderWX *m_Widget;
 };
-#endif    // __albaGUILutSlider_H__
+#endif

@@ -17,6 +17,7 @@
 #ifndef __albaGUILutSwatch_H__
 #define __albaGUILutSwatch_H__
 
+#include "albaIncludeWX.h"
 #include "albaEvent.h"
 #include "albaDecl.h"
 #include "albaGUILutSwatch.h"

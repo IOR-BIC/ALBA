@@ -71,7 +71,7 @@ void albaVMEStorageTest2::BeforeTest()
   m_Storage1Root = 0;
 
   // create folder for test file
-  wxMkdir(storage1Dir);
+  albaCreateDir(storage1Dir);
 
   albaString storageURL;
   storageURL.Append(storage1Dir);
@@ -331,7 +331,7 @@ void albaVMEStorageTest2::TestStoreRestoreTagArray()
   const char *emptyVMEStorageMSF = "emptyVMEStorage.msf";
 
   // create folder for test file
-  wxMkdir(emptyVMEStorageDir);
+  albaCreateDir(emptyVMEStorageDir);
 
   albaString storageURL;
   storageURL.Append(emptyVMEStorageDir);

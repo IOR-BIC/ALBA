@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -28,6 +29,7 @@
 #include "albaMatrix.h"
 #include "albaVME.h"
 #include "albaGUI.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIViewWin.h"
 #include "albaGUIViewPage.h"
 #include "albaGUIViewArea.h"
@@ -54,7 +56,6 @@ albaView::albaView(const albaString &label)
 	m_Win						= NULL;
   m_Frame					= NULL;
 	m_Next					= NULL;
-  m_Guih					= NULL;
 	m_Gui					 	= NULL;
 	m_Plugged				= false;
   m_Id            = 0;
@@ -145,7 +146,7 @@ void albaView::ActivatePage()
 {
   albaGUIViewPage *page = dynamic_cast<albaGUIViewPage *>(m_Frame);
   if (page)
-    page->GetViewArea()->ActivateView(page);
+    page->GetViewArea()->ActivateView(this);
 }
 //----------------------------------------------------------------------------
 void albaView::CloseFrame()
@@ -262,4 +263,14 @@ char ** albaView::GetIcon()
 {
 #include "pic/VIEW.xpm"
 		return VIEW_xpm;
+}
+//----------------------------------------------------------------------------
+void albaView::PlaceGuiOnWindow(albaGUI *gui)
+{
+	albaGUIReparent(gui, m_Win);
+}
+//----------------------------------------------------------------------------
+void albaView::SetWindow(albaRWIBase *rwi)
+{
+	m_Win = albaGUIWindow(rwi);
 }

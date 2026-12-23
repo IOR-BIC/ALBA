@@ -52,7 +52,6 @@
 #include <xercesc/sax/ErrorHandler.hpp>
 #include "albaXMLString.h"
 #include "albaEvent.h"
-#include "albaPics.h"
 
 //-------------------------------------------------------------------------
 albaCxxTypeMacro(albaVMEMesh)
@@ -91,8 +90,6 @@ albaGUI * albaVMEMesh::CreateGui()
 		m_GuiBonematConfig = new albaGUI(this);
 		//////////////////////////////////////////////////////////////////////////
 		// Save Config
- 		//wxBitmap bitmap = albaPictureFactory::GetPictureFactory()->GetBmp("FILE_SAVE");
-		//m_GuiBonematConfig->ImageButton(ID_SAVE, "Save Configuration", bitmap, "Save Configuration");
 		m_GuiBonematConfig->Button(ID_SAVE, "Save Configuration");
 		m_GuiBonematConfig->Divider(2);
 
@@ -223,8 +220,8 @@ albaGUI * albaVMEMesh::CreateGui()
 		//////////////////////////////////////////////////////////////////////////
 
 		m_GuiBonematConfig->Enable(ID_DISABLED, false);
-		m_GuiRollOutBonematConfig = m_Gui->RollOut(ID_BONEMAT_CONFIG_ROLLOUT, "Bonemat config parameters", m_GuiBonematConfig);
-		m_GuiRollOutBonematConfig->RollOut(false);
+		m_Gui->RollOut(ID_BONEMAT_CONFIG_ROLLOUT, "Bonemat config parameters", m_GuiBonematConfig);
+		m_Gui->RollOutOpenClose(ID_BONEMAT_CONFIG_ROLLOUT, false);
 	}
 
 	m_Gui->FitGui();

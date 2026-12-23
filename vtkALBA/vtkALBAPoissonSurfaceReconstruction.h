@@ -21,6 +21,8 @@
 // Include:
 //----------------------------------------------------------------------------
 #include "albaConfigure.h"
+#include "albaIncludeWIN32.h"
+#include <float.h>
 #include "vtkPolyData.h"
 #include "vtkCellArray.h"
 #include "vtkPointData.h"

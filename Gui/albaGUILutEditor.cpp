@@ -16,7 +16,9 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 #include "albaGUIDecl.h"
+#include "albaGUIWXDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -149,7 +151,7 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
   wxTextCtrl   *text2;
   albaGUIButton    *butt;
   
-  lab = new wxStaticText(this, -1, _("Presets LUT"), dp, wxSize(LW,LH), wxALIGN_RIGHT );
+  lab = new wxStaticText(this, -1, "Presets LUT", dp, wxSize(LW,LH), wxALIGN_RIGHT );
 	m_PresetCombo = new wxComboBox(this, ID_PRESET, "", dp, wxSize(DW,-1),  presetsLutNames, wxCB_READONLY);
   sz = new wxBoxSizer(wxHORIZONTAL);
   sz->Add( lab,  1, wxRIGHT, LM);
@@ -158,7 +160,7 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
 	
 	sizer->Add(sz,0,wxALL, M); 
 
-	lab = new wxStaticText (this, -1, _("Number of entries [1..256]"), dp, wxSize(LW,LH), wxALIGN_RIGHT );
+	lab = new wxStaticText (this, -1, "Number of entries [1..256]", dp, wxSize(LW,LH), wxALIGN_RIGHT );
 	text = new wxTextCtrl  (this, -1, ""   ,        dp, wxSize(DW,LH), wxNO_BORDER  );
 	text->SetValidator( albaGUIValidator(this,ID_NUMENTRY,text,&m_NumEntry,1,256) );
 	sz = new wxBoxSizer(wxHORIZONTAL);
@@ -167,7 +169,7 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
 	sizer->Add(sz,0,wxALL, M);
 
   albaGUIButton  *buttonSetUserLUT;
-  buttonSetUserLUT = new albaGUIButton(this, ID_ADD_TO_ULIB, _("Set"),dp, wxSize(LW,BH) );
+  buttonSetUserLUT = new albaGUIButton(this, ID_ADD_TO_ULIB, "Set",dp, wxSize(LW,BH) );
   buttonSetUserLUT->SetValidator( albaGUIValidator(this,ID_ADD_TO_ULIB,buttonSetUserLUT) );
 
   wxTextCtrl *textNewUserLUTName;
@@ -183,10 +185,10 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
 
   
   albaGUIButton  *buttonRemoveFromUserLUTS;
-  buttonRemoveFromUserLUTS = new albaGUIButton(this, ID_REMOVE_FROM_ULIB, _("Remove"),dp, wxSize(DW,BH) );
+  buttonRemoveFromUserLUTS = new albaGUIButton(this, ID_REMOVE_FROM_ULIB, "Remove",dp, wxSize(DW,BH) );
   buttonRemoveFromUserLUTS->SetValidator( albaGUIValidator(this,ID_REMOVE_FROM_ULIB,buttonRemoveFromUserLUTS) );  
 
-  wxStaticText *staticTextSelectUserLut = new wxStaticText (this, -1, _("Select user LUT"), dp, wxSize(LW,LH), wxALIGN_RIGHT );
+  wxStaticText *staticTextSelectUserLut = new wxStaticText (this, -1, "Select user LUT", dp, wxSize(LW,LH), wxALIGN_RIGHT );
   m_UserPresetCombo = new wxComboBox(this, ID_USER_PRESET, "", dp, wxSize(DW,-1), userLutNames, wxCB_READONLY);
 
   wxBoxSizer   *selectUserLutsHSizer;
@@ -197,7 +199,7 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
   m_UserPresetCombo->SetValidator( albaGUIValidator(this,ID_USER_PRESET,m_UserPresetCombo,&m_UserPreset) );
   sizer->Add(selectUserLutsHSizer,0,wxRIGHT, HM);
   
-  wxStaticText *staticTextRemoveUserLut = new wxStaticText (this, -1, _("Remove selected LUT"), dp, wxSize(LW,BH), wxALIGN_RIGHT );
+  wxStaticText *staticTextRemoveUserLut = new wxStaticText (this, -1, "Remove selected LUT", dp, wxSize(LW,BH), wxALIGN_RIGHT );
 
   wxSizer *removeFromUserLutsHSizer = new wxBoxSizer(wxHORIZONTAL);
   removeFromUserLutsHSizer->Add( staticTextRemoveUserLut,  1, wxRIGHT, LM);
@@ -208,13 +210,13 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
   sizer->Add(div,0,wxALL, M);
 
 
-  //lab = new wxStaticText (this, -1, _("Preview"),dp,wxSize(150,-1));
+  //lab = new wxStaticText (this, -1, "Preview",dp,wxSize(150,-1));
   //lab->SetFont(bold_font);
   // 	sizer->Add( lab, 0, wxALL, M);
   m_LutSwatch = new albaGUILutSwatch(this, -1, dp,wxSize(286,16));
 	sizer->Add( m_LutSwatch, 0, wxALL, 4);
 
-//  lab = new wxStaticText (this, -1, _("Lookup Table Entries"),dp,wxSize(150,-1));
+//  lab = new wxStaticText (this, -1, "Lookup Table Entries",dp,wxSize(150,-1));
 //  lab->SetFont(bold_font);
 // 	sizer->Add( lab, 0, wxALL, M);
   
@@ -223,25 +225,25 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
 
   sizer->Add(m_LutWidget, 0, wxALL, M);
   
-	lab = new wxStaticText(this, -1, _("Selected indexes:"), dp, wxSize(FW,LH));
+	lab = new wxStaticText(this, -1, "Selected indexes:", dp, wxSize(FW,LH));
 	lab->SetValidator( albaGUIValidator(this,-1,lab,&m_Info) );
   sizer->Add(lab, 0, wxALL, M);
   
-	//lab = new wxStaticText (this, -1, _("Interpolations"),dp,wxSize(150,-1));
+	//lab = new wxStaticText (this, -1, "Interpolations",dp,wxSize(150,-1));
  // lab->SetFont(bold_font);
 // 	sizer->Add( lab, 0, wxALL, M);
 	sz = new wxBoxSizer(wxHORIZONTAL);
 
-  butt = new albaGUIButton(this, ID_SHADE_RGB, _("Shade in RGBA space"),dp, wxSize(143,BH) );
+  butt = new albaGUIButton(this, ID_SHADE_RGB, "Shade in RGBA space",dp, wxSize(143,BH) );
 	butt->SetValidator( albaGUIValidator(this,ID_SHADE_RGB,butt) );
 	sz->Add( butt, 0, wxRIGHT, 2);
 
-  butt = new albaGUIButton(this, ID_SHADE_HSV, _("Shade in HSVA space"),dp, wxSize(143,BH) );
+  butt = new albaGUIButton(this, ID_SHADE_HSV, "Shade in HSVA space",dp, wxSize(143,BH) );
 	butt->SetValidator( albaGUIValidator(this,ID_SHADE_HSV,butt) );
 	sz->Add( butt, 0);
   sizer->Add(sz,0,wxALL, M);
 
-  //lab = new wxStaticText (this, -1, _("Color Editor"),dp,wxSize(150,-1));
+  //lab = new wxStaticText (this, -1, "Color Editor",dp,wxSize(150,-1));
   //lab->SetFont(bold_font);
 	  // sizer->Add( lab, 0, wxALL, M);
 
@@ -252,15 +254,15 @@ albaGUILutEditor::albaGUILutEditor(wxWindow* parent, wxWindowID id, const wxPoin
   if(m_parent->IsKindOf(CLASSINFO(wxDialog)))
   {
 	  sz = new wxBoxSizer(wxHORIZONTAL);
-    butt = new albaGUIButton(this, ID_OK, _("Ok"),dp, wxSize(96,BH) );
+    butt = new albaGUIButton(this, ID_OK, "Ok",dp, wxSize(96,BH) );
 	  butt->SetValidator( albaGUIValidator(this,ID_OK,butt) );
 	  sz->Add( butt, 0, wxRIGHT, 2);
 
-    butt = new albaGUIButton(this, ID_CANCEL, _("Cancel"),dp, wxSize(96,BH) );
+    butt = new albaGUIButton(this, ID_CANCEL, "Cancel",dp, wxSize(96,BH) );
 	  butt->SetValidator( albaGUIValidator(this,ID_CANCEL,butt) );
 	  sz->Add( butt, 0, wxRIGHT, 2);
 
-    butt = new albaGUIButton(this, ID_APPLY, _("Apply"),dp, wxSize(96,BH) );
+    butt = new albaGUIButton(this, ID_APPLY, "Apply",dp, wxSize(96,BH) );
 	  butt->SetValidator( albaGUIValidator(this,ID_APPLY,butt) );
 	  sz->Add( butt, 0);
     sizer->Add(sz,0,wxALL, M);
@@ -507,23 +509,22 @@ void albaGUILutEditor::ShowLutDialog(vtkLookupTable *lut, albaObserver *listener
 //----------------------------------------------------------------------------
 {
   long style = wxDEFAULT_DIALOG_STYLE | wxNO_FULL_REPAINT_ON_RESIZE | wxCLIP_CHILDREN;
-  albaGUIDialog dlg(_("LutEditor"), albaCLOSEWINDOW);
+  albaGUIDialog dlg("LutEditor", albaCLOSEWINDOW);
   
   int x_init,y_init;
   x_init = albaGetFrame()->GetPosition().x;
   y_init = albaGetFrame()->GetPosition().y;
 
-  albaGUILutEditor *led = new albaGUILutEditor(&dlg, id);
+  albaGUILutEditor *led = new albaGUILutEditor(albaGUIWindow(&dlg), id);
   led->SetListener(listener);
   led->SetLut(lut);
-  dlg.Add(led,1,wxEXPAND);
+  albaGUIAddWindow(&dlg, led, 1, wxEXPAND);
 
   wxSize editorSize = led->GetSizer()->CalcMin();
   editorSize.Set(editorSize.GetX() - 25, editorSize.GetY() - 42);
   led->SetSize(editorSize);
-  dlg.SetClientSize(editorSize);
-  dlg.Layout();
-  dlg.CentreOnScreen();
+  albaGUIWindow(&dlg)->SetClientSize(editorSize);
+  albaGUIWindow(&dlg)->Layout();
   dlg.ShowModal();
 }
 

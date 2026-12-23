@@ -33,7 +33,7 @@ IF (ALBA_USE_XercesC)
     mmuXMLDOM.h
     mmuXMLDOMElement.h
   )
-  SET(PROJECT_LIBS ${PROJECT_LIBS} XercesC ${wxWidgets_LIBRARIES})
+  SET(PROJECT_LIBS ${PROJECT_LIBS} XercesC)
 ENDIF (ALBA_USE_XercesC)
 
 IF (ALBA_USE_VTK)

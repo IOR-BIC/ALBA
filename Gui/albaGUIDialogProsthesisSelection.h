@@ -16,78 +16,52 @@ PURPOSE. See the above copyright notice for more information.
 #ifndef __albaGUIDialogProsthesisSelection_H__
 #define __albaGUIDialogProsthesisSelection_H__
 
-//----------------------------------------------------------------------------
-// Include:
-//----------------------------------------------------------------------------
+#include "albaDefines.h"
+#include "albaString.h"
 #include "albaGUIDialog.h"
-//#include "appOpCreateProsthesis.h"
-#include "albaProsthesesDBManager.h"
+#include <vector>
 
 //----------------------------------------------------------------------------
-// forward declarations
+// forward references :
 //----------------------------------------------------------------------------
-class albaGUIButton;
-class albaGUILab;
-class albaGUIPicButton;
-class albaGUIHyperLink;
+class albaProDBProducer;
+class albaProDBProsthesis;
 class albaProsthesesDBManager;
+class albaGUIComboBox;
+class albaGUIImage;
 
+/** Dialog to choose a prosthesis of the prostheses database: ShowModal returns albaDIALOG_OK
+  when it is closed with ok, then GetProsthesis returns the chosen prosthesis */
 class ALBA_EXPORT albaGUIDialogProsthesisSelection : public albaGUIDialog
 {
 public:
+	albaGUIDialogProsthesisSelection(const char *title);
+	~albaGUIDialogProsthesisSelection();
 
-	albaGUIDialogProsthesisSelection(const wxString& title, long style = albaCLOSEWINDOW);
-	virtual ~albaGUIDialogProsthesisSelection();
+	virtual void OnEvent(albaEventBase *alba_event);
 
-	void OnEvent(albaEventBase *alba_event);
-
+	/** Select the producer and list its prostheses, the first one selected */
 	void SetProducer(albaProDBProducer *producer);
 	void SetProducer(albaString producerName);
 
 	void SetProsthesis(albaProDBProsthesis *prosthesis);
-	albaProDBProsthesis * GetProsthesis() {	return m_CurrentProsthesis; };
-
-	bool OkClosed() { return m_IsChanged; };
-
-	void Show();
+	albaProDBProsthesis *GetProsthesis() { return m_CurrentProsthesis; };
 
 protected:
-
-	void CreateDialog();
+	/** Show the producer image and enable ok only when a prosthesis is chosen */
 	void UpdateDialog();
-	
-	bool m_IsChanged;
 
 	albaProsthesesDBManager *m_DBManager;
-
-	albaProDBProducer  *m_CurrentProducer;
+	albaProDBProducer *m_CurrentProducer;
 	albaProDBProsthesis *m_CurrentProsthesis;
+	std::vector<albaProDBProsthesis *> m_ProducerProstheses; ///< prostheses of the current producer, as listed in the combo
 
 	int m_SelectedProducer;
 	int m_SelectedProsthesis;
 
-	wxString m_ProducerName;
-	wxString m_ProducerWebSite;
-	wxString m_ProducerImageName;
-	wxString m_ProducerImageFullName;
-
-	wxString m_ProsthesisName;
-	wxString m_ProsthesisImageName;
-	wxString m_ProsthesisImageFullName;
-
-	albaGUI *m_Gui; ///< Gui variable used to plug custom widgets
-	
-	wxBoxSizer *m_MainBoxSizer;
-	wxBoxSizer *m_ProducerImageSizer;
-	albaGUIPicButton *m_ProducerImageButton;
-
-	wxComboBox *m_ProducerComboBox;
-	wxTextCtrl *m_ProducerName_textCtrl;
-	albaGUIHyperLink *m_ProducerName_Link;
-
-	wxStaticBoxSizer *m_ProsthesisBoxSizer;
-	wxComboBox *m_ProsthesisComboBox;
-
-	albaGUIButton *m_OkBtn;
+	albaGUI *m_Gui;
+	albaGUIImage *m_ProducerImage;
+	albaGUIComboBox *m_ProducerCombo;
+	albaGUIComboBox *m_ProsthesisCombo;
 };
 #endif

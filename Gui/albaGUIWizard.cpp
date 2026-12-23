@@ -15,100 +15,116 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
 // Failing in doing this will result in a run-time error saying:
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
-#include <wx/statline.h>
+#include "wx/wizard.h"
 
 #include "albaGUIWizard.h"
-#include "albaGUIBusyInfo.h"
+#include "albaGUIWXDecl.h"
+#include "albaGUIWizardPage.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
+#include "albaEvent.h"
+#include "albaObserver.h"
 
 //----------------------------------------------------------------------------
-// Event Table:
+// albaGUIWizardWX: the wx dialog of albaGUIWizard
 //----------------------------------------------------------------------------
-BEGIN_EVENT_TABLE(albaGUIWizard, wxWizard)
-	EVT_WIZARD_PAGE_CHANGING(wxID_ANY, albaGUIWizard::OnWizardPageChanging)
-  EVT_WIZARD_PAGE_CHANGED(wxID_ANY, albaGUIWizard::OnWizardPageChange)
+class albaGUIWizardWX : public wxWizard
+{
+public:
+	albaGUIWizardWX(albaGUIWizard *wrapper) : wxWizard() { m_Wrapper = wrapper; }
+
+	albaGUIWizard *m_Wrapper;
+
+protected:
+	/** Notify the listener of the wrapper and veto the change if it is disabled */
+	void Notify(wxWizardEvent &event, int id)
+	{
+		if (m_Wrapper->m_Listener)
+		{
+			albaEvent e(m_Wrapper, id, (long)event.GetDirection());
+			m_Wrapper->m_Listener->OnEvent(&e);
+		}
+		if (!m_Wrapper->m_EnableChangePage)
+			event.Veto();
+	}
+	void OnWizardPageChanging(wxWizardEvent &event) { Notify(event, albaGUIWizard::ALBA_WIZARD_CHANGE_PAGE); }
+	void OnWizardPageChange(wxWizardEvent &event) { Notify(event, albaGUIWizard::ALBA_WIZARD_CHANGED_PAGE); }
+
+	DECLARE_EVENT_TABLE()
+};
+
+BEGIN_EVENT_TABLE(albaGUIWizardWX, wxWizard)
+	EVT_WIZARD_PAGE_CHANGING(wxID_ANY, albaGUIWizardWX::OnWizardPageChanging)
+  EVT_WIZARD_PAGE_CHANGED(wxID_ANY, albaGUIWizardWX::OnWizardPageChange)
 END_EVENT_TABLE()
 
 //----------------------------------------------------------------------------
-albaGUIWizard::albaGUIWizard(const wxString& title, bool testMode /* = false */)
-: wxWizard()
-//----------------------------------------------------------------------------
+albaGUIWizard::albaGUIWizard(const char *title, bool testMode /* = false */)
 {
 	m_Listener = NULL;
-
 	m_FirstPage = NULL;
-
 	m_EnableChangePage = true;
-
   m_TestMode = testMode;
 
+	m_Widget = new albaGUIWizardWX(this);
   if (!m_TestMode)
-  {
-    Create(albaGetFrame(),-1,title,wxNullBitmap,wxDefaultPosition, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER ); 
-  }
+    m_Widget->Create(albaGetFrame(), -1, title, wxNullBitmap, wxDefaultPosition, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
 }
 //----------------------------------------------------------------------------
 albaGUIWizard::~albaGUIWizard()
-//----------------------------------------------------------------------------
 {
-}
-//----------------------------------------------------------------------------
-void albaGUIWizard::OnWizardPageChanging(wxWizardEvent& event)
-  //----------------------------------------------------------------------------
-{
-  albaEventMacro(albaEvent(this,ALBA_WIZARD_CHANGE_PAGE,event.GetDirection()));
-
-  if(!m_EnableChangePage)
-  {
-    event.Veto();
-  }
-}
-//----------------------------------------------------------------------------
-void albaGUIWizard::OnWizardPageChange(wxWizardEvent& event)
-  //----------------------------------------------------------------------------
-{
-  albaEventMacro(albaEvent(this,ALBA_WIZARD_CHANGED_PAGE,event.GetDirection()));
-
-  if(!m_EnableChangePage)
-  {
-    event.Veto();
-  }
-}
-//--------------------------------------------------------------------------------
-void albaGUIWizard::OnEvent(albaEventBase *alba_event)
-//--------------------------------------------------------------------------------
-{
-	// nothing sends events to the wizard: it only notifies its listener of the page changes
+	delete m_Widget;
 }
 //--------------------------------------------------------------------------------
 bool albaGUIWizard::Run()
-//--------------------------------------------------------------------------------
 {
-	return RunWizard(m_FirstPage);
-	//ShowModal();
+	return m_Widget->RunWizard(m_FirstPage ? m_FirstPage->GetPage() : NULL);
+}
+//--------------------------------------------------------------------------------
+void albaGUIWizard::SetFirstPage(albaGUIWizardPage *firstPage)
+{
+	m_FirstPage = firstPage;
+
+  if (m_Widget->GetPageAreaSizer() != NULL)
+    m_Widget->GetPageAreaSizer()->Add(m_FirstPage->GetPage());
+}
+//----------------------------------------------------------------------------
+albaGUIWizardPage *albaGUIWizard::GetCurrentPage()
+{
+	return albaGUIWizardPage::FromPage(m_Widget->GetCurrentPage());
+}
+//----------------------------------------------------------------------------
+void albaGUIWizard::ShowCurrentPage()
+{
+	// wx sends the page changed event before showing the page
+	wxWizardPage *page = m_Widget->GetCurrentPage();
+	if (page == NULL)
+		return;
+	page->Show();
+	page->SetFocus();
+	page->Update();
 }
 //----------------------------------------------------------------------------
 void albaGUIWizard::SetNextButtonLabel(const char *label)
 {
-	wxWindow *nextButton = FindWindowById(wxID_FORWARD);
+	wxWindow *nextButton = m_Widget->FindWindowById(wxID_FORWARD);
 	if (nextButton)
 		nextButton->SetLabel(label);
 }
-//--------------------------------------------------------------------------------
-void albaGUIWizard::SetFirstPage(wxWizardPageSimple *firstPage)
-//--------------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+void albaGUIWizard::CallAfter(std::function<void()> function)
 {
-	m_FirstPage=firstPage;
-
-  if (GetPageAreaSizer() != NULL)
-  {
-    GetPageAreaSizer()->Add(m_FirstPage);
-  }
+	m_Widget->CallAfter(function);
+}
+//----------------------------------------------------------------------------
+wxWizard *albaGUIWizard::GetWizard()
+{
+	return m_Widget;
 }

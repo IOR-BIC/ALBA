@@ -15,7 +15,8 @@
 =========================================================================*/
 
 
-#include "albaDefines.h" 
+#include "albaDefines.h"
+#include "albaGUIDecl.h" 
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -35,14 +36,10 @@
 #include "albaVMESurfaceParametric.h"
 #include "albaVMEFactory.h"
 #include "albaDataVector.h"
-#include <wx/zipstrm.h>
-#include <wx/zstream.h>
-#include <wx/ffile.h>
-#include <wx/wfstream.h>
-#include <wx/fs_zip.h>
-#include <wx/dir.h>
-#include <wx/filename.h>
 #include "albaVMESurface.h"
+#include <fstream>
+#include <iterator>
+#include <string>
 #include "albaVMEVolumeGray.h"
 #include "vtkALBASmartPointer.h"
 #include "vtkSphereSource.h"
@@ -55,19 +52,18 @@
 // Count the files of dir with the extension ext
 static int CountFiles(const albaString &dir, const char *ext)
 {
-  wxArrayString files;
-  wxString spec = wxString("*.") + ext;
-  return wxDir::GetAllFiles(dir.GetCStr(), &files, spec, wxDIR_FILES);
+  std::vector<albaString> files;
+  albaGetAllFiles(dir, files, albaString("*.") + ext, false);
+  return files.size();
 }
 
 //----------------------------------------------------------------------------
 // Return true if the msf file stores the given version
 static bool HasVersion(const albaString &msfFile, const char *version)
 {
-  wxFFile file(msfFile.GetCStr(), "rb");
-  wxString content;
-  file.ReadAll(&content);
-  return content.Find(wxString("<MSF Version=\"") + version + "\"") != wxNOT_FOUND;
+  std::ifstream file(msfFile.GetCStr(), std::ios::binary);
+  std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  return content.find(std::string("<MSF Version=\"") + version + "\"") != std::string::npos;
 }
 
 //----------------------------------------------------------------------------
@@ -88,16 +84,11 @@ public:
 void albaVMEManagerTest::TestFixture()
 //----------------------------------------------------------------------------
 {
-  cppDEL(m_Config); // remove leaks (here the manager is not instantiated and m_Config was not destroyed)
 }
 //----------------------------------------------------------------------------
 void albaVMEManagerTest::BeforeTest()
 //----------------------------------------------------------------------------
 {
-  // create a wxConfig
-  m_Config = new wxFileConfig("albaVMEManagerTest");
-  wxConfigBase::Set(m_Config);
-
   int result = albaVMEFactory::Initialize();
 
   m_OldLogic = albaServiceLocator::GetLogicManager();
@@ -205,15 +196,14 @@ void albaVMEManagerTest::ZIPOpenTest()
   // Beware: Error message are not handled so this method must be completed successfully
   albaString msfFile = albaString(m_Manager->ZIPOpen(filename));
 
-  wxString path,name,ext;
-
-	wxFileName::SplitPath(msfFile.GetCStr(),&path,&name,&ext);
+  albaString path, name, ext;
+  albaSplitFileName(msfFile, path, name, ext);
   
   m_Manager->m_TmpDir = ""; // workaround
 
   m_Manager->MSFOpen(msfFile);
 
-  m_Manager->m_TmpDir = albaString(path);
+  m_Manager->m_TmpDir = path;
 
   // check added vme
   albaVMERoot *root = m_Manager->GetRoot();
@@ -272,13 +262,13 @@ void albaVMEManagerTest::MSFSaveTest()
   m_Manager->SetFileName(filename);
   m_Manager->MSFSave(); // save the msf in test data directory
 
-  CPPUNIT_ASSERT(wxFileExists(_T(filename.GetCStr()))); // msf exists?
+  CPPUNIT_ASSERT(albaFileExists(filename)); // msf exists?
 
   // delete it for future test
   bool result = false;
   while(result == false)
   {
-    result = wxRemoveFile(_T(filename.GetCStr()));
+    result = albaRemoveFile(filename);
   }
   // do not raise particular events
 
@@ -306,13 +296,13 @@ void albaVMEManagerTest::ZIPSaveTest()
 
   m_Manager->ZIPSave(filename);  
 
-  CPPUNIT_ASSERT(wxFileExists(_T(filename.GetCStr()))); // zmsf exists?
+  CPPUNIT_ASSERT(albaFileExists(filename)); // zmsf exists?
 
   // delete it for future test
  bool result = false;
   while(result == false)
   {
-    result = wxRemoveFile(_T(filename.GetCStr()));
+    result = albaRemoveFile(filename);
   }
   // do not raise particular events
 
@@ -529,18 +519,18 @@ void albaVMEManagerTest::MakeBakFileOnSaveTest()
   albaString bakfilename = ALBA_DATA_ROOT;
 
   bakfilename << "\\Test_VMEManager\\test_save.msf.bak";
-  CPPUNIT_ASSERT(wxFileExists(_T(bakfilename.GetCStr()))); // bak exists?
+  CPPUNIT_ASSERT(albaFileExists(bakfilename)); // bak exists?
 
   // delete it for future test
   bool result = false;
   while(result == false)
   {
-    result = wxRemoveFile(_T(filename.GetCStr()));
+    result = albaRemoveFile(filename);
   }
   result = false;
   while(result == false)
   {
-    result = wxRemoveFile(_T(bakfilename.GetCStr()));
+    result = albaRemoveFile(bakfilename);
   }
 
   // do not raise particular events
@@ -572,10 +562,10 @@ void albaVMEManagerTest::MSFSaveFormatTest()
   xmlDir << "\\SaveFormatXML";
   albaString legacyDir = GET_TEST_DATA_DIR();
   legacyDir << "\\SaveFormatLegacy";
-  wxFileName::Rmdir(xmlDir.GetCStr(), wxPATH_RMDIR_RECURSIVE);
-  wxFileName::Rmdir(legacyDir.GetCStr(), wxPATH_RMDIR_RECURSIVE);
-  wxFileName::Mkdir(xmlDir.GetCStr(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
-  wxFileName::Mkdir(legacyDir.GetCStr(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+  RemoveDir(xmlDir);
+  RemoveDir(legacyDir);
+  albaCreateDir(xmlDir);
+  albaCreateDir(legacyDir);
   albaString xmlFile = xmlDir;
   xmlFile << "\\save_format.msf";
   albaString legacyFile = legacyDir;
