@@ -18,6 +18,7 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
+#include "albaIncludeWX.h"
 #include "albaEvent.h"
 #include "albaObserver.h"
 #include <wx/stdpaths.h>

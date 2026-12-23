@@ -14,6 +14,7 @@ PURPOSE. See the above copyright notice for more information.
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the APP must include "appDefines.h" as first.
 // This force to include Window, wxWidgets and VTK exactly in this order.

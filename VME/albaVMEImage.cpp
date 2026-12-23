@@ -34,8 +34,6 @@
 #include "vtkDataSet.h"
 #include "vtkImageData.h"
 #include "mmaMaterial.h"
-#include "wx\bitmap.h"
-#include "wx\image.h"
 #include "vtkPointData.h"
 #include "vtkDataArray.h"
 //-------------------------------------------------------------------------

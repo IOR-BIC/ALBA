@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 #include "albaGUIDecl.h"
 #include "albaGUIWXDecl.h"
 //----------------------------------------------------------------------------

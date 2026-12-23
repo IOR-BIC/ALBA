@@ -2155,12 +2155,12 @@ int albaOpSegmentation::ReleaseKey(int keyCode, bool ctrl, bool alt, bool shift)
 	} 
 	else SetCursor(CUR_DEFAULT);
 
-	if (keyCode == 312 || keyCode == 317)//WXK_PAGEUP)
+	if (keyCode == ALBA_KEY_PAGEUP || keyCode == ALBA_KEY_UP)
 	{
 		SliceNext();
 		result = 1;
 	}
-	else if (keyCode == 313|| keyCode == 319)//WXK_PAGEDOWN)
+	else if (keyCode == ALBA_KEY_PAGEDOWN || keyCode == ALBA_KEY_DOWN)
 	{
 		SlicePrev();
 		result = 1;

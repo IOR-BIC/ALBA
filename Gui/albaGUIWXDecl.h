@@ -22,6 +22,7 @@
 */
 
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 #include "albaColor.h"
 #include "albaString.h"
 #include <wx/bitmap.h>

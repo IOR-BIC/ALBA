@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -710,7 +711,7 @@ void albaInteractionRoutingTest::TestEllipseCtrlRotates()
   CPPUNIT_ASSERT(ellipse->GetCurrentAction() == albaTool2DMeasure::ACTION_EDIT_MEASURE);
 
   // pressing CTRL, without moving the mouse, switches to rotation; the key is not used, it only changes the modifier state
-  CPPUNIT_ASSERT(!per->OnKey(WXK_CONTROL, true));
+  CPPUNIT_ASSERT(!per->OnKey(ALBA_KEY_CTRL, true));
   CPPUNIT_ASSERT(ellipse->GetCurrentAction() == albaTool2DMeasure::ACTION_ROTATE_MEASURE);
 
   // other keys are not used
@@ -718,7 +719,7 @@ void albaInteractionRoutingTest::TestEllipseCtrlRotates()
   CPPUNIT_ASSERT(ellipse->GetCurrentAction() == albaTool2DMeasure::ACTION_ROTATE_MEASURE);
 
   // releasing CTRL goes back to editing
-  CPPUNIT_ASSERT(!per->OnKey(WXK_CONTROL, false));
+  CPPUNIT_ASSERT(!per->OnKey(ALBA_KEY_CTRL, false));
   CPPUNIT_ASSERT(ellipse->GetCurrentAction() == albaTool2DMeasure::ACTION_EDIT_MEASURE);
 
   DeletePER(per);
@@ -736,7 +737,7 @@ void albaInteractionRoutingTest::TestModifierKeysReachAllTools()
   per->PushTool(top);
 
   // the tool on top uses CTRL, but all the tools and the camera see it
-  CPPUNIT_ASSERT(per->OnKey(WXK_CONTROL, true));
+  CPPUNIT_ASSERT(per->OnKey(ALBA_KEY_CTRL, true));
   CPPUNIT_ASSERT(per->GetCtrlDown() && top->GetCtrlDown() && bottom->GetCtrlDown());
   CPPUNIT_ASSERT(per->GetCameraTool()->GetCtrlDown());
   CPPUNIT_ASSERT(!bottom->GetAltDown() && !bottom->GetShiftDown());
@@ -754,7 +755,7 @@ void albaInteractionRoutingTest::TestModifierKeysReachAllTools()
   CPPUNIT_ASSERT(!bottom->GetCtrlDown() && bottom->GetAltDown() && bottom->GetShiftDown());
   CPPUNIT_ASSERT(per->GetCameraTool()->GetShiftDown());
 
-  per->OnKey(WXK_SHIFT, false);
+  per->OnKey(ALBA_KEY_SHIFT, false);
   CPPUNIT_ASSERT(!top->GetShiftDown() && top->GetAltDown());
 
   DeletePER(per);

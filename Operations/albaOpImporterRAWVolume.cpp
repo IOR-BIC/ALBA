@@ -51,7 +51,6 @@
 #include "vtkRectilinearGrid.h"
 #include "vtkImageData.h"
 #include "vtkDoubleArray.h"
-#include "wx\filename.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(albaOpImporterRAWVolume);

@@ -14,6 +14,7 @@
 
 =========================================================================*/
 
+#include "albaIncludeWX.h"
 #include "albaProgressBarHelper.h"
 #include "albaGUIBusyInfo.h"
 #include "albaGUIMainFrame.h"

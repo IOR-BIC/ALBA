@@ -14,6 +14,7 @@
 
 =========================================================================*/
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 
 #include "albaString.h"
 #include <wx/wx.h>

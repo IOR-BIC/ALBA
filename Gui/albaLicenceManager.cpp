@@ -14,6 +14,7 @@ CINECA - Interuniversity Consortium (www.cineca.it)
 
 #include "albaCrypt.h"
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 #include "albaDefines.h"
 #include "albaGUIButton.h"
 #include "albaGUIDialog.h"

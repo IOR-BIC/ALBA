@@ -38,7 +38,6 @@ SET(BASE_SRCS
 ../Base/albaEventSender.h
 ../Base/albaEventBroadcaster.cpp		../Base/albaEventBroadcaster.h
 ../Base/albaIncludeWIN32.h
-../Base/albaIncludeWX.h
 ../Base/albaIndent.cpp			../Base/albaIndent.h
 ../Base/albaLUTLibrary.cpp		../Base/albaLUTLibrary.h
 ../Base/albaMTime.cpp			../Base/albaMTime.h
@@ -176,6 +175,7 @@ SET(SERVICE_SRCS
 ###############################################
 SET(GUI_SRCS
   ../Gui/albaEvent.cpp  ../Gui/albaEvent.h
+../Gui/albaIncludeWX.h
   ../Gui/albaGUIDialogFindVme.cpp  ../Gui/albaGUIDialogFindVme.h
   ../Gui/albaGUIDialogLogin.cpp  ../Gui/albaGUIDialogLogin.h
   
@@ -969,7 +969,9 @@ ENDIF (NOT WIN32)
 
 # Create the library.
 ADD_LIBRARY(${PROJECT_NAME} ${PROJECT_SRCS})
-TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${PROJECT_LIBS})
+TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${PROJECT_LIBS} ${wxWidgets_LIBRARIES})
+TARGET_INCLUDE_DIRECTORIES(${PROJECT_NAME} PRIVATE ${wxWidgets_INCLUDE_DIRS})
+TARGET_COMPILE_DEFINITIONS(${PROJECT_NAME} PRIVATE ${wxWidgets_DEFINITIONS})
 
 IF (ALBA_USE_VTK)
   ADD_DEPENDENCIES(${PROJECT_NAME} BUILD_VTK_LIBRARY)

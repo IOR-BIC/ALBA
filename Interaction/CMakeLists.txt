@@ -83,7 +83,7 @@ SET(PROJECT_SRCS
 )
 
 # List libraries that are needed by this project.
-SET(PROJECT_LIBS albaBase albaIO albaGui vtkALBA ${wxWidgets_LIBRARIES})
+SET(PROJECT_LIBS albaBase albaIO albaGui vtkALBA)
 
 #IF (ALBA_USE_VTK)
   SET(PROJECT_LIBS ${PROJECT_LIBS} ${VTK_LIBRARIES})

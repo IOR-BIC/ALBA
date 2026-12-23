@@ -14,7 +14,6 @@
 
 =========================================================================*/
 
-// include this first to avoid compilation errors in wxWindows
 #include "albaDefines.h"
 
 #include "albaTransformConstraint.h"

@@ -66,7 +66,6 @@ This file is an adaption to ALBA/VTK of https://github.com/InsightSoftwareConsor
 #include "vtkTexture.h"
 #include "vtkActor.h"
 #include "vtkRenderer.h"
-#include "wx\filename.h"
 
 #define DIM_NUM 3
 

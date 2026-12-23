@@ -7,8 +7,18 @@ DBG_MESSAGE("Configuring project albaCore")
 
 CONFIGURE_FILE("${ALBA_SOURCE_DIR}/Gui/manifest.in" "${ALBA_BINARY_DIR}/Gui/manifest.in" COPYONLY)
 
+# Resources (cursors, icons, ...) that each application must include in its resource file. They are the ones of
+# wxWidgets with full paths, so the applications do not need its include directories
+IF (WIN32)
+  FILE(READ "${wxWidgets_ROOT_DIR}/include/wx/msw/wx.rc" GUI_RESOURCES)
+  STRING(REPLACE "\"wx/msw/" "\"${wxWidgets_ROOT_DIR}/include/wx/msw/" GUI_RESOURCES "${GUI_RESOURCES}")
+  FILE(WRITE "${ALBA_BINARY_DIR}/albaGUIResources.rc.tmp" "#define wxUSE_NO_MANIFEST 1\n${GUI_RESOURCES}")
+  CONFIGURE_FILE("${ALBA_BINARY_DIR}/albaGUIResources.rc.tmp" "${ALBA_BINARY_DIR}/albaGUIResources.rc" COPYONLY)
+ENDIF (WIN32)
+
 SET(PROJECT_SRCS
   albaEvent.cpp  albaEvent.h
+  albaIncludeWX.h
   albaGUIDialogFindVme.cpp  albaGUIDialogFindVme.h
   albaGUIDialogLogin.cpp  albaGUIDialogLogin.h
   
@@ -155,6 +165,10 @@ INCLUDE_DIRECTORIES(${PROJECT_BINARY_DIR})
 ADD_LIBRARY(${PROJECT_NAME} ${PROJECT_SRCS})
 ##MESSAGE ("${PROJECT_NAME} linked libraries: ${PROJECT_LIBS}")
 TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${PROJECT_LIBS})
+
+# albaGui is the only library that uses wxWidgets: its headers are not visible to the other projects
+TARGET_INCLUDE_DIRECTORIES(${PROJECT_NAME} PRIVATE ${wxWidgets_INCLUDE_DIRS})
+TARGET_COMPILE_DEFINITIONS(${PROJECT_NAME} PRIVATE ${wxWidgets_DEFINITIONS})
 
 # this is necessaty to force MFL compilation....
 ##MESSAGE ("${PROJECT_NAME} dependencies: ${MFL_BUILD_TARGETS}")

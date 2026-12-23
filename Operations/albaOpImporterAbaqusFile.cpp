@@ -159,7 +159,7 @@ int albaOpImporterAbaqusFile::ImportFile()
   albaLogMessage("Current working directory is: '%s' ", albaGetWorkingDirectory().GetCStr());
 
   // Create tmp path
-  mkdir(m_DataDir);
+  albaCreateDir(m_DataDir.GetCStr());
 
   if(!albaDirExists(m_DataDir.GetCStr()))
   {
@@ -167,7 +167,7 @@ int albaOpImporterAbaqusFile::ImportFile()
     return ALBA_ERROR;
   }
 
-  mkdir(m_CacheDir);
+  albaCreateDir(m_CacheDir.GetCStr());
   if(!albaDirExists(m_CacheDir.GetCStr()))
   {
     albaLogMessage("Cloud not create Read Cache Directory");
@@ -210,7 +210,7 @@ int albaOpImporterAbaqusFile::ImportFile()
       albaNEW(m_ImportedVmeMesh);
 
       if(m_Parts[p].name.length()>0)
-        name = name + "-" + m_Parts[p].name;
+        name = name + "-" + m_Parts[p].name.c_str();
 
       m_ImportedVmeMesh->SetName(name);
       m_ImportedVmeMesh->SetDataByDetaching(reader->GetOutput()->GetUnstructuredGridOutput()->GetVTKData(),0);

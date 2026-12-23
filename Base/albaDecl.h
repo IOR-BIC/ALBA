@@ -84,6 +84,23 @@ enum ALBA_EXPORT DEVICE_MODIFIERS
 	ALBA_ALT_KEY
 };
 
+/** Codes of the keys without a character; the other keys use the code of their (upper case) character */
+enum ALBA_EXPORT ALBA_KEY_CODES
+{
+	ALBA_KEY_UNKNOWN = 0,
+	ALBA_KEY_SHIFT = 1000, // over the character codes
+	ALBA_KEY_CTRL,
+	ALBA_KEY_ALT,
+	ALBA_KEY_PAGEUP,
+	ALBA_KEY_PAGEDOWN,
+	ALBA_KEY_HOME,
+	ALBA_KEY_END,
+	ALBA_KEY_LEFT,
+	ALBA_KEY_UP,
+	ALBA_KEY_RIGHT,
+	ALBA_KEY_DOWN,
+};
+
 /** @ingroup Events */
 /** @{ */
 /**

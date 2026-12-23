@@ -12,7 +12,6 @@ SET(PROJECT_SRCS
 
 # List libraries that are needed by this project.
 
-SET(PROJECT_LIBS ${PROJECT_LIBS} ${wxWidgets_LIBRARIES})
 
 # Create the library.
 ADD_LIBRARY(${PROJECT_NAME} ${PROJECT_SRCS})

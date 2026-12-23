@@ -20,6 +20,7 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
+#include "albaIncludeWX.h"
 #include "albaGUIVMETree.h"
 #include "albaAbsSideBar.h"
 #include "albaAbsLogicManager.h"

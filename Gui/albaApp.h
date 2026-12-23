@@ -42,7 +42,8 @@ public:
 	/** Called after a fatal exception (a crash), before the application is closed */
 	virtual void OnFatalException() {}
 
-	/** Called for every key pressed (down true) or released: return true if the key is used and must not be processed further */
+	/** Called for every key pressed (down true) or released: return true if the key is used and must not be processed further.
+	keyCode is a character or one of ALBA_KEY_CODES */
 	virtual bool OnKey(int keyCode, bool down) { return false; }
 
 	/** Number of the command line arguments, valid from OnInit */

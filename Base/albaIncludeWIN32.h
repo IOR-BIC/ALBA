@@ -20,11 +20,6 @@
 #ifndef __albaIncludeWIN32_h
 #define __albaIncludeWIN32_h
 
-// include first wxWidgets if present
-#ifdef ALBA_USE_WX
-#include "albaIncludeWX.h"
-#endif
-  
 #ifndef NOMINMAX
   #define NOMINMAX
 #endif

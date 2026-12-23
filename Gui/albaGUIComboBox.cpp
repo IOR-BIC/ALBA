@@ -14,6 +14,7 @@
 
 =========================================================================*/
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 
 #include "albaGUIComboBox.h"
 #include "albaGUIWXDecl.h"

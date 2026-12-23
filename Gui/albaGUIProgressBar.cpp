@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 #include "albaGUIProgressBar.h"
 #include "albaGUIWXDecl.h"
 #include "albaGUIDockManager.h"

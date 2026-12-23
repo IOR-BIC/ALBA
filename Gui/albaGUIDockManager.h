@@ -18,6 +18,7 @@
 #define __albaGUIDockManager__H
 
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 
 enum wxFrameManagerDock
 {

@@ -67,8 +67,8 @@ IF (ALBA_USE_WX)
  ADD_SUBDIRECTORY(${PROJECT_SOURCE_DIR}/Libs/wxWidgets)
  
  SET(wxWidgets_USE_STATIC TRUE)
- find_package(wxWidgets REQUIRED COMPONENTS net core base html)
- include(${wxWidgets_USE_FILE})
+ # The include directories are added only to albaGui, the only library that uses wxWidgets
+ find_package(wxWidgets REQUIRED COMPONENTS aui net core base html)
 ENDIF (ALBA_USE_WX) 
  
 #

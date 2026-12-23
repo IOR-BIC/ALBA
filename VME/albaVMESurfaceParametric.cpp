@@ -570,7 +570,7 @@ void albaVMESurfaceParametric::CreateTruncatedCone()
 		for (int k = 0; k < m_TruncatedConeRes; k++)
 		{
 			double pointCoord[3];
-			double angle = (double)k / (double)m_TruncatedConeRes * 2.0 * M_PI;
+			double angle = (double)k / (double)m_TruncatedConeRes * 2.0 * vtkMath::Pi();
 			pointCoord[0] = sin(angle) * currentRadius;
 			pointCoord[1] = cos(angle) * currentRadius;
 			pointCoord[2] = currentHeight;

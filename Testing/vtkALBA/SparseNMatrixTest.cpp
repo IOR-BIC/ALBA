@@ -71,7 +71,7 @@ void SparseNMatrixTest::TestSetAllocator()
 
 	matrix.SetAllocator(1000);
 
-	CPPUNIT_ASSERT( matrix.UseAllocator() == TRUE );
+	CPPUNIT_ASSERT( matrix.UseAllocator() == true );
 }
 
 //-------------------------------------------------------------------------

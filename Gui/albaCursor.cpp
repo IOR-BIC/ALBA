@@ -14,6 +14,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" // must be first in ALBA source files
+#include "albaIncludeWX.h"
 #include "albaCursor.h"
 #include "albaGUIWXDecl.h"
 #include "wx/cursor.h"
