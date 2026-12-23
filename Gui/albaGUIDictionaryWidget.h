@@ -24,11 +24,11 @@
 #include "albaObserver.h"
 #include "albaStorable.h"
 #include "albaDefines.h"
-#include "albaGUIListCtrl.h"
 //----------------------------------------------------------------------------
 // Forward Refs:
 //----------------------------------------------------------------------------
 class albaVME;
+class albaGUI;
 class albaGUIListCtrl;
 class albaEvent;
 class albaObserver;
@@ -43,7 +43,7 @@ class ALBA_EXPORT albaGUIDictionaryWidget : public albaObserver
 
 public:
   /** constructor*/
-            albaGUIDictionaryWidget(wxWindow *parent, int id);
+            albaGUIDictionaryWidget(albaGUI *parent, int id);
   /** destructor */
            ~albaGUIDictionaryWidget();
   /** Set the listener of the events launched */
@@ -72,21 +72,18 @@ public:
 	
 	int GetSize() { return m_Items.size(); };
 
-	void SetTitle(wxString title){ m_List->SetColumnLabel(0, title); };
+	void SetTitle(albaString title);
 
 	/** Return choosed item. */
-  wxString ChooseItem();
+  albaString ChooseItem();
   
 	/** Load dictionary opening file dialog. */
   void LoadDictionary();
   
 	/** Load dictionary from file. */
-  void LoadDictionary(wxString file);
+  void LoadDictionary(albaString file);
   
-	void InitDictionary(std::vector<wxString> *strVect);
-
-	/** Return dictionary GUI. */
-  wxWindow *GetWidget() {return (wxWindow *)m_List;};
+	void InitDictionary(std::vector<albaString> *strVect);
 
   /** Return file name dictionary */
   const char* GetDictionaryFileName(){return m_File;};
@@ -96,7 +93,7 @@ protected:
   void ValidateAllItem(bool valid = true);
 
   albaObserver *m_Listener;
-	wxString     m_File;
+	albaString     m_File;
 	std::vector<albaString> m_Items;
 	std::vector<bool> m_Selections;
   albaGUIListCtrl *m_List;

@@ -38,7 +38,6 @@
 #include "vtkPLYReader.h"
 #include "vtkPolyData.h"
 
-#include "wx\filename.h"
 
 #include <fstream>
 

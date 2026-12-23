@@ -54,7 +54,6 @@
 #include "vtkSmartPointer.h"
 #include "vtkALBASmartPointer.h"
 
-#include <wx/dir.h>
 
 #include <iostream>
 #include <set>
@@ -201,16 +200,16 @@ void albaVMEStorageTest::BeforeTest()
   CreateVMETestTree();
 
   // create folder for test file
-  wxMkdir(testMSFDir);
+  albaCreateDir(testMSFDir);
 
   // create folder for a new file to be saved with a different name
-  wxMkdir(testMSFCopyDir);
+  albaCreateDir(testMSFCopyDir);
 
   // create folder for a new file to be saved with a different name
-  wxMkdir(testMSFSaveAsDir);
+  albaCreateDir(testMSFSaveAsDir);
 
   // also create a new file saving the loaded tree to a new file name
-  wxMkdir(testMSFSaveAgainDir);
+  albaCreateDir(testMSFSaveAgainDir);
 }
 
 //----------------------------------------------------------------------------

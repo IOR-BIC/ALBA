@@ -26,7 +26,6 @@
 // forward refs :
 //----------------------------------------------------------------------------
 class vtkLookupTable;
-class albaGUILutSwatch;
 class albaGUIComboBox;
 class albaGUILutSlider;
 class vtkDataSetMapper;
@@ -171,7 +170,6 @@ protected:
 	vtkLookupTable  *m_BackupTable; //lut used before the probe map activation, restored on deactivation
 	albaVME *m_ProbeVolume;
 	
-	albaGUILutSwatch *m_LutSwatch;
 	albaGUILutSlider		*m_LutSlider;
 	albaGUIComboBox *m_ScalarComboBox;
 	albaGUIComboBox *m_ComponentsComboBox;

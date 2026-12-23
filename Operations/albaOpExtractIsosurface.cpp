@@ -24,7 +24,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaPositionalEventRouter.h"
 #include "albaOpExtractIsosurface.h"
 #include "albaGUIBusyInfo.h"
-#include "wx\statline.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -36,7 +35,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaRWI.h"
 #include "albaViewVTK.h"
 
-#include "albaGUIPicButton.h"
 #include "albaGUIFloatSlider.h"
 
 #include "albaVMEIterator.h"

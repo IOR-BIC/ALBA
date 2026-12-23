@@ -1186,14 +1186,14 @@ albaString albaHTMLTemplateParserBlock::CalculateImageRTF(albaString imagePath, 
 
 	if (imageFile == NULL) {/*ERROR*/ }
 
-	BYTE bytebuf;
+	unsigned char bytebuf;
 
 	int nread = 1;
 	int lineCounter = 0;
 
 	while (nread)
 	{
-		nread = fread(&bytebuf, sizeof(BYTE), 1, imageFile);
+		nread = fread(&bytebuf, sizeof(unsigned char), 1, imageFile);
 		if (nread > 0)
 		{
 			byteStr.Printf("%02x", bytebuf);

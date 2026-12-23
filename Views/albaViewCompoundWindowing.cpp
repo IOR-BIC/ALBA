@@ -28,10 +28,8 @@
 #include "albaRWI.h"
 #include "albaSceneGraph.h"
 #include "albaSceneNode.h"
-#include "albaGUIViewWin.h"
 #include "albaGUI.h"
 #include "albaGUILutSlider.h"
-#include "albaGUILutSwatch.h"
 #include "albaVME.h"
 #include "albaVMEIterator.h"
 #include "albaPipeImage3D.h"
@@ -73,7 +71,6 @@ void albaViewCompoundWindowing::CreateGuiView()
 	UpdateWindowing(false,NULL);
   
 	m_GuiView->Add(m_LutSlider);
-  m_GuiView->Reparent(m_Win);
 }
 //----------------------------------------------------------------------------
 void albaViewCompoundWindowing::OnEvent(albaEventBase *alba_event)

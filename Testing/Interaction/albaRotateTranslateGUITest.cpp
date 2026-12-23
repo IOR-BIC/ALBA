@@ -28,24 +28,23 @@
 #include "albaBehaviorRotateTranslate.h"
 #include "albaRefSys.h"
 #include "albaVMEGroup.h"
-#include "albaGUIFrame.h"
+#include "albaGUIMainFrame.h"
+#include "albaTestApp.h"
 #include "albaBehaviorTransform.h"
-#include "wx/module.h"
 
 //----------------------------------------------------------------------------
 void albaRotateTranslateGUITest::BeforeTest()
 //----------------------------------------------------------------------------
 {
-  m_Win = new albaGUIFrame("testGui", wxDefaultPosition, wxSize(800, 600));
-  wxModule::RegisterModules();
-  wxModule::InitializeModules();
+	m_App->InitializeGui();
+	m_Win = new albaGUIMainFrame("testGui");
 }
 //----------------------------------------------------------------------------
 void albaRotateTranslateGUITest::AfterTest()
 //----------------------------------------------------------------------------
 {
-  wxModule::CleanUpModules();
-  delete m_Win;
+	m_Win->OnQuit();
+	m_Win->Destroy();
 }
 //----------------------------------------------------------------------------
 albaBehaviorRotateTranslate *albaRotateTranslateGUITest::CreateBehavior(albaVME *vme)

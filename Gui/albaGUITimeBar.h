@@ -20,42 +20,32 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/datetime.h>
-#include "albaEvent.h"
+#include "albaDefines.h"
 #include "albaObserver.h"
-#include "albaGUIPanel.h"
 
 //----------------------------------------------------------------------------
 // forward references :
 //----------------------------------------------------------------------------
-class albaGUIPicButton;    
-class albaGUIValidator; 
-class albaGUIFloatSlider;
 class albaGUISettingsTimeBar;
-
-//----------------------------------------------------------------------------
-// Constants :
-//----------------------------------------------------------------------------
-# define ID_TITLE  700
-# define ID_CLOSE  701
-# define ID_TIMER  702
+class albaGUITimeBarWX;
+class wxWindow;
 
 //----------------------------------------------------------------------------
 // albaGUITimeBar :
-/** albaGUITimeBar is a wxPanel with a set of widget to handle time. */
+/** albaGUITimeBar: a set of widgets to handle time. albaGUIMainFrame::CreateTimeBar creates it and docks it in the frame;
+it is deleted with its window. */
 //----------------------------------------------------------------------------
-class albaGUITimeBar: public albaGUIPanel , public albaObserver
+class ALBA_EXPORT albaGUITimeBar : public albaObserver
 {
 public:
-  albaGUITimeBar(wxWindow* parent,wxWindowID id = -1,bool CloseButton = false); 
-  virtual ~albaGUITimeBar();
-  void SetListener(albaObserver *Listener) {m_Listener = Listener;};
+  void SetListener(albaObserver *Listener);
 
+  /** Events of the time settings, forwarded to the time bar */
   void OnEvent(albaEventBase *alba_event);
-  
-	/** Set the time bounds for the time bar.
+
+  /** Set the time bounds for the time bar.
   Time bar manage time expressed in milliseconds.*/
-	void SetBounds(double min, double max);
+  void SetBounds(double min, double max);
 
   /** Set the multiplier for timer. Default value is to show time data represented in seconds.*/
   void SetMultiplier(double mult = 1000.0);
@@ -67,40 +57,15 @@ public:
   void SetNumberOfIntervals(int intervals);
 
 protected:
-  double m_Time; 
-  double m_TimeMin; 
-  double m_TimeMax; 
-  double m_TimeStep;
-  double m_TimeStart; ///< ALBA time when the play button was pressed.
+  friend class albaGUIMainFrame;
+  friend class albaGUITimeBarWX;
 
-  int m_NumberOfIntervals; ///< Number of subdivision intervals for the time bar.
+  albaGUITimeBar(wxWindow *parent, int id);
+  virtual ~albaGUITimeBar();
 
-  albaString m_TimeMinString;
-  albaString m_TimeMaxString;
+  /** Window of the time bar, for the frame docking it */
+  wxWindow *GetWindow();
 
-  wxDateTime       m_WorldTimeStart; ///< World time when the play button was pressed.
-
-  wxBoxSizer		  *m_Sizer;
-  albaGUIPicButton		*m_TimeBarButtons[5];
-  wxTextCtrl		  *m_TimeBarEntry;
-  albaGUIFloatSlider	*m_TimeBarSlider; 
-  wxTimer          m_Timer;
-
-  albaObserver     *m_Listener;
-  albaGUISettingsTimeBar *m_TimeBarSettings; ///< Settings panel for the time bar.
-
-  /** Set the current time to the logic manager, to synchronize all the application */
-  void SetLogicTime();
-
-  /** Update the time and set it to the logic manager to synchronize all the application. */
-	void OnTimer(wxTimerEvent &event);
-  
-	/** Update the time bar interface. */
-	void Update();
-
-  /** Calculate the Time step according to the number of intervals.*/
-  void UpdateTimeStep();
-
-DECLARE_EVENT_TABLE()
+  albaGUITimeBarWX *m_Widget;
 };
 #endif

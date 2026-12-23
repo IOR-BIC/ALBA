@@ -33,9 +33,7 @@ class albaGUI;
 class albaRWIBase;
 class albaViewImage;
 class albaGUILutSlider;
-class albaGUILutSwatch;
 class albaGUIFloatSlider;
-class albaGUIPicButton;
 class vtkLookupTable;
 class albaVMEImage;
 class vtkALBASimpleRulerActor2D;
@@ -109,23 +107,19 @@ protected:
 
 	albaVMEImage *m_CurrentImage;
 
-	albaGUILutSwatch		*m_LutWidget; ///< LUT widget in view side panel 
 	albaGUILutSlider		*m_LutSlider;
 
 	vtkLookupTable	*m_ColorLUT;
 
 	vtkALBASimpleRulerActor2D *m_Ruler;
 	vtkRenderer *m_Renderer;
-	albaGUIPicButton *m_RulerButton;
 	bool m_ShowRulerButton;
 	bool m_ShowRuler;
 
-	albaGUIPicButton *m_ReverseLUTButton;
 	bool m_ShowReverseLUTButton;
 	bool m_IsLutReversed;
 	int m_CurrentLUTPreset;
 
-	albaGUIPicButton* m_InterpolateButton;
 	bool m_ShowInterpolationButton;
 private:
 	void ChangeInterpolation();

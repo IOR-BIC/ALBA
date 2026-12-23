@@ -1,7 +1,7 @@
 /*=========================================================================
 
  Program: ALBA (Agile Library for Biomedical Applications)
- Module: albaGUILutSlider
+ Module: albaGUILutSliderWX
  Authors: Silvano Imboden
  
  Copyright (c) BIC
@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -25,6 +26,8 @@
 
 
 #include "albaGUILutSlider.h"
+#include "albaGUI.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -32,6 +35,57 @@
 
 #define BUTT_H 20
 #define BUTT_W 5 // min size of mid button
+
+class albaGUILutButt;
+
+//----------------------------------------------------------------------------
+// albaGUILutSliderWX: the wx panel of an albaGUILutSlider, with the cursors
+//----------------------------------------------------------------------------
+class albaGUILutSliderWX : public wxPanel
+{
+public:
+  albaGUILutSliderWX(albaGUILutSlider *wrapper, wxWindow *parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style, const char* middleButtonTitle);
+ ~albaGUILutSliderWX();
+
+  void SetRange(double  rmin, double  rmax);
+  void SetSubRange(double  low, double  hi ); 
+
+  /** Set the position of the slider's cursors and send the event foe range modified. */
+  void MoveButton(int id, int pos);
+  /** Set the position of the slider's cursors and send the event foe range modified. */
+  void ReleaseButton();
+  /** Show an entry to insert a Range numerical values from keyboard. */
+	void ShowRangeEntry(int id);
+	/** Show an entry to insert a Sub Range numerical values from keyboard. */
+	void ShowSubRangeEntry(int id);
+	void SetText(long i, wxString text);
+	void SetColour(long i, wxColour colour);
+  void SetFixedTextMinButton(const char* label);
+  void SetFixedTextMaxButton(const char* label);
+  void EnableMiddleButton(bool enable);
+  void EnableMaxButton(bool enable);
+  void EnableMinButton(bool enable);
+
+  /** Update slider's cursors. */
+  void OnSize(wxSizeEvent &event);
+	/** Update slider's cursors position. */
+  void UpdateButtons();
+
+  albaGUILutSlider *m_Wrapper;
+  albaGUILutButt* m_MinButton;
+  albaGUILutButt* m_MiddleButton;
+  albaGUILutButt* m_MaxButton;
+	wxStaticText *m_MinLabel;
+	wxStaticText *m_MaxLabel;
+	double m_MinValue;
+  double m_MaxValue;
+  double m_LowValue;
+  double m_HighValue;
+  bool m_FloatingPointText; ///< flag used for visualization of decimal in the title of button, default : false
+  bool m_FixedText; ///< flag used for visualization of fixed text, default: false
+  albaObserver  *m_Listener;     
+DECLARE_EVENT_TABLE()
+};
 
 //----------------------------------------------------------------------------
 // albaGUILutButt 
@@ -74,7 +128,7 @@ void albaGUILutButt::OnMouse(wxMouseEvent &event)
 {
 	if(event.RightDown())
 	{
-		((albaGUILutSlider*)GetParent())->ShowRangeEntry(GetId()); 
+		((albaGUILutSliderWX*)GetParent())->ShowRangeEntry(GetId()); 
 		return;
 	}
 	else if(event.LeftDown())
@@ -87,12 +141,12 @@ void albaGUILutButt::OnMouse(wxMouseEvent &event)
 		if( GetCapture() == this )
     {
       ReleaseMouse();
-      ((albaGUILutSlider*)GetParent())->ReleaseButton();
+      ((albaGUILutSliderWX*)GetParent())->ReleaseButton();
     }
 	}
 	else if (event.ButtonDClick(wxMOUSE_BTN_LEFT))
   {
-		((albaGUILutSlider*)GetParent())->ShowSubRangeEntry(GetId());
+		((albaGUILutSliderWX*)GetParent())->ShowSubRangeEntry(GetId());
     return;
   }
 	else if(event.LeftIsDown())
@@ -104,7 +158,7 @@ void albaGUILutButt::OnMouse(wxMouseEvent &event)
 		int sx = event.GetX() - m_X0,sy = 0;
 		ClientToScreen(&sx,&sy);
 		GetParent()->ScreenToClient(&sx,&sy);
-		((albaGUILutSlider*)GetParent())->MoveButton(GetId(),sx);
+		((albaGUILutSliderWX*)GetParent())->MoveButton(GetId(),sx);
 		SetFocus();
 	}
   else
@@ -126,17 +180,17 @@ void albaGUILutButt::OnMouseCaptureLost(wxMouseCaptureLostEvent& WXUNUSED(evt))
 }
 
 //----------------------------------------------------------------------------
-// albaGUILutSlider Class Begin
+// albaGUILutSliderWX Class Begin
 
 
 //----------------------------------------------------------------------------
-// albaGUILutSlider EVENT_TABLE
-BEGIN_EVENT_TABLE(albaGUILutSlider,wxPanel)
-  EVT_SIZE(albaGUILutSlider::OnSize)
+// albaGUILutSliderWX EVENT_TABLE
+BEGIN_EVENT_TABLE(albaGUILutSliderWX,wxPanel)
+  EVT_SIZE(albaGUILutSliderWX::OnSize)
 END_EVENT_TABLE()
 //----------------------------------------------------------------------------
-albaGUILutSlider::albaGUILutSlider(wxWindow *parent, wxWindowID id, const wxPoint& pos /* = wxDefaultPosition */, const wxSize& size /* = wxDefaultSize */, long style /* = 0 */, const char* middleButtonTitle /* = "windowing" */)
-:wxPanel(parent,id,pos,size, style )
+albaGUILutSliderWX::albaGUILutSliderWX(albaGUILutSlider *wrapper, wxWindow *parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style, const char* middleButtonTitle)
+:wxPanel(parent,id,pos,size, style ), m_Wrapper(wrapper)
 {
   m_Listener = NULL;
   m_MinValue = 0;
@@ -157,16 +211,17 @@ albaGUILutSlider::albaGUILutSlider(wxWindow *parent, wxWindowID id, const wxPoin
   m_FixedText = false;
 }
 //----------------------------------------------------------------------------
-albaGUILutSlider::albaGUILutSlider(wxWindow *parent, int id, int width, int height, bool border, const char* middleButtonTitle)
-:albaGUILutSlider(parent, id, wxPoint(0, 0), wxSize(width, height), border ? wxBORDER_SIMPLE | wxCLIP_CHILDREN : wxBORDER_NONE, middleButtonTitle)
+albaGUILutSliderWX::~albaGUILutSliderWX()
 {
+	// destroyed with its parent window: delete the wrapper too
+	if (m_Wrapper)
+	{
+		m_Wrapper->m_Widget = NULL;
+		delete m_Wrapper;
+	}
 }
 //----------------------------------------------------------------------------
-albaGUILutSlider::~albaGUILutSlider()
-{
-}
-//----------------------------------------------------------------------------
-void albaGUILutSlider::MoveButton(int id, int pos)
+void albaGUILutSliderWX::MoveButton(int id, int pos)
 {
 	int x1=0,y1=0,w1=0,h1=0;
   int x2=0,y2=0,w2=0,h2=0;
@@ -183,7 +238,7 @@ void albaGUILutSlider::MoveButton(int id, int pos)
    
   switch(id)
   {
-		case MIN_BUTTON: //min
+		case albaGUILutSlider::MIN_BUTTON: //min
 		{
 			pos = (pos<0) ? 0 : pos;  
 			x1 = pos;   
@@ -199,7 +254,7 @@ void albaGUILutSlider::MoveButton(int id, int pos)
       SetSubRange(m_LowValue,m_HighValue);
 		}
 		break;
-		case MAX_BUTTON: //max
+		case albaGUILutSlider::MAX_BUTTON: //max
 		{
       pos = (pos>w-w2) ? w-w2 : pos;  
       x2 = pos;
@@ -215,7 +270,7 @@ void albaGUILutSlider::MoveButton(int id, int pos)
       SetSubRange(m_LowValue,m_HighValue);
 		}
 		break;
-		case MIDDLE_BUTTON: //mid
+		case albaGUILutSlider::MIDDLE_BUTTON: //mid
 		{
 			pos = (pos<w1) ? w1 : pos;  
 			pos = (pos>w-w2-w3) ? w-w2-w3 : pos;  
@@ -237,8 +292,8 @@ void albaGUILutSlider::MoveButton(int id, int pos)
 
       if(false == m_FixedText)
       {
-	    m_MinButton->SetLabel(albaString::Format(m_FloatingPointText?"%.2f":"%.0f",m_LowValue));
-		  m_MaxButton->SetLabel(albaString::Format(m_FloatingPointText?"%.2f":"%.0f",m_HighValue));
+	    m_MinButton->SetLabel(albaString::Format(m_FloatingPointText?"%.2f":"%.0f",m_LowValue).GetCStr());
+		  m_MaxButton->SetLabel(albaString::Format(m_FloatingPointText?"%.2f":"%.0f",m_HighValue).GetCStr());
       }
 		
 			m_MinLabel->SetSize(0,0,x1,BUTT_H);
@@ -251,20 +306,20 @@ void albaGUILutSlider::MoveButton(int id, int pos)
 	albaYield();
 
   albaEvent event;
-  event = albaEvent(this,ID_RANGE_MODIFIED);
-  event.SetArg(ID_MOUSE_MOVE);
+  event = albaEvent(m_Wrapper,ID_RANGE_MODIFIED);
+  event.SetArg(albaGUILutSlider::ID_MOUSE_MOVE);
   albaEventMacro(event);
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::ReleaseButton()
+void albaGUILutSliderWX::ReleaseButton()
 {
   albaEvent event;
-  event = albaEvent(this,ID_RANGE_MODIFIED);
-  event.SetArg(ID_MOUSE_RELEASE);
+  event = albaEvent(m_Wrapper,ID_RANGE_MODIFIED);
+  event.SetArg(albaGUILutSlider::ID_MOUSE_RELEASE);
   albaEventMacro(event);
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::SetText(long i, wxString text)
+void albaGUILutSliderWX::SetText(long i, wxString text)
 {
 	switch(i)
 	{
@@ -280,7 +335,7 @@ void albaGUILutSlider::SetText(long i, wxString text)
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::SetColour(long i, wxColour colour)
+void albaGUILutSliderWX::SetColour(long i, wxColour colour)
 {
 	switch(i)
 	{
@@ -296,7 +351,7 @@ void albaGUILutSlider::SetColour(long i, wxColour colour)
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::SetRange(double rmin, double rmax )
+void albaGUILutSliderWX::SetRange(double rmin, double rmax )
 {
   m_MinValue = rmin;
   m_MaxValue = rmax;
@@ -308,7 +363,7 @@ void albaGUILutSlider::SetRange(double rmin, double rmax )
   UpdateButtons();
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::SetSubRange(double  low, double  hi )
+void albaGUILutSliderWX::SetSubRange(double  low, double  hi )
 {
   
   m_LowValue = low;
@@ -322,14 +377,14 @@ void albaGUILutSlider::SetSubRange(double  low, double  hi )
 
   if(false == m_FixedText)
   {
-		m_MinButton->SetLabel(albaString::Format((m_FloatingPointText && m_LowValue < 10000) ? "%.2f" : "%.0f", m_LowValue));
-		m_MaxButton->SetLabel(albaString::Format((m_FloatingPointText && m_HighValue < 10000) ? "%.2f" : "%.0f", m_HighValue));
+		m_MinButton->SetLabel(albaString::Format((m_FloatingPointText && m_LowValue < 10000) ? "%.2f" : "%.0f", m_LowValue).GetCStr());
+		m_MaxButton->SetLabel(albaString::Format((m_FloatingPointText && m_HighValue < 10000) ? "%.2f" : "%.0f", m_HighValue).GetCStr());
   }
   
   UpdateButtons();
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::UpdateButtons()
+void albaGUILutSliderWX::UpdateButtons()
 {
 	int w=0,h=0;
   GetSize(&w,&h); w -=6;
@@ -351,13 +406,13 @@ void albaGUILutSlider::UpdateButtons()
   Refresh(false);
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::OnSize(wxSizeEvent &event)
+void albaGUILutSliderWX::OnSize(wxSizeEvent &event)
 {
   UpdateButtons();
 }
 
 //----------------------------------------------------------------------------
-void albaGUILutSlider::ShowRangeEntry(int id)
+void albaGUILutSliderWX::ShowRangeEntry(int id)
 {
 
 	wxString s;
@@ -376,7 +431,7 @@ void albaGUILutSlider::ShowRangeEntry(int id)
 			{
 				SetRange(val, m_MaxValue);
 				SetSubRange(m_LowValue, m_HighValue);
-				albaEvent event = albaEvent(this, ID_RANGE_MODIFIED);
+				albaEvent event = albaEvent(m_Wrapper, ID_RANGE_MODIFIED);
 				albaEventMacro(event);
 			}
 		}
@@ -390,7 +445,7 @@ void albaGUILutSlider::ShowRangeEntry(int id)
 			{
 				SetRange(m_MinValue, val);
 				SetSubRange(m_LowValue, m_HighValue);
-				albaEvent event = albaEvent(this, ID_RANGE_MODIFIED);
+				albaEvent event = albaEvent(m_Wrapper, ID_RANGE_MODIFIED);
 				albaEventMacro(event);
 			}
 		}
@@ -401,7 +456,7 @@ void albaGUILutSlider::ShowRangeEntry(int id)
 
 
 //----------------------------------------------------------------------------
-void albaGUILutSlider::ShowSubRangeEntry(int id)
+void albaGUILutSliderWX::ShowSubRangeEntry(int id)
 {
   wxString s;
   wxString msg;
@@ -420,7 +475,7 @@ void albaGUILutSlider::ShowSubRangeEntry(int id)
 				val = (val>=m_MinValue) ? val : m_MinValue;
 				val = (val< m_HighValue)  ? val : m_HighValue;
 				SetSubRange(val,m_HighValue);
-        albaEvent event = albaEvent(this,ID_RANGE_MODIFIED);
+        albaEvent event = albaEvent(m_Wrapper,ID_RANGE_MODIFIED);
 		    albaEventMacro(event);
 			}
 		}
@@ -436,7 +491,7 @@ void albaGUILutSlider::ShowSubRangeEntry(int id)
 				val = (val> m_LowValue) ? val : m_LowValue;
 				val = (val<=m_MaxValue) ? val : m_MaxValue;
 				SetSubRange(m_LowValue,val);
-        albaEvent event = albaEvent(this,ID_RANGE_MODIFIED);
+        albaEvent event = albaEvent(m_Wrapper,ID_RANGE_MODIFIED);
         albaEventMacro(event);
 			}
 		}
@@ -444,32 +499,75 @@ void albaGUILutSlider::ShowSubRangeEntry(int id)
 	}
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::SetFixedTextMinButton(const char* label)
+void albaGUILutSliderWX::SetFixedTextMinButton(const char* label)
 {
   if(m_MinButton)
     m_MinButton->SetLabel(label);
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::SetFixedTextMaxButton(const char* label)
+void albaGUILutSliderWX::SetFixedTextMaxButton(const char* label)
 {
   if(m_MaxButton)
     m_MaxButton->SetLabel(label);
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::EnableMiddleButton(bool enable)
+void albaGUILutSliderWX::EnableMiddleButton(bool enable)
 {
   if(m_MiddleButton)
     m_MiddleButton->Enable(enable);
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::EnableMaxButton(bool enable)
+void albaGUILutSliderWX::EnableMaxButton(bool enable)
 {
   if(m_MaxButton)
     m_MaxButton->Enable(enable);
 }
 //----------------------------------------------------------------------------
-void albaGUILutSlider::EnableMinButton(bool enable)
+void albaGUILutSliderWX::EnableMinButton(bool enable)
 {
   if(m_MinButton)
     m_MinButton->Enable(enable);
 }
+
+//----------------------------------------------------------------------------
+// albaGUILutSlider
+//----------------------------------------------------------------------------
+albaGUILutSlider::albaGUILutSlider(albaGUI *parent, int id, int width, int height, bool border, const char* middleButtonTitle)
+:albaGUILutSlider(albaGUIWindow(parent), id, width, height, border, middleButtonTitle)
+{
+}
+//----------------------------------------------------------------------------
+albaGUILutSlider::albaGUILutSlider(wxWindow *parent, int id, int width, int height, bool border, const char* middleButtonTitle)
+{
+	m_Widget = new albaGUILutSliderWX(this, parent, id, wxPoint(0, 0), wxSize(width, height), border ? wxBORDER_SIMPLE | wxCLIP_CHILDREN : wxBORDER_NONE, middleButtonTitle);
+}
+//----------------------------------------------------------------------------
+albaGUILutSlider::~albaGUILutSlider()
+{
+	if (m_Widget)
+	{
+		m_Widget->m_Wrapper = NULL;
+		m_Widget->Destroy();
+	}
+}
+//----------------------------------------------------------------------------
+wxWindow *albaGUIWindow(albaGUILutSlider *slider) { return slider ? slider->m_Widget : NULL; }
+void albaGUILutSlider::SetListener(albaObserver *listener) { m_Widget->m_Listener = listener; }
+void albaGUILutSlider::SetRange(double rmin, double rmax) { m_Widget->SetRange(rmin, rmax); }
+void albaGUILutSlider::GetRange(double *rmin, double *rmax) { *rmin = m_Widget->m_MinValue; *rmax = m_Widget->m_MaxValue; }
+void albaGUILutSlider::SetSubRange(double low, double hi) { m_Widget->SetSubRange(low, hi); }
+void albaGUILutSlider::GetSubRange(double *low, double *hi) { *low = m_Widget->m_LowValue; *hi = m_Widget->m_HighValue; }
+void albaGUILutSlider::SetText(long i, albaString text) { m_Widget->SetText(i, text.GetCStr()); }
+void albaGUILutSlider::SetColour(long i, albaColor colour) { m_Widget->SetColour(i, albaToWxColour(colour)); }
+void albaGUILutSlider::SetFloatingPointTextOn() { m_Widget->m_FloatingPointText = true; }
+void albaGUILutSlider::SetFloatingPointTextOff() { m_Widget->m_FloatingPointText = false; }
+void albaGUILutSlider::SetFixedTextOn() { m_Widget->m_FixedText = true; }
+void albaGUILutSlider::SetFixedTextOff() { m_Widget->m_FixedText = false; }
+void albaGUILutSlider::SetFixedTextMinButton(const char* label) { m_Widget->SetFixedTextMinButton(label); }
+void albaGUILutSlider::SetFixedTextMaxButton(const char* label) { m_Widget->SetFixedTextMaxButton(label); }
+void albaGUILutSlider::EnableMiddleButton(bool enable) { m_Widget->EnableMiddleButton(enable); }
+void albaGUILutSlider::EnableMaxButton(bool enable) { m_Widget->EnableMaxButton(enable); }
+void albaGUILutSlider::EnableMinButton(bool enable) { m_Widget->EnableMinButton(enable); }
+void albaGUILutSlider::Enable(bool enable) { m_Widget->Enable(enable); }
+void albaGUILutSlider::SetSize(int width, int height) { m_Widget->SetSize(width, height); }
+void albaGUILutSlider::Update() { m_Widget->Refresh(); m_Widget->Update(); }

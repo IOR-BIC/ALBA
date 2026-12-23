@@ -27,7 +27,6 @@ PURPOSE. See the above copyright notice for more information.
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUILutSlider;
-class albaGUILutSwatch;
 class albaGizmoSlice;
 class albaVMEVolume;
 class albaViewRX;
@@ -127,7 +126,6 @@ protected:
 	albaGUI *m_GuiViews;
 	albaGUILutSlider *m_LutSliders;
 	vtkLookupTable *m_VtkLUT;
-	albaGUILutSwatch *m_LutWidget;
 
 
 	double m_BorderColor[2][3];

@@ -24,6 +24,8 @@
 //----------------------------------------------------------------------------
 
 #include <cppunit/config/SourcePrefix.h>
+#include <fstream>
+#include <string>
 #include "albaOperationsTests.h"
 
 #include "albaOpExporterMeshTest.h"
@@ -39,9 +41,6 @@
 #include "vtkDataSet.h"
 #include "vtkUnstructuredGrid.h"
 
-#include <wx/txtstrm.h>
-#include <wx/tokenzr.h>
-#include <wx/wfstream.h> 
 
 #include <iostream>
 
@@ -100,32 +99,26 @@ void albaOpExporterMeshTest::TestExporterMesh()
   meshExporter->Write();
 
 	// Test NODE file
-  wxString file;
-  wxString original;
-  file.append(nodesFileName.GetCStr());
-  original = ALBA_DATA_ROOT;
-	original << "/FEM/ANSYS/hex8/NLIST.lis";
+  albaString original = ALBA_DATA_ROOT;
+  original << "/FEM/ANSYS/hex8/NLIST.lis";
 
-  wxFileInputStream inputFile( file );
-  wxFileInputStream originalFile( original );
-  wxTextInputStream text1( inputFile );
-  wxTextInputStream text2( originalFile );
-  wxString line1;
-  wxString line2;
+  std::ifstream inputFile(nodesFileName.GetCStr());
+  std::ifstream originalFile(original.GetCStr());
+  CPPUNIT_ASSERT(inputFile.is_open() && originalFile.is_open());
+  std::string line1;
+  std::string line2;
 
-  while (!inputFile.Eof())
+  while (std::getline(inputFile, line1))
   {
-    line1 = text1.ReadLine();
-    line2 = text2.ReadLine();
-    wxStringTokenizer tkz1(line1,wxT(' '),wxTOKEN_DEFAULT);
-    wxStringTokenizer tkz2(line2,wxT(' '),wxTOKEN_DEFAULT);
+    std::getline(originalFile, line2);
+    std::vector<albaString> tokens1 = albaString(line1.c_str()).Tokenize(" ");
+    std::vector<albaString> tokens2 = albaString(line2.c_str()).Tokenize(" ");
+    CPPUNIT_ASSERT(tokens1.size() == tokens2.size());
 
-    while (tkz1.HasMoreTokens())
+    for (int i = 0; i < tokens1.size(); i++)
     {
-      albaString scalar1 = tkz1.GetNextToken();
-      albaString scalar2 = tkz2.GetNextToken();
-      int val_scalar1 = atof(scalar1);
-      int val_scalar2 = atof(scalar2);
+      int val_scalar1 = atof(tokens1[i]);
+      int val_scalar2 = atof(tokens2[i]);
 
       CPPUNIT_ASSERT( val_scalar1 == val_scalar2);
     }
@@ -133,29 +126,21 @@ void albaOpExporterMeshTest::TestExporterMesh()
   // -------------------
 
   // Test ELEMENT file
-  wxString file_e;
-  file_e.append(elementsFileName.GetCStr());
-  wxFileInputStream inputFile_e( file_e );
-  wxTextInputStream text_e( inputFile_e );
-  wxString line;
+  std::ifstream inputFile_e(elementsFileName.GetCStr());
+  std::string line;
 
   int n = 0;
   int val_scalar[2][14];
-  while (!inputFile_e.Eof())
+  while (std::getline(inputFile_e, line))
   {
-    line = text_e.ReadLine();
-    wxStringTokenizer tkz(line,wxT(' '),wxTOKEN_DEFAULT);
+    std::vector<albaString> tokens = albaString(line.c_str()).Tokenize(" ");
+    CPPUNIT_ASSERT(n < 2 && tokens.size() <= 14);
 
-    int j = 0;
-    while (tkz.HasMoreTokens())
-    { 
-      albaString scalar = tkz.GetNextToken();
-      val_scalar[n][j] = atof(scalar);
-      j++;
-    }
+    for (int j = 0; j < tokens.size(); j++)
+      val_scalar[n][j] = atof(tokens[j]);
     n++;
   }
-  CPPUNIT_ASSERT( n == 3);
+  CPPUNIT_ASSERT( n == 2);
   CPPUNIT_ASSERT( val_scalar[0][0] == 1);
   CPPUNIT_ASSERT( val_scalar[1][0] == 2);
   CPPUNIT_ASSERT( val_scalar[0][1] == 1);
@@ -169,17 +154,14 @@ void albaOpExporterMeshTest::TestExporterMesh()
   // -------------------
 
   // Test MATERIAL file
-  wxString file_m;
-  file_m.append(materialsFileName.GetCStr());
-  wxFileInputStream inputFile_m( file_m );
-  wxTextInputStream text_m( inputFile_m );
+  std::ifstream inputFile_m(materialsFileName.GetCStr());
 
-	line = text_m.ReadLine();
-	albaString header = line;
+	std::getline(inputFile_m, line);
+	albaString header = line.c_str();
 	CPPUNIT_ASSERT(header.Compare("MAT_N\tEx\tNUxy\tDens") == 0);
 
-	line = text_m.ReadLine();
-	albaString mat = line;
+	std::getline(inputFile_m, line);
+	albaString mat = line.c_str();
 	CPPUNIT_ASSERT(mat.Compare("1\t200000\t0.33\t1.07") == 0);
 
 	// -------------------
@@ -243,18 +225,15 @@ void albaOpExporterMeshTest::TestBackCalculation()
 
 
 	// Test MATERIAL file
-	wxString line;
-	wxString file_m;
-	file_m.append(materialsFileName.GetCStr());
-	wxFileInputStream inputFile_m(file_m);
-	wxTextInputStream text_m(inputFile_m);
+	std::string line;
+	std::ifstream inputFile_m(materialsFileName.GetCStr());
 
-	line = text_m.ReadLine();
-	albaString header = line;
+	std::getline(inputFile_m, line);
+	albaString header = line.c_str();
 	CPPUNIT_ASSERT(header.Compare("MAT_N\tEx\tNUxy\tDens") == 0);
 
-	line = text_m.ReadLine();
-	albaString mat = line;
+	std::getline(inputFile_m, line);
+	albaString mat = line.c_str();
 	CPPUNIT_ASSERT(mat.Compare("1\t200000\t0.33\t200000") == 0);
 
 	albaDEL(meshExporter);
@@ -322,18 +301,15 @@ void albaOpExporterMeshTest::TestBackCalculationSetValues()
 
 
 	// Test MATERIAL file
-	wxString line;
-	wxString file_m;
-	file_m.append(materialsFileName.GetCStr());
-	wxFileInputStream inputFile_m(file_m);
-	wxTextInputStream text_m(inputFile_m);
+	std::string line;
+	std::ifstream inputFile_m(materialsFileName.GetCStr());
 
-	line = text_m.ReadLine();
-	albaString header = line;
+	std::getline(inputFile_m, line);
+	albaString header = line.c_str();
 	CPPUNIT_ASSERT(header.Compare("MAT_N\tEx\tNUxy\tDens") == 0);
 
-	line = text_m.ReadLine();
-	albaString mat = line;
+	std::getline(inputFile_m, line);
+	albaString mat = line.c_str();
 	CPPUNIT_ASSERT(mat.Compare("1\t200000\t0.33\t316.227") == 0);
 
 	albaDEL(meshExporter);
@@ -403,18 +379,15 @@ void albaOpExporterMeshTest::TestBackCalculationTripleInterval()
 
 
 	// Test MATERIAL file
-	wxString line;
-	wxString file_m;
-	file_m.append(materialsFileName.GetCStr());
-	wxFileInputStream inputFile_m(file_m);
-	wxTextInputStream text_m(inputFile_m);
+	std::string line;
+	std::ifstream inputFile_m(materialsFileName.GetCStr());
 
-	line = text_m.ReadLine();
-	albaString header = line;
+	std::getline(inputFile_m, line);
+	albaString header = line.c_str();
 	CPPUNIT_ASSERT(header.Compare("MAT_N\tEx\tNUxy\tDens") == 0);
 
-	line = text_m.ReadLine();
-	albaString mat = line;
+	std::getline(inputFile_m, line);
+	albaString mat = line.c_str();
 	CPPUNIT_ASSERT(mat.Compare("1\t200000\t0.33\t16.0685") == 0);
 
 	albaDEL(meshExporter);

@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -49,7 +50,7 @@ public:
 protected:
   /*virtual*/ int InternalStore(){return ALBA_OK;};
   /*virtual*/ int InternalRestore(){return ALBA_OK;};
-  /*virtual*/ int OpenDirectory(const char *dir_name){if(wxDirExists(dir_name)) return ALBA_OK; else return ALBA_ERROR;};
+  /*virtual*/ int OpenDirectory(const char *dir_name){if(albaDirExists(dir_name)) return ALBA_OK; else return ALBA_ERROR;};
 };
 albaCxxTypeMacro(albaStorageDummy);
 
@@ -164,7 +165,7 @@ void albaStorageTest::ReleaseTmpFileTest()
   for(int i = 0; i < tmpFiles.size(); i++)
   {
     storage.ReleaseTmpFile(tmpFiles.at(i));
-    CPPUNIT_ASSERT(!wxFileExists(tmpFiles.at(i).GetCStr()));
+    CPPUNIT_ASSERT(!albaFileExists(tmpFiles.at(i).GetCStr()));
   }
 }
 //----------------------------------------------------------------------------

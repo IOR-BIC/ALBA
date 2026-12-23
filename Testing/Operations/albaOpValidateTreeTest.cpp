@@ -35,6 +35,7 @@
 #include "albaVMEVolume.h"
 #include "albaDataVector.h"
 #include "albaVMEItem.h"
+#include "vtkObject.h"
 
 //---------------------------------------------------------
 void albaOpValidateTreeTest::TestAccept()
@@ -62,11 +63,11 @@ void albaOpValidateTreeTest::TestOpRun()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   albaOpValidateTree *op = new albaOpValidateTree();
@@ -93,11 +94,11 @@ void albaOpValidateTreeTest::TestValidateTree_ValidTree()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   albaOpValidateTree *op = new albaOpValidateTree();
@@ -126,11 +127,11 @@ void albaOpValidateTreeTest::TestValidateTree_InvalidNode()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST_INVALID_NODE.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   albaOpValidateTree *op = new albaOpValidateTree();
@@ -161,11 +162,11 @@ void albaOpValidateTreeTest::TestValidateTree_LinkNotPresent()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
 
@@ -200,11 +201,11 @@ void albaOpValidateTreeTest::TestValidateTree_LinkNull()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
 	storageImport->GetRoot()->GetChild(0)->GetChild(0)->SetLink("testNull", storageImport->GetRoot()->GetChild(0));
@@ -240,11 +241,11 @@ void albaOpValidateTreeTest::TestValidateTree_BinaryFileNotPresent()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST_BINARY_FILE_NOT_PRESENT.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   albaOpValidateTree *op = new albaOpValidateTree();
@@ -273,11 +274,11 @@ void albaOpValidateTreeTest::TestValidateTree_UrlEmpty()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST_URL_EMPTY.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   albaOpValidateTree *op = new albaOpValidateTree();
@@ -313,11 +314,11 @@ void albaOpValidateTreeTest::TestValidateTree_MaxItemIdPatched()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   //set a link not parented inside tree
@@ -352,11 +353,11 @@ void albaOpValidateTreeTest::TestValidateTree_ArchiveFileNotPresent()
   storageImport->GetRoot()->Initialize();
 
   //Restore the MSF exported
-  wxString msfFileNameOut = ALBA_DATA_ROOT;
+  albaString msfFileNameOut = ALBA_DATA_ROOT;
   msfFileNameOut<<"\\Test_ValidateTree\\MSF_TEST\\MSF_TEST.msf";
 
-  msfFileNameOut.Replace("/","\\");
-  storageImport->SetURL(msfFileNameOut.ToAscii());
+  msfFileNameOut.Replace('/', '\\');
+  storageImport->SetURL(msfFileNameOut);
   CPPUNIT_ASSERT ( storageImport->Restore() == ALBA_OK );
 
   //set a link not parented inside tree

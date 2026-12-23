@@ -26,7 +26,6 @@
 #include "albaAttributeTraceability.h"
 #include "albaVMEIterator.h"
 #include "albaGUIDialog.h"
-#include "albaPics.h"
 #include "albaGUI.h"
 #include "albaGUITable.h"
 

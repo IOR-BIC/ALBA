@@ -31,7 +31,7 @@ class albaGUISettingsTimeBar : public albaGUISettings
 {
 public:
   /** constructor */
-	albaGUISettingsTimeBar(const albaString &label = _("Time Bar"));
+	albaGUISettingsTimeBar(const albaString &label = "Time Bar");
   /** destructor */
 	~albaGUISettingsTimeBar(); 
 

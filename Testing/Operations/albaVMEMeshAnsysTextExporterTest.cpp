@@ -344,7 +344,7 @@ void albaVMEMeshAnsysTextExporterTest::TestTetra10TrivialMeshExport()
   CPPUNIT_ASSERT(numCells == 2);
 
   // create text exporter
-	wxString outputDir = GET_TEST_DATA_DIR();
+	albaString outputDir = GET_TEST_DATA_DIR();
   albaString outputNodesFileName = outputDir;
 	outputNodesFileName << "/NLISTNoMaterialsWritten.txt";
   
@@ -407,7 +407,7 @@ void albaVMEMeshAnsysTextExporterTest::TestTetra10NodesIdJumpingMaterialsIdJumpi
 	CPPUNIT_ASSERT(numCells == 17);
 
 	// create text exporter
-	wxString outputDir = GET_TEST_DATA_DIR();
+	albaString outputDir = GET_TEST_DATA_DIR();
 	albaString outputNodesFileName = outputDir;
 	outputNodesFileName << "/NLISTNoMaterialsWritten.txt";
 
@@ -455,12 +455,12 @@ void albaVMEMeshAnsysTextExporterTest::TestBonemattedTetra10ElementsIdJumpingMat
 	albaString dirPrefix = ALBA_DATA_ROOT;
 	dirPrefix << "/FEM/ANSYS/tet10/bonemattedMeshTetra10ANSYS_ELEMENT_IDJumpingAnsysExportTest/WithMaterials/";
 
-	CPPUNIT_ASSERT(wxDirExists(dirPrefix.GetCStr()));
+	CPPUNIT_ASSERT(albaDirExists(dirPrefix.GetCStr()));
 
 	albaString fileName = dirPrefix;
 	fileName.Append("BonemattedMeshWithMaterials.vtk");
 
-	CPPUNIT_ASSERT(wxFileExists(fileName.GetCStr()));
+	CPPUNIT_ASSERT(albaFileExists(fileName.GetCStr()));
 
 	vtkALBASmartPointer<vtkUnstructuredGridReader> ugr;
 	ugr->SetFileName(fileName.GetCStr());
@@ -477,7 +477,7 @@ void albaVMEMeshAnsysTextExporterTest::TestBonemattedTetra10ElementsIdJumpingMat
 	CPPUNIT_ASSERT(numPoints == 57);
 	CPPUNIT_ASSERT(numCells == 15);
 
-	wxString outputDir = GET_TEST_DATA_DIR();
+	albaString outputDir = GET_TEST_DATA_DIR();
 	albaString outputNodesFileName = outputDir;
 	outputNodesFileName << "/NLISTMeshWithMaterialsWritten.txt";
 
@@ -514,12 +514,12 @@ void albaVMEMeshAnsysTextExporterTest::TestBonemattedTetra10ElementsIdJumpingMat
 	albaString dirPrefix = ALBA_DATA_ROOT;
 	dirPrefix << "/FEM/ANSYS/tet10/bonemattedMeshTetra10ANSYS_ELEMENT_IDJumpingAnsysExportTest/WithMaterials/";
 
-	CPPUNIT_ASSERT(wxDirExists(dirPrefix.GetCStr()));
+	CPPUNIT_ASSERT(albaDirExists(dirPrefix.GetCStr()));
 
 	albaString fileName = dirPrefix;
 	fileName.Append("BonemattedMeshWithMaterials.vtk");
 
-	CPPUNIT_ASSERT(wxFileExists(fileName.GetCStr()));
+	CPPUNIT_ASSERT(albaFileExists(fileName.GetCStr()));
 
 	vtkALBASmartPointer<vtkUnstructuredGridReader> ugr;
 	ugr->SetFileName(fileName.GetCStr());
@@ -536,7 +536,7 @@ void albaVMEMeshAnsysTextExporterTest::TestBonemattedTetra10ElementsIdJumpingMat
 	CPPUNIT_ASSERT(numPoints == 57);
 	CPPUNIT_ASSERT(numCells == 15);
 
-	wxString outputDir = GET_TEST_DATA_DIR();
+	albaString outputDir = GET_TEST_DATA_DIR();
 	albaString outputNodesFileName = outputDir;
 	outputNodesFileName << "/NLISTWithAppliedPoseMeshWithMaterialsWritten.txt";
 
@@ -580,12 +580,12 @@ void albaVMEMeshAnsysTextExporterTest::TestBonemattedTetra10ElementsIdJumpingNoM
 	albaString dirPrefix = ALBA_DATA_ROOT;
 	dirPrefix << "/FEM/ANSYS/tet10/bonemattedMeshTetra10ANSYS_ELEMENT_IDJumpingAnsysExportTest/NoMaterials/";
 
-	CPPUNIT_ASSERT(wxDirExists(dirPrefix.GetCStr()));
+	CPPUNIT_ASSERT(albaDirExists(dirPrefix.GetCStr()));
 
 	albaString fileName = dirPrefix;
 	fileName.Append("BonemattedMeshNoMaterials.vtk");
 
-	CPPUNIT_ASSERT(wxFileExists(fileName.GetCStr()));
+	CPPUNIT_ASSERT(albaFileExists(fileName.GetCStr()));
 
 	vtkALBASmartPointer<vtkUnstructuredGridReader> ugr;
 	ugr->SetFileName(fileName.GetCStr());
@@ -602,7 +602,7 @@ void albaVMEMeshAnsysTextExporterTest::TestBonemattedTetra10ElementsIdJumpingNoM
 	CPPUNIT_ASSERT(numPoints == 57);
 	CPPUNIT_ASSERT(numCells == 15);
 
-	wxString outputDir = GET_TEST_DATA_DIR();
+	albaString outputDir = GET_TEST_DATA_DIR();
 	albaString outputNodesFileName = outputDir;
 	outputNodesFileName << "/NLISTMeshWithMaterialsWritten.txt";
 
@@ -640,12 +640,12 @@ void albaVMEMeshAnsysTextExporterTest::TestExportTetra10VtkWithoutAnsysInformati
 	albaString dirPrefix = ALBA_DATA_ROOT;
 	dirPrefix << "/FEM/ANSYS/tet10/";
 
-	CPPUNIT_ASSERT(wxDirExists(dirPrefix.GetCStr()));
+	CPPUNIT_ASSERT(albaDirExists(dirPrefix.GetCStr()));
 
 	albaString fileName = dirPrefix;
 	fileName.Append("vtkTetra10WithoutAnsysInformations.vtk");
 
-	CPPUNIT_ASSERT(wxFileExists(fileName.GetCStr()));
+	CPPUNIT_ASSERT(albaFileExists(fileName.GetCStr()));
 
 	vtkALBASmartPointer<vtkUnstructuredGridReader> ugr;
 	ugr->SetFileName(fileName.GetCStr());
@@ -711,12 +711,12 @@ void albaVMEMeshAnsysTextExporterTest::TestExportTetra4VtkWithoutAnsysInformatio
 	albaString dirPrefix = ALBA_DATA_ROOT;
 	dirPrefix << "/FEM/ANSYS/tet4/";
 
-	CPPUNIT_ASSERT(wxDirExists(dirPrefix.GetCStr()));
+	CPPUNIT_ASSERT(albaDirExists(dirPrefix.GetCStr()));
 
 	albaString fileName = dirPrefix;
 	fileName.Append("vtkTetra4WithoutAnsysInformations.vtk");
 
-	CPPUNIT_ASSERT(wxFileExists(fileName.GetCStr()));
+	CPPUNIT_ASSERT(albaFileExists(fileName.GetCStr()));
 
 	vtkALBASmartPointer<vtkUnstructuredGridReader> ugr;
 	ugr->SetFileName(fileName.GetCStr());

@@ -18,19 +18,22 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include "wx/wizard.h"
 #include "albaDefines.h"
-#include "albaEvent.h"
 #include "albaObserver.h"
-#include "albaRWI.h"
 
 //----------------------------------------------------------------------------
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUIWizard;
+class albaGUIWizardPageWX;
 class albaGUI;
 class albaGUILutSlider;
+class albaRWI;
 class albaViewVTK;
+class vtkLookupTable;
+class wxWindow;
+class wxWizardPage;
+class wxWizardPageSimple;
 
 //----------------------------------------------------------------------------
 // Const:
@@ -58,20 +61,18 @@ enum GUI_WIZARD_WIDGET_ID
   - lower under left
   - lower under center
 */
-class ALBA_EXPORT albaGUIWizardPage : public wxWizardPageSimple, public albaObserver  
+class ALBA_EXPORT albaGUIWizardPage : public albaObserver
 {
 public:
   /** construct. */
-	albaGUIWizardPage (albaGUIWizard *wizardParent,long style = albaWIZARDUSEGUI | albaWIZARDUSERWI, bool ZCrop = false, wxString label="");
+	albaGUIWizardPage(albaGUIWizard *wizardParent, long style = albaWIZARDUSEGUI | albaWIZARDUSERWI, bool ZCrop = false, const char *label = "");
   /** destructor. */
-	virtual ~albaGUIWizardPage ();
+	virtual ~albaGUIWizardPage();
   /** Set the Listener that will receive event-notification. */
 	void SetListener(albaObserver *Listener) {m_Listener = Listener;};
   /** Precess events coming from other objects. */
 	void OnEvent(albaEventBase *alba_event);
 
-	albaObserver *m_Listener;
-  
   /** Add in wizard gui, another gui in lower left position. */
 	void AddGuiLowerLeft(albaGUI *gui);
   /** Add in wizard gui, another gui in lower right position. */
@@ -84,8 +85,6 @@ public:
   /** Add in wizard gui, another gui in lower center bottom position. */
   void AddGuiLowerUnderCenter(albaGUI *gui);
 
-  
-
   /** Remove in wizard gui, another gui in lower left position. */
   void RemoveGuiLowerLeft(albaGUI *gui);
 
@@ -97,6 +96,10 @@ public:
 
 	/** Create a chain between this page ad nextPage. */
 	void SetNextPage(albaGUIWizardPage *nextPage);
+
+	/** Return the previous and the next page, NULL if none */
+	albaGUIWizardPage *GetPrevPage();
+	albaGUIWizardPage *GetNextPage();
 
   /** Set bounds of ZCrop slider. */
   void SetZCropBounds(double ZMin = 0, double ZMax = 1);
@@ -118,6 +121,9 @@ public:
   /** Update Actor Texture from current lut slider values. */
   void UpdateActor();
 
+  /** Redraw the page */
+  void Update();
+
   /** Retrieve the current Render Window. */
 	albaRWI* GetRWI(){return m_Rwi;};
 
@@ -125,12 +131,18 @@ public:
 	albaViewVTK* GetView(){return m_View;};
 
 protected:
+	friend class albaGUIWizard;
+	friend class albaGUIWizardPageWX;
+  friend class albaGUIWizardPageTest;
 
-	wxBoxSizer *m_GUISizer; ///< Sizer used for the Lower GUI
-  wxBoxSizer *m_GUIUnderSizer; ///< Sizer used for the under Lower GUI
-  wxBoxSizer *m_LUTSizer; ///< Sizer used for the LUT Slider GUI
-  wxBoxSizer *m_RwiSizer; ///< Sizer used for the vtk render window and if you want to plug any gui on bottom of the RWI
-  wxBoxSizer *m_SizerAll; ///< Vertical sizer used to include all other sizer
+	/** Return the wx page */
+	wxWizardPageSimple *GetPage();
+
+	/** Return the wrapper of the wx page, NULL if none */
+	static albaGUIWizardPage *FromPage(wxWizardPage *page);
+
+	albaGUIWizardPageWX *m_Widget;
+	albaObserver *m_Listener;
 
 	albaRWI     *m_Rwi; ///< Render window of m_View
 	albaViewVTK *m_View; ///< the view of the page
@@ -146,10 +158,5 @@ protected:
   vtkLookupTable	*m_ColorLUT;
 
   bool m_ZCropOn;
-
-  
-
-  friend class albaGUIWizardPageTest;
-	//DECLARE_EVENT_TABLE()
 };
 #endif

@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include <stdint.h>
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -285,38 +286,38 @@ void albaOpExporterDicom::ExportDicom()
 		{
 			case VTK_CHAR:
 			case VTK_SIGNED_CHAR:
-				pixelSize = sizeof(INT8);
-				buffer = (INT8 *)start + imgDim*i;
+				pixelSize = sizeof(int8_t);
+				buffer = (int8_t *)start + imgDim*i;
 				im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT8);
 				break;
 			case VTK_UNSIGNED_CHAR:
-				pixelSize = sizeof(UINT8);
-				buffer = (UINT8 *)start + imgDim*i;
+				pixelSize = sizeof(uint8_t);
+				buffer = (uint8_t *)start + imgDim*i;
 				im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT8);
 				break;
 			case VTK_SHORT:
-				pixelSize = sizeof(INT16);
-				buffer = (INT16 *)start + imgDim*i;
+				pixelSize = sizeof(int16_t);
+				buffer = (int16_t *)start + imgDim*i;
 				im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT16);
 				break;
 			case VTK_UNSIGNED_SHORT:
-				pixelSize = sizeof(UINT16);
-				buffer = (UINT16 *)start + imgDim*i;
+				pixelSize = sizeof(uint16_t);
+				buffer = (uint16_t *)start + imgDim*i;
 				im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT16);
 				break;
 			case VTK_INT:
 				if (sr[0] >= -32768 && sr[1] <= 32767)
 				{
-					buffer = new INT16[imgDim];
-					pixelSize = sizeof(INT16);
+					buffer = new int16_t[imgDim];
+					pixelSize = sizeof(int16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT16);
 					rescaled = true;
-					ScalarScale((int *)start + imgDim*i, (INT16 *)buffer, imgDim);
+					ScalarScale((int *)start + imgDim*i, (int16_t *)buffer, imgDim);
 				}
 				else if (scalarSpan <= 65535)
 				{
-					buffer = new UINT16[imgDim];
-					pixelSize = sizeof(UINT16);
+					buffer = new uint16_t[imgDim];
+					pixelSize = sizeof(uint16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT16);
 					scalarShift = -sr[0];
 					rescaled = true;
@@ -325,7 +326,7 @@ void albaOpExporterDicom::ExportDicom()
 				}
 				else
 				{
-					pixelSize = sizeof(INT32);
+					pixelSize = sizeof(int32_t);
 					buffer = (int *)start + imgDim*i;
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT32);
 				}
@@ -333,16 +334,16 @@ void albaOpExporterDicom::ExportDicom()
 			case VTK_UNSIGNED_INT:
 				if (sr[1] <= 65535)
 				{
-					buffer = new INT16[imgDim];
-					pixelSize = sizeof(INT16);
+					buffer = new int16_t[imgDim];
+					pixelSize = sizeof(int16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT16);
 					rescaled = true;
 					ScalarScale((unsigned int *)start + imgDim*i, (unsigned short *)buffer, imgDim);
 				}
 				else if (scalarSpan <= 65535)
 				{
-					buffer = new UINT16[imgDim];
-					pixelSize = sizeof(UINT16);
+					buffer = new uint16_t[imgDim];
+					pixelSize = sizeof(uint16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT16);
 					scalarShift = -sr[0];
 					rescaled = true;
@@ -351,47 +352,47 @@ void albaOpExporterDicom::ExportDicom()
 				}
 				else
 				{
-					pixelSize = sizeof(UINT32);
-					buffer = (UINT32 *)start + imgDim*i;
+					pixelSize = sizeof(uint32_t);
+					buffer = (uint32_t *)start + imgDim*i;
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT32);
 				}
 				break;
 			case VTK_FLOAT:
 				if (sr[0] >= -32768 && sr[1] <= 32767)
 				{
-					buffer = new INT16[imgDim];
-					pixelSize = sizeof(INT16);
+					buffer = new int16_t[imgDim];
+					pixelSize = sizeof(int16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT16);
 					rescaled = true;
-					ScalarScale((float *)start + imgDim*i, (INT16 *)buffer, imgDim);
+					ScalarScale((float *)start + imgDim*i, (int16_t *)buffer, imgDim);
 				}
 				else if (scalarSpan <= 65535)
 				{
-					buffer = new UINT16[imgDim];
-					pixelSize = sizeof(UINT16);
+					buffer = new uint16_t[imgDim];
+					pixelSize = sizeof(uint16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT16);
 					scalarShift = -sr[0];
 					rescaled = true;
 					im->SetIntercept(-scalarShift);
-					ScalarScale((float *)start + imgDim*i, (UINT16 *)buffer, imgDim, scalarShift);
+					ScalarScale((float *)start + imgDim*i, (uint16_t *)buffer, imgDim, scalarShift);
 				}
 				else if (sr[0] >= -2147483648 && sr[1] <= 2147483647)
 				{
-					buffer = new INT32[imgDim];
-					pixelSize = sizeof(INT32);
+					buffer = new int32_t[imgDim];
+					pixelSize = sizeof(int32_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT32);
 					rescaled = true;
-					ScalarScale((float *)start + imgDim*i, (INT32 *)buffer, imgDim);
+					ScalarScale((float *)start + imgDim*i, (int32_t *)buffer, imgDim);
 				}
 				else if (scalarSpan <= 4294967295)
 				{
-					buffer = new UINT32[imgDim];
-					pixelSize = sizeof(UINT32);
+					buffer = new uint32_t[imgDim];
+					pixelSize = sizeof(uint32_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT32);
 					scalarShift = -sr[0];
 					rescaled = true;
 					im->SetIntercept(-scalarShift);
-					ScalarScale((float *)start + imgDim*i, (UINT32 *)buffer, imgDim, scalarShift);
+					ScalarScale((float *)start + imgDim*i, (uint32_t *)buffer, imgDim, scalarShift);
 				}
 				else
 				{
@@ -402,39 +403,39 @@ void albaOpExporterDicom::ExportDicom()
 			case VTK_DOUBLE:
 				if (sr[0] >= -32768 && sr[1] <= 32767)
 				{
-					buffer = new INT16[imgDim];
-					pixelSize = sizeof(INT16);
+					buffer = new int16_t[imgDim];
+					pixelSize = sizeof(int16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT16);
 					rescaled = true;
-					ScalarScale((double *)start + imgDim*i, (INT16 *)buffer, imgDim);
+					ScalarScale((double *)start + imgDim*i, (int16_t *)buffer, imgDim);
 				}
 				else if (scalarSpan <= 65535)
 				{
-					buffer = new UINT16[imgDim];
-					pixelSize = sizeof(UINT16);
+					buffer = new uint16_t[imgDim];
+					pixelSize = sizeof(uint16_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT16);
 					scalarShift = -sr[0];
 					rescaled = true;
 					im->SetIntercept(-scalarShift);
-					ScalarScale((double *)start + imgDim*i, (UINT16 *)buffer, imgDim, scalarShift);
+					ScalarScale((double *)start + imgDim*i, (uint16_t *)buffer, imgDim, scalarShift);
 				}
 				else if (sr[0] >= -2147483648 && sr[1] <= 2147483647)
 				{
-					buffer = new INT32[imgDim];
-					pixelSize = sizeof(INT32);
+					buffer = new int32_t[imgDim];
+					pixelSize = sizeof(int32_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::INT32);
 					rescaled = true;
-					ScalarScale((double *)start + imgDim*i, (INT32 *)buffer, imgDim);
+					ScalarScale((double *)start + imgDim*i, (int32_t *)buffer, imgDim);
 				}
 				else if (scalarSpan <= 4294967295)
 				{
-					buffer = new UINT32[imgDim];
-					pixelSize = sizeof(UINT32);
+					buffer = new uint32_t[imgDim];
+					pixelSize = sizeof(uint32_t);
 					im->GetPixelFormat().SetScalarType(gdcm::PixelFormat::ScalarType::UINT32);
 					scalarShift = -sr[0];
 					rescaled = true;
 					im->SetIntercept(-scalarShift);
-					ScalarScale((double *)start + imgDim*i, (UINT32 *)buffer, imgDim, scalarShift);
+					ScalarScale((double *)start + imgDim*i, (uint32_t *)buffer, imgDim, scalarShift);
 				}
 				else
 				{

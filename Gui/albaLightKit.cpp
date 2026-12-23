@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -23,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaLightKit.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"
 #include "albaGUI.h"
@@ -34,7 +36,7 @@
 #include "vtkRenderer.h"
 
 //----------------------------------------------------------------------------
-albaLightKit::albaLightKit(wxWindow* parent, vtkRenderer *r)
+albaLightKit::albaLightKit(albaGUI *parent, vtkRenderer *r)
 //----------------------------------------------------------------------------
 {
 	m_LightRenderer = r;
@@ -46,7 +48,7 @@ albaLightKit::albaLightKit(wxWindow* parent, vtkRenderer *r)
 	m_LightElevation	= 0.0;
 	m_LightIntensity	= 1.0;
 	m_LightOnOff		  = 1;
-	m_LightColor		  = wxColour(255,255,255);
+	m_LightColor		  = albaColor(255,255,255);
 	m_SelectedLight	  = NULL;
 	m_LightCounter		= 0;
 
@@ -95,10 +97,10 @@ void albaLightKit::CreateGui()
   wxSize ls(lw,bh);
 	wxPoint dp = wxDefaultPosition;
 	
-  wxStaticText *lab = new wxStaticText(m_Gui,-1,"Lights",dp,ls, wxALIGN_RIGHT);
+  wxStaticText *lab = new wxStaticText(albaGUIWindow(m_Gui),-1,"Lights",dp,ls, wxALIGN_RIGHT);
 	
-	m_ButtonAdd = new albaGUIButton (m_Gui,ID_ADD_LIGHT,"Add",dp,bs);
-  m_ButtonRemove = new albaGUIButton (m_Gui,ID_REMOVE_LIGHT,"Remove",dp,bs);
+	m_ButtonAdd = new albaGUIButton (albaGUIWindow(m_Gui),ID_ADD_LIGHT,"Add",dp,bs);
+  m_ButtonRemove = new albaGUIButton (albaGUIWindow(m_Gui),ID_REMOVE_LIGHT,"Remove",dp,bs);
 	m_ButtonAdd->SetListener(this);
 	m_ButtonRemove->SetListener(this);
 
@@ -106,7 +108,7 @@ void albaLightKit::CreateGui()
 	sizer->Add( lab,        0, wxALIGN_CENTRE|wxRIGHT, lm);
 	sizer->Add( m_ButtonAdd, 0, wxRIGHT, wm);
 	sizer->Add( m_ButtonRemove, 0, wxRIGHT, wm);
-  m_Gui->Add(sizer,0,wxALL,rm); 
+  albaGUIAddSizer(m_Gui, sizer,0,wxALL,rm); 
 	
 	m_LightList = m_Gui->ListBox(ID_LIGHT_LIST, " ");
 
@@ -208,7 +210,7 @@ void albaLightKit::OnEvent(albaEventBase *alba_event)
         if(m_SelectedLight)
         {
           m_SelectedLight->m_Light->SetColor(m_LightColor.GetRed()/255.0,m_LightColor.GetGreen()/255.0,m_LightColor.GetBlue()/255.0);
-          m_SelectedLight->m_Colour = m_LightColor.Get();
+          m_SelectedLight->m_Colour = m_LightColor;
         }
       break;
     }
@@ -233,10 +235,10 @@ void albaLightKit::AddLight()
 	Light->SetIntensity(m_LightIntensity);
 	
 	//name of the light
-	wxString light_name = "light " + albaString::Format("%d",m_LightCounter);
+	wxString light_name = wxString::Format("light %d", m_LightCounter);
 	
 	//build LightItem and add it to the list
-	m_SelectedLight = new LightItem(light_name,m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor.Get(),Light);
+	m_SelectedLight = new LightItem(albaFromWxString(light_name),m_LightOnOff,m_LightAzimuth,m_LightElevation,m_LightIntensity,m_LightColor,Light);
 	m_LightItemList[m_LightCounter] = m_SelectedLight;
 	m_LightList->Append(light_name,m_SelectedLight);  
   //m_LightList->SetSelection(m_LightList->Number() - 1,true);
@@ -290,7 +292,7 @@ void albaLightKit::ParametersInit()
 	m_LightElevation = 0.0;
 	m_LightIntensity = 1.0;
 	m_LightOnOff = 1;
-	m_LightColor = wxColour(255,255,255);
+	m_LightColor = albaColor(255,255,255);
 	m_LightCounter = 0;
 	m_Gui->Update();
 }

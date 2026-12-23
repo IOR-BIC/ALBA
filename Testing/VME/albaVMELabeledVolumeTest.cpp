@@ -190,7 +190,7 @@ void albaVMELabeledVolumeTest::TestRemoveLabelTag()
   labeled->SetName("Labeled Volume");
   labeled->SetVolumeLink(volume);
 
-  wxString label = "testLabel 1000 0 1500";
+  albaString label = "testLabel 1000 0 1500";
   labeled->FillLabelVector(label);
 
   //Remove tha label
@@ -247,7 +247,7 @@ void albaVMELabeledVolumeTest::TestSetLabelTag()
   labeled->SetName("Labeled Volume");
   labeled->SetVolumeLink(volume);
 
-  wxString label = "testLabel 1000 0 1500";
+  albaString label = "testLabel 1000 0 1500";
   labeled->FillLabelVector(label);
 
   //Modify the label 
@@ -255,7 +255,7 @@ void albaVMELabeledVolumeTest::TestSetLabelTag()
   int max = 1000;
   int newValue = 500;
 
-  wxString labelNew = "testLabelNew 500 0 1000";
+  albaString labelNew = "testLabelNew 500 0 1000";
   labeled->ModifyLabelVector(0, labelNew, true);
   labeled->GenerateLabeledVolume();
 
@@ -324,7 +324,7 @@ void albaVMELabeledVolumeTest::TestDeepCopy()
   int min = 0;
   int max = 1500;
   int newValue = 1000;
-  wxString label = "testLabel 1000 0 1500";
+  albaString label = "testLabel 1000 0 1500";
   
   labeled->FillLabelVector(label);
   labeled->SetLabelTag(label, 0);
@@ -344,7 +344,7 @@ void albaVMELabeledVolumeTest::TestDeepCopy()
   //Check if the tag has been copied and retreive it
   albaTagItem *tagLabel = new albaTagItem;
   tagLabel = labeledCopied->GetTagArray()->GetTag( "LABELS" );
-  wxString tagString = tagLabel->GetValue(0);
+  albaString tagString = tagLabel->GetValue(0);
   labeledCopied->FillLabelVector(tagString);
   labeledCopied->GenerateLabeledVolume();
 

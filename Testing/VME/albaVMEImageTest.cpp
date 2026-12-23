@@ -27,7 +27,6 @@
 #include "albaVMETests.h"
 
 #include "albaVMEImageTest.h"
-#include <wx/dir.h>
 
 #include "albaVMEImage.h"
 #include "albaVMEFactory.h"

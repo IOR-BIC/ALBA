@@ -15,6 +15,7 @@
 =========================================================================*/
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -23,6 +24,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaDecl.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIDecl.h"
 //#include "albaPrintout.h"
 #include "albaView.h"
@@ -36,6 +38,7 @@
 #define wxTEST_POSTSCRIPT_IN_MSW 0
 
 #include "albaPrintManager.h"
+#include <wx/print.h>
 
 #include <ctype.h>
 #include "wx/metafile.h"

@@ -25,7 +25,7 @@
 //----------------------------------------------------------------------------
 // forward references :
 //----------------------------------------------------------------------------
-class albaGUIFrame;
+class albaGUIMainFrame;
 class albaBehaviorRotateTranslate;
 class albaVME;
 
@@ -58,7 +58,7 @@ protected:
   /** Create the behavior that an operation would give to the GUI */
   albaBehaviorRotateTranslate *CreateBehavior(albaVME *vme);
 
-  albaGUIFrame *m_Win;
+  albaGUIMainFrame *m_Win;
 
 };
 #endif

@@ -32,7 +32,6 @@ PURPOSE. See the above copyright notice for more information.
 #include "albaVMEIterator.h"
 #include "albaGUILutPreset.h"
 #include "albaGUI.h"
-#include "albaGUILutSwatch.h"
 #include "albaGUILutSlider.h"
 #include "albaGizmoSlice.h"
 #include "mmaVolumeMaterial.h"
@@ -77,7 +76,6 @@ albaViewRXCT::albaViewRXCT(albaString label)
     m_Sort[j]=j;
   }
 
-  m_LutWidget = NULL;
   m_CurrentVolume = NULL;
   m_LayoutConfiguration = LAYOUT_CUSTOM;
 
@@ -878,7 +876,6 @@ void albaViewRXCT::CreateGuiView()
   m_GuiView->EndRow();
 	m_GuiView->FitGui();
 	m_GuiView->Update();
-  m_GuiView->Reparent(m_Win);
 }
 //----------------------------------------------------------------------------
 void albaViewRXCT::EnableWidgets(bool enable)

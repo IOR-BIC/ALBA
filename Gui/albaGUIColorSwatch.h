@@ -17,6 +17,7 @@
 #ifndef __albaGUIColorSwatch_H__
 #define __albaGUIColorSwatch_H__
 
+#include "albaIncludeWX.h"
 #include "albaColor.h"
 //----------------------------------------------------------------------------
 

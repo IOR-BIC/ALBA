@@ -19,7 +19,6 @@ albaEventBase.cpp		albaEventBase.h
 albaEventSender.h
 albaEventBroadcaster.cpp		albaEventBroadcaster.h
 albaIncludeWIN32.h
-albaIncludeWX.h
 albaIndent.cpp			albaIndent.h
 albaLUTLibrary.cpp		albaLUTLibrary.h
 albaMTime.cpp			albaMTime.h
@@ -58,7 +57,7 @@ IF (ALBA_USE_VTK)
 ENDIF (ALBA_USE_VTK)
 
 # List libraries that are needed by this project.
-SET(PROJECT_LIBS ${wxWidgets_LIBRARIES})
+SET(PROJECT_LIBS)
 
 IF (ALBA_USE_VTK)
   SET(PROJECT_LIBS ${PROJECT_LIBS} ${VTK_LIBRARIES} )

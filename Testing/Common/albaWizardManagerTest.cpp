@@ -24,19 +24,17 @@
 
 #include "albaCommonTests.h"
 #include "albaWizardManagerTest.h"
+#include "albaTestApp.h"
 #include "albaWizardSettings.h"
 #include "albaWizardManager.h"
 #include <cppunit/config/SourcePrefix.h>
 #include "albaWizard.h"
-#include <wx/config.h>
 
 //----------------------------------------------------------------------------
 void albaWizardManagerTest::AfterTest()
   //----------------------------------------------------------------------------
 {
-  wxConfig *config = new wxConfig(wxEmptyString);
-  config->DeleteAll();
-  cppDEL(config);
+	m_App->ClearSettings();
 }
 
 
@@ -47,23 +45,18 @@ void albaWizardManagerTest::TestDynamicAllocation()
 //----------------------------------------------------------------------------
 {
 
-  wxConfig *config = new wxConfig(wxEmptyString);
-
   albaWizardManager *manager;
 
   manager = new albaWizardManager();
 
   delete  manager;
 
-  cppDEL(config);
 }
 
 //----------------------------------------------------------------------------
 void albaWizardManagerTest::TestAddWizard()
 //----------------------------------------------------------------------------
 {
-  wxConfig *config = new wxConfig(wxEmptyString);
-
   albaWizard *wizard1=new albaWizard("label1","name1");
   albaWizard *wizard2=new albaWizard("label2","name2");
   albaWizard *wizard3=new albaWizard("label3","name3");
@@ -82,6 +75,5 @@ void albaWizardManagerTest::TestAddWizard()
   CPPUNIT_ASSERT(wizardList[1]->GetLabel()=="label2");
   CPPUNIT_ASSERT(wizardList[2]->GetMenuPath()=="wizard3");
 
-  cppDEL(config);
 }
 

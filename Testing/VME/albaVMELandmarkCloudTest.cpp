@@ -26,7 +26,6 @@
 #include <cppunit/config/SourcePrefix.h>
 
 #include "albaVMELandmarkCloudTest.h"
-#include <wx/dir.h>
 
 #include "albaVMELandmark.h"
 #include "albaVMELandmarkCloud.h"

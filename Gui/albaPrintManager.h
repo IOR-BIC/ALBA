@@ -20,7 +20,8 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include <wx/print.h>
+class wxPrintData;
+class wxPageSetupDialogData;
 
 //----------------------------------------------------------------------------
 // Forward Refs:
@@ -44,6 +45,6 @@ class ALBA_EXPORT albaPrintManager
 	
 protected:
   wxPrintData *m_PrintData;
-  wxPageSetupData *m_PageSetupData;
+  wxPageSetupDialogData *m_PageSetupData;
 };
 #endif

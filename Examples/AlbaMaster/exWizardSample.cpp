@@ -26,7 +26,7 @@ PURPOSE. See the above copyright notice for more information.
 
 
 //--------------------------------------------------------------------------------
-exWizardSample::exWizardSample( const wxString &label ):albaWizard(label)
+exWizardSample::exWizardSample( const albaString &label ):albaWizard(label)
 {
 	albaWizardBlockInformation *infoBlock=new albaWizardBlockInformation("START");
   infoBlock->SetBoxLabel("Info");

@@ -39,7 +39,6 @@ PURPOSE.  See the above copyright notice for more information.
 
 #include "albaVME.h"
 #include "albaTagArray.h"
-#include "albaGUIRollOut.h"
 
 #define DEFAULT_POISSON 0.3
 
@@ -127,7 +126,7 @@ void albaOpExporterFEMCommon::CreateGui()
 		m_GuiASDensityOneInterval->Double(ID_EXPONENTIAL_COEFFICIENTS_VECTOR_V3_SINGLE_DENSITY_INTERVAL_1, "b", &m_Configuration.b_OneInterval);
 		m_GuiASDensityOneInterval->Double(ID_EXPONENTIAL_COEFFICIENTS_VECTOR_V3_SINGLE_DENSITY_INTERVAL_2, "c", &m_Configuration.c_OneInterval);
 
-		m_GuiRollOutDensityOneInterval = m_BackPropGui->RollOut(ID_DENSITY_ONE_INTERVAL_ROLLOUT, "Single interval", m_GuiASDensityOneInterval);
+		m_BackPropGui->RollOut(ID_DENSITY_ONE_INTERVAL_ROLLOUT, "Single interval", m_GuiASDensityOneInterval);
 
 		m_BackPropGui->Divider();
 
@@ -158,12 +157,12 @@ void albaOpExporterFEMCommon::CreateGui()
 
 		m_GuiASDensityThreeIntervals->Enable(ID_RHO_DENSITY_INTERVALS_NUMBER, true);
 
-		m_GuiRollOutDensityThreeIntervals = m_BackPropGui->RollOut(ID_DENSITY_THREE_INTERVALS_ROLLOUT, "Three intervals", m_GuiASDensityThreeIntervals);
+		m_BackPropGui->RollOut(ID_DENSITY_THREE_INTERVALS_ROLLOUT, "Three intervals", m_GuiASDensityThreeIntervals);
 
-		m_BackPropRollOut = m_Gui->RollOut(ID_BACK_PROPAGATION_ROLLOUT, "Back Calculation Settings", m_BackPropGui);
+		m_Gui->RollOut(ID_BACK_PROPAGATION_ROLLOUT, "Back Calculation Settings", m_BackPropGui);
 
 		if (m_HasConfiguration)
-			m_BackPropRollOut->RollOut(false);
+			m_Gui->RollOutOpenClose(ID_BACK_PROPAGATION_ROLLOUT, false);
 		UpdateGui();
 	}
 
@@ -201,10 +200,10 @@ void albaOpExporterFEMCommon::UpdateGui()
 	m_Gui->Enable(ID_DENSITY_THREE_INTERVALS_ROLLOUT, enable);
 			
 
-	m_GuiRollOutDensityOneInterval->RollOut(m_Configuration.densityIntervalsNumber == SINGLE_INTERVAL && enable);
+	m_BackPropGui->RollOutOpenClose(ID_DENSITY_ONE_INTERVAL_ROLLOUT, m_Configuration.densityIntervalsNumber == SINGLE_INTERVAL && enable);
 	m_Gui->Enable(ID_DENSITY_ONE_INTERVAL_ROLLOUT, m_Configuration.densityIntervalsNumber == SINGLE_INTERVAL && enable);
 
-	m_GuiRollOutDensityThreeIntervals->RollOut(m_Configuration.densityIntervalsNumber == THREE_INTERVALS && enable);
+	m_BackPropGui->RollOutOpenClose(ID_DENSITY_THREE_INTERVALS_ROLLOUT, m_Configuration.densityIntervalsNumber == THREE_INTERVALS && enable);
 	m_Gui->Enable(ID_DENSITY_THREE_INTERVALS_ROLLOUT, m_Configuration.densityIntervalsNumber == THREE_INTERVALS && enable);
 
 	m_GuiASDensityOneInterval->Update();

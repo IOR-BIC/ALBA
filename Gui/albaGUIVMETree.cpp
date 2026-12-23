@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,7 @@
 //----------------------------------------------------------------------------
 
 
+#include "albaGUIWXDecl.h"
 #include "albaGUIVMETree.h" 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -32,6 +34,7 @@
 
 #include "albaVME.h"
 #include "albaVMEIterator.h"
+#include "albaAbsSideBar.h"
 #include "albaAbsLogicManager.h"
 #include <vector>
 
@@ -125,7 +128,49 @@ void albaGUIVMETree::ShowContextualMenu(wxMouseEvent& event)
 #endif
 
   albaVME *vme = vmeMenu ? (albaVME *)NodeFromItem(i) : NULL;
-  GetLogicManager()->ShowTreeContextualMenu(this, vme, vmeMenu);
+  bool expanded = vme && IsNodeExpanded((long long)vme);
+  int command = GetLogicManager()->ShowTreeContextualMenu(this, vme, vmeMenu, expanded, GetAutoSort());
+  ExecuteMenuCommand(command, vme);
+}
+//----------------------------------------------------------------------------
+void albaGUIVMETree::ExecuteMenuCommand(int command, albaVME *vme)
+{
+	switch (command)
+	{
+		case albaAbsSideBar::TREE_COMMAND_EXPAND_SUBTREE:
+			ExpandSubTree(vme);
+			break;
+		case albaAbsSideBar::TREE_COMMAND_COLLAPSE_SUBTREE:
+			CollapseSubTree(vme);
+			break;
+		case albaAbsSideBar::TREE_COMMAND_SORT_CHILDREN:
+			SortChildren((long long)vme);
+			break;
+		case albaAbsSideBar::TREE_COMMAND_AUTO_SORT:
+			SetAutoSort(!GetAutoSort());
+			if (GetAutoSort())
+				SortChildren();
+			break;
+	}
+}
+//----------------------------------------------------------------------------
+void albaGUIVMETree::ExpandSubTree(albaVME *vme)
+{
+	ExpandNode((long long)vme);
+
+	for (int i = 0; i < vme->GetNumberOfChildren(); i++)
+		if (vme->GetChild(i) && vme->GetChild(i)->GetNumberOfChildren() > 0)
+			ExpandSubTree(vme->GetChild(i));
+}
+//----------------------------------------------------------------------------
+void albaGUIVMETree::CollapseSubTree(albaVME *vme)
+{
+	if (vme != vme->GetRoot())
+		CollapseNode((long long)vme);
+
+	for (int i = 0; i < vme->GetNumberOfChildren(); i++)
+		if (vme->GetChild(i) && vme->GetChild(i)->GetNumberOfChildren() > 0)
+			CollapseSubTree(vme->GetChild(i));
 }
 //----------------------------------------------------------------------------
 void albaGUIVMETree::EnableSelect(bool enable)
@@ -367,7 +412,7 @@ void albaGUIVMETree::InitializeImageList()
   // the corresponding icon index can be retrieved as 
   // ClassNameToIcon(vme-class-name) + vme-state
 
-  std::vector<wxString>  v;
+  std::vector<albaString> v;
   albaPictureFactory::GetPictureFactory()->GetVmeNames(v);
 
   const int num_of_status = 5; 
@@ -382,17 +427,17 @@ void albaGUIVMETree::InitializeImageList()
   //retrieve state icons
   //I assume all state-icon to have the same size
   wxBitmap state_ico[num_of_status];
-  state_ico[NODE_NON_VISIBLE] = albaPictureFactory::GetPictureFactory()->GetBmp("DISABLED");
-  state_ico[NODE_VISIBLE_OFF] = albaPictureFactory::GetPictureFactory()->GetBmp("CHECK_OFF");
-  state_ico[NODE_VISIBLE_ON]  = albaPictureFactory::GetPictureFactory()->GetBmp("CHECK_ON");
-  state_ico[NODE_MUTEX_OFF]   = albaPictureFactory::GetPictureFactory()->GetBmp("RADIO_OFF");
-  state_ico[NODE_MUTEX_ON]    = albaPictureFactory::GetPictureFactory()->GetBmp("RADIO_ON");
+  state_ico[NODE_NON_VISIBLE] = albaGetBitmap("DISABLED");
+  state_ico[NODE_VISIBLE_OFF] = albaGetBitmap("CHECK_OFF");
+  state_ico[NODE_VISIBLE_ON]  = albaGetBitmap("CHECK_ON");
+  state_ico[NODE_MUTEX_OFF]   = albaGetBitmap("RADIO_OFF");
+  state_ico[NODE_MUTEX_ON]    = albaGetBitmap("RADIO_ON");
   int sw = state_ico[0].GetWidth();
   int sh = state_ico[0].GetHeight();
 
   //get icon size 
   //I assume all vme-icon to have the same size
-  wxBitmap bmp = albaPictureFactory::GetPictureFactory()->GetVmePic(v[0]);
+  wxBitmap bmp = albaGetVmeBitmap(v[0].GetCStr());
   int w = bmp.GetWidth();
   int h = bmp.GetHeight();
   assert(w>0 && h>0);
@@ -404,7 +449,7 @@ void albaGUIVMETree::InitializeImageList()
 
   for(int i=0; i<num_types; i++)
   {
-    wxString name = v[i];
+    wxString name = v[i].GetCStr();
     //m_MapClassNameToIcon[name]=i*num_of_status;
     m_MapClassNameToIcon[name]=i*(num_of_status * 2); // Paolo 18/12/2006
     
@@ -415,12 +460,12 @@ void albaGUIVMETree::InitializeImageList()
 
 			if(s == 0)
 			{
-				vmeico = albaWhiteFade(albaPictureFactory::GetPictureFactory()->GetVmePic(name),0.75);
-				missingData = albaWhiteFade(albaPictureFactory::GetPictureFactory()->GetVmePic(name),0.4);
+				vmeico = albaWhiteFade(albaGetVmeBitmap(name.ToAscii()),0.75);
+				missingData = albaWhiteFade(albaGetVmeBitmap(name.ToAscii()),0.4);
 			}
 			else
 			{
-				missingData = vmeico = albaPictureFactory::GetPictureFactory()->GetVmePic(name);
+				missingData = vmeico = albaGetVmeBitmap(name.ToAscii());
 				missingData = albaWhiteFade(missingData, 0.75);
 				vmeico = albaBlueScale(vmeico);
 			}

@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -39,6 +40,7 @@
 #include "albaGUIHolder.h"
 #include "albaPics.h"
 #include "albaGUIDialog.h"
+#include "albaGUIWXDecl.h"
 #include "wx/msw/registry.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIButton.h"
@@ -58,7 +60,7 @@ enum albaGUIAboutDialog_IDS
 };
 
 //----------------------------------------------------------------------------
-albaGUIAboutDialog::albaGUIAboutDialog(wxString dialog_title)
+albaGUIAboutDialog::albaGUIAboutDialog(albaString dialog_title)
 {  
 	m_Title = "";
 	m_AppBuildNum = "";
@@ -97,24 +99,24 @@ void albaGUIAboutDialog::OnEvent(albaEventBase *alba_event)
     {
       case ID_SHOW_WEBSITE:
       {
-				albaShowWebSite(m_WebSiteURL.ToAscii());
+				albaShowWebSite(m_WebSiteURL.GetCStr());
 			}
       break; 
 			case ID_SHOW_LICENSE:
 			{
-				albaShowWebSite(m_LicenseURL.ToAscii());
+				albaShowWebSite(m_LicenseURL.GetCStr());
 			}
 			break;
       case ID_SHOW_CITATION:
       {
-        albaShowWebSite(m_CitationPaper.ToAscii());
+        albaShowWebSite(m_CitationPaper.GetCStr());
       }
       break;
       case ID_COPY_CITATION:
       {
         if (wxTheClipboard->Open())
         {
-          wxTheClipboard->SetData(new wxTextDataObject(m_CitationPaper));
+          wxTheClipboard->SetData(new wxTextDataObject(m_CitationPaper.GetCStr()));
           wxTheClipboard->Close();
         }
       }
@@ -126,14 +128,14 @@ void albaGUIAboutDialog::OnEvent(albaEventBase *alba_event)
   }
 }
 
-void albaGUIAboutDialog::SetAppBuildNum(wxString revision)
+void albaGUIAboutDialog::SetAppBuildNum(albaString revision)
 {
 	albaString tmp = revision;
 	tmp.Replace('_', ' ');
 	m_AppBuildNum = tmp.GetCStr();
 }
 
-void albaGUIAboutDialog::SetAlbaBuildNum(wxString revision)
+void albaGUIAboutDialog::SetAlbaBuildNum(albaString revision)
 {
 	albaString tmp = revision;
 	tmp.Replace('_', ' ');
@@ -141,18 +143,18 @@ void albaGUIAboutDialog::SetAlbaBuildNum(wxString revision)
 }
 
 //----------------------------------------------------------------------------
-void albaGUIAboutDialog::SetWebSite(wxString webSite)
+void albaGUIAboutDialog::SetWebSite(albaString webSite)
 {
 	m_WebSiteURL = webSite;
 }
 //----------------------------------------------------------------------------
-void albaGUIAboutDialog::SetLicenseURL(wxString licenseURL)
+void albaGUIAboutDialog::SetLicenseURL(albaString licenseURL)
 {
 	m_LicenseURL = licenseURL;
 }
 
 //----------------------------------------------------------------------------
-void albaGUIAboutDialog::SetExtraMessage(wxString message)
+void albaGUIAboutDialog::SetExtraMessage(albaString message)
 {
 	m_ExtraMessage = "\n" + message;
 }
@@ -161,18 +163,20 @@ void albaGUIAboutDialog::SetExtraMessage(wxString message)
 //----------------------------------------------------------------------------
 void albaGUIAboutDialog::CreateDialog()
 {
-	wxString title = m_Title;
+	wxString title = m_Title.GetCStr();
 	title += " About";
 
-	wxString description = m_Title;
+	wxString description = m_Title.GetCStr();
 	
 	// Build number
-	description += _(" Build ") + m_AppBuildNum;
+	description += " Build ";
+	description += m_AppBuildNum.GetCStr();
 
 	// Build Date
-	description += m_BuildDate;
+	description += m_BuildDate.GetCStr();
 
-	description += _("\n Based on ALBA Build ") + m_AlbaBuildNum;
+	description += "\n Based on ALBA Build ";
+	description += m_AlbaBuildNum.GetCStr();
 
 	// Copyright
 	wxString copyright;
@@ -180,13 +184,13 @@ void albaGUIAboutDialog::CreateDialog()
 	description += copyright;
 
 	// Extra
-	description += m_ExtraMessage;
+	description += m_ExtraMessage.GetCStr();
 
 	//////////////////////////////////////////////////////////////////////////
 
 	if (m_AboutDialog == NULL)
 	{
-		m_AboutDialog = new albaGUIDialog(title, albaCLOSEWINDOW);
+		m_AboutDialog = new albaGUIDialog(albaFromWxString(title), albaCLOSEWINDOW);
 
 		wxBoxSizer *mainSizer = new wxBoxSizer(wxVERTICAL);
 
@@ -195,16 +199,16 @@ void albaGUIAboutDialog::CreateDialog()
 
 		int panelWidth = 560;
 
-		if (wxFileExists(m_ImagePath))
+		if (wxFileExists(m_ImagePath.GetCStr()))
 		{
 			wxBitmap *previewBitmap;
 
 			// Load and show the image
 			m_PreviewImage = new wxImage();
-			m_PreviewImage->LoadFile(m_ImagePath.ToAscii(), wxBITMAP_TYPE_ANY);
+			m_PreviewImage->LoadFile(m_ImagePath.GetCStr(), wxBITMAP_TYPE_ANY);
 
 			previewBitmap = new wxBitmap(*m_PreviewImage);
-			previewImageButton = new albaGUIPicButton(m_AboutDialog, previewBitmap, -1);
+			previewImageButton = new albaGUIPicButton(albaGUIWindow(m_AboutDialog), previewBitmap, -1);
 
 			panelWidth = m_PreviewImage->GetWidth();
 
@@ -231,7 +235,7 @@ void albaGUIAboutDialog::CreateDialog()
 
 			licenseTextSizer->Add(AddText(m_AboutDialog, copyright, 85, wxALIGN_LEFT), 0, wxALL | wxALIGN_CENTER, 0);
 
-			albaGUIButton *licenseButton = new albaGUIButton(m_AboutDialog, ID_SHOW_LICENSE, "license", wxPoint(-1, -1), wxSize(40, 20));
+			albaGUIButton *licenseButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_SHOW_LICENSE, "license", wxPoint(-1, -1), wxSize(40, 20));
 			licenseButton->SetBackgroundStyle(wxBG_STYLE_COLOUR);
 			licenseButton->SetForegroundColour(wxColour(0, 0, 255));
 			licenseTextSizer->Add(licenseButton, 0, wxEXPAND | wxLEFT, 0);
@@ -252,13 +256,13 @@ void albaGUIAboutDialog::CreateDialog()
 
 			wxBoxSizer *citationButtonSizer = new wxBoxSizer(wxHORIZONTAL);
 				
-			albaGUIButton *citationLinkButton = new albaGUIButton(m_AboutDialog, ID_SHOW_CITATION, "Show Paper", wxPoint(-1, -1), wxSize(90, 25));
+			albaGUIButton *citationLinkButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_SHOW_CITATION, "Show Paper", wxPoint(-1, -1), wxSize(90, 25));
 			citationLinkButton->SetBackgroundStyle(wxBG_STYLE_COLOUR);
 			citationLinkButton->SetForegroundColour(wxColour(0, 0, 255));
 			citationButtonSizer->Add(citationLinkButton, 0, wxEXPAND | wxLEFT, 5);
 			citationLinkButton->SetListener(this);
 
-			albaGUIButton *citationCopyButton = new albaGUIButton(m_AboutDialog, ID_COPY_CITATION, "Copy DOI", wxPoint(-1, -1), wxSize(80, 25));
+			albaGUIButton *citationCopyButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_COPY_CITATION, "Copy DOI", wxPoint(-1, -1), wxSize(80, 25));
 			citationCopyButton->SetBackgroundStyle(wxBG_STYLE_COLOUR);
 			citationCopyButton->SetForegroundColour(wxColour(0, 0, 255));
 			citationButtonSizer->Add(citationCopyButton, 0, wxEXPAND | wxLEFT, 5);
@@ -274,14 +278,14 @@ void albaGUIAboutDialog::CreateDialog()
 
 		if (m_WebSiteURL != "")
 		{
-			albaGUIButton *siteButton = new albaGUIButton(m_AboutDialog, ID_SHOW_WEBSITE, "Web Site", wxPoint(-1, -1));
+			albaGUIButton *siteButton = new albaGUIButton(albaGUIWindow(m_AboutDialog), ID_SHOW_WEBSITE, "Web Site", wxPoint(-1, -1));
 			siteButton->SetListener(this);
 			buttonSizer->Add(siteButton, 0, wxALIGN_LEFT, 0);
 		}
 
 		int buttonWidth = 75;
 
-		wxButton *okButton = new wxButton(m_AboutDialog, wxID_OK, "Ok");
+		wxButton *okButton = new wxButton(albaGUIWindow(m_AboutDialog), wxID_OK, "Ok");
 
 		wxString spacing = " ";
 		mainSizer->Add(AddText(m_AboutDialog, spacing, panelWidth - (buttonWidth * 2) - borderSize, wxALIGN_RIGHT), 0, wxALL | wxALIGN_LEFT, 0);
@@ -290,17 +294,16 @@ void albaGUIAboutDialog::CreateDialog()
 		buttonSizer->Add(okButton, 0, wxALIGN_BOTTOM, 0);
 		mainSizer->Add(buttonSizer, 0, wxALL, 5);
 
-		m_AboutDialog->Add(mainSizer, 0, wxALL);	
-		m_AboutDialog->FitInside();
+		albaGUIAddSizer(m_AboutDialog, mainSizer, 0, wxALL);
 		m_AboutDialog->Fit();
 
 	}
 }
 //----------------------------------------------------------------------------
-wxStaticText* albaGUIAboutDialog::AddText(albaGUIDialog * dialog, wxString &text, int Width, int align)
+wxStaticText* albaGUIAboutDialog::AddText(albaGUIDialog * dialog, const wxString &text, int Width, int align)
 {
 	// Creating the static text area
-	wxStaticText* guiLabel = new wxStaticText(dialog, -1, text, wxPoint(-1, -1), wxSize(Width, -1), align | wxST_NO_AUTORESIZE);
+	wxStaticText* guiLabel = new wxStaticText(albaGUIWindow(dialog), -1, text, wxPoint(-1, -1), wxSize(Width, -1), align | wxST_NO_AUTORESIZE);
 	wxFont fixedFont = guiLabel->GetFont();
 
 	// Setting font to fixed size to avoid wx non-sense 
@@ -311,7 +314,7 @@ wxStaticText* albaGUIAboutDialog::AddText(albaGUIDialog * dialog, wxString &text
 }
 
 //----------------------------------------------------------------------------
-wxString albaGUIAboutDialog::GetBuildDate()
+albaString albaGUIAboutDialog::GetBuildDate()
 {
 	unsigned int month, day, year;
 
@@ -331,7 +334,7 @@ wxString albaGUIAboutDialog::GetBuildDate()
 		if (!strcmp(temp, months[i]))
 		{
 			month = i + 1;
-			wxString date = albaString::Format(" %d/%d/%d ", day, month, year);
+			albaString date = albaString::Format(" %d/%d/%d ", day, month, year);
 			return date;
 		}
 	}

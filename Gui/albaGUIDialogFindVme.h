@@ -33,7 +33,7 @@ class albaVMERoot;
 class ALBA_EXPORT albaGUIDialogFindVme : public albaGUIDialog
 {
 public:
-	albaGUIDialogFindVme(const wxString& title, long style = albaCLOSEWINDOW);
+	albaGUIDialogFindVme(const albaString& title, long style = albaCLOSEWINDOW);
 	virtual ~albaGUIDialogFindVme();
 
   void OnEvent(albaEventBase *alba_event);

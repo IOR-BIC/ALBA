@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,8 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIDictionaryWidget.h"
+#include "albaGUIWXDecl.h"
+#include "albaGUI.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include <wx/laywin.h>
@@ -52,14 +55,15 @@ enum DICTIONARY_WIDGET_ID
 	LOAD_DICT = MINID,
 };
 //----------------------------------------------------------------------------
-albaGUIDictionaryWidget::albaGUIDictionaryWidget(wxWindow *parent, int id)
+albaGUIDictionaryWidget::albaGUIDictionaryWidget(albaGUI *parent, int id)
 //----------------------------------------------------------------------------
 {  
   m_Vme   = NULL;
   m_File = "";
 
-  m_List = new albaGUIListCtrl(parent,id,false,true);
+  m_List = new albaGUIListCtrl(albaGUIWindow(parent),id,false,true);
   m_List->Show(false);
+  albaGUIAddWindow(parent, m_List);
   m_List->SetListener(this);
   m_List->SetSize(wxSize(100,100));
 
@@ -93,13 +97,13 @@ void albaGUIDictionaryWidget::LoadDictionary()
 //----------------------------------------------------------------------------
 {
   wxString wild_dict	= "Dictionary file (*.dic)|*.dic|All files (*.*)|*.*";
-  wxString m_dict		  = albaGetApplicationDirectory().GetCStr();
+  albaString m_dict		  = albaGetApplicationDirectory();
   m_dict = m_dict + "\\Config\\Dictionary\\";
-	wxString file       = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File",m_List).GetCStr();
+	albaString file     = albaGetOpenFile(m_dict,wild_dict,"Choose Dictionary File");
 	if(file != "") LoadDictionary(file);
 }
 //----------------------------------------------------------------------------
-void albaGUIDictionaryWidget::LoadDictionary(wxString file)
+void albaGUIDictionaryWidget::LoadDictionary(albaString file)
 //----------------------------------------------------------------------------
 {
   m_File = file;
@@ -123,17 +127,22 @@ void albaGUIDictionaryWidget::LoadDictionary(wxString file)
 
   for(int i=0; i<storeDict->m_StrVector.size(); i++)
   {
-		wxString item = storeDict->m_StrVector[i];
+		albaString item = storeDict->m_StrVector[i];
 		m_Items.push_back(item);
 		m_Selections.push_back(false);
-    m_List->AddItem(item);
+    m_List->AddItem(item.GetCStr());
   }
   
   storeDict->Delete();
   ValidateAllItem();
 }
 //----------------------------------------------------------------------------
-void albaGUIDictionaryWidget::InitDictionary(std::vector<wxString> *strVect)
+void albaGUIDictionaryWidget::SetTitle(albaString title)
+{
+	m_List->SetColumnLabel(0, title.GetCStr());
+}
+//----------------------------------------------------------------------------
+void albaGUIDictionaryWidget::InitDictionary(std::vector<albaString> *strVect)
 //----------------------------------------------------------------------------
 {
 	m_Items.clear();
@@ -144,10 +153,10 @@ void albaGUIDictionaryWidget::InitDictionary(std::vector<wxString> *strVect)
 	{ 
 		for (int i = 0; i < strVect->size(); i++)
 		{
-			wxString item = (*strVect)[i];
+			albaString item = (*strVect)[i];
 			m_Items.push_back(item);
 			m_Selections.push_back(false);
-			m_List->AddItem(item);
+			m_List->AddItem(item.GetCStr());
 		}
 	}
 

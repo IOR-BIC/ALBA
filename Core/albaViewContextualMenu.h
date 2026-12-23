@@ -24,7 +24,7 @@
 // forward references;
 //----------------------------------------------------------------------------
 class albaView;
-class albaGUIViewPage;
+class albaGUIViewArea;
 class albaEvent;
 class albaObserver;
 
@@ -42,10 +42,10 @@ public:
   /** function for setting the listener of events coming from another object*/
 
 	/**  Visualize the contextual menu of the selected view and of its page in the view area. */
-  void ShowContextualMenu(albaGUIViewPage *page, albaView *view, bool vme_menu);		
+  void ShowContextualMenu(albaGUIViewArea *area, albaView *view, bool vme_menu);		
 
 protected:
-  albaGUIViewPage *m_ChildViewActive;
+  albaGUIViewArea *m_ViewArea;
   albaView     *m_ViewActive;
 
 	/** Execute the command chosen in the contextual menu */

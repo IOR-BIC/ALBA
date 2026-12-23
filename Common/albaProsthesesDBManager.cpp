@@ -559,7 +559,6 @@ vtkPolyData * albaProDBComponent::GetVTKData()
 	if (fileMemory.empty())
 	{
 		//albaLogMessage("Decryption Error! On file:%s", fileData.GetCStr());
-		//wxMessageBox("Decryption Error!");
 		return NULL;
 	}
 
@@ -651,7 +650,7 @@ int albaProDBComponent::Load(XERCES_CPP_NAMESPACE_QUALIFIER DOMNode *node)
 		double *el = *m_Matrix.GetElements();
 
 
-		albaString mtrStr(matrixNode->getTextContent());
+		albaXMLString mtrStr(matrixNode->getTextContent());
 		
 		int nRead=sscanf(mtrStr.GetCStr(), "%lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf", el+0, el+1, el+2, el+3, el+4, el+5, el+6, el+7, el+8, el+9, el+10, el+11, el+12, el+13, el+14, el+15);
 
@@ -823,7 +822,7 @@ albaString ProStorable::GetElementAttribute(XERCES_CPP_NAMESPACE_QUALIFIER DOMNo
 {
 	if (node->getNodeType() != XERCES_CPP_NAMESPACE_QUALIFIER DOMNode::ELEMENT_NODE)
 		return "";
-	return albaXMLString(((XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *)node)->getAttribute(albaXMLString(attributeName)));
+	return albaString(albaXMLString(((XERCES_CPP_NAMESPACE_QUALIFIER DOMElement *)node)->getAttribute(albaXMLString(attributeName))).GetCStr());
 }
 
 //----------------------------------------------------------------------------

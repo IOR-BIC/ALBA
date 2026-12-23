@@ -27,7 +27,6 @@
 // forward references :
 //----------------------------------------------------------------------------
 class albaGUI;
-class albaGUIButton;
 class albaBehaviorTransform;
 class albaInteractionBehavior;
 class albaVME;

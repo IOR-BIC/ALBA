@@ -18,12 +18,18 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include "wx/dialog.h"
 #include "albaEvent.h"
 #include "albaObserver.h"
 #include "albaGUI.h"
 #include "albaServiceClient.h"
 #include "albaAbsLogicManager.h"
+
+class albaView;
+class albaRWI;
+class albaGUIDialogWX;
+class wxDialog;
+class wxWindow;
+class wxSizer;
 
 //----------------------------------------------------------------------------
 // Const:
@@ -57,14 +63,12 @@ albaGUIDialog can be resizable or not,
 have a close button on the frame or nor,
 have an ok and/or cancel and/or close button.
 
-The Close button have the same behaviour of the Button on the Dialog Frame,
-both of them call wxWindow::Close(), wich in turn call wx::CloseWindow(),
--- that you can redefine -- the default for CloseWindow is to call OnCancel().
+The Close button has the same behaviour of the button on the dialog frame: both call OnClose().
+The ok and cancel buttons, and the ID_GUI_OK and ID_GUI_CANCEL events of a gui placed on the dialog,
+call OnOK() and OnCancel(). A derived dialog can redefine them.
 
-albaGUIDialog is meant do be "Modal", to create non-modal Dialogs use a wxFrame instead.
-
-The Layout of the Dialog is managed using "Sizers",
-user widget or sizer can be added calling the "Add" member function.
+The dialog contents are albaGUI, views and render windows, added with Add, AddView and AddRWI:
+the dialog has no widget of the GUI library in its interface.
 
 It is possible to place a albaGUI on an albaGUIDialog (call Add).
 Normally a albaGUI send event to it's creator,
@@ -79,90 +83,94 @@ Example:
 
 @sa albaGUIDialogPreview
 */
-class ALBA_EXPORT albaGUIDialog : public wxDialog, public albaObserver, public albaServiceClient  
+class ALBA_EXPORT albaGUIDialog : public albaObserver, public albaServiceClient
 {
 public:
-	albaGUIDialog (const wxString& title,	long style = albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE, albaObserver *listener=NULL);
-	virtual ~albaGUIDialog (); 
-  void SetListener(albaObserver *listener) {m_Listener = listener;};
-  void OnEvent(albaEventBase *alba_event);
+	albaGUIDialog(const albaString &title, long style = albaCLOSEWINDOW | albaRESIZABLE | albaCLOSE, albaObserver *listener = NULL);
+	virtual ~albaGUIDialog();
 
-  /** Add a widget to the dialog. */
-  void Add(wxWindow* window,int option = 0, int flag = wxEXPAND, int border = 0)  {window->Reparent(this); m_GuiSizer->Add(window,option,flag,border);};
+	void SetListener(albaObserver *listener) { m_Listener = listener; };
+	albaObserver *GetListener() { return m_Listener; };
 
-  /** Add a albaGUI to the dialog. TECH: this is to force the calling of the correct reparent, is not virtual in wxWindow */
-  void Add(albaGUI* window,int option = 0, int flag = wxEXPAND, int border = 0)  {window->Reparent(this); window->FitGui(); m_GuiSizer->Add(window,option,flag,border);};
+	virtual void OnEvent(albaEventBase *alba_event);
 
-  /** Create the window of a view inside the dialog and add it, taking the free space.
-    The gui underView, if given, goes under the view; the gui sidePanel, if given, at its right */
-  void AddView(albaView *view, albaGUI *underView = NULL, albaGUI *sidePanel = NULL);
+	/** Add a gui to the dialog, under the contents already added; a proportion > 0 makes it take the free height */
+	void Add(albaGUI *gui, int proportion = 0);
 
-  /** Add a sizer to the dialog. */
-  void Add(wxSizer*  sizer, int option = 0, int flag = wxEXPAND, int border = 0)  {m_GuiSizer->Add(sizer, option,flag,border);};
+	/** Create the window of a view inside the dialog and add it, taking the free space.
+	The gui underView, if given, goes under the view; the gui sidePanel, if given, at its right */
+	void AddView(albaView *view, albaGUI *underView = NULL, albaGUI *sidePanel = NULL);
 
-  /** Remove a widget from the dialog. */
-  bool Remove(wxWindow* window) {return m_GuiSizer->Detach(window);};
+	/** Add a render window to the dialog, taking the free space.
+	The gui underRWI, if given, goes under it; the gui sidePanel, if given, at its right */
+	void AddRWI(albaRWI *rwi, albaGUI *underRWI = NULL, albaGUI *sidePanel = NULL);
 
-  /** Remove a sizer from the dialog. */
-  bool Remove(wxSizer*  sizer ) {return m_GuiSizer->Detach(sizer);};
+	/** Add a gui under the last view or render window added */
+	void AddUnderRWI(albaGUI *gui);
 
-  /** Sets the minimum size of the dialog and resizes it to that size. */
-  void SetDialogSize(int width, int height) { SetMinSize(wxSize(width, height)); SetSize(wxSize(width, height)); }
+	/** Title of the dialog */
+	void SetTitle(const albaString &title);
 
-  /** Icon of the dialog title bar, from an xpm image */
-  using wxDialog::SetIcon;
-  void SetIcon(const char *const *xpm);
+	/** Icon of the dialog title bar, from an xpm image */
+	void SetIcon(const char *const *xpm);
 
-  /** Show the dialog and wait until it is closed; return albaDIALOG_OK or albaDIALOG_CANCEL */
-  int ShowModal();
+	/** Set the minimum size of the dialog and resize it to that size */
+	void SetDialogSize(int width, int height);
 
-  /** Close the dialog shown with ShowModal, which then returns result */
-  void EndModal(DIALOG_RESULTS result);
+	/** Minimum size of the dialog */
+	void SetMinSize(int width, int height);
 
-  /** Enable/Disable the default buttons -- doesn't apply to user created buttons */
-  void EnableOk(bool enable)     {if(m_OkButton)     m_OkButton->Enable(enable);};
-  void EnableCancel(bool enable) {if(m_CancelButton) m_CancelButton->Enable(enable);};
-  void EnableClose(bool enable)  {if(m_CloseButton)  m_CloseButton->Enable(enable);};
+	/** Size of the dialog */
+	void SetSize(int width, int height);
+	void GetSize(int *width, int *height);
 
+	/** Resize the dialog to fit its contents */
+	void Fit();
 
-	virtual void WXSetInitialFittingClientSize(int flags, wxSizer* sizer = NULL);
+	/** Repaint the dialog */
+	void Update();
 
+	/** Show the dialog and wait until it is closed; return albaDIALOG_OK or albaDIALOG_CANCEL */
+	int ShowModal();
 
-  /** 
-  Virtual functions called to terminate ShowModal - these can be redefined without providing the Event Table. 
-  called when a ShowModal stage end with ok - in general is called by an 'OK' button -- */
-  virtual void OnOK(wxCommandEvent &event);
-  /** 
-  Virtual functions called to terminate ShowModal - these can be redefined without providing the Event Table. 
-  called when a ShowModal stage end with Cancel - in general is called by an 'Cancel' button -- */
-  virtual void OnCancel(wxCommandEvent &event);
-  /** 
-  Virtual functions called to terminate ShowModal - these can be redefined without providing the Event Table. 
-  called when a ShowModal stage end with because the user press a 'Close' button or the CloseButton on the frame.
-  The default behavior is to call OnCancel() - I recommend not to override this, but OnCancel */
-  virtual void OnCloseWindow(wxCloseEvent &event);
+	/** Show or hide the dialog without waiting; it is shown at the center of the main frame */
+	bool Show(bool show = true);
+	void Hide() { Show(false); };
+	bool IsShown();
 
-  /** Handle on size event */
-  virtual void OnSize(wxSizeEvent &event);
+	/** Close the dialog as its close button does (OnClose is called) */
+	void Close();
 
-  wxBoxSizer *m_GuiSizer;          ///< Sizer for user widgets -- Calling Add() insert a widget in this sizer
-  wxBoxSizer *m_ButtonsSizer;  ///< Sizer holding the ok,cancel,close button (if any)
-  wxBoxSizer *m_DialogSizer;   ///< Dialog sizer -- manage the Dialog initial Size, and the other sizers
-  wxButton   *m_OkButton;      ///< Button used to close the dialog with wxID_OK
-  wxButton   *m_CancelButton;  ///< Button used to close the dialog with wxID_CANCEL
-  wxButton   *m_CloseButton;   ///< Button used to close the dialog with wxID_CLOSE
+	/** Close the dialog shown with ShowModal, which then returns result */
+	void EndModal(DIALOG_RESULTS result);
 
-  albaObserver *m_Listener;
+	/** Enable/Disable the default buttons -- doesn't apply to user created buttons */
+	void EnableOk(bool enable);
+	void EnableCancel(bool enable);
+	void EnableClose(bool enable);
+
+protected:
+	/** Called by the ok button and by ID_GUI_OK: hide the dialog, ShowModal returns albaDIALOG_OK */
+	virtual void OnOK();
+
+	/** Called by the cancel button and by ID_GUI_CANCEL: hide the dialog, ShowModal returns albaDIALOG_CANCEL */
+	virtual void OnCancel();
+
+	/** Called by the close button and by the close button of the window frame: hide the dialog, ShowModal returns albaDIALOG_CANCEL */
+	virtual void OnClose();
+
+	/** Called after the dialog has been resized and its contents laid out */
+	virtual void OnSize(int width, int height) {};
+
+	albaObserver *m_Listener;
 
 private:
-  /** non virtual function, called on Dialog Closing and bound through the event table */
-  void nvOnCloseWindow(wxCloseEvent &event) {OnCloseWindow(event);};
-  void nvOnOK(wxCommandEvent &event)        {OnOK(event);};    
-  void nvOnCancel(wxCommandEvent &event)    {OnCancel(event);};    
-  void nvOnClose(wxCommandEvent &event)     {wxDialog::Close();}; //calls nvOnCloseWindow
+	friend class albaGUIDialogWX;
+	friend ALBA_EXPORT wxDialog *albaGUIWindow(albaGUIDialog *dialog);
+	friend ALBA_EXPORT void albaGUIAddWindow(albaGUIDialog *dialog, wxWindow *window, int proportion, int flag, int border);
+	friend ALBA_EXPORT void albaGUIAddSizer(albaGUIDialog *dialog, wxSizer *sizer, int proportion, int flag, int border);
+	friend ALBA_EXPORT void albaGUIAddRenderWindow(albaGUIDialog *dialog, wxWindow *window, albaGUI *under, albaGUI *sidePanel);
 
-  bool m_DialogInitialized;
-  bool m_GripSpaceReserved; ///< the space for the size grip has been left at the end of the last gui line
-  DECLARE_EVENT_TABLE()
+	albaGUIDialogWX *m_Window; ///< the wx dialog: it is destroyed with this
 };
 #endif

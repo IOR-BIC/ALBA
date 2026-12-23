@@ -78,11 +78,11 @@ public:
   virtual ~albaTreeContextualMenu();
   void SetListener(albaObserver *Listener) {m_Listener = Listener;};
 
-  /** Create a contextual menu*/
-  virtual void CreateContextualMenu(albaGUIVMETree *tree, albaView *view, albaVME *vme, bool vme_menu);
+  /** Create a contextual menu; nodeExpanded and autoSort are the state of the tree for vme */
+  virtual void CreateContextualMenu(albaGUIVMETree *tree, albaView *view, albaVME *vme, bool vme_menu, bool nodeExpanded = false, bool autoSort = false);
 
-  /** Visualize the contextual menu of the tree. */
-  void ShowContextualMenu();
+  /** Visualize the contextual menu of the tree; return the albaAbsSideBar::TREE_MENU_COMMANDS item that the tree must execute. */
+  int ShowContextualMenu();
 
 	void SetOpManager(albaOpManager *opManager);
 
@@ -99,17 +99,15 @@ protected:
 
 	albaGUIContextualMenu *m_Menu;
 
+  bool m_NodeExpanded;
   bool m_Autosort;
   bool m_CryptoCheck;
 
   /** Enable/disable crypto for a subtree. */
   void CryptSubTree(bool crypt);
-  
-	void ExpandSubTree(albaVME *vme);
-	void CollapseSubTree(albaVME *vme);
 
-	/** Execute the command chosen in the contextual menu */
-	virtual void OnContextualMenu(int id);
+	/** Execute the command chosen in the contextual menu; return the albaAbsSideBar::TREE_MENU_COMMANDS item if the tree must execute it */
+	virtual int OnContextualMenu(int id);
 
 	friend class albaTreeContextualMenuTest;
 };

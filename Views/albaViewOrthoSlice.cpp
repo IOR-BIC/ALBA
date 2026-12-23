@@ -28,7 +28,6 @@
 #include "albaViewOrthoSlice.h"
 #include "albaViewSlice.h"
 #include "albaPipeVolumeOrthoSlice.h"
-#include "albaGUILutSwatch.h"
 #include "albaGUILutPreset.h"
 #include "albaGUI.h"
 #include "albaGUIFloatSlider.h"
@@ -260,7 +259,6 @@ void albaViewOrthoSlice::CreateGuiView()
   m_LutSlider->SetListener(this);
   m_LutSlider->SetSize(500,24);
   m_GuiView->Add(m_LutSlider);
-  m_GuiView->Reparent(m_Win);
   EnableWidgets(m_CurrentVolume != NULL);
 }
 //----------------------------------------------------------------------------

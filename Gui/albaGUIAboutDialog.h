@@ -32,6 +32,8 @@ class albaGUIHolder;
 class albaGUIBitmaps;
 class albaGUIDialog;
 class wxImage;
+class wxStaticText;
+class wxString;
 
 /** 
   class name: albaGUIAboutDialog.
@@ -42,7 +44,7 @@ class ALBA_EXPORT albaGUIAboutDialog : public albaObserver
 
 public:
 	/** constructor */
-	albaGUIAboutDialog(wxString dialog_title = _("About Dialog"));
+	albaGUIAboutDialog(albaString dialog_title = "About Dialog");
 
 	void CreateDialog();
 
@@ -52,38 +54,38 @@ public:
 	/** Answer to the messages coming from interface. */
 	void OnEvent(albaEventBase *alba_event);
 
-	void SetImagePath(wxString imagePath) { m_ImagePath = imagePath; };
-	void SetTitle(wxString title) { m_Title = title; };
-	void SetAlbaBuildNum(wxString revision);
-	void SetAppBuildNum(wxString revision);
-	void SetWebSite(wxString webSite);
-	void SetLicenseURL(wxString licenseURL);
-	void SetExtraMessage(wxString message);
+	void SetImagePath(albaString imagePath) { m_ImagePath = imagePath; };
+	void SetTitle(albaString title) { m_Title = title; };
+	void SetAlbaBuildNum(albaString revision);
+	void SetAppBuildNum(albaString revision);
+	void SetWebSite(albaString webSite);
+	void SetLicenseURL(albaString licenseURL);
+	void SetExtraMessage(albaString message);
 
 	/** Show the Settings Dialog. */
 	bool ShowModal();
 
 	/** Get the link to the citation Paper */
-	wxString GetCitationPaper() const { return m_CitationPaper; }
+	albaString GetCitationPaper() const { return m_CitationPaper; }
 	/** Set the link to the citation Paper */
-	void SetCitationPaper(wxString val) { m_CitationPaper = val; }
+	void SetCitationPaper(albaString val) { m_CitationPaper = val; }
 
 protected:
-	wxStaticText* AddText(albaGUIDialog * dialog, wxString &text, int Width, int align);
+	wxStaticText* AddText(albaGUIDialog * dialog, const wxString &text, int Width, int align);
 
-	wxString GetBuildDate();
+	albaString GetBuildDate();
 
 	albaGUIDialog	*m_AboutDialog;
 	wxImage				*m_PreviewImage;
 
-	wxString			m_Title;
-	wxString			m_AlbaBuildNum;
-	wxString			m_AppBuildNum;
-	wxString			m_BuildDate;
-	wxString			m_ImagePath;
-	wxString			m_WebSiteURL;
-	wxString			m_LicenseURL;
-	wxString			m_ExtraMessage;
-	wxString			m_CitationPaper;
+	albaString			m_Title;
+	albaString			m_AlbaBuildNum;
+	albaString			m_AppBuildNum;
+	albaString			m_BuildDate;
+	albaString			m_ImagePath;
+	albaString			m_WebSiteURL;
+	albaString			m_LicenseURL;
+	albaString			m_ExtraMessage;
+	albaString			m_CitationPaper;
 };
 #endif // _albaGUIAboutDialog_H_

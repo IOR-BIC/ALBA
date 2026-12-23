@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -24,6 +25,7 @@
 //----------------------------------------------------------------------------
 
 #include "albaGUIImageViewer.h"
+#include "albaGUIWXDecl.h"
 
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
@@ -32,7 +34,6 @@
 #include "albaGUIDialog.h"
 #include "albaGUILab.h"
 #include "albaGUIValidator.h"
-#include "albaGUIWizardPage.h"
 #include "albaRWI.h"
 #include "albaVME.h"
 #include "albaVMEGroup.h"
@@ -151,7 +152,7 @@ void albaGUIImageViewer::OnEvent(albaEventBase *alba_event)
 		{
 			if (m_ImageSelection >= 0 && m_ImageSelection < m_ImagesList.size())
 			{
-				wxString imageName = m_ImagesList[m_ImageSelection];
+				albaString imageName = m_ImagesList[m_ImageSelection];
 				albaVMEImage *image = (albaVMEImage*)m_ImagesGroup->FindInTreeByName(imageName);
 				GetLogicManager()->PrintImage(image);
 			}
@@ -195,11 +196,11 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 
 	if (m_ImagesList.size() <= 0) return;
 	//////////////////////////////////////////////////////////////////////////
-	wxString imageName = m_ImagesList[0];
+	albaString imageName = m_ImagesList[0];
 
 	char tmp[10];
 	sprintf(tmp, "[1/%d]", m_ImagesList.size());
-	wxString title = m_TitleDialog + " - " + imageName + " " + tmp;
+	albaString title = m_TitleDialog + " - " + imageName + " " + tmp;
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -221,7 +222,8 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 		
 		m_RwiSizer = new wxBoxSizer(wxHORIZONTAL);
 
-		m_Rwi = new albaRWI(m_Dialog, ONE_LAYER);
+		m_Rwi = new albaRWI(ONE_LAYER);
+		albaGUIWindow(m_Rwi->m_RwiBase)->Reparent(albaGUIWindow(m_Dialog));
 		m_Rwi->SetSize(0, 0, DIALOG_W, DIALOG_H);
 		m_Rwi->Show(true);
 		m_Rwi->CameraSet(CAMERA_CT);
@@ -229,7 +231,7 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 
 		m_Rwi->m_RenFront->AddActor(m_Actor);
 
-		m_RwiSizer->Add(m_Rwi->m_RwiBase, 1, wxEXPAND);
+		m_RwiSizer->Add(albaGUIWindow(m_Rwi->m_RwiBase), 1, wxEXPAND);
 
 		//////////////////////////////////////////////////////////////////////////
 
@@ -237,82 +239,82 @@ void albaGUIImageViewer::ShowImageDialog(albaVMEGroup *group, int selection)
 		wxBoxSizer *buttonBoxSizer = new wxBoxSizer(wxHORIZONTAL);
 
 		// PREV
-		m_PrevBtn = new albaGUIButton(m_Dialog, ID_IMAGE_PREV, "Prev", wxPoint(-1, -1));
+		m_PrevBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_PREV, "Prev", wxPoint(-1, -1));
 		m_PrevBtn->SetListener(this);
 		buttonBoxSizer->Add(m_PrevBtn, 0, wxALIGN_CENTER, 0);
 
 		// NEXT
-		m_NextBtn = new albaGUIButton(m_Dialog, ID_IMAGE_NEXT, "Next", wxPoint(-1, -1));
+		m_NextBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_NEXT, "Next", wxPoint(-1, -1));
 		m_NextBtn->SetListener(this);
 		buttonBoxSizer->Add(m_NextBtn, 0, wxALIGN_CENTER, 0);
 
 		if (m_EnableDeleteButton) // DELETE IMAGE Button
 		{
-			albaGUILab *lab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *lab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(lab, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *delBtn = new albaGUIButton(m_Dialog, ID_IMAGE_DELETE, "Delete Image", wxPoint(-1, -1));
+			albaGUIButton *delBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_DELETE, "Delete Image", wxPoint(-1, -1));
 			delBtn->SetListener(this);
 			buttonBoxSizer->Add(delBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnableSaveImageButton) // SAVE AS.. Button
 		{
-			albaGUILab *lab2 = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *lab2 = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(lab2, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *saveBtn = new albaGUIButton(m_Dialog, ID_IMAGE_SAVE, "Save Image As...", wxPoint(-1, -1));
+			albaGUIButton *saveBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_SAVE, "Save Image As...", wxPoint(-1, -1));
 			saveBtn->SetListener(this);
 			buttonBoxSizer->Add(saveBtn, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *saveAllBtn = new albaGUIButton(m_Dialog, ID_SAVE_ALL, "Save All", wxPoint(-1, -1));
+			albaGUIButton *saveAllBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_SAVE_ALL, "Save All", wxPoint(-1, -1));
 			saveAllBtn->SetListener(this);
 			buttonBoxSizer->Add(saveAllBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnablePrintButton)
 		{
-			albaGUILab *printLab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *printLab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(printLab, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *printBtn = new albaGUIButton(m_Dialog, ID_IMAGE_PRINT, "Print...", wxPoint(-1, -1));
+			albaGUIButton *printBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_IMAGE_PRINT, "Print...", wxPoint(-1, -1));
 			printBtn->SetListener(this);
 			buttonBoxSizer->Add(printBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnableImageCheckButton)
 		{
-			albaGUILab *lab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *lab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(lab, 0, wxALIGN_CENTER, 0);
 
-			m_CheckBtn = new wxCheckBox(m_Dialog, ID_IMAGE_SELECT, "Select", wxPoint(-1, -1));
+			m_CheckBtn = new wxCheckBox(albaGUIWindow(m_Dialog), ID_IMAGE_SELECT, "Select", wxPoint(-1, -1));
 			m_CheckBtn->SetValidator(albaGUIValidator(this, ID_IMAGE_SELECT, m_CheckBtn, &m_ImageCheck));
 			buttonBoxSizer->Add(m_CheckBtn, 0, wxALIGN_CENTER, 0);
 		}
 
 		if (m_EnableOkButton)
 		{
-			albaGUILab *okLab = new albaGUILab(m_Dialog, -1, "  ");
+			albaGUILab *okLab = new albaGUILab(albaGUIWindow(m_Dialog), -1, "  ");
 			buttonBoxSizer->Add(okLab, 0, wxALIGN_CENTER, 0);
 
-			albaGUIButton *okBtn = new albaGUIButton(m_Dialog, ID_OK, "OK", wxPoint(-1, -1));
+			albaGUIButton *okBtn = new albaGUIButton(albaGUIWindow(m_Dialog), ID_OK, "OK", wxPoint(-1, -1));
 			okBtn->SetListener(this);
 			buttonBoxSizer->Add(okBtn, 0, wxALIGN_RIGHT, 0);
 		}
 
-		m_Dialog->Add(m_RwiSizer, 1, wxEXPAND);
-		m_Dialog->Add(buttonBoxSizer, 0, wxALL, 5);
+		albaGUIAddSizer(m_Dialog, m_RwiSizer, 1, wxEXPAND);
+		albaGUIAddSizer(m_Dialog, buttonBoxSizer, 0, wxALL, 5);
 		m_Dialog->Fit();
 
 		// the dialog opens at the default size and can then be made smaller, but not narrower than the buttons row
-		m_Rwi->m_RwiBase->SetMinSize(wxSize(530, DIALOG_H / 2));
-		m_Dialog->SetMinClientSize(m_Dialog->GetSizer()->GetMinSize());
+		albaGUIWindow(m_Rwi->m_RwiBase)->SetMinSize(wxSize(530, DIALOG_H / 2));
+		albaGUIWindow(m_Dialog)->SetMinClientSize(albaGUIWindow(m_Dialog)->GetSizer()->GetMinSize());
 
 		// fit the image again when the dialog is resized
-		m_Dialog->Bind(wxEVT_SIZE, [this](wxSizeEvent &event)
+		albaGUIWindow(m_Dialog)->Bind(wxEVT_SIZE, [this](wxSizeEvent &event)
 		{
 			event.Skip();
-			m_Dialog->CallAfter([this]() { ResetImageCamera(); });
+			albaGUIWindow(m_Dialog)->CallAfter([this]() { ResetImageCamera(); });
 		});
 	}
 
@@ -339,7 +341,7 @@ void albaGUIImageViewer::HideImageDialog()
 }
 
 //----------------------------------------------------------------------------
-wxString albaGUIImageViewer::GetSelectedImageName()
+albaString albaGUIImageViewer::GetSelectedImageName()
 {
 	if (m_ImagesList.size() > 0 && m_ImageSelection >= 0)
 		return m_ImagesList[m_ImageSelection];
@@ -357,7 +359,6 @@ void albaGUIImageViewer::Reset()
 //----------------------------------------------------------------------------
 void albaGUIImageViewer::FillImageList()
 {
-	wxString imageName = "";
 	int nImages = m_ImagesGroup->GetNumberOfChildren(false);
 	m_ImagesList.clear();
 
@@ -399,7 +400,7 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 	if (selection > nImages) return;
 
 	m_ImageSelection = selection;
-	wxString imageName = m_ImagesList[m_ImageSelection];
+	albaString imageName = m_ImagesList[m_ImageSelection];
 
 	//////////////////////////////////////////////////////////////////////////
 	if (m_Dialog)
@@ -407,7 +408,7 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 		char tmp[10];
 		sprintf(tmp, "[%d/%d]", selection + 1, nImages);
 
-		wxString title = m_TitleDialog + " - " + imageName + " " + tmp;
+		albaString title = m_TitleDialog + " - " + imageName + " " + tmp;
 		m_Dialog->SetTitle(title);
 
 		// Load and show the image		
@@ -432,7 +433,7 @@ void albaGUIImageViewer::UpdateSelectionDialog(int selection)
 		if (m_CheckBtn)
 			m_CheckBtn->SetValue(m_ImageCheck);
 
-		m_Dialog->Layout();
+		albaGUIWindow(m_Dialog)->Layout();
 		m_Dialog->Update();
 	}
 }
@@ -452,14 +453,14 @@ void albaGUIImageViewer::ResetImageCamera()
 }
 
 //----------------------------------------------------------------------------
-int albaGUIImageViewer::SaveVMEImage(albaVMEImage *image, wxString imageFileName, bool scale)
+int albaGUIImageViewer::SaveVMEImage(albaVMEImage *image, albaString imageFileName, bool scale)
 {
 	int result = ALBA_ERROR;
 
 	if (image && imageFileName != "")
 	{
 		wxString pathName, fileName, extension;
-		wxFileName::SplitPath(imageFileName, &pathName, &fileName, &extension);
+		wxFileName::SplitPath(imageFileName.GetCStr(), &pathName, &fileName, &extension);
 
 		// Flip y axis
 		vtkALBASmartPointer<vtkImageFlip> imageFlipFilter;
@@ -566,11 +567,11 @@ void albaGUIImageViewer::SaveImageAs()
 		albaString fileNameFullPath = albaGetDocumentsDirectory();
 		fileNameFullPath.Append(fileName);
 		albaString wildc = "PNG (*.png)|*.png; |JPEG (*.jpg)|*.jpg; |Bitmap (*.bmp)|*.bmp";
-		wxString newFileName = albaGetSaveFile(fileNameFullPath.GetCStr(), wildc, "Save Image as").GetCStr();
+		albaString newFileName = albaGetSaveFile(fileNameFullPath, wildc, "Save Image as");
 
 		if (m_ImagesGroup)
 		{
-			wxString imageName = m_ImagesList[m_ImageSelection];
+			albaString imageName = m_ImagesList[m_ImageSelection];
 			albaVMEImage *image = (albaVMEImage*)m_ImagesGroup->FindInTreeByName(imageName);
 
 			if (SaveVMEImage(image, newFileName) == ALBA_OK)
@@ -585,7 +586,7 @@ void albaGUIImageViewer::SaveAllImages()
 	if (m_ImageSelection >= 0 && m_ImageSelection < m_ImagesList.size())
 	{
 		albaString fileNameFullPath = albaGetDocumentsDirectory();
-		wxString newdir = albaGetDirName(fileNameFullPath);
+		albaString newdir = albaGetDirName(fileNameFullPath);
 		
 		if (m_ImagesGroup)
 		{
@@ -596,8 +597,7 @@ void albaGUIImageViewer::SaveAllImages()
 				fileName += m_ImagesList[i];
 				fileName += ".png";
 
-				wxString newFileName = newdir;
-				newFileName.append(fileName);
+				albaString newFileName = newdir + fileName;
 
 				albaVMEImage *image = (albaVMEImage*)m_ImagesGroup->FindInTreeByName(m_ImagesList[i]);
 
@@ -615,7 +615,7 @@ void albaGUIImageViewer::SaveAllImages()
 }
 
 //----------------------------------------------------------------------------
-void albaGUIImageViewer::AddImage(wxBitmap &bitmap, wxString name = "")
+void albaGUIImageViewer::AddImage(wxBitmap &bitmap, albaString name)
 {
 	if (m_ImagesGroup == NULL)
 	{
@@ -632,7 +632,7 @@ void albaGUIImageViewer::AddImage(wxBitmap &bitmap, wxString name = "")
 	}
 
 	// Generate Snapshot name
-	wxString imageName = name;
+	albaString imageName = name;
 
 	if (name == "")
 	{
@@ -642,7 +642,7 @@ void albaGUIImageViewer::AddImage(wxBitmap &bitmap, wxString name = "")
 		int count = 1;
 		do
 		{
-			sprintf(tmp, "%s_%d", imageName, count);
+			sprintf(tmp, "%s_%d", imageName.GetCStr(), count);
 			count++;
 		} while (m_ImagesGroup->FindInTreeByName(tmp) != NULL);
 
@@ -693,7 +693,7 @@ void albaGUIImageViewer::DeleteSelectedImage()
 {
 	if (m_ImagesGroup && m_ImagesList.size() > 0)
 	{
-		wxString imageName = m_ImagesList[m_ImageSelection];
+		albaString imageName = m_ImagesList[m_ImageSelection];
 		albaVME *node = m_ImagesGroup->FindInTreeByName(imageName);
 
 		m_ImagesList.erase(m_ImagesList.begin() + m_ImageSelection);

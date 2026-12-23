@@ -17,6 +17,7 @@
 #ifndef __albaGUILutWidget_H__
 #define __albaGUILutWidget_H__
 
+#include "albaIncludeWX.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaColor.h"

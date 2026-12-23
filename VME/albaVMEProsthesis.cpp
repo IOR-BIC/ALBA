@@ -255,11 +255,13 @@ void albaVMEProsthesis::ClearComponentGroups()
 	m_ComponentGui.clear();
 
 
-	// Rebuild Gui
-	m_GroupGui = NULL;
+	// Rebuild Gui: a new group gui replaces the old one
+	if (m_GroupGui)
+	{
+		m_ContentGui->Remove(m_GroupGui);
+		delete m_GroupGui;
+	}
 	m_GroupGui = new albaGUI(this);
-
-	m_ContentGui->DestroyChildren();
 	m_ContentGui->AddGui(m_GroupGui);
 
 	UpdateGui();
@@ -359,9 +361,7 @@ void albaVMEProsthesis::ChangeProsthesis()
 	albaGUIDialogProsthesisSelection pd("Select Prosthesis");
 	if(m_Prosthesis!=NULL)
 		pd.SetProducer(m_Prosthesis->GetProducer());
-	pd.Show();
-
-	if (pd.OkClosed())
+	if (pd.ShowModal() == albaDIALOG_OK && pd.GetProsthesis() != NULL)
 	{
 		albaProDBProsthesis *prosthesis = pd.GetProsthesis();
 

@@ -38,7 +38,6 @@
 #include "vtkPiecewiseFunction.h"
 #include "vtkColorTransferFunction.h"
 #include "vtkVolumeProperty.h"
-#include "vtkALBATransferFunction2D.h"
 
 //----------------------------------------------------------------------------
 albaCxxTypeMacro(mmaVolumeMaterial)
@@ -56,7 +55,6 @@ mmaVolumeMaterial::mmaVolumeMaterial()
   vtkNEW(m_GradientTransferFunction);
   vtkNEW(m_ColorTransferFunction);
   vtkNEW(m_VolumeProperty);
-  vtkNEW(m_VolumeProperty2);
 
   m_Level_LUT           = 0.5;
   m_Window_LUT          = 1.0;
@@ -83,7 +81,6 @@ mmaVolumeMaterial::~mmaVolumeMaterial()
 //----------------------------------------------------------------------------
 {
   vtkDEL(m_ColorLut);
-  vtkDEL(m_VolumeProperty2); 
 
   vtkDEL(m_OpacityTransferFunction);
   vtkDEL(m_GradientTransferFunction);

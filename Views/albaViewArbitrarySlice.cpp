@@ -50,7 +50,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "albaVMEOutputSurface.h"
 #include "albaAttribute.h"
 #include "albaGUILutSlider.h"
-#include "albaGUILutSwatch.h"
 #include "albaPipeMesh.h"
 #include "albaPipeMeshSlice.h"
 
@@ -71,7 +70,6 @@ PURPOSE.  See the above copyright notice for more information.
 #include "vtkImageData.h"
 #include "albaPipeSlice.h"
 #include "albaPipeVolumeArbSlice.h"
-#include "albaGUIPicButton.h"
 #include "albaRefSys.h"
 #include "albaPipeSurfaceSlice.h"
 #include "albaPipeMeshSlice.h"
@@ -651,20 +649,11 @@ void albaViewArbitrarySlice::CreateGuiView()
 	EnableWidgets(m_InputVolume != NULL);
 
 	//
-	albaGUIPicButton *button1 = new albaGUIPicButton(m_GuiView, "GIZMO_TRANSLATE_ICON", ID_GIZMO_TRANSLATE, this);
-	button1->SetListener(this);
-	button1->SetToolTip("Translate");
-
-	albaGUIPicButton *button2 = new albaGUIPicButton(m_GuiView, "GIZMO_ROTATE_ICON", ID_GIZMO_ROTATE, this);
-	button2->SetListener(this);
-	button2->SetToolTip("Rotate");
-
 	m_GuiView->BeginRow();
-	m_GuiView->Add(button1);
-	m_GuiView->Add(button2);
+	m_GuiView->PicButton(ID_GIZMO_TRANSLATE, "GIZMO_TRANSLATE_ICON", "Translate");
+	m_GuiView->PicButton(ID_GIZMO_ROTATE, "GIZMO_ROTATE_ICON", "Rotate");
 	m_GuiView->Add(m_LutSlider, 1);
 	m_GuiView->EndRow();
-	m_GuiView->Reparent(m_Win);
 }
 //----------------------------------------------------------------------------
 void albaViewArbitrarySlice::EnableWidgets(bool enable)

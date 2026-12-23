@@ -41,9 +41,9 @@ void albaHTMLTemplateParserTest::TestConstructorDestuctor()
 void albaHTMLTemplateParserTest::TestSetWriteTemplateFile()
 {
 	albaHTMLTemplateParser *testBlock;
-	wxString root = ALBA_DATA_ROOT;
-	wxString OutputFileString, OutputString;
-	wxString RightString = "ALBA TEMPLATE OUTPUT TEST";
+	albaString root = ALBA_DATA_ROOT;
+	albaString OutputFileString, OutputString;
+	albaString RightString = "ALBA TEMPLATE OUTPUT TEST";
 	int cmpValue;
 
 	testBlock = new albaHTMLTemplateParser();
@@ -66,11 +66,11 @@ void albaHTMLTemplateParserTest::TestSetWriteTemplateFile()
 	OutputString = readerBlock->GetOutputString();
 
 	//testing template reading
-	cmpValue = RightString.Cmp(OutputFileString);
+	cmpValue = RightString.Compare(OutputFileString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 
 	//testing template writing
-	cmpValue = OutputString.Cmp(OutputFileString);
+	cmpValue = OutputString.Compare(OutputFileString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 
 	cppDEL(readerBlock);
@@ -80,9 +80,9 @@ void albaHTMLTemplateParserTest::TestSetWriteTemplateFile()
 //----------------------------------------------------------------------------
 void albaHTMLTemplateParserTest::TestSetGetTemplateString()
 {
-	wxString RightString = "ALBA TEMPLATE STRING TEST";
+	albaString RightString = "ALBA TEMPLATE STRING TEST";
 	albaHTMLTemplateParser *testBlock;
-	wxString OutputString;
+	albaString OutputString;
 	int cmpValue;
 
 	testBlock = new albaHTMLTemplateParser();
@@ -92,7 +92,7 @@ void albaHTMLTemplateParserTest::TestSetGetTemplateString()
 	OutputString = testBlock->GetOutputString();
 
 	//testing template reading
-	cmpValue = RightString.Cmp(OutputString);
+	cmpValue = RightString.Compare(OutputString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 
 	cppDEL(testBlock);
@@ -102,19 +102,19 @@ void albaHTMLTemplateParserTest::TestSetGetTemplateString()
 void albaHTMLTemplateParserTest::TestParse()
 {
 	albaHTMLTemplateParser *testBlock;
-	wxString OutputString;
+	albaString OutputString;
 	int cmpValue;
 
 	//Variable Substitution test
-	wxString Template = "Output: [ALBAVariable Pippo]";
-	wxString VariableString = "My name is Pippo";
-	wxString rightOutput = "Output: My name is Pippo";
+	albaString Template = "Output: [ALBAVariable Pippo]";
+	albaString VariableString = "My name is Pippo";
+	albaString rightOutput = "Output: My name is Pippo";
 	testBlock = new albaHTMLTemplateParser();
 	testBlock->SetTemplateFromString(Template);
 	testBlock->AddVar("Pippo", "My name is Pippo");
 	testBlock->Parse();
 	OutputString = testBlock->GetOutputString();
-	cmpValue = rightOutput.Cmp(OutputString);
+	cmpValue = rightOutput.Compare(OutputString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 	cppDEL(testBlock);
 
@@ -127,7 +127,7 @@ void albaHTMLTemplateParserTest::TestParse()
 	testBlock->GetBlock("condition")->SetIfCondition(true);
 	testBlock->Parse();
 	OutputString = testBlock->GetOutputString();
-	cmpValue = rightOutput.Cmp(OutputString);
+	cmpValue = rightOutput.Compare(OutputString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 	cppDEL(testBlock);
 
@@ -139,7 +139,7 @@ void albaHTMLTemplateParserTest::TestParse()
 	testBlock->GetBlock("condition")->SetIfCondition(false);
 	testBlock->Parse();
 	OutputString = testBlock->GetOutputString();
-	cmpValue = rightOutput.Cmp(OutputString);
+	cmpValue = rightOutput.Compare(OutputString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 	cppDEL(testBlock);
 
@@ -155,7 +155,7 @@ void albaHTMLTemplateParserTest::TestParse()
 
 	testBlock->Parse();
 	OutputString = testBlock->GetOutputString();
-	cmpValue = rightOutput.Cmp(OutputString);
+	cmpValue = rightOutput.Compare(OutputString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 	cppDEL(testBlock);
 
@@ -176,7 +176,7 @@ void albaHTMLTemplateParserTest::TestParse()
 
 	testBlock->Parse();
 	OutputString = testBlock->GetOutputString();
-	cmpValue = rightOutput.Cmp(OutputString);
+	cmpValue = rightOutput.Compare(OutputString);
 	CPPUNIT_ASSERT(cmpValue == 0);
 	cppDEL(testBlock);
 }

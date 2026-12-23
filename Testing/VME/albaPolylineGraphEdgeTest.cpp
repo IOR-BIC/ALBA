@@ -29,7 +29,6 @@
 #include "vtkCell.h"
 #include "albaPolylineGraph.h"
 #include "albaPolylineGraphEdgeTest.h"
-#include "wx/wx.h"
 #include <fstream>
 
 

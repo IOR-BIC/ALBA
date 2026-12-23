@@ -43,7 +43,6 @@
 #include "albaVMEOutputSurface.h"
 #include "albaAttribute.h"
 #include "albaGUILutSlider.h"
-#include "albaGUILutSwatch.h"
 #include "albaViewSlice.h"
 
 #include "vtkTransform.h"
@@ -760,7 +759,6 @@ void albaViewArbitraryOrthoSlice::CreateGuiView()
 	m_LutSlider->SetSize(500, 24);
 	EnableWidgets(m_InputVolume != NULL);
 	m_GuiView->Add(m_LutSlider);
-	m_GuiView->Reparent(m_Win);
 }
 //----------------------------------------------------------------------------
 void albaViewArbitraryOrthoSlice::EnableWidgets(bool enable)

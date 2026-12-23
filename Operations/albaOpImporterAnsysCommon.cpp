@@ -136,7 +136,7 @@ int albaOpImporterAnsysCommon::ImportFile()
   m_MaterialsFileName = m_CacheDir + "\\materials.lis" ;
 
   // Create tmp path
-  mkdir(m_DataDir);
+  albaCreateDir(m_DataDir.GetCStr());
 	
 	if(!albaDirExists(m_DataDir.GetCStr()))
 	{
@@ -144,7 +144,7 @@ int albaOpImporterAnsysCommon::ImportFile()
 		return ALBA_ERROR;
 	}
 
-	mkdir(m_CacheDir);
+	albaCreateDir(m_CacheDir.GetCStr());
 	if(!albaDirExists(m_DataDir.GetCStr()))
 	{
 		albaLogMessage("Cloud not create Read Cache Directory");

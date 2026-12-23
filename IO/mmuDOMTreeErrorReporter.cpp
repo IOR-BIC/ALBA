@@ -14,7 +14,6 @@
 
 =========================================================================*/
 #include "albaDefines.h"
-//#include "albaIncludeWX.h" // to be removed
 
 #include "mmuDOMTreeErrorReporter.h"
 #include "albaXMLString.h"

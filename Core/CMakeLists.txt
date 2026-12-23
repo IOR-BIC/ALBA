@@ -57,7 +57,7 @@ IF (ALBA_USE_VTK)
 ENDIF (ALBA_USE_VTK)
 
 # List libraries that are needed by this project.
-SET(PROJECT_LIBS albaBase albaIO albaGui albaInteraction albaOperations curl ${wxWidgets_LIBRARIES})
+SET(PROJECT_LIBS albaBase albaIO albaGui albaInteraction albaOperations curl)
 
 IF (ALBA_USE_VTK)
   SET(PROJECT_LIBS ${PROJECT_LIBS} ${VTK_LIBRARIES})

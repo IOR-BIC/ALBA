@@ -27,22 +27,16 @@
 #include "albaGUI.h"
 #include "albaGUIListBox.h"
 #include "albaGUIDialog.h"
-#include "albaGUIDockManager.h"
-#include "albaGUIHolder.h"
-#include "albaGUILutHistogramSwatch.h"
 #include "albaGUILutPreset.h"
 #include "albaGUILutSlider.h"
 #include "albaGUISlider.h"
 #include "albaCursor.h"
 #include "albaColor.h"
-#include "albaGUIPicButton.h"
-#include "albaGUIRollOut.h"
 #include "albaToolSegmentationEdit.h"
 #include "albaToolSegmentationThreshold.h"
 #include "albaMatrix.h"
 #include "albaOpManager.h"
 #include "albaOpVolumeResample.h"
-#include "albaPics.h"
 #include "albaPipeVolumeOrthoSlice.h"
 #include "albaRWI.h"
 #include "albaTagArray.h"
@@ -143,7 +137,6 @@ albaOpSegmentation::albaOpSegmentation(const albaString &label, int disableInit)
   m_LutGui = NULL;
   m_SnippetsGui = NULL;
 
-  m_LutWidget = NULL;
   m_LutSlider = NULL;
   m_ColorLUT  = NULL;
 
@@ -850,7 +843,6 @@ void albaOpSegmentation::DeleteOpDialog()
 	vtkDEL(m_AutomaticSliceTextMapper);
 
 	//cppDEL(m_View);      
-	cppDEL(m_LutWidget);
 
 	cppDEL(m_SegmentationOperationsGui[INIT_SEGMENTATION]);
 	cppDEL(m_SegmentationOperationsGui[EDIT_SEGMENTATION]);
@@ -1689,7 +1681,7 @@ void albaOpSegmentation::OnEditSegmentationEvent(albaEvent *e)
 		default:
 			Superclass::OnEvent(e);
 	}
-	m_GuiDialog->SetFocusIgnoringChildren();
+	m_GuiDialog->SetFocus();
 }
 
 //----------------------------------------------------------------------------
@@ -2163,12 +2155,12 @@ int albaOpSegmentation::ReleaseKey(int keyCode, bool ctrl, bool alt, bool shift)
 	} 
 	else SetCursor(CUR_DEFAULT);
 
-	if (keyCode == 312 || keyCode == 317)//WXK_PAGEUP)
+	if (keyCode == ALBA_KEY_PAGEUP || keyCode == ALBA_KEY_UP)
 	{
 		SliceNext();
 		result = 1;
 	}
-	else if (keyCode == 313|| keyCode == 319)//WXK_PAGEDOWN)
+	else if (keyCode == ALBA_KEY_PAGEDOWN || keyCode == ALBA_KEY_DOWN)
 	{
 		SlicePrev();
 		result = 1;
@@ -2182,9 +2174,9 @@ void albaOpSegmentation::SetCursor(int cursorId)
 {
 	m_CursorId = cursorId;
 	if (cursorId < 0)
-		albaCursor::SetCursor(m_View->GetWindow(), ALBA_CURSOR_ARROW);
+		albaCursor::SetCursor(m_View->GetRWI(), ALBA_CURSOR_ARROW);
 	else
-		albaCursor::SetCursor(m_View->GetWindow(), m_CursorImages[cursorId], 0, 63); // hot spot at the bottom left
+		albaCursor::SetCursor(m_View->GetRWI(), m_CursorImages[cursorId], 0, 63); // hot spot at the bottom left
 }
 
 //----------------------------------------------------------------------------

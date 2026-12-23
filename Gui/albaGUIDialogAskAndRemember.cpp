@@ -35,7 +35,7 @@ enum LOGIN_ID
 };
 //----------------------------------------------------------------------------
 albaGUIDialogAskAndRemember::albaGUIDialogAskAndRemember(const albaString &title, const albaString &message, albaString choices[], int choicesNum, int* choice, int* remember)
-: albaGUIDialog(title.GetCStr(), albaOK)
+: albaGUIDialog(title, albaOK)
 {
 
   m_Gui = new albaGUI(this);
@@ -44,13 +44,11 @@ albaGUIDialogAskAndRemember::albaGUIDialogAskAndRemember(const albaString &title
   m_Gui->Combo(ID_CHOICE,"", choice, choicesNum,choices); 
   m_Gui->Label("");
   if(remember != NULL)
-    m_Gui->Bool(ID_REMEMBER, "Remember choice", remember, 1);
-  Add(m_Gui,1);
-  if (remember != NULL)
   {
-    wxStaticText *guiLabel = new wxStaticText(this, -1, " (You can change this options from Edit->Settings...)", wxPoint(-1, -1), wxSize(500, -1), wxST_NO_AUTORESIZE);
-    Add(guiLabel);
+    m_Gui->Bool(ID_REMEMBER, "Remember choice", remember, 1);
+    m_Gui->Label(" (You can change this options from Edit->Settings...)");
   }
+  Add(m_Gui,1);
 
 }
 //----------------------------------------------------------------------------

@@ -27,31 +27,25 @@
 #include "albaRWI.h"
 
 //----------------------------------------------------------------------------
-albaGUIDialogPreview::albaGUIDialogPreview(const wxString& title,long style)
+albaGUIDialogPreview::albaGUIDialogPreview(const albaString &title,long style)
 : albaGUIDialog(title, style)
-//----------------------------------------------------------------------------
 {
-  m_PreviewSizer = new wxBoxSizer( wxHORIZONTAL );
-  m_RwiSizer = new wxBoxSizer( wxVERTICAL );
   m_Rwi = NULL;
   m_Gui = NULL;
 
-  if( style & albaUSERWI )
-  {
-    m_Rwi = new albaRWI(this);
-    m_Rwi->SetSize(0,0,500,500);
-    m_Rwi->Show(true);
-    m_RwiSizer->Add(m_Rwi->m_RwiBase,1,wxEXPAND);
-    m_PreviewSizer->Add(m_RwiSizer,1,wxEXPAND);
-  }
   if( style & albaUSEGUI )
   {
     m_Gui = new albaGUI(NULL);
     m_Gui->SetListener(this);
-    m_Gui->Reparent(this);
-    m_PreviewSizer->Add(m_Gui,0,wxEXPAND);
   }
-  Add(m_PreviewSizer,1);
+  if( style & albaUSERWI )
+  {
+    m_Rwi = new albaRWI();
+    m_Rwi->SetSize(0,0,500,500);
+    AddRWI(m_Rwi, NULL, m_Gui); // the gui at the right of the render window
+  }
+  else if (m_Gui)
+    Add(m_Gui, 1);
 }
 //----------------------------------------------------------------------------
 albaGUIDialogPreview::~albaGUIDialogPreview()
@@ -61,11 +55,4 @@ albaGUIDialogPreview::~albaGUIDialogPreview()
   // the rest of the dialog is destructed by inherited 
   // destructor that execute after this.  //SIL. 20-4-2005: 
   cppDEL(m_Rwi);
-}
-//----------------------------------------------------------------------------
-void albaGUIDialogPreview::AddUnderRWI(albaGUI *gui)
-{
-	gui->Show(true);
-	gui->Reparent(this);
-	m_RwiSizer->Add(gui, 0, wxEXPAND);
 }

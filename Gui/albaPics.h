@@ -18,15 +18,11 @@
 //----------------------------------------------------------------------------
 // Include:
 //----------------------------------------------------------------------------
-#include "albaGUIVMETree.h" // friend class
-#include <wx/bitmap.h>
-#include <wx/image.h>
-#include <wx/icon.h>
+#include "albaDefines.h"
+#include "albaString.h"
 #include <vector>
 
-#ifdef ALBA_USE_VTK
-  #include "vtkImageData.h"
-#endif
+class vtkImageData;
 //----------------------------------------------------------------------------
 // Forward refs:
 //----------------------------------------------------------------------------
@@ -46,7 +42,7 @@ struct albaPictureFactory_Pimpl;
 
 -PIC_BACK,PIC_BOTTOM,PIC_FRONT,PIC_LEFT,PIC_RIGHT,PIC_TOP,TIME_BEGIN : set of camera orientations
 
--APP_ICON16x16,APP_ICON32x32 : these two picture are combined in one wxIconBundle 
+-APP_ICON16x16,APP_ICON32x32 : these two picture are combined in one icon bundle 
  and assigned to the main frame (the small is visible in the frame and in the taskbar,
  the big is visible when pressing CTRL-TAB to switch among applications).
  Note: it is not possible to set in this way the Application Icon. The application icon must 
@@ -72,43 +68,23 @@ public:
   void Initialize();
 
   /** add a picture to the factory -- if id already exist it is overwritten */
-  void Add(wxString id,char** xpm);
-
-  /** retrieve a picture from the Factory as a wxBitmap */
-  wxBitmap GetBmp(wxString id);
-
-  /** retrieve a picture from the Factory as a wxImage */
-  wxImage GetImg(wxString id);
-
-  /** retrieve a picture from the Factory as a wxIcon */
-  wxIcon GetIcon(wxString id);
-
-#ifdef ALBA_USE_VTK
+  void Add(const char *id, char** xpm);
   /** retrieve a picture from the Factory as a vtkImageData -- this picture must be deleted by the user */
-  vtkImageData* GetVTKImg(wxString id);
-#endif
-
-  /** Fills the given vectors with the available Pic Id's */
-  void GetPicIds(std::vector<wxString>& v);
-
+  vtkImageData* GetVTKImg(const char *id);
   /** add a vme-picture to the factory. 
       id should be the ClassName.
       if id already exist it is overwritten.
   */
-  void AddVmePic(wxString id,char** xpm);
-
-  /** retrieve a vme-picture from the Factory as a wxBitmap. */
-  wxBitmap GetVmePic(wxString id);
-
+  void AddVmePic(const char *id, char** xpm);
   /** retrieve the names of the registered vme-pics */
-  void GetVmeNames( std::vector<wxString>& v );
-
+  void GetVmeNames(std::vector<albaString> &v);
   static albaPictureFactory* GetPictureFactory();
 
   static bool GetPicsInitialized();
 
 
 protected:
+  friend struct albaPictureFactoryAccess;
   albaPictureFactory_Pimpl *m_PictureMaps;
 };
 //----------------------------------------------------------------------------

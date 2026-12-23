@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -25,35 +26,56 @@
 
 
 #include "albaGUIFloatSlider.h"
+#include "albaGUIWXDecl.h"
 #include "math.h"
 
-//#ifdef __WIN32__
-//  IMPLEMENT_DYNAMIC_CLASS(albaGUIFloatSlider, wxSlider95)
-//#else
-  IMPLEMENT_DYNAMIC_CLASS(albaGUIFloatSlider, wxSlider)
-//#endif	
+#include <wx/slider.h>
 
+//----------------------------------------------------------------------------
+// albaGUIFloatSliderWX: the wx slider of an albaGUIFloatSlider, moving between 0 and the number of ticks
+//----------------------------------------------------------------------------
+class albaGUIFloatSliderWX : public wxSlider
+{
+public:
+	albaGUIFloatSliderWX(albaGUIFloatSlider *wrapper, wxWindow *parent, int id, int width, int height) :
+		wxSlider(parent, id, 0, 0, 1, wxDefaultPosition, wxSize(width, height), wxSL_HORIZONTAL), m_Wrapper(wrapper) {}
+
+	/** Destroyed with its parent window: delete the wrapper too */
+	~albaGUIFloatSliderWX()
+	{
+		if (m_Wrapper)
+		{
+			m_Wrapper->m_Widget = NULL;
+			delete m_Wrapper;
+		}
+	}
+
+	albaGUIFloatSlider *m_Wrapper;
+};
 
 //----------------------------------------------------------------------------
 // albaGUIFloatSlider
 //----------------------------------------------------------------------------
-albaGUIFloatSlider::albaGUIFloatSlider( wxWindow *parent, 
-															 wxWindowID id, 
-															 const double &value, 
-															 const double &minvalue, 
-															 const double &maxvalue, 
-															 const wxPoint &position, 
-															 const wxSize &size, 
-															 long style ):
-FLOAT_SLIDER_PARENT( parent, id, 0, 0, 1, position, size, style )
+albaGUIFloatSlider::albaGUIFloatSlider(wxWindow *parent, int id, double value, double minvalue, double maxvalue, int width, int height)
 {
-	this->m_DesiredTicks = 50;
+	m_Widget = new albaGUIFloatSliderWX(this, parent, id, width, height);
+	m_DesiredTicks = 50;
   SetRange(minvalue,maxvalue,value);
 }
 //----------------------------------------------------------------------------
 albaGUIFloatSlider::~albaGUIFloatSlider()
-//----------------------------------------------------------------------------
 {
+	if (m_Widget)
+	{
+		m_Widget->m_Wrapper = NULL;
+		m_Widget->Destroy();
+	}
+}
+//----------------------------------------------------------------------------
+void albaGUIFloatSlider::Update()
+{
+	m_Widget->Refresh();
+	m_Widget->Update();
 }
 //----------------------------------------------------------------------------
 void albaGUIFloatSlider::SetNumberOfSteps(int num)
@@ -73,7 +95,7 @@ double albaGUIFloatSlider::GetValue()
 double albaGUIFloatSlider::GetSliderValue()
 //----------------------------------------------------------------------------
 {
-	int pos = wxSlider::GetValue();
+	int pos = m_Widget->GetValue();
 	assert(pos >= 0 && pos <= this->m_Ticks);
 	if (pos == 0)
 		m_Value = m_Min;
@@ -94,7 +116,7 @@ void albaGUIFloatSlider::SetValue(double value)
 	//value has to be discretized
 	//this->m_Value = m_Step*(int)floor(m_Value/m_Step+0.5);
 
-	wxSlider::SetValue(floor((value-this->m_Min)/this->m_Step+0.5));
+	m_Widget->SetValue(floor((value-this->m_Min)/this->m_Step+0.5));
 }
 //----------------------------------------------------------------------------
 void albaGUIFloatSlider::SetMin(double min)
@@ -128,7 +150,7 @@ void albaGUIFloatSlider::SetRange(double min, double max)
     //m_Step = (max-min)/this->m_DesiredTicks;
 	//}
 	this->m_Ticks=ceil((this->m_Max-this->m_Min)/this->m_Step);
-  wxSlider::SetRange(0,this->m_Ticks);
+  m_Widget->SetRange(0,this->m_Ticks);
 }
 //----------------------------------------------------------------------------
 double	albaGUIFloatSlider::Pow10(double exponent)
@@ -190,4 +212,9 @@ void albaGUIFloatSlider::DiscretizeRangeRange(double min,double max,double n, do
   *rs = step;
 	*ra = min;
 	*rb = max;
+}
+//----------------------------------------------------------------------------
+wxWindow *albaGUIWindow(albaGUIFloatSlider *slider)
+{
+  return slider ? slider->m_Widget : NULL;
 }

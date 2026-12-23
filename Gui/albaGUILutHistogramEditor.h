@@ -70,8 +70,8 @@ public:
   /* Main event handler */
   void OnEvent(albaEventBase *alba_event);
 
-  /** Handle resize event */
-  void OnSize(wxSizeEvent &event);
+  /** Update the views when the dialog is resized */
+  virtual void OnSize(int width, int height);
 
   /** Show the dialog.*/
   static void ShowLutHistogramDialog(vtkDataSet *dataSet,mmaVolumeMaterial *material, char *name="Histogram & Windowing", albaObserver *Listener=NULL, int id=MINID);
@@ -97,6 +97,7 @@ protected:
   void CopyLut(vtkLookupTable *from, vtkLookupTable *to);
 	
   albaObserver *m_Listener;
+  int m_Id; ///< id of the events sent to the listener
   albaGUI *m_GuiDialog;
   albaGUIFloatSlider *m_GammaSlider;
   albaGUILutSlider *m_Windowing;

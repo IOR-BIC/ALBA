@@ -31,7 +31,7 @@ enum LUT_PRESETS_IDS
 extern const int lutPresetNum;
 
 /** names of the available LUT presets */
-extern wxString LutNames[];
+extern const char *LutNames[];
 
 /** initialize a given LUT with the idx.th preset */
 ALBA_EXPORT extern void lutPreset(int idx, vtkLookupTable *lut);

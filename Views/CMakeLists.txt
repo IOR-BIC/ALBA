@@ -30,7 +30,7 @@ SET(PROJECT_SRCS
 )
 
 # List libraries that are needed by this project.
-SET(PROJECT_LIBS albaVME albaInteraction albaCore ${wxWidgets_LIBRARIES})
+SET(PROJECT_LIBS albaVME albaInteraction albaCore)
 
 SET(PROJECT_LIBS ${PROJECT_LIBS} vtkALBA)
 

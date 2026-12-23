@@ -67,25 +67,6 @@ const int MAXWIZARD = 50;
 
 // extern ALBA_EXPORT int ALBAExpertMode; ///< Flag to turn On/Off detailed debug information or GUI widgets
 
-/** Data Type enum that identify data stored in WidgetDataType struct */
-enum ALBA_EXPORT WIDGET_DATA_TYPE_ID
-{
-	NULL_DATA,
-	INT_DATA,
-	FLOAT_DATA,
-	DOUBLE_DATA,
-	STRING_DATA,
-};
-
-struct ALBA_EXPORT WidgetDataType
-{
-	int    iValue;
-	float  fValue;
-	double dValue;
-	const char *sValue;
-	int    dType;
-};
-
 /** conventional device button values */
 enum ALBA_EXPORT DEVICE_BUTTONS
 {
@@ -101,6 +82,23 @@ enum ALBA_EXPORT DEVICE_MODIFIERS
 	ALBA_SHIFT_KEY = 0,
 	ALBA_CTRL_KEY,
 	ALBA_ALT_KEY
+};
+
+/** Codes of the keys without a character; the other keys use the code of their (upper case) character */
+enum ALBA_EXPORT ALBA_KEY_CODES
+{
+	ALBA_KEY_UNKNOWN = 0,
+	ALBA_KEY_SHIFT = 1000, // over the character codes
+	ALBA_KEY_CTRL,
+	ALBA_KEY_ALT,
+	ALBA_KEY_PAGEUP,
+	ALBA_KEY_PAGEDOWN,
+	ALBA_KEY_HOME,
+	ALBA_KEY_END,
+	ALBA_KEY_LEFT,
+	ALBA_KEY_UP,
+	ALBA_KEY_RIGHT,
+	ALBA_KEY_DOWN,
 };
 
 /** @ingroup Events */
@@ -144,6 +142,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 	ID_HELP, // help button of ops, VMEs and views: shows the help entry of the type; global, so it never collides with the MINID-based GUI ids
 	ID_GUI_OK,     // ok button of albaGUI::OkCancel and of the dialogs: global, so it never collides with the MINID-based GUI ids
 	ID_GUI_CANCEL, // cancel button of albaGUI::OkCancel and of the dialogs
+	ID_GUI_CLOSE,  // close button of the dialogs, or the dialog closed from its window frame
 
 	// events about vme
 	VME_SELECTED,  // from albaGUIVMEChooserTree
@@ -216,7 +215,7 @@ enum ALBA_EXPORT MAIN_EVENT_ID
 
 	WIDGETS_START,
 	ID_LAYOUT,         //sent from a albaGUISashPanel to albaGUIFrame
-	ID_CLOSE_SASH,     //sent from a albaGUIButton to albaGUISashPanel
+	ID_CLOSE_SASH,     //sent from a picture button to albaGUISashPanel or albaGUIRollOut
 	ID_RANGE_MODIFIED, //sent from a albaGUILutSlider to the views
 	WIDGETS_END,
 

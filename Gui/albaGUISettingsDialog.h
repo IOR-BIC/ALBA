@@ -44,7 +44,7 @@ class ALBA_EXPORT albaGUISettingsDialog : public albaObserver
 
 public:
   /** constructor */
-	albaGUISettingsDialog(wxString dialog_title = _("Application Settings"));
+	albaGUISettingsDialog(albaString dialog_title = "Application Settings");
   /** destructor */
  ~albaGUISettingsDialog();  
 
@@ -52,10 +52,10 @@ public:
   void OnEvent(albaEventBase *alba_event);
   
   /** AddPage  to the dialog*/	
-  void AddPage(albaGUI *ui, wxString label, wxString parent_label= "");
+  void AddPage(albaGUI *ui, albaString label, albaString parent_label= "");
 
   /** RemovePage -- kills the specified page and all its children */	
-  void RemovePage(wxString label);
+  void RemovePage(albaString label);
 
   /** Show the Settings Dialog. */
 	bool ShowModal();
@@ -64,7 +64,7 @@ protected:
 
   struct Page {
     Page*    parent;
-    wxString label;
+    albaString label;
     albaGUI*  ui;
   } ;
   
@@ -76,6 +76,6 @@ protected:
   /** add a root to  the gui setting tree  */
   void  AddRoot();
   /** retrieve the page through the name */
-  Page* GetPageByName(wxString name);
+  Page* GetPageByName(albaString name);
 };
 #endif // _albaGUISettingsDialog_H_

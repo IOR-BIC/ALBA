@@ -31,7 +31,6 @@ SET(PROJECT_SRCS
 	vtkALBAFixedCutterTest.h vtkALBAFixedCutterTest.cpp
 	vtkALBAHistogramTest.h vtkALBAHistogramTest.cpp
 	vtkALBAExtendedGlyph3DTest.h vtkALBAExtendedGlyph3DTest.cpp
-	vtkALBATransferFunction2DTest.h vtkALBATransferFunction2DTest.cpp
 	vtkHoleConnectivityTest.h vtkHoleConnectivityTest.cpp
 	vtkTriangleQualityRatioTest.h vtkTriangleQualityRatioTest.cpp
 	vtkALBATubeFilterTest.h vtkALBATubeFilterTest.cpp

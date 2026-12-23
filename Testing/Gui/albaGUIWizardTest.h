@@ -19,7 +19,7 @@
 
 #include "albaTest.h"
 
-class albaGUIFrame;
+class albaGUIMainFrame;
 
 class albaGUIWizardTest : public albaTest
 {
@@ -48,7 +48,7 @@ protected:
 
   bool m_Result;
 
-  albaGUIFrame *m_Win;
+  albaGUIMainFrame *m_Win;
 };
 
 #endif

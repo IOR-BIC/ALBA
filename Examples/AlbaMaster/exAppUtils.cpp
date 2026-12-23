@@ -17,22 +17,18 @@ PURPOSE. See the above copyright notice for more information.
 #include "exAppUtils.h"
 
 //----------------------------------------------------------------------------
-wxString exAppUtils::GetApplicationDirectory()
+albaString exAppUtils::GetApplicationDirectory()
 {
 #ifndef _DEBUG
 	// RELEASE 
-	wxString applicationDirectory = albaGetApplicationDirectory().GetCStr();
+	albaString applicationDirectory = albaGetApplicationDirectory();
 	return applicationDirectory;
 
 #else
 	// DEBUG
-	wxString sourceDir = ALBA_SOURCE_DIR;
+	albaString sourceDir = ALBA_SOURCE_DIR;
 
-	for (unsigned int i = 0; i < sourceDir.Length(); i++)
-	{
-		if (sourceDir[i] == '/')
-			sourceDir[i] = '\\';
-	}
+	sourceDir.Replace('/', '\\');
 
 	return sourceDir;
 
@@ -40,10 +36,10 @@ wxString exAppUtils::GetApplicationDirectory()
 }
 
 //----------------------------------------------------------------------------
-wxString exAppUtils::GetConfigDirectory()
+albaString exAppUtils::GetConfigDirectory()
 {
 	//getting the Config directory
-	wxString config_dir = albaGetApplicationDirectory().GetCStr();
+	albaString config_dir = albaGetApplicationDirectory();
 
 #ifdef _DEBUG
 	config_dir = ALBA_SOURCE_DIR;
@@ -51,11 +47,7 @@ wxString exAppUtils::GetConfigDirectory()
 #endif
 	config_dir += "\\Config";
 
-	for (unsigned int i = 0; i < config_dir.Length(); i++)
-	{
-		if (config_dir[i] == '/')
-			config_dir[i] = '\\';
-	}
+	config_dir.Replace('/', '\\');
 
 	return config_dir;
 }

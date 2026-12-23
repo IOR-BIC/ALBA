@@ -53,7 +53,7 @@
 #include "vtkMath.h"
 #include "vtkMatrix4x4.h"
 
-const bool DEBUG_MODE = TRUE;
+const bool DEBUG_MODE = true;
 
 //-------------------------------------------------------------------------
 albaCxxTypeMacro(albaVMERefSys)

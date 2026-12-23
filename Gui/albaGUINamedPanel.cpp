@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -25,6 +26,7 @@
 
 
 #include "albaGUINamedPanel.h"
+#include "albaGUIWXDecl.h"
 #include "albaDecl.h"
 #include "albaGUIDecl.h"
 #include "albaPics.h"

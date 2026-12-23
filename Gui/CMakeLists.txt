@@ -7,13 +7,21 @@ DBG_MESSAGE("Configuring project albaCore")
 
 CONFIGURE_FILE("${ALBA_SOURCE_DIR}/Gui/manifest.in" "${ALBA_BINARY_DIR}/Gui/manifest.in" COPYONLY)
 
+# Resources (cursors, icons, ...) that each application must include in its resource file. They are the ones of
+# wxWidgets with full paths, so the applications do not need its include directories
+IF (WIN32)
+  FILE(READ "${wxWidgets_ROOT_DIR}/include/wx/msw/wx.rc" GUI_RESOURCES)
+  STRING(REPLACE "\"wx/msw/" "\"${wxWidgets_ROOT_DIR}/include/wx/msw/" GUI_RESOURCES "${GUI_RESOURCES}")
+  FILE(WRITE "${ALBA_BINARY_DIR}/albaGUIResources.rc.tmp" "#define wxUSE_NO_MANIFEST 1\n${GUI_RESOURCES}")
+  CONFIGURE_FILE("${ALBA_BINARY_DIR}/albaGUIResources.rc.tmp" "${ALBA_BINARY_DIR}/albaGUIResources.rc" COPYONLY)
+ENDIF (WIN32)
+
 SET(PROJECT_SRCS
   albaEvent.cpp  albaEvent.h
+  albaIncludeWX.h
   albaGUIDialogFindVme.cpp  albaGUIDialogFindVme.h
   albaGUIDialogLogin.cpp  albaGUIDialogLogin.h
   
-  albaGUIDialogTransferFunction2D.cpp  albaGUIDialogTransferFunction2D.h
-  albaTransferFunction2DInteractors.cpp
   
   albaGUISettings.cpp  albaGUISettings.h
   albaGUISettingsTimeBar.cpp  albaGUISettingsTimeBar.h
@@ -23,6 +31,7 @@ SET(PROJECT_SRCS
   albaGUIApplicationSettings.cpp  	albaGUIApplicationSettings.h
   albaGUIButton.cpp  				albaGUIButton.h
   albaGUIDecl.cpp  					albaGUIDecl.h
+  albaGUIWXDecl.h
   albaZipArchive.cpp  					albaZipArchive.h
   albaImageFile.cpp  					albaImageFile.h
   albaApp.cpp  				albaApp.h
@@ -49,7 +58,6 @@ SET(PROJECT_SRCS
   albaGUIFileHistory.cpp  			albaGUIFileHistory.h
   albaGUIFlagSplitter.cpp  			albaGUIFlagSplitter.h
   albaGUIFloatSlider.cpp  			albaGUIFloatSlider.h
-  albaGUIFrame.cpp  					albaGUIFrame.h
   albaGUI.cpp  						albaGUI.h
   albaGUIHolder.cpp  				albaGUIHolder.h
   albaGUILab.cpp  					albaGUILab.h
@@ -66,12 +74,10 @@ SET(PROJECT_SRCS
   albaGUISashPanel.h  				albaGUISashPanel.cpp
   albaGUIScrolledPanel.cpp  			albaGUIScrolledPanel.h
   albaGUISettingsDialog.cpp  		albaGUISettingsDialog.h
-  albaGUISplittedPanel.cpp  			albaGUISplittedPanel.h
   albaGUITimeBar.cpp  				albaGUITimeBar.h
   albaGUITree.cpp  					albaGUITree.h
   albaGUIValidator.cpp  				albaGUIValidator.h
   albaGUIViewArea.cpp  				albaGUIViewArea.h
-  albaGUIViewFrame.cpp  				albaGUIViewFrame.h
   albaGUIViewPage.cpp  				albaGUIViewPage.h
   albaGUIViewWin.cpp  				albaGUIViewWin.h
   albaGUICrossIncremental.cpp  		albaGUICrossIncremental.h
@@ -136,6 +142,13 @@ IF (WITH_OPENSSL)
 
 ENDIF(WITH_OPENSSL)
 
+# Fake application of the unit tests
+IF (BUILD_TESTING)
+SET(PROJECT_SRCS  ${PROJECT_SRCS}
+  albaTestApp.cpp  						albaTestApp.h
+  )
+ENDIF (BUILD_TESTING)
+
 
 # List the kits from VTK that are needed by this project.
 SET(PROJECT_LIBS albaBase XercesC ${wxWidgets_LIBRARIES} GPUAPI)
@@ -152,6 +165,10 @@ INCLUDE_DIRECTORIES(${PROJECT_BINARY_DIR})
 ADD_LIBRARY(${PROJECT_NAME} ${PROJECT_SRCS})
 ##MESSAGE ("${PROJECT_NAME} linked libraries: ${PROJECT_LIBS}")
 TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${PROJECT_LIBS})
+
+# albaGui is the only library that uses wxWidgets: its headers are not visible to the other projects
+TARGET_INCLUDE_DIRECTORIES(${PROJECT_NAME} PRIVATE ${wxWidgets_INCLUDE_DIRS})
+TARGET_COMPILE_DEFINITIONS(${PROJECT_NAME} PRIVATE ${wxWidgets_DEFINITIONS})
 
 # this is necessaty to force MFL compilation....
 ##MESSAGE ("${PROJECT_NAME} dependencies: ${MFL_BUILD_TARGETS}")

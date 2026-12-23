@@ -17,6 +17,7 @@
 #ifndef __albaGUILutEditor_H__
 #define __albaGUILutEditor_H__
 
+#include "albaIncludeWX.h"
 #include "albaDecl.h"
 #include "albaEvent.h"
 #include "albaLUTLibrary.h"

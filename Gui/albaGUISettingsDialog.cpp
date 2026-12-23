@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -25,6 +26,7 @@
 
 
 #include <wx/event.h>
+#include "albaGUIWXDecl.h"
 #include "albaGUIBusyInfo.h"
 #include <wx/settings.h>
 #include <wx/laywin.h>
@@ -48,17 +50,17 @@ enum albaGUISettingsDialog_IDS
   ID_ROOT,
 };
 //----------------------------------------------------------------------------
-albaGUISettingsDialog::albaGUISettingsDialog(wxString dialog_title)
+albaGUISettingsDialog::albaGUISettingsDialog(albaString dialog_title)
 //----------------------------------------------------------------------------
 {  
   #include <pic/FOLDER.xpm>
   albaPictureFactory::GetPictureFactory()->Add("FOLDER", FOLDER_xpm);
   wxImageList *tree_images = new wxImageList(20,20,false,1);
-  tree_images->Add(albaPictureFactory::GetPictureFactory()->GetBmp("FOLDER"));
+  tree_images->Add(albaGetBitmap("FOLDER"));
 
   m_Dialog = new albaGUIDialog(dialog_title);
-	m_Tree   = new albaGUITree(m_Dialog,ID_SELECT_PAGE,false,true);
-	m_Guih   = new albaGUIHolder(m_Dialog,-1,false,true);
+	m_Tree   = new albaGUITree(albaGUIWindow(m_Dialog),ID_SELECT_PAGE,false,true);
+	m_Guih   = new albaGUIHolder(albaGUIWindow(m_Dialog),false,true);
 
   m_Tree->SetListener(this);
 	//m_Tree->SetTreeStyle( wxSIMPLE_BORDER | wxTR_HAS_BUTTONS );//| wxTR_HIDE_ROOT );
@@ -66,17 +68,17 @@ albaGUISettingsDialog::albaGUISettingsDialog(wxString dialog_title)
 	m_Tree->SetMinSize(wxSize(270,400));
   m_Tree->SetImageList(tree_images);
 
-  m_Guih->SetSize(270,400);
-  m_Guih->SetMinSize(wxSize(270,400));
+  m_Guih->GetPanel()->SetSize(270,400);
+  m_Guih->GetPanel()->SetMinSize(wxSize(270,400));
 	
   wxBoxSizer *vsz = new wxBoxSizer(wxVERTICAL);
-  vsz->Add(m_Guih,1,wxEXPAND);
+  vsz->Add(m_Guih->GetPanel(),1,wxEXPAND);
 
 	wxBoxSizer *hsz = new wxBoxSizer(wxHORIZONTAL);
 	hsz->Add(m_Tree,1,wxEXPAND | wxALL, 6);
 	hsz->Add(vsz,0,wxEXPAND | wxALL, 6);
 
-  m_Dialog->Add(hsz,1,wxEXPAND);
+  albaGUIAddSizer(m_Dialog, hsz, 1, wxEXPAND);
 
   AddRoot();
 }
@@ -94,7 +96,7 @@ albaGUISettingsDialog::~albaGUISettingsDialog()
 bool albaGUISettingsDialog::ShowModal()
 //----------------------------------------------------------------------------
 {
-  m_Guih->Update();
+  m_Guih->GetPanel()->Update();
   return m_Dialog->ShowModal() != 0;
 }
 //----------------------------------------------------------------------------
@@ -131,10 +133,10 @@ void albaGUISettingsDialog::AddRoot()
   m_List.push_back(page);
 
 	//Root should be expanded
-  m_Tree->AddNode((long long)page,0,page->label,true,0);
+  m_Tree->AddNode((long long)page,0,page->label.GetCStr(),true,0);
 }
 //----------------------------------------------------------------------------
-void albaGUISettingsDialog::AddPage(albaGUI *ui, wxString label, wxString parent_label)
+void albaGUISettingsDialog::AddPage(albaGUI *ui, albaString label, albaString parent_label)
 //----------------------------------------------------------------------------
 {
   if(GetPageByName(label)) return; // page already exist
@@ -149,10 +151,10 @@ void albaGUISettingsDialog::AddPage(albaGUI *ui, wxString label, wxString parent
   m_List.push_back(page);
   
 	//pages should be expanded
-  m_Tree->AddNode((long long)page,(long long)parent,label,true,0);
+  m_Tree->AddNode((long long)page,(long long)parent,label.GetCStr(),true,0);
 }
 //----------------------------------------------------------------------------
-void albaGUISettingsDialog::RemovePage(wxString label)
+void albaGUISettingsDialog::RemovePage(albaString label)
 //----------------------------------------------------------------------------
 {
   if(label == "General") return; // prevent removing the Root
@@ -176,7 +178,7 @@ void albaGUISettingsDialog::RemovePage(wxString label)
   
 }
 //----------------------------------------------------------------------------
-albaGUISettingsDialog::Page* albaGUISettingsDialog::GetPageByName(wxString name)
+albaGUISettingsDialog::Page* albaGUISettingsDialog::GetPageByName(albaString name)
 //----------------------------------------------------------------------------
 {
   for(int i=0 ; i < m_List.size(); i++)

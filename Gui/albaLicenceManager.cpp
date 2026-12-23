@@ -14,9 +14,11 @@ CINECA - Interuniversity Consortium (www.cineca.it)
 
 #include "albaCrypt.h"
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 #include "albaDefines.h"
 #include "albaGUIButton.h"
 #include "albaGUIDialog.h"
+#include "albaGUIWXDecl.h"
 #include "albaGUIPicButton.h"
 #include "albaGUIValidator.h"
 #include "albaGUIValidator.h"
@@ -431,7 +433,7 @@ void albaLicenceManager::ShowRegistrationDialog()
 	// Create Dialog
 	if (m_RegistrationDialog == NULL)
 	{
-		m_RegistrationDialog = new albaGUIDialog(title, albaCLOSEWINDOW);
+		m_RegistrationDialog = new albaGUIDialog(albaFromWxString(title), albaCLOSEWINDOW);
 		m_RegistrationDialog->SetListener(this);
 
 		wxBoxSizer *mainSizer = new wxBoxSizer(wxHORIZONTAL);
@@ -446,7 +448,7 @@ void albaLicenceManager::ShowRegistrationDialog()
 			m_PreviewImage->LoadFile(imgPath.ToAscii(), wxBITMAP_TYPE_ANY);
 
 			previewBitmap = new wxBitmap(*m_PreviewImage);
-			albaGUIPicButton *previewImageButton = new albaGUIPicButton(m_RegistrationDialog, previewBitmap, -1);
+			albaGUIPicButton *previewImageButton = new albaGUIPicButton(albaGUIWindow(m_RegistrationDialog), previewBitmap, -1);
 
 			mainSizer->Add(previewImageButton, 0, wxALL | wxALIGN_CENTER, 3);
 
@@ -468,22 +470,22 @@ void albaLicenceManager::ShowRegistrationDialog()
 			if (!m_RegMail.IsEmpty())
 				text1 += "Copy and send it to " + m_RegMail + " to receive the activation key.\n";
 
-			wxStaticText* staticText1 = new wxStaticText(m_RegistrationDialog, -1, text1, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+			wxStaticText* staticText1 = new wxStaticText(albaGUIWindow(m_RegistrationDialog), -1, text1, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 			mainVertSizer->Add(staticText1, 0, wxALL | wxALIGN_LEFT | wxEXPAND, borderSize);
 
 			// TEXT CTRL - FIRST KEY
-			m_FirstKey_textCtrl = new wxTextCtrl(m_RegistrationDialog, NULL, registrationString, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALL | wxEXPAND);
+			m_FirstKey_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), NULL, registrationString, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALL | wxEXPAND);
 			m_FirstKey_textCtrl->SetEditable(false);
 			m_FirstKey_textCtrl->Enable(true);
 			m_FirstKey_textCtrl->SelectAll();
 
 			// Merging sizers into dialog
-			wxStaticBoxSizer *labelSizer1 = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Your Registration String");
+			wxStaticBoxSizer *labelSizer1 = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Your Registration String");
 			labelSizer1->Add(m_FirstKey_textCtrl, 0, wxALL | wxEXPAND, 0);
 			mainVertSizer->Add(labelSizer1, 0, wxALL | wxEXPAND, 5);
 
 			// COPY BUTTON
-			albaGUIButton *copyButton = new albaGUIButton(m_RegistrationDialog, ID_COPY_KEY, "Copy", wxPoint(-1, -1));
+			albaGUIButton *copyButton = new albaGUIButton(albaGUIWindow(m_RegistrationDialog), ID_COPY_KEY, "Copy", wxPoint(-1, -1));
 			copyButton->SetListener(this);
 			mainVertSizer->Add(copyButton, 0, wxALIGN_RIGHT, 5);
 		}
@@ -491,81 +493,81 @@ void albaLicenceManager::ShowRegistrationDialog()
 		{
 			// TEXT 1
 			wxString text1 = "\n Step 1\n  Please fill in all fields to generate your registration code.\n";
-			wxStaticText* staticText1 = new wxStaticText(m_RegistrationDialog, -1, text1, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+			wxStaticText* staticText1 = new wxStaticText(albaGUIWindow(m_RegistrationDialog), -1, text1, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 			mainVertSizer->Add(staticText1, 0, wxALL | wxALIGN_LEFT | wxEXPAND, borderSize);
 
 			// NAME FIELD
 			wxString nameValue = "";
-			m_Name_textCtrl = new wxTextCtrl(m_RegistrationDialog, ID_NAME_FIELD, nameValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
+			m_Name_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), ID_NAME_FIELD, nameValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
 			m_Name_textCtrl->SetEditable(true);
 			m_Name_textCtrl->Enable(true);
 			m_Name_textCtrl->Bind(wxEVT_TEXT, &albaLicenceManager::OnTextFieldChanged, this);
 
-			wxStaticBoxSizer *nameSizer = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Name");
+			wxStaticBoxSizer *nameSizer = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Name");
 			nameSizer->Add(m_Name_textCtrl, 0, wxALL | wxEXPAND, 0);
 			mainVertSizer->Add(nameSizer, 0, wxALL | wxEXPAND, 5);
 
 			// SURNAME FIELD
 			wxString surnameValue = "";
-			m_Surname_textCtrl = new wxTextCtrl(m_RegistrationDialog, ID_SURNAME_FIELD, surnameValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
+			m_Surname_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), ID_SURNAME_FIELD, surnameValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
 			m_Surname_textCtrl->SetEditable(true);
 			m_Surname_textCtrl->Enable(true);
 			m_Surname_textCtrl->Bind(wxEVT_TEXT, &albaLicenceManager::OnTextFieldChanged, this);
 
-			wxStaticBoxSizer *surnameSizer = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Surname");
+			wxStaticBoxSizer *surnameSizer = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Surname");
 			surnameSizer->Add(m_Surname_textCtrl, 0, wxALL | wxEXPAND, 0);
 			mainVertSizer->Add(surnameSizer, 0, wxALL | wxEXPAND, 5);
 
 			// AFFILIATION FIELD
 			wxString affiliationValue = "";
-			m_Affiliation_textCtrl = new wxTextCtrl(m_RegistrationDialog, ID_AFFILIATION_FIELD, affiliationValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
+			m_Affiliation_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), ID_AFFILIATION_FIELD, affiliationValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
 			m_Affiliation_textCtrl->SetEditable(true);
 			m_Affiliation_textCtrl->Enable(true);
 			m_Affiliation_textCtrl->Bind(wxEVT_TEXT, &albaLicenceManager::OnTextFieldChanged, this);
 
-			wxStaticBoxSizer *affiliationSizer = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Affiliation");
+			wxStaticBoxSizer *affiliationSizer = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Affiliation");
 			affiliationSizer->Add(m_Affiliation_textCtrl, 0, wxALL | wxEXPAND, 0);
 			mainVertSizer->Add(affiliationSizer, 0, wxALL | wxEXPAND, 5);
 
 			// INSTITUTIONAL EMAIL FIELD
 			wxString institutionalEmailValue = "";
-			m_InstitutionalEmail_textCtrl = new wxTextCtrl(m_RegistrationDialog, ID_INSTITUTIONAL_EMAIL_FIELD, institutionalEmailValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
+			m_InstitutionalEmail_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), ID_INSTITUTIONAL_EMAIL_FIELD, institutionalEmailValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 25), wxALIGN_LEFT | wxEXPAND);
 			m_InstitutionalEmail_textCtrl->SetEditable(true);
 			m_InstitutionalEmail_textCtrl->Enable(true);
 			m_InstitutionalEmail_textCtrl->Bind(wxEVT_TEXT, &albaLicenceManager::OnTextFieldChanged, this);
 
-			wxStaticBoxSizer *institutionalEmailSizer = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Institutional Email");
+			wxStaticBoxSizer *institutionalEmailSizer = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Institutional Email");
 			institutionalEmailSizer->Add(m_InstitutionalEmail_textCtrl, 0, wxALL | wxEXPAND, 0);
 			mainVertSizer->Add(institutionalEmailSizer, 0, wxALL | wxEXPAND, 5);
 
 			// INTENDED USE FIELD
 			wxString intendedUseValue = "";
-			m_IntendedUse_textCtrl = new wxTextCtrl(m_RegistrationDialog, ID_INTENDED_USE_FIELD, intendedUseValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 80), wxALIGN_LEFT | wxEXPAND | wxTE_MULTILINE);
+			m_IntendedUse_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), ID_INTENDED_USE_FIELD, intendedUseValue, wxPoint(-1, -1), wxSize(vertPanelWidth, 80), wxALIGN_LEFT | wxEXPAND | wxTE_MULTILINE);
 			m_IntendedUse_textCtrl->SetEditable(true);
 			m_IntendedUse_textCtrl->Enable(true);
 			m_IntendedUse_textCtrl->Bind(wxEVT_TEXT, &albaLicenceManager::OnTextFieldChanged, this);
 
-			wxStaticBoxSizer *intendedUseSizer = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Intended Use");
+			wxStaticBoxSizer *intendedUseSizer = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Intended Use");
 			intendedUseSizer->Add(m_IntendedUse_textCtrl, 0, wxALL | wxEXPAND, 0);
 			mainVertSizer->Add(intendedUseSizer, 0, wxALL | wxEXPAND, 5);
 
 			// GENERATE REGISTRATION BUTTON
-			m_GenerateRegistration_Button = new albaGUIButton(m_RegistrationDialog, ID_GENERATE_REGISTRATION, "Generate Registration", wxPoint(-1, -1));
+			m_GenerateRegistration_Button = new albaGUIButton(albaGUIWindow(m_RegistrationDialog), ID_GENERATE_REGISTRATION, "Generate Registration", wxPoint(-1, -1));
 			m_GenerateRegistration_Button->SetListener(this);
 			m_GenerateRegistration_Button->Enable(false);
 			mainVertSizer->Add(m_GenerateRegistration_Button, 0, wxALIGN_RIGHT, 5);
 
 			// RESULT FIELD (displays generated registration string)
-			m_FirstKey_textCtrl = new wxTextCtrl(m_RegistrationDialog, NULL, "", wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALL | wxEXPAND);
+			m_FirstKey_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), NULL, "", wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALL | wxEXPAND);
 			m_FirstKey_textCtrl->SetEditable(false);
 			m_FirstKey_textCtrl->Enable(true);
 
-			wxStaticBoxSizer *resultSizer = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Your Registration String");
+			wxStaticBoxSizer *resultSizer = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Your Registration String");
 			resultSizer->Add(m_FirstKey_textCtrl, 0, wxALL | wxEXPAND, 0);
 			mainVertSizer->Add(resultSizer, 0, wxALL | wxEXPAND, 5);
 
 			// COPY BUTTON
-			albaGUIButton *copyButton = new albaGUIButton(m_RegistrationDialog, ID_COPY_KEY, "Copy", wxPoint(-1, -1));
+			albaGUIButton *copyButton = new albaGUIButton(albaGUIWindow(m_RegistrationDialog), ID_COPY_KEY, "Copy", wxPoint(-1, -1));
 			copyButton->SetListener(this);
 			mainVertSizer->Add(copyButton, 0, wxALIGN_RIGHT, 5);
 		}
@@ -573,33 +575,33 @@ void albaLicenceManager::ShowRegistrationDialog()
 
 		// TEXT 2
 		wxString text2 = " Step 2\n  Paste here the activation key and register.\n";
-		wxStaticText* staticText2 = new wxStaticText(m_RegistrationDialog, -1, text2, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+		wxStaticText* staticText2 = new wxStaticText(albaGUIWindow(m_RegistrationDialog), -1, text2, wxPoint(-1, -1), wxSize(vertPanelWidth, 50), wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 		mainVertSizer->Add(staticText2, 0, wxALL | wxALIGN_LEFT | wxEXPAND, borderSize);
 
 		// TEXT CTRL - SECOND KEY
-		wxTextCtrl *secondKey_textCtrl = new wxTextCtrl(m_RegistrationDialog, NULL, m_SecondKey.GetCStr(), wxPoint(-1, -1), wxSize(vertPanelWidth, 100), wxALL | wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+		wxTextCtrl *secondKey_textCtrl = new wxTextCtrl(albaGUIWindow(m_RegistrationDialog), NULL, m_SecondKey.GetCStr(), wxPoint(-1, -1), wxSize(vertPanelWidth, 100), wxALL | wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 		secondKey_textCtrl->SetValidator(albaGUIValidator(this, NULL, secondKey_textCtrl, &m_SecondKey));
 		secondKey_textCtrl->SetEditable(true);
 		secondKey_textCtrl->Enable(true);
 
 		// Merging sizers into dialog
-		wxStaticBoxSizer *labelSizer2 = new wxStaticBoxSizer(wxVERTICAL, m_RegistrationDialog, "Your Activation Key");
+		wxStaticBoxSizer *labelSizer2 = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_RegistrationDialog), "Your Activation Key");
 		labelSizer2->Add(secondKey_textCtrl, 0, wxALL | wxEXPAND, 0);
 		mainVertSizer->Add(labelSizer2, 0, wxALL | wxEXPAND, 5);
 
 		// VERIFY BUTTON
-		albaGUIButton *registerButton = new albaGUIButton(m_RegistrationDialog, ID_VERIFY_KEY, "Register", wxPoint(-1, -1));
+		albaGUIButton *registerButton = new albaGUIButton(albaGUIWindow(m_RegistrationDialog), ID_VERIFY_KEY, "Register", wxPoint(-1, -1));
 		registerButton->SetListener(this);
 		
 		mainSizer->Add(mainVertSizer, 0, wxTOP | wxLEFT | wxRIGHT | wxEXPAND);
 		
-		m_RegistrationDialog->Add(mainSizer, 0, wxALL, 0);
+		albaGUIAddSizer(m_RegistrationDialog, mainSizer, 0, wxALL, 0);
 
 		mainVertSizer->Add(registerButton, 0, wxALIGN_RIGHT, 5);
-		mainVertSizer->Fit(m_RegistrationDialog);
-		mainVertSizer->FitInside(m_RegistrationDialog);
-		mainSizer->FitInside(m_RegistrationDialog);
-		mainSizer->Fit(m_RegistrationDialog);
+		mainVertSizer->Fit(albaGUIWindow(m_RegistrationDialog));
+		mainVertSizer->FitInside(albaGUIWindow(m_RegistrationDialog));
+		mainSizer->FitInside(albaGUIWindow(m_RegistrationDialog));
+		mainSizer->Fit(albaGUIWindow(m_RegistrationDialog));
 
 
 		m_RegistrationDialog->Fit();
@@ -629,7 +631,7 @@ void albaLicenceManager::ShowGenerateLicenceDialog()
 	{
 		int panelWidth = 500;
 
-		m_GenerateLicenceDialog = new albaGUIDialog(title, albaCLOSEWINDOW);
+		m_GenerateLicenceDialog = new albaGUIDialog(albaFromWxString(title), albaCLOSEWINDOW);
 		m_GenerateLicenceDialog->SetListener(this);
 
 		wxBoxSizer *mainSizer = new wxBoxSizer(wxVERTICAL);
@@ -637,13 +639,13 @@ void albaLicenceManager::ShowGenerateLicenceDialog()
 		int borderSize = 0;
 
 		// TEXT CTRL - FIRST KEY
-		wxTextCtrl *firstKey_textCtrl = new wxTextCtrl(m_GenerateLicenceDialog, NULL, m_FirstKey.GetCStr(), wxPoint(-1, -1), wxSize(panelWidth, 100), wxALL | wxEXPAND);
+		wxTextCtrl *firstKey_textCtrl = new wxTextCtrl(albaGUIWindow(m_GenerateLicenceDialog), NULL, m_FirstKey.GetCStr(), wxPoint(-1, -1), wxSize(panelWidth, 100), wxALL | wxEXPAND);
 		firstKey_textCtrl->SetValidator(albaGUIValidator(this, -1, firstKey_textCtrl, &m_FirstKey));
 		firstKey_textCtrl->SetEditable(true);
 		firstKey_textCtrl->Enable(true);
 
 		// Merging sizers into dialog
-		wxStaticBoxSizer *labelSizer1 = new wxStaticBoxSizer(wxVERTICAL, m_GenerateLicenceDialog, "Personal Key");
+		wxStaticBoxSizer *labelSizer1 = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_GenerateLicenceDialog), "Personal Key");
 		labelSizer1->Add(firstKey_textCtrl, 0, wxALL | wxEXPAND, 0);
 
 		mainSizer->Add(labelSizer1, 0, wxALL | wxEXPAND, 5);
@@ -651,37 +653,37 @@ void albaLicenceManager::ShowGenerateLicenceDialog()
 		if (m_LicModality == TIME_LICENCE)
 		{
 			// TEXT CTRL - DATE
-			m_CalendarCtrl = new wxCalendarCtrl(m_GenerateLicenceDialog, -1, wxDateTime::Now());// , wxPoint(-1, -1), wxSize(-1, -1), wxALL | wxALIGN_LEFT | wxST_NO_AUTORESIZE);
+			m_CalendarCtrl = new wxCalendarCtrl(albaGUIWindow(m_GenerateLicenceDialog), -1, wxDateTime::Now());// , wxPoint(-1, -1), wxSize(-1, -1), wxALL | wxALIGN_LEFT | wxST_NO_AUTORESIZE);
 
 			// Merging sizers into dialog		
-			wxStaticBoxSizer *labelSizer2 = new wxStaticBoxSizer(wxVERTICAL, m_GenerateLicenceDialog, "Date");
+			wxStaticBoxSizer *labelSizer2 = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_GenerateLicenceDialog), "Date");
 			labelSizer2->Add(m_CalendarCtrl, 0, wxALL | wxEXPAND, 0);
 
 			mainSizer->Add(labelSizer2, 0, wxALL | wxEXPAND, 5);
 		}
 
 		// VERIFY BUTTON
-		albaGUIButton *generateButton = new albaGUIButton(m_GenerateLicenceDialog, ID_GENERATE_KEY, "Generate", wxPoint(-1, -1));
+		albaGUIButton *generateButton = new albaGUIButton(albaGUIWindow(m_GenerateLicenceDialog), ID_GENERATE_KEY, "Generate", wxPoint(-1, -1));
 		generateButton->SetListener(this);
 		mainSizer->Add(generateButton, 0, wxALIGN_RIGHT, 5);
 
 		// TEXT CTRL - RESULT
-		m_Result_textCtrl = new wxTextCtrl(m_GenerateLicenceDialog, NULL, "", wxPoint(-1, -1), wxSize(panelWidth, 100), wxALL | wxEXPAND);
+		m_Result_textCtrl = new wxTextCtrl(albaGUIWindow(m_GenerateLicenceDialog), NULL, "", wxPoint(-1, -1), wxSize(panelWidth, 100), wxALL | wxEXPAND);
 		m_Result_textCtrl->SetEditable(false);
 		m_Result_textCtrl->Enable(true);
 
 		// Merging sizers into dialog
-		wxStaticBoxSizer *labelSizer4 = new wxStaticBoxSizer(wxVERTICAL, m_GenerateLicenceDialog, "Result");
+		wxStaticBoxSizer *labelSizer4 = new wxStaticBoxSizer(wxVERTICAL, albaGUIWindow(m_GenerateLicenceDialog), "Result");
 		labelSizer4->Add(m_Result_textCtrl, 0, wxALL | wxEXPAND, 0);
 
 		mainSizer->Add(labelSizer4, 0, wxALL | wxEXPAND, 5);
 
 		// CLOSE BUTTON
-		albaGUIButton *closeButton = new albaGUIButton(m_GenerateLicenceDialog, ID_GUI_OK, "Close", wxPoint(-1, -1));
+		albaGUIButton *closeButton = new albaGUIButton(albaGUIWindow(m_GenerateLicenceDialog), ID_GUI_OK, "Close", wxPoint(-1, -1));
 		closeButton->SetListener(this);
 		mainSizer->Add(closeButton, 0, wxALIGN_RIGHT, 5);
 
-		m_GenerateLicenceDialog->Add(mainSizer, 0, wxALL, 0);
+		albaGUIAddSizer(m_GenerateLicenceDialog, mainSizer, 0, wxALL, 0);
 		m_GenerateLicenceDialog->Fit();
 	}
 
@@ -699,7 +701,7 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 		{
 			// Copy key to clipboard
 			m_FirstKey_textCtrl->SelectAll();
-			albaString value = m_FirstKey_textCtrl->GetValue();
+			albaString value = albaFromWxString(m_FirstKey_textCtrl->GetValue());
 
 			HWND hwnd = GetDesktopWindow();
 			ToClipboard(hwnd, value.GetCStr());
@@ -728,9 +730,7 @@ void albaLicenceManager::OnEvent(albaEventBase *alba_event)
 
 						char temp[20];
 						sprintf(temp, "%02d-%02d-%d", exDate.GetDay(), exDate.GetMonth() + 1, exDate.GetYear());
-						wxString expirationDate = temp;
-
-						wxString expirationDateStatus = m_AppName + " Licensed User Expiration date: " + expirationDate;
+						albaString expirationDateStatus = m_AppName + " Licensed User Expiration date: " + temp;
 
 						message += "\n" + expirationDateStatus;
 					}

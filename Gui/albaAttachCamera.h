@@ -51,7 +51,7 @@ class ALBA_EXPORT albaAttachCamera : public albaObserver, public albaServiceClie
 public:
 
   /** Attach camera is disabled by default: use EnableAttachCamera() to enable attaching */
-	albaAttachCamera(wxWindow* parent, albaRWI *rwi, albaObserver *Listener = NULL);
+	albaAttachCamera(albaGUI *parent, albaRWI *rwi, albaObserver *Listener = NULL);
 	~albaAttachCamera(); 
   
   /** Enable/Disable attach camera to vme */
@@ -104,6 +104,5 @@ protected:
   albaObserver	*m_Listener;
 	albaGUI			*m_Gui;
 	albaRWI      *m_RenderWindow;
-	wxWindow	  *m_ParentPanel;
 };
 #endif

@@ -58,7 +58,7 @@ void vtkALBACircleSourceTest::TestClassName()
 {
 	vtkALBASmartPointer<vtkALBACircleSource> circle;
 
-	wxString className = circle->GetClassName();
+	albaString className = circle->GetClassName();
 
 	CPPUNIT_ASSERT(className == "vtkALBACircleSource");
 }

@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h"
+#include "albaDecl.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -122,11 +123,11 @@ void albaPositionalEventRouter::SetModifierKeys(bool ctrlDown, bool altDown, boo
 bool albaPositionalEventRouter::OnKey(int keyCode, bool pressed)
 {
   // all the tools see the modifier keys, also when a tool above uses the key
-  if (keyCode == WXK_CONTROL)
+  if (keyCode == ALBA_KEY_CTRL)
     SetModifierKeys(pressed, m_AltDown, m_ShiftDown);
-  else if (keyCode == WXK_ALT)
+  else if (keyCode == ALBA_KEY_ALT)
     SetModifierKeys(m_CtrlDown, pressed, m_ShiftDown);
-  else if (keyCode == WXK_SHIFT)
+  else if (keyCode == ALBA_KEY_SHIFT)
     SetModifierKeys(m_CtrlDown, m_AltDown, pressed);
 
   // a tool can push or pop tools while handling an event: iterate on a copy

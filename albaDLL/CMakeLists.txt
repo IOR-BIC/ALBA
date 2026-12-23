@@ -38,7 +38,6 @@ SET(BASE_SRCS
 ../Base/albaEventSender.h
 ../Base/albaEventBroadcaster.cpp		../Base/albaEventBroadcaster.h
 ../Base/albaIncludeWIN32.h
-../Base/albaIncludeWX.h
 ../Base/albaIndent.cpp			../Base/albaIndent.h
 ../Base/albaLUTLibrary.cpp		../Base/albaLUTLibrary.h
 ../Base/albaMTime.cpp			../Base/albaMTime.h
@@ -176,11 +175,10 @@ SET(SERVICE_SRCS
 ###############################################
 SET(GUI_SRCS
   ../Gui/albaEvent.cpp  ../Gui/albaEvent.h
+../Gui/albaIncludeWX.h
   ../Gui/albaGUIDialogFindVme.cpp  ../Gui/albaGUIDialogFindVme.h
   ../Gui/albaGUIDialogLogin.cpp  ../Gui/albaGUIDialogLogin.h
   
-  ../Gui/albaGUIDialogTransferFunction2D.cpp  ../Gui/albaGUIDialogTransferFunction2D.h
-  ../Gui/albaTransferFunction2DInteractors.cpp
   
   ../Gui/albaGUISettings.cpp  ../Gui/albaGUISettings.h
   ../Gui/albaGUISettingsTimeBar.cpp  ../Gui/albaGUISettingsTimeBar.h
@@ -190,6 +188,7 @@ SET(GUI_SRCS
   ../Gui/albaGUIApplicationSettings.cpp  	../Gui/albaGUIApplicationSettings.h
   ../Gui/albaGUIButton.cpp  				../Gui/albaGUIButton.h
   ../Gui/albaGUIDecl.cpp  					../Gui/albaGUIDecl.h
+  ../Gui/albaGUIWXDecl.h
   ../Gui/albaZipArchive.cpp  					../Gui/albaZipArchive.h
   ../Gui/albaImageFile.cpp  					../Gui/albaImageFile.h
   ../Gui/albaApp.cpp  				../Gui/albaApp.h
@@ -216,7 +215,6 @@ SET(GUI_SRCS
   ../Gui/albaGUIFileHistory.cpp  			../Gui/albaGUIFileHistory.h
   ../Gui/albaGUIFlagSplitter.cpp  			../Gui/albaGUIFlagSplitter.h
   ../Gui/albaGUIFloatSlider.cpp  			../Gui/albaGUIFloatSlider.h
-  ../Gui/albaGUIFrame.cpp  					../Gui/albaGUIFrame.h
   ../Gui/albaGUI.cpp  						../Gui/albaGUI.h
   ../Gui/albaGUIHolder.cpp  				../Gui/albaGUIHolder.h
   ../Gui/albaGUILab.cpp  					../Gui/albaGUILab.h
@@ -233,12 +231,10 @@ SET(GUI_SRCS
   ../Gui/albaGUISashPanel.h  				../Gui/albaGUISashPanel.cpp
   ../Gui/albaGUIScrolledPanel.cpp  			../Gui/albaGUIScrolledPanel.h
   ../Gui/albaGUISettingsDialog.cpp  		../Gui/albaGUISettingsDialog.h
-  ../Gui/albaGUISplittedPanel.cpp  			../Gui/albaGUISplittedPanel.h
   ../Gui/albaGUITimeBar.cpp  				../Gui/albaGUITimeBar.h
   ../Gui/albaGUITree.cpp  					../Gui/albaGUITree.h
   ../Gui/albaGUIValidator.cpp  				../Gui/albaGUIValidator.h
   ../Gui/albaGUIViewArea.cpp  				../Gui/albaGUIViewArea.h
-  ../Gui/albaGUIViewFrame.cpp  				../Gui/albaGUIViewFrame.h
   ../Gui/albaGUIViewPage.cpp  				../Gui/albaGUIViewPage.h
   ../Gui/albaGUIViewWin.cpp  				../Gui/albaGUIViewWin.h
   ../Gui/albaGUICrossIncremental.cpp  		../Gui/albaGUICrossIncremental.h
@@ -294,6 +290,12 @@ SET(GUI_SRCS  ${GUI_SRCS}
 
 	ADD_DEFINITIONS(-DCRYPTOPP_DISABLE_ASM)
 ENDIF (ALBA_USE_CRYPTO)
+
+IF (BUILD_TESTING)
+SET(GUI_SRCS  ${GUI_SRCS}
+  ../Gui/albaTestApp.cpp  						../Gui/albaTestApp.h
+  )
+ENDIF (BUILD_TESTING)
 
 SET(INTERACTION_SRCS
   ../Interaction/albaGizmoAutoscaleHelper.cpp  				../Interaction/albaGizmoAutoscaleHelper.h
@@ -967,7 +969,9 @@ ENDIF (NOT WIN32)
 
 # Create the library.
 ADD_LIBRARY(${PROJECT_NAME} ${PROJECT_SRCS})
-TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${PROJECT_LIBS})
+TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${PROJECT_LIBS} ${wxWidgets_LIBRARIES})
+TARGET_INCLUDE_DIRECTORIES(${PROJECT_NAME} PRIVATE ${wxWidgets_INCLUDE_DIRS})
+TARGET_COMPILE_DEFINITIONS(${PROJECT_NAME} PRIVATE ${wxWidgets_DEFINITIONS})
 
 IF (ALBA_USE_VTK)
   ADD_DEPENDENCIES(${PROJECT_NAME} BUILD_VTK_LIBRARY)

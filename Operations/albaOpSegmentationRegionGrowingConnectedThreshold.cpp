@@ -167,8 +167,8 @@ void albaOpSegmentationRegionGrowingConnectedThreshold::CreateGui()
   m_Gui = new albaGUI(this);
 
   m_Gui->Label("Parameters", true);
-  m_Gui->Integer(ID_LOWER,"Lower",&m_Lower,MINLONG,MAXLONG,"Minimum intensity value to be included in segmentation");
-  m_Gui->Integer(ID_UPPER,"Upper",&m_Upper,MINLONG,MAXLONG,"Maximum intensity value to be included in segmentation");
+  m_Gui->Integer(ID_LOWER,"Lower",&m_Lower,MININT,MAXINT,"Minimum intensity value to be included in segmentation");
+  m_Gui->Integer(ID_UPPER,"Upper",&m_Upper,MININT,MAXINT,"Maximum intensity value to be included in segmentation");
   m_Gui->Integer(ID_REPLACE,"Replace",&m_Replace,0,MAXINT,"Segmented region value");
   m_Gui->Label("Voxel value:",&m_SeedScalarValue, true, false, false, 0.45);
   m_Gui->VectorN(ID_SEED,"Seed",m_Seed,m_ImageDim,MININT,MAXINT,"Seed point to start growing, in image coordinates");

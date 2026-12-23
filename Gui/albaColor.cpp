@@ -16,6 +16,7 @@
 
 
 #include "albaDefines.h" 
+#include "albaIncludeWX.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -23,7 +24,8 @@
 // "Failure#0: The value of ESP was not properly saved across a function call"
 //----------------------------------------------------------------------------
 
-#include "albaColor.h" 
+#include "albaColor.h"
+#include "albaGUIWXDecl.h" 
 
 //----------------------------------------------------------------------------
 albaColor::albaColor()
@@ -46,23 +48,19 @@ albaColor::albaColor( double *vtkRGBA )
   SetFloatRGB( vtkRGBA[0], vtkRGBA[1], vtkRGBA[2], vtkRGBA[3]);
 }
 //----------------------------------------------------------------------------
-albaColor::albaColor( wxColour col )
-//----------------------------------------------------------------------------
+wxColour albaToWxColour(const albaColor &color)
 {
-  m_Alpha = 0;
-  Set( col );
+  return wxColour(color.GetRed(), color.GetGreen(), color.GetBlue());
 }
 //----------------------------------------------------------------------------
-void albaColor::Set( wxColour col )
-//----------------------------------------------------------------------------
+albaColor albaFromWxColour(const wxColour &colour)
 {
-  SetRGB( col.Red(), col.Green(), col.Blue() );
+  return albaColor(colour.Red(), colour.Green(), colour.Blue());
 }
 //----------------------------------------------------------------------------
-wxColour albaColor::Get()
-//----------------------------------------------------------------------------
+albaString albaFromWxString(const wxString &str)
 {
-  return wxColour(m_Red, m_Green, m_Blue);
+  return albaString((const char *)str.ToAscii());
 }
 //----------------------------------------------------------------------------
 void albaColor::SetRGB( int r, int g, int b, int a )

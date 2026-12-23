@@ -63,7 +63,7 @@ void vtkALBALineStripSourceTest::TestClassName()
 {
 	vtkALBASmartPointer<vtkALBALineStripSource> lineStrip;
 
-	wxString className = lineStrip->GetClassName();
+	albaString className = lineStrip->GetClassName();
 
 	CPPUNIT_ASSERT(className == "vtkALBALineStripSource");
 }

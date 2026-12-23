@@ -15,6 +15,8 @@
 =========================================================================*/
 
 #include "albaDefines.h"
+#include "albaGUIDecl.h"
+#include "albaDirectory.h"
 //----------------------------------------------------------------------------
 // NOTE: Every CPP file in the ALBA must include "albaDefines.h" as first.
 // This force to include Window,wxWidgets and VTK exactly in this order.
@@ -25,9 +27,8 @@
 
 
 #include <cppunit/config/SourcePrefix.h>
-#include <wx/txtstrm.h>
-#include <wx/tokenzr.h>
-#include <wx/wfstream.h>
+#include <fstream>
+#include <string>
 
 #include "albaOpImporterDicomTest.h"
 #include "albaOpImporterDicom.h"
@@ -41,8 +42,6 @@
 #include "vtkLookupTable.h"
 #include "vtkDirectory.h"
 
-#include <wx/dir.h>
-#include "wx/filename.h"
 
 
 
@@ -78,20 +77,20 @@ void albaOpImporterDicomTest::TestCreateVolume()
   albaString dirName=ALBA_DATA_ROOT;
   dirName<<"/Dicom/";
 
-  wxDir dir(dirName.GetCStr());
-  wxString dicomDir;
-
-  bool cont = dir.GetFirst(&dicomDir, "", wxDIR_DIRS);
-  while ( cont )
+  // every subfolder of the data folder is a study
+  albaDirectory dir;
+  dir.Load(dirName);
+  for (int d = 0; d < dir.GetNumberOfFiles(); d++)
   {
-    if (dicomDir != "CVS")
+    albaString dicomDir = dir.GetFile(d);
+    albaString dicomPath = dirName + dicomDir;
+    if (dicomDir != "." && dicomDir != ".." && albaDirExists(dicomPath))
     {
 	    albaOpImporterDicom *importer=new albaOpImporterDicom();
       importer->TestModeOn();
 	
-	    wxString dicomPath = dirName + dicomDir;
 	    importer->CreateSliceVTKPipeline();
-	    importer->OpenDir(dicomPath.ToAscii());
+	    importer->OpenDir(dicomPath);
 	    importer->ImportDicomTags();
 			importer->CalculateCropExtent();
 	    importer->BuildVMEVolumeGrayOutput();
@@ -118,8 +117,6 @@ void albaOpImporterDicomTest::TestCreateVolume()
 	    albaDEL(importer);
 	    VME = NULL;
     }
-
-    cont = dir.GetNext(&dicomDir);
   }
 }
 
@@ -132,55 +129,32 @@ void albaOpImporterDicomTest::TestCompareDicomImage()
   albaString dirName=ALBA_DATA_ROOT;
   dirName<<"/Dicom/";
 
-  wxDir dir(dirName.GetCStr());
-  wxString dicomDir;
-
-  bool cont = dir.GetFirst(&dicomDir, "", wxDIR_DIRS);
-  while ( cont )
+  // every subfolder of the data folder is a study
+  albaDirectory dir;
+  dir.Load(dirName);
+  for (int d = 0; d < dir.GetNumberOfFiles(); d++)
   {
-    if (dicomDir != "CVS")
+    albaString dicomDir = dir.GetFile(d);
+    albaString dicomPath = dirName + dicomDir;
+    if (dicomDir != "." && dicomDir != ".." && albaDirExists(dicomPath))
     {
 	    //find the .txt file
-	    wxString name, path, short_name, ext;
-	    wxString dicomPath = dirName + dicomDir;
-	    wxDir dirDicom(dicomPath);
-	    wxArrayString files;
-	    wxString extension = "txt";
-	    const wxString FileSpec = "*" + extension;
-	
-	    if (dicomPath != wxEmptyString && wxDirExists(dicomPath))
-	    {
-	      wxDir::GetAllFiles(dicomPath, &files, FileSpec);
-	    }
-	    CPPUNIT_ASSERT(files.GetCount() == 1);
-	    wxString txtFilePath = files[0];
+	    std::vector<albaString> files;
+	    albaGetAllFiles(dicomPath, files, "*txt");
+	    CPPUNIT_ASSERT(files.size() == 1);
 	
 	    albaOpImporterDicom *importer=new albaOpImporterDicom();
 	    importer->TestModeOn();
 	    
 	    importer->CreateSliceVTKPipeline();
-	    importer->OpenDir(dicomPath.ToAscii());
+	    importer->OpenDir(dicomPath);
 	    importer->GenerateSliceTexture(0);
 	
-	    wxFileName::SplitPath(txtFilePath, &path, &short_name, &ext);
 	    vtkImageData  *imageImported = importer->GetSliceInCurrentSeries(0);
 	   
-	    wxFileInputStream inputFile( txtFilePath );
-	    wxTextInputStream text( inputFile );
-	    wxString line = text.ReadLine();
-	
-	    do 
-	    {
-	      wxStringTokenizer tkz(line,wxT('\t'),wxTOKEN_RET_EMPTY_ALL);
-	
-	      while (tkz.HasMoreTokens())
-	      {
-	        pixelValue = atof(tkz.GetNextToken().ToAscii());
-	        pixelVector.push_back(pixelValue);
-	      }
-	      line = text.ReadLine();
-	
-	    } while (!inputFile.Eof());
+	    std::ifstream inputFile(files[0].GetCStr());
+	    while (inputFile >> pixelValue)
+	      pixelVector.push_back(pixelValue);
 	
 	    CPPUNIT_ASSERT(imageImported->GetNumberOfPoints() == pixelVector.size());
 	
@@ -199,8 +173,6 @@ void albaOpImporterDicomTest::TestCompareDicomImage()
 	    albaDEL(importer);
 	    pixelVector.clear();
     }
-
-    cont = dir.GetNext(&dicomDir);
   }
 }
 

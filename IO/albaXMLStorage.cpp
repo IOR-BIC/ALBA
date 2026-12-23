@@ -14,7 +14,6 @@
 
 =========================================================================*/
 
-//#include "albaIncludeWX.h" // to be removed
 
 #include "albaXMLStorage.h"
 #include "albaDecl.h"

@@ -26,9 +26,9 @@
 #include <cppunit/config/SourcePrefix.h>
 #include "albaGUIWizardTest.h"
 #include "albaGUIWizard.h"
-#include "albaGUIFrame.h"
+#include "albaGUIMainFrame.h"
+#include "albaTestApp.h"
 #include "albaGUIWizardPage.h"
-#include "wx/module.h"
 
 #define TEST_RESULT CPPUNIT_ASSERT(m_Result)
 
@@ -36,22 +36,21 @@
 void albaGUIWizardTest::BeforeTest()
 //----------------------------------------------------------------------------
 {
-  m_Win = new albaGUIFrame("testGui", wxDefaultPosition, wxSize(800, 600));
-  wxModule::RegisterModules();
-  wxModule::InitializeModules();
+	m_App->InitializeGui();
+	m_Win = new albaGUIMainFrame("testGui");
 }
 //----------------------------------------------------------------------------
 void albaGUIWizardTest::AfterTest()
 //----------------------------------------------------------------------------
 {
-  wxModule::CleanUpModules();
-	delete m_Win;
+	m_Win->OnQuit();
+	m_Win->Destroy();
 }
 //----------------------------------------------------------------------------
 void albaGUIWizardTest::TestDynamicAllocation()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
 
   delete wizard;
 }
@@ -59,7 +58,7 @@ void albaGUIWizardTest::TestDynamicAllocation()
 void albaGUIWizardTest::TestSetFirstPage()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
 
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
@@ -74,7 +73,7 @@ void albaGUIWizardTest::TestSetFirstPage()
 void albaGUIWizardTest::TestEnableChangePageOn()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
 
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 
@@ -89,7 +88,7 @@ void albaGUIWizardTest::TestEnableChangePageOn()
 void albaGUIWizardTest::TestEnableChangePageOff()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
 
   wizard->EnableChangePageOff();
 
@@ -101,7 +100,7 @@ void albaGUIWizardTest::TestEnableChangePageOff()
 void albaGUIWizardTest::TestRun()
 //----------------------------------------------------------------------------
 {
-  albaGUIWizard *wizard = new albaGUIWizard(_("TEST"),true);
+  albaGUIWizard *wizard = new albaGUIWizard("TEST",true);
 
   albaGUIWizardPage *page = new albaGUIWizardPage(wizard,albaWIZARDUSEGUI);
 

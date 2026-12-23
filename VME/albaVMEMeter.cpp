@@ -811,16 +811,13 @@ void albaVMEMeter::OnEvent(albaEventBase *alba_event)
         {
           int width = 400;
           int height = 300;
-          int x_init,y_init;
-          x_init = albaGetFrame()->GetPosition().x;
-          y_init = albaGetFrame()->GetPosition().y;
           m_HistogramDialog = new albaGUIDialogPreview("Histogram Dialog", albaCLOSEWINDOW | albaUSERWI);
           m_HistogramRWI = m_HistogramDialog->GetRWI();
           m_HistogramRWI->m_RenFront->AddActor2D(m_PlotActor);
           m_HistogramRWI->m_RenFront->SetBackground(1,1,1);
           m_HistogramRWI->SetSize(0,0,width,height);
 
-          m_HistogramDialog->SetSize(x_init,y_init,width,height);
+          m_HistogramDialog->SetSize(width,height);
           m_HistogramDialog->Show(false);
         }
         

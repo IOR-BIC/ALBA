@@ -185,7 +185,7 @@ ENDIF (ALBA_USE_GDCM)
 
 
 # List libraries that are needed by this project.
-SET(PROJECT_LIBS "albaVME" "albaInteraction" ${wxWidgets_LIBRARIES})
+SET(PROJECT_LIBS "albaVME" "albaInteraction")
 
 # Create the library.
 ADD_LIBRARY(${PROJECT_NAME} ${PROJECT_SRCS})

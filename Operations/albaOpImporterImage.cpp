@@ -264,7 +264,7 @@ void albaOpImporterImage::Import()
 			reader = vtkPNGReader::New();
 		else if (ext == "TIF" || ext == "TIFF")
 			reader = vtkALBATIFFReader::New();
-		else if (m_SkipWrongType == FALSE)
+		else if (m_SkipWrongType == false)
 		{
 			albaString msg;
 			msg.Printf("unable to import %s, unrecognized type", m_Files[index].c_str());
@@ -425,7 +425,7 @@ void albaOpImporterImage::AddImageToList(std::vector<vtkImageData*> &images, vtk
 			pushImg->DeepCopy(image);
 			images.push_back(pushImg);
 		}
-		else if (m_SkipWrongSize == FALSE)
+		else if (m_SkipWrongSize == false)
 		{
 			albaString msg;
 			msg.Printf("Unable to import %s:\nImage dimensions are not consistent with the other images\n", name);

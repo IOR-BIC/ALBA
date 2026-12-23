@@ -38,6 +38,7 @@ class albaSceneGraph;
 class albaAxes;
 class albaGUI;
 class albaGUIPicButton;
+class wxBoxSizer;
 class vtkALBATextOrientator;
 
 //----------------------------------------------------------------------------
@@ -77,14 +78,14 @@ enum CAMERA_POSITIONS
 class ALBA_EXPORT albaRWI : public albaObserver
 {
 public:
-	albaRWI();
-	albaRWI(wxWindow *parent, RWI_LAYERS layers = ONE_LAYER, bool use_grid = false, bool show_axes = false, int stereo = 0, bool show_orientator = false, int axesType = albaAxes::TRIAD) ;
+	/** Create the render window on the application frame: the view, dialog or page that shows it places it */
+	albaRWI(RWI_LAYERS layers = ONE_LAYER, bool use_grid = false, bool show_axes = false, int stereo = 0, bool show_orientator = false, int axesType = albaAxes::TRIAD) ;
 	virtual	~albaRWI();
 
 	virtual void OnEvent(albaEventBase *alba_event);
 
 	/** Create all the elements necessary to build the rendering scene.*/
-	void CreateRenderingScene(wxWindow *parent, RWI_LAYERS layers = ONE_LAYER, bool use_grid = false, bool show_axes = false,  int stereo = 0, bool show_orientator = false, int axesType = albaAxes::TRIAD);
+	void CreateRenderingScene(RWI_LAYERS layers = ONE_LAYER, bool use_grid = false, bool show_axes = false,  int stereo = 0, bool show_orientator = false, int axesType = albaAxes::TRIAD);
 
 	/** Reset the camera position. If vme is passed as parameter, the camera is resetted to fill the vme into the view. */
 	void CameraReset(albaVME *vme = NULL, double zoom = 1);

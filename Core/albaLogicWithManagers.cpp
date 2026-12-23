@@ -53,10 +53,7 @@
 #include "albaUser.h"
 #include "albaGUIMainFrame.h"
 #include "albaGUIViewArea.h"
-#include "albaGUIViewPage.h"
-#include "albaGUIVMETree.h"
 #include "albaGUITimeBar.h"
-#include "albaGUIViewFrame.h"
 #include "albaGUIApplicationSettings.h"
 #include "albaGUISettingsTimeBar.h"
 #include "albaGUISettingsDialog.h"
@@ -74,8 +71,6 @@
 #include "albaVMELandmark.h"
 #include "albaHelpManager.h"
 #include "albaServiceLocator.h"
-#include "albaGUIPicButton.h"
-#include "albaGUIButton.h"
 #include "albaVMEGroup.h"
 #include "vtkUnsignedCharArray.h"
 #include "vtkDataSet.h"
@@ -85,7 +80,6 @@
 #include "vtkDataSetAttributes.h"
 #include "albaSnapshotManager.h"
 #include "albaOpSelect.h"
-#include "albaGUIVMEChooserTree.h"
 #include "albaGUI.h"
 #include "albaProsthesesDBManager.h"
 #include "albaCursor.h"
@@ -124,7 +118,7 @@ albaLogicWithManagers::albaLogicWithManagers(albaGUIMainFrame *mainFrame/*=NULL*
 	m_PlugMenu = true;
 	m_PlugToolbar = true;
 	m_PlugControlPanel = true;
-	m_SidebarStyle = albaSideBar::DOUBLE_NOTEBOOK;
+	m_SidebarFlags = albaSideBar::SIDEBAR_DOUBLE_NOTEBOOK;
 	m_PlugTimebar = false;
 	m_PlugLogPanel = true;
 
@@ -318,9 +312,9 @@ void albaLogicWithManagers::UpdateFrameTitle()
 		title << "   " << m_VMEManager->GetFileName();
 
 	// the name of the active view, as the MDI frame did with a maximized view
-	albaGUIViewPage *page = GetActiveViewPage();
-	if (page)
-		title << " - [" << m_Win->GetViewArea()->GetViewCaption(page).ToAscii() << "]";
+	albaView *activeView = GetActiveView();
+	if (activeView)
+		title << " - [" << m_Win->GetViewArea()->GetViewCaption(activeView) << "]";
 	m_Win->SetTitle(title.GetCStr());
 }
 //----------------------------------------------------------------------------
@@ -434,8 +428,7 @@ void albaLogicWithManagers::OnQuit()
 
 	m_Win->SaveLayout();
 
-	albaGUIViewFrame::OnQuit();
-	albaGUIViewPage::OnQuit();
+	albaGUIViewArea::OnQuit();
 	m_Win->OnQuit();
 
 	if (m_SnapshotManager)
@@ -485,8 +478,8 @@ void albaLogicWithManagers::OnEvent(albaEventBase *alba_event)
 			m_Win->GetViewArea()->SetMaximized(!m_Win->GetViewArea()->IsMaximized());
 			break;
 		case MENU_VIEW_AREA_CLOSE:
-			if (GetActiveViewPage())
-				GetActiveViewPage()->Close();
+			if (GetActiveView())
+				GetActiveView()->ClosePage(false);
 			break;
 		case VIEW_AREA_CHANGED:
 			UpdateViewAreaMenu();
@@ -628,10 +621,10 @@ void albaLogicWithManagers::OnEvent(albaEventBase *alba_event)
 			}
 			if (e->GetId() >= MENU_VIEW_AREA_LIST_FIRST && e->GetId() <= MENU_VIEW_AREA_LIST_LAST)
 			{
-				std::vector<albaGUIViewPage *> pages = m_Win->GetViewArea()->GetPages();
+				std::vector<albaView *> views = m_Win->GetViewArea()->GetViews();
 				int index = e->GetId() - MENU_VIEW_AREA_LIST_FIRST;
-				if (index < (int)pages.size())
-					m_Win->GetViewArea()->ActivateView(pages[index]);
+				if (index < (int)views.size())
+					m_Win->GetViewArea()->ActivateView(views[index]);
 				break;
 			}
 #ifdef _DEBUG
@@ -929,7 +922,7 @@ albaVME *albaLogicWithManagers::ChooseVME(albaString title, albaVMEAcceptFunctio
 	if (m_SideBar == NULL)
 		return NULL;
 
-	std::vector<albaVME*> chosen = m_SideBar->VmeChoose(acceptFunction, REPRESENTATION_AS_TREE, title, false, selected);
+	std::vector<albaVME*> chosen = m_SideBar->VmeChoose(acceptFunction, albaAbsSideBar::REPRESENTATION_AS_TREE, title, false, selected);
 	return chosen.empty() ? NULL : chosen[0];
 }
 //----------------------------------------------------------------------------
@@ -938,7 +931,7 @@ std::vector<albaVME*> albaLogicWithManagers::ChooseVMEs(albaString title, albaVM
 	if (m_SideBar == NULL)
 		return std::vector<albaVME*>();
 
-	return m_SideBar->VmeChoose(acceptFunction, REPRESENTATION_AS_TREE, title, true, selected);
+	return m_SideBar->VmeChoose(acceptFunction, albaAbsSideBar::REPRESENTATION_AS_TREE, title, true, selected);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::VmeSelect(albaVME *vme)
@@ -1093,9 +1086,9 @@ void albaLogicWithManagers::ShowLandmark(albaVMELandmark * lm, bool visibility)
 void albaLogicWithManagers::OpRunStarting()
 {
 	m_CancelledBeforeOpStarting = false;
-	albaGUIViewPage *c = GetActiveViewPage();
+	albaView *c = GetActiveView();
 	if (c != NULL)
-		c->SetAllowCloseWindow(false);
+		m_Win->GetViewArea()->SetAllowCloseView(c, false);
 
 	m_RunningOperation = true;
   EnableMenuAndToolbar();
@@ -1118,9 +1111,9 @@ void albaLogicWithManagers::OpRunTerminated(bool runOk)
 		return;
 	}
 
-	albaGUIViewPage *c = GetActiveViewPage();
+	albaView *c = GetActiveView();
 	if (c != NULL)
-		c->SetAllowCloseWindow(true);
+		m_Win->GetViewArea()->SetAllowCloseView(c, true);
 
   EnableMenuAndToolbar();
 
@@ -1134,10 +1127,10 @@ void albaLogicWithManagers::OpRunTerminated(bool runOk)
 		FileSave();
 }
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::OpShowGui(albaGUIPanel *panel)
+void albaLogicWithManagers::OpShowGui(albaGUIHolder *holder)
 {
 	if (m_SideBar)
-		m_SideBar->OpShowGui(panel);
+		m_SideBar->OpShowGui(holder);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::OpHideGui()
@@ -1160,9 +1153,7 @@ void albaLogicWithManagers::CreateViewFrame(albaView *v)
 {
 	if (v)
 	{
-		albaGUIViewPage *page = new albaGUIViewPage(m_Win->GetViewArea(), v);
-		v->SetFrame(page);
-		m_Win->GetViewArea()->AddView(page);
+		m_Win->GetViewArea()->AddView(v);
 	}
 }
 //----------------------------------------------------------------------------
@@ -1181,9 +1172,9 @@ void albaLogicWithManagers::CreateViewAreaMenu()
 	m_Win->CreateViewAreaMenu();
 }
 //----------------------------------------------------------------------------
-albaGUIViewPage *albaLogicWithManagers::GetActiveViewPage()
+albaView *albaLogicWithManagers::GetActiveView()
 {
-	return m_Win ? m_Win->GetViewArea()->GetActivePage() : NULL;
+	return m_Win ? m_Win->GetViewArea()->GetActiveView() : NULL;
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::UpdateViewAreaMenu()
@@ -1210,9 +1201,9 @@ void albaLogicWithManagers::SelectView(albaView *view)
 		if (!m_OpManager->Running())
 			m_OpManager->VmeSelected(m_OpManager->GetSelectedVme());
 
-		albaGUIViewPage *c = GetActiveViewPage();
+		albaView *c = GetActiveView();
 		if (c != NULL)
-			c->SetAllowCloseWindow(!m_OpManager->Running());
+			m_Win->GetViewArea()->SetAllowCloseView(c, !m_OpManager->Running());
 	}
 	EnableMenuAndToolbar();
 }
@@ -1221,9 +1212,8 @@ void albaLogicWithManagers::ShowViewContextualMenu(bool vmeMenu)
 {
 	albaViewContextualMenu *contextMenu = new albaViewContextualMenu();
 	albaView *v = m_ViewManager->GetSelectedView();
-	albaGUIViewPage *page = GetActiveViewPage();
-	if (page != NULL && v != NULL)
-		contextMenu->ShowContextualMenu(page, v, vmeMenu);
+	if (m_Win && v != NULL && GetActiveView() != NULL)
+		contextMenu->ShowContextualMenu(m_Win->GetViewArea(), v, vmeMenu);
 	cppDEL(contextMenu);
 }
 
@@ -1312,9 +1302,9 @@ void albaLogicWithManagers::ConfigureWizardManager()
 void albaLogicWithManagers::WizardRunStarting()
 {
 	//lock the close button of the view
-	albaGUIViewPage *c = GetActiveViewPage();
+	albaView *c = GetActiveView();
 	if (c != NULL)
-		c->SetAllowCloseWindow(false);
+		m_Win->GetViewArea()->SetAllowCloseView(c, false);
 
 	//Disabling menu, toolbars and selection by interacion manager and sidebar
 	m_WizardRunning = true;
@@ -1331,9 +1321,9 @@ void albaLogicWithManagers::WizardRunStarting()
 void albaLogicWithManagers::WizardRunTerminated()
 {
 	//unlock the close button of the view
-	albaGUIViewPage *c = GetActiveViewPage();
+	albaView *c = GetActiveView();
 	if (c != NULL)
-		c->SetAllowCloseWindow(true);
+		m_Win->GetViewArea()->SetAllowCloseView(c, true);
 
 	//Enabling menu, toolbars and selection by interacion manager and sidebar
 	m_WizardRunning = false;
@@ -1530,19 +1520,17 @@ void albaLogicWithManagers::CreateAndPlugToolbar()
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateTimeBar()
 {
-	m_TimePanel = new albaGUITimeBar(m_Win,MENU_VIEW_TIMEBAR,true);
+	m_TimePanel = m_Win->CreateTimeBar(MENU_VIEW_TIMEBAR);
 	m_TimePanel->SetListener(this);
 
 	// Events coming from settings are forwarded to the time bar.
 	m_TimePanel->SetTimeSettings(m_TimeBarSettings);
 	m_TimeBarSettings->SetListener(m_TimePanel);
-
-	m_Win->AddTimeBar(m_TimePanel);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::CreateControlPanel()
 {
-	m_SideBar = new albaSideBar(m_Win, MENU_VIEW_SIDEBAR, this, m_SidebarStyle);
+	m_SideBar = new albaSideBar(m_Win, MENU_VIEW_SIDEBAR, this, m_SidebarFlags);
 }
 //----------------------------------------------------------------------------
 void albaLogicWithManagers::FillMenus()
@@ -1601,17 +1589,18 @@ void albaLogicWithManagers::EnableItem(int item, bool enable)
 }
 
 //----------------------------------------------------------------------------
-void albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu)
+int albaLogicWithManagers::ShowTreeContextualMenu(albaGUIVMETree *tree, albaVME *vme, bool vmeMenu, bool nodeExpanded, bool autoSort)
 {
 	albaTreeContextualMenu *contextMenu = new albaTreeContextualMenu();
 	contextMenu->SetListener(this);
 	contextMenu->SetOpManager(m_OpManager);
 
 	albaView *v = m_ViewManager->GetSelectedView();
-	contextMenu->CreateContextualMenu(tree, v, vme, vmeMenu);
-	contextMenu->ShowContextualMenu();
+	contextMenu->CreateContextualMenu(tree, v, vme, vmeMenu, nodeExpanded, autoSort);
+	int treeCommand = contextMenu->ShowContextualMenu();
 
 	cppDEL(contextMenu);
+	return treeCommand;
 }
 
 // Splash Screen

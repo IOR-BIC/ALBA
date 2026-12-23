@@ -18,6 +18,7 @@
 #define __albaGUIDockManager__H
 
 #include "albaDefines.h"
+#include "albaIncludeWX.h"
 
 enum wxFrameManagerDock
 {
@@ -965,17 +966,25 @@ class ALBA_EXPORT albaGUIDockManager : public wxFrameManager
 {
 public:
   /** add pane */
-  virtual bool AddPane(wxWindow* window,const wxPaneInfo& pane_info, const wxString &menu = _("&Window"), const wxString &subMenu = wxEmptyString);
+  virtual bool AddPane(wxWindow* window,const wxPaneInfo& pane_info, const wxString &menu = "&Window", const wxString &subMenu = wxEmptyString);
   /** add pane overload*/
   virtual bool AddPane(wxWindow* window,int direction = wxLEFT,const wxString& caption = wxEmptyString);	
   /** update */
   virtual void Update();
 protected:
   /** add menu item */
-	void AddMenuItem(wxWindow* window,const wxString& caption = wxEmptyString, const wxString &menu = _("&Window"), const wxString &subMenu = wxEmptyString );
+	void AddMenuItem(wxWindow* window,const wxString& caption = wxEmptyString, const wxString &menu = "&Window", const wxString &subMenu = wxEmptyString );
   /** update menu items */
   void UpdateMenuItems();
 };  
 
+
+class albaGUIMainFrame;
+
+/** Return the dock manager of the main frame, for the classes of albaGui */
+ALBA_EXPORT albaGUIDockManager *albaGUIGetDockManager(albaGUIMainFrame *frame);
+
+/** Dock a window in the main frame; if the pane has a caption an item to show it is added to the Window menu */
+ALBA_EXPORT void albaGUIAddDockPane(albaGUIMainFrame *frame, wxWindow *window, wxPaneInfo &paneInfo);
 
 #endif  //__albaGUIDockManager__
