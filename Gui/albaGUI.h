@@ -170,6 +170,9 @@ public:
 	/** Label widget. */
   void Label(albaString label,bool bold = false, bool multiline = false);
 
+  /** Label widget with the given text color. */
+  void Label(albaString label, const albaColor &textColor, bool bold = false);
+
   /** Label widget. */
   void Label(albaString *var ,bool bold = false, bool multiline = false);
 
@@ -356,6 +359,9 @@ public:
   
 	/** Enable/Disable gui widget. */
   void Enable(int mod_id, bool enable);
+
+  /** Enable or disable the whole gui. */
+  void Enable(bool enable);
 
   /** Set the tooltip of the widgets with the given id */
   void SetToolTip(int mod_id, albaString tooltip);

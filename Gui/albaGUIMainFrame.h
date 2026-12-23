@@ -139,6 +139,10 @@ class ALBA_EXPORT albaGUIMainFrame: public albaServiceClient
   /** Add a separator at the end of the toolbar */
   void AddToolbarSeparator();
 
+  /** Change the picture (name of the picture factory) and the tooltip of the toolbar button with the given id,
+  keeping its position and state; an id that is not present is ignored */
+  void SetToolbarItem(int id, const char *tooltip, const char *pictureName);
+
   /** Dock the toolbar at the top of the frame: call it after the buttons are added */
   void PlugToolbar();
 

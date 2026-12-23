@@ -17,15 +17,10 @@ CINECA - Interuniversity Consortium (www.cineca.it)
 #ifndef __albaLicenceManager_H__
 #define __albaLicenceManager_H__
 
-class albaGUIButton;
+#include <vector>
+
 class albaGUIDialog;
-class albaGUIPicButton;
-class albaGUIValidator;
-class wxDateTime;
-class wxImage;
-class wxCalendarCtrl;
-class wxEvent;
-class wxTextCtrl;
+class albaLicenceManagerWidgets;
 
 class ALBA_EXPORT albaLicenceManager : public albaObserver
 {
@@ -78,7 +73,8 @@ public:
 		ID_AFFILIATION_FIELD,
 		ID_INSTITUTIONAL_EMAIL_FIELD,
 		ID_INTENDED_USE_FIELD,
-		ID_GENERATE_REGISTRATION
+		ID_GENERATE_REGISTRATION,
+		ID_SELECT_PRODUCT
 	};
 	
 	/** returns current registration status */
@@ -90,13 +86,17 @@ public:
 	/*Hide Gui Dialog for Registration Licence*/
 	void HideRegistrationDialog();
 
-	/*Show Gui Dialog for Generation Licence */
-	void ShowGenerateLicenceDialog();
+	/** Add a product to the generate licence dialog: when at least one is added, the dialog starts with a combo that
+	chooses it, and choosing it sets app name, crypt key, scope and modality (the date is enabled only for TIME_LICENCE) */
+	void AddGenerateLicenceProduct(const char *name, const char *cryptKey, licenceScope scope, licenceModalities modality);
+
+	/** Show Gui Dialog for Generation Licence, with the given title */
+	void ShowGenerateLicenceDialog(const char *title = "Generate Licence");
 
 	/** on event function */
 	virtual void OnEvent(albaEventBase *alba_event);
 
-	/** Set the expire date (month from 1 to 12), return false if there is no expire date */
+	/** Get the expire date (month from 1 to 12), return false if there is no expire date */
 	bool GetExpireDate(int &day, int &month, int &year);
 
 	/** Return true if a binary licence is registered */
@@ -132,8 +132,20 @@ protected:
 
 
 
-	/** creates a new licence string */
-	CreateNewLicenceStatuses CreateNewTimeLicence(albaString regCode, const wxDateTime &expirationDate, albaString &newLicence);
+	/** Product that can be chosen in the generate licence dialog */
+	struct licenceProduct
+	{
+		albaString Name;
+		albaString CryptKey;
+		licenceScope Scope;
+		licenceModalities Modality;
+	};
+
+	/** Use name, crypt key, scope and modality of the product chosen in the generate licence dialog */
+	void SelectProduct();
+
+	/** creates a new licence string, that expires on the given date (month from 1 to 12) */
+	CreateNewLicenceStatuses CreateNewTimeLicence(albaString regCode, int day, int month, int year, albaString &newLicence);
 
 	/** creates a new licence string */
 	CreateNewLicenceStatuses CreateNewBinaryLicence(albaString regCode, albaString &newLicence);
@@ -144,17 +156,14 @@ protected:
 	/** returns the number of seconds from 1/1/2000 00:00 to now*/
 	unsigned long SecondsInThisMillennium();
 
-	/** license the software to expireDate*/
-	void AddTimeLicence(const wxDateTime &expireDate);
+	/** license the software to the given date (month from 1 to 12) */
+	void AddTimeLicence(int day, int month, int year);
 
-	/** Read the expire date from the registry, return false if there is no expire date */
-	bool ReadExpireDate(wxDateTime &dateExpire);
-
-	/** license the software to expireDate*/
+	/** license the software without an expire date */
 	void AddBinaryLicence();
 
-	/** handle text field changes */
-	void OnTextFieldChanged(wxEvent &event);
+	/** Enable the generate registration button only when all the fields of the user data are filled */
+	void UpdateRegistrationButton();
 
 	albaString m_AppName;
 	albaString m_CryptKey;
@@ -166,9 +175,6 @@ protected:
 
 	bool m_RegistrationDialogIsOpened;
 
-	/*Copy string to clipboard*/
-	void ToClipboard(HWND hwnd, const std::string &s);
-
 	albaString				m_FirstKey;
 	albaString				m_SecondKey;
 
@@ -177,19 +183,10 @@ protected:
 	albaGUIDialog		*m_RegistrationDialog;
 	albaGUIDialog		*m_GenerateLicenceDialog;
 
-	wxImage					*m_PreviewImage;
+	albaLicenceManagerWidgets *m_Widgets; ///< widgets of the dialogs, defined in the cpp
 
-	wxTextCtrl			*m_FirstKey_textCtrl;
-	wxTextCtrl			*m_Result_textCtrl;
-	wxCalendarCtrl	*m_CalendarCtrl;
-
-	// Member variables (add to private section)
-	wxTextCtrl *m_Name_textCtrl;
-	wxTextCtrl *m_Surname_textCtrl;
-	wxTextCtrl *m_Affiliation_textCtrl;
-	wxTextCtrl *m_InstitutionalEmail_textCtrl;
-	wxTextCtrl *m_IntendedUse_textCtrl;
-	albaGUIButton *m_GenerateRegistration_Button;
+	std::vector<licenceProduct> m_Products; ///< products of the generate licence dialog
+	int m_SelectedProduct;
 
 	licenceModalities m_LicModality;
 };
